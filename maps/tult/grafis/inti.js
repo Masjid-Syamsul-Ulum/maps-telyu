@@ -51,6 +51,11 @@ const UDARA = `
 // ---------- bayangan bertingkat: beberapa peta dengan luas berbeda, dipilih yang paling tajam yang memuat titiknya.
 // Tiap ambilan sudah disaring 2 x 2 oleh kartu grafis (sampler2DShadow), jadi 9 ambilan memberi tepi yang lembut.
 const BAYANG_PARS = `
+#ifdef GF_DAUN // tajuk menerima matahari sampai semeter ke dalam, jadi terangnya rata mengikuti bentuk gumpalnya
+	#define GF_MUNDUR .00135
+#else
+	#define GF_MUNDUR 0.0
+#endif
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
 	float gfPcf( sampler2DShadow m, vec3 c, float n ) {
 		vec2 uv = c.xy * n + .5, b = floor( uv ), f = uv - b; b = ( b - .5 ) / n; float p = 1.0 / n;
@@ -65,7 +70,7 @@ const BAYANG_PARS = `
 		#pragma unroll_loop_start
 		for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
 			c = vDirectionalShadowCoord[ i ].xyz; e = gfTepi( c );
-			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcf( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias ), directionalLightShadows[ i ].shadowMapSize.x ) ); w *= 1.0 - e; }
+			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcf( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias - GF_MUNDUR ), directionalLightShadows[ i ].shadowMapSize.x ) ); w *= 1.0 - e; }
 		}
 		#pragma unroll_loop_end
 		return s; }
