@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Maps Tel-U</title>
+<meta name="description" content="Map 3D kampus Telkom University yang bisa dibuka di browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:#59626f;color:#fff;font:500 16px/1.4 system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;inset:0 0 auto;padding:18px 20px 40px;background:linear-gradient(#1d2430cc,#1d243000);pointer-events:none;display:flex;justify-content:space-between;gap:16px}
+h1{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 4px}p{margin:0;font-size:15px}
+#fps{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+footer{position:fixed;inset:auto 0 0;padding:32px 16px 12px;background:linear-gradient(#1d243000,#1d2430cc);text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+button{font:inherit;min-height:44px;padding:4px 16px;border:0;border-radius:6px;background:#fff;color:#1d2430;cursor:pointer}
+button:focus-visible{outline:3px solid #f5c518;outline-offset:2px}
+small{font-size:13px}
+#pesan{position:fixed;inset:45% 20px auto;text-align:center;font-weight:700}
+@media(max-width:640px){h1{font-size:20px}p{font-size:14px}button{padding:4px 11px;font-size:14px}nav{gap:6px}small{font-size:12px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<header><div><h1 id="judul">Maps Tel-U</h1><p>Geser untuk memutar, cubit atau scroll untuk mendekat.</p></div><div id="fps"></div></header>
+<div id="pesan" role="status">Memuat map…</div>
+<footer><nav id="sudut"></nav><small id="kredit"></small></footer>
+<script type="module">
+const el = id => document.getElementById(id);
+try {
+  const T = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  // satu map = satu folder di maps/, dibuka dengan ?map=nama-folder
+  const id = new URLSearchParams(location.search).get('map') || 'tult';
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Error('nama map tidak dikenal');
+  const M = await import(`./maps/${id}/index.js`);
+  document.title = M.nama + ' | Maps Tel-U'; el('judul').textContent = M.nama; el('kredit').textContent = M.kredit;
+
+  const hp = matchMedia('(pointer:coarse)').matches;
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  let rasio = Math.min(devicePixelRatio, hp ? 1.5 : 2); renderer.setPixelRatio(rasio);
+  document.body.prepend(renderer.domElement);
+  const scene = new T.Scene();
+  const map = await M.muat({ scene, renderer, hp, tahap: t => { el('pesan').textContent = t; } });
+
+  const kamera = new T.PerspectiveCamera(50, 1, .25, map.jauh), kontrol = new OrbitControls(kamera, renderer.domElement);
+  Object.assign(kontrol, { enableDamping: true, minDistance: 2, maxDistance: 160, maxPolarAngle: 1.53, screenSpacePanning: false, autoRotateSpeed: .4 });
+  kontrol.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  kontrol.addEventListener('start', () => { kontrol.autoRotate = false; });
+  const ukur = () => { renderer.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.fov = innerWidth < innerHeight ? 66 : 50; kamera.updateProjectionMatrix(); };
+  ukur(); addEventListener('resize', ukur);
+  const lihat = p => { kontrol.target.set(...p.ke); kamera.position.set(...p.dari); kontrol.update(); };
+  for (const p of Object.values(M.pandangan)) {
+    const b = document.createElement('button'); b.textContent = p.nama;
+    b.onclick = () => { kontrol.autoRotate = false; lihat(p); }; el('sudut').append(b);
+  }
+  lihat(Object.values(M.pandangan)[0]); el('pesan').remove();
+
+  let n = 0, t = performance.now(), lalu = t, pelan = 0;
+  renderer.setAnimationLoop(kini => {
+    const dt = Math.min(.1, Math.max(0, kini - lalu) / 1000); lalu = kini;
+    kontrol.update(); map.ikut(kamera, dt); renderer.render(scene, kamera);
+    n++; kini = performance.now(); if (kini - t < 1000) return;
+    const f = n * 1000 / (kini - t); el('fps').textContent = Math.round(f) + ' FPS'; n = 0; t = kini;
+    // perangkat berat: turunkan ketajaman sedikit demi sedikit sampai lancar
+    pelan = f < 34 && !document.hidden ? pelan + 1 : 0;
+    if (pelan > 2 && rasio > 1) { rasio = Math.max(1, rasio - .25); renderer.setPixelRatio(rasio); ukur(); pelan = 0; }
+  });
+} catch (e) { console.error(e); el('pesan').textContent = 'Map gagal dimuat di perangkat ini: ' + e.message; }
+</script>
+</body>
+</html>
