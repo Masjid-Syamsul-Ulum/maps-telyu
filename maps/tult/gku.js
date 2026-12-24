@@ -1,0 +1,108 @@
+// Gedung Kuliah Umum, asrama putri, gelanggang olahraga, Gedung L, dan parkiran di bawah pohon.
+// Letak dan ukuran dari foto satelit, bentuk dan warna dari rekaman drone 30 Juli dan 18 Agustus 2026.
+// Gedung asramanya sendiri digambar buildings.js bersama 12 gedung lain. Yang masih perkiraan: isi lantai dasar GKU
+// (tertutup pohon di rekaman), letak tiap pohon dan motor, dan tinggi gelanggang.
+import { JALAN } from './kampus.js';
+import { PUTRI } from './asrama.js';
+import { atapLengkung } from './gedung.js';
+import { motorParkir, deretMotor } from './motor.js';
+const kot = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
+// GKU: badan luar, dan lubang halaman tengah
+const G = { x0: -411.5, x1: -345, z0: 94, z1: 152.5, z2: 160, a: -401, b: -355, c: 104, d: 140 }, TL = 3.65, NL = 9, H = NL * TL;
+const GELANGGANG = kot(-257, -5, -215, 33), GELANGGANG2 = kot(-279, -5, -257, 32), GEDUNGL = [[-468, 104], [-460, 96], [-438, 96], [-438, 146], [-444, 152], [-470, 152], [-470, 142], [-468, 140]];
+const AIR = [[[-453, 170], [-425, 170], [-425, 187], [-453, 187]], [[-418, 199], [-388, 198], [-387, 227], [-420, 227]], [[-366, 199], [-338, 199], [-339, 225], [-364, 226]], [[-327, 201], [-307, 202], [-308, 219], [-325, 221]]], EMPANG = [[-274, -44], [-214, -44], [-214, -8], [-279, -8], [-279, -24]];
+// lorong parkir motor: [x tengah, lebar, z awal, z akhir], dari foto satelit
+const LORONG = [[-263, 6.5, 55, 84], [-248, 5.5, 57, 84], [-229.5, 5.5, 53, 84], [-213, 7.5, 52, 84], [-265, 6, 92, 146], [-246, 8, 92, 146], [-229, 7.5, 92, 200], [-213, 7.5, 92, 200], [-307, 7.5, 58, 165], [-326, 7.5, 72, 165]], LINTAS = [[-272, -208, 88, 7], [-272, -208, 150, 6], [-330, -300, 74, 6], [-330, -262, 118, 5.5]], BETON = [[-256, 181], [-241, 181], [-240, 205], [-248, 199], [-256, 193]];
+// atap jalur pejalan kaki: [titik, lebar]
+const SELASAR = [[[-283, 47.6], [-345, 49.4], [-358, 52.6], [-374, 64.6], [-392, 74.6], [-420, 76.4], [-490, 78]], [[-283, 189.4], [-338, 189.4], [-424, 191]]];
+
+export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
+  const g = lantai(tanah); await jeda(); g.add(K.air(AIR, -.02, '#243a33'), K.air([EMPANG], -.02, '#4a4433'));
+  g.add(...gku(K).children); await jeda(); g.add(...lain(K).children); await jeda();
+  const m = []; for (const [x, w, a, b] of LORONG.slice(0, 8)) for (const e of [-1, 1]) m.push([a + 2, b - 2, x + e * (w / 2 - 1.1), .52]);
+  g.add(motorParkir(K, T, deretMotor(K, m, { hemat: hp, tegak: true }))); g.add(...pohon(K, tanam)); return g;
+}
+
+// alas rumput dengan lubang untuk kolam: dibagi pita menurut z
+function tanah({ datar, garis, kanstin, smooth }) {
+  const alas = (p) => datar(5, 6, p, 0, { sd: 16 });
+  alas([[-500, -20], [-320, -20], [-290, -44], [-280, -44], [-280, -7], [-206, -7], [-206, 160], [-206, 169], [-500, 169]]);
+  for (const [a, b] of [[-500, -453.4], [-424.6, -206]]) alas(kot(a, 169, b, 187.4)); alas(kot(-500, 187.4, -206, 198.6));
+  for (const [a, b] of [[-500, -420], [-387, -365.4], [-338, -326.4], [-307, -206]]) alas(kot(a, 198.6, b, 227)); alas([[-500, 227], [-206, 227], [-206, 236], [-345, 240], [-500, 240]]);
+  // jalan
+  for (const [q, w] of [JALAN.putri, JALAN.gku]) { const S = smooth(q, false), t = d => S.map((c, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [c[0] - (b[1] - a[1]) / l * d, c[1] + (b[0] - a[0]) / l * d]; }); garis(6, 3, S, w, .02); kanstin(t(w / 2), false, { sisi: -1, sd: 31 }); kanstin(t(-w / 2), false, { sisi: 1, sd: 32 }); }
+  garis(6, 4, [[-420, 88], [-420, 172]], 5.5, .014);
+  // parkiran di bawah pohon: aspal lorong, jalan lintas, dan pulau tanah
+  datar(4, 5, kot(-274, 52, -207, 206), .008, { sd: 8 }); datar(4, 5, kot(-333, 60, -299, 166), .008, { sd: 8 });
+  for (const [x, w, a, b] of LORONG) garis(6, 4, [[x, a - 3], [x, b]], w, .014); for (const [a, b, z, w] of LINTAS) garis(6, 4, [[a, z], [b, z]], w, .013); datar(7, 3, BETON, .024, { e: () => [3, 3], sd: 1 }); garis(6, 4, [[-213, 198], [-213, 214]], 7.5, .013);
+  // pelat keliling GKU, halaman depan, dan tempat parkir kecil
+  datar(7, 3, kot(G.x0 - 3, G.z0 - 7, G.x1 + 3, G.z1 + 2), .03, { e: () => [3, 3], sd: 1 }); datar(6, 4, kot(-411, 150, -346, 169), .014); datar(7, 3, kot(-351, 160, -336, 180), .026, { e: () => [3, 3], sd: 1 }); datar(5, 2, [[-396, 161.5], [-362, 161.5], [-367, 165], [-391, 165]], .05, { sd: 16 }); kanstin([[-396, 161.4], [-362, 161.4], [-367, 165.1], [-391, 165.1]], true, { sd: 33 });
+  for (const q of SELASAR) garis(8, 2, q, 2.6, .1, { sd: 2 });
+  // halaman asrama putri: setapak ke teras dan di belakang gedung
+  garis(8, 2, [[-490, -13], [-320, -14]], 1.6, .05, { sd: 4 }); for (const [x, z, , t] of PUTRI) { const s = x + (t ? 1 : -1) * 11.6; garis(8, 2, [[s, z], [s, 50 + (x < -350 ? 14 : 0) + (x < -390 ? 12 : 0)]], 2, .05, { sd: 4 }); }
+  datar(7, 3, kot(-282, -8, -211, 40), .02, { e: () => [3, 3], sd: 1 }); datar(7, 3, kot(-473, 93, -434, 156), .02, { e: () => [3, 3], sd: 1 });
+}
+
+function gku(K) {
+  const D = K.daerah('gku'), { C } = K, PUTIH = '#e4e3dd', MERAH = '#b5333b', KREM = '#b8a48f', ATAP = '#4a3835', ABU = '#7f8286', { x0, x1, z0, z1, z2, a, b, c, d } = G;
+  const LUAR = [[x0, z0], [x1, z0], [x1, z2], [-356, z2], [-356, z1], [-397.5, z1], [-397.5, z2], [x0, z2]], HAL = kot(a, c, b, d);
+  D.dinding(LUAR, 0, H, PUTIH); D.dinding(D.geser(LUAR, .04), 0, .8, '#6f706e');
+  // muka berkisi: lantai menonjol, tembok putih berjendela pita, tiang merah
+  const kisi = (f, u0, u1, n, { dasar = 1, tepi = true } = {}) => { const w = (u1 - u0) / n;
+    for (let j = dasar; j < NL; j++) { const y = j * TL; f.kotak(u0, u1, y - .3, y + .12, 1, '#c9bfb0'); f.kotak(u0, u1, y + .12, y + .98, .08, KREM, { mulai: .88 }); f(u0, u1, y + 2.75, y + TL - .3, '#a9a59b'); for (let k = 0; k < n; k++) f(u0 + k * w + .9, u0 + (k + 1) * w - .9, y + 1.75, y + 2.55, '#1f2529', { b: 'kaca' }); }
+    for (let k = 0; k < n; k++) f(u0 + k * w + .8, u0 + (k + 1) * w - .8, .9, 3, '#1f2529', { b: 'kaca' });
+    for (let k = 0; k <= n; k++) f.kotak(u0 + k * w - .17, u0 + k * w + .17, 0, H - 1, 1.12, MERAH); if (tepi) f.kotak(u0 - .3, u1 + .3, H - 1.3, H + .5, 1.24, MERAH); };
+  // sudut berpelat putih dengan garis merah tiap lantai
+  const pelat = (f, u0, u1) => { f.kotak(u0, u1, 0, H + .3, 1.3, '#e6e8e9'); for (let j = 1; j < NL; j++) f.kotak(u0 - .02, u1 + .02, j * TL - .18, j * TL + .06, .06, '#8e2f36', { mulai: 1.3 }); for (let j = 0; j < NL; j++) f(u0, u1, j * TL + 1.9, j * TL + 1.94, '#b9bdc0', { maju: 1.31 }); for (let u = u0 + 1.3; u < u1 - .3; u += 1.3) f(u, u + .04, 0, H, '#b9bdc0', { maju: 1.31 }); };
+  { const f = D.muka([x1, z0], [x1, z2], 0, 1), g = D.muka([x0, z0], [x0, z2], 0, -1); for (const q of [f, g]) { kisi(q, 5, 59.5, 10); pelat(q, 0, 4.7); pelat(q, 59.8, 66); } }
+  // muka barat: teluk lengkung putih di tengah
+  { const f = D.muka([x0, z0], [x1, z0], 0, 1), L = f.L; pelat(f, 0, 4.7); pelat(f, L - 4.7, L); kisi(f, 5, 24, 3); kisi(f, 40, L - 5, 3); const m = 16, q = i => { const t = Math.PI * i / m; return f.titik(32 - 8 * Math.cos(t), 5.2 * Math.sin(t) ** .8); }, P = Array.from({ length: m + 1 }, (_, i) => q(i));
+    D.plat(P, H + 1, '#8d8b86'); for (let i = 0; i < m; i++) { const [A, B] = [P[i], P[i + 1]], n = [B[1] - A[1], 0, A[0] - B[0]], o = n[0] * (A[0] - (x0 + 32)) + n[2] * (A[1] - z0) > 0 ? n : n.map(v => -v), s = (y, z, w, bh = 'tembok', e = 1) => { const k = v => [x0 + 32 + (v[0] - x0 - 32) * e, z0 + (v[1] - z0) * e], [U, V] = [k(A), k(B)]; D.bidang(bh, [[U[0], y, U[1]], [V[0], y, V[1]], [V[0], z, V[1]], [U[0], z, U[1]]], o, C(w)); };
+      s(-.3, H + 1, '#e6e8e9'); for (let j = 1; j < NL; j++) { s(j * TL - .2, j * TL + .1, '#8e2f36', 'tembok', 1.012); if (i % 4 !== 3) s(j * TL + 1.5, j * TL + 2.3, '#2a3136', 'kaca', 1.008); } } }
+  // muka timur (depan): dua sayap bertopi merah, kanopi kaca di tengah
+  { const f = D.muka([x0, z2], [x1, z2], 0, -1), g = D.muka([x0, z1], [x1, z1], 0, -1); pelat(f, 0, 14); pelat(f, 55.5, 66.5); for (const [u, v] of [[0, 14], [55.5, 66.5]]) { f.kotak(u - .3, v + .3, H - .4, H + 1.6, 1.7, MERAH); for (let j = 1; j < NL; j++) f((u + v) / 2 - 2.4, (u + v) / 2 + 2.4, j * TL + 1.1, j * TL + 2.7, '#232a2f', { b: 'kaca', maju: 1.34 }); } kisi(g, 14.4, 55, 5, { tepi: true });
+    D.plat(kot(-387, 151, -371.5, 160.5), 4.6, '#a9c0c8', { b: 'kaca' }); D.plat(kot(-387, 151, -371.5, 160.5), 4.5, '#c3c8ca', { turun: true }); for (let i = 0; i <= 5; i++) D.balok([-387 + i * 3.1, 4.7, 151], [-387 + i * 3.1, 4.7, 160.5], .16, '#e3e4e2'); for (const z of [151.2, 155.8, 160.4]) D.balok([-387, 4.7, z], [-371.5, 4.7, z], .16, '#e3e4e2'); for (const x of [-386.4, -372.1]) for (const z of [156, 160]) D.tabung(x, z, .2, 0, 4.6, '#d9dad7', { n: 8, tutup: false });
+    g(26, 41, .1, 3.4, '#1d2327', { b: 'kaca', maju: 1.2 }); }
+  // halaman tengah: koridor bertingkat, panel merah di dua sisi, lantai beratap dak
+  D.dinding(HAL, 0, H + 4.2, '#dcdbd5', { dalam: true, kaki: 1 }); D.plat(HAL, 1.2, '#8b8076'); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) D.kotak(-397 + i * 10, 114 + j * 9.4, 1.4, 1.8, 1.2, 1.9, 0, '#54504b');
+  for (let i = 0; i < 4; i++) { const A = HAL[i], B = HAL[(i + 1) % 4], f = D.muka(A, B, 0, -1), L = f.L, n = Math.round(L / 5.2), w = L / n; for (let j = 1; j <= NL; j++) { const y = j * TL; f.kotak(0, L, y - .3, y + .1, 1.1, '#cfccc3'); if (j < NL) { f.kotak(0, L, y + .1, y + 1, .08, '#9b9c98', { mulai: 1 }); f(0, L, y + 1.6, y + TL - .3, '#3b4043', { maju: .04 }); } else for (let k = 0; k < n; k++) f(k * w + .8, (k + 1) * w - .8, y + 1.7, y + 3, '#22282c', { b: 'kaca' }); }
+    for (let k = 1; k < n; k++) f.kotak(k * w - .1, k * w + .1, 1.2, H + 4, 1.2, MERAH); if (i % 2) for (let j = 1; j <= NL; j++) f.kotak(L / 2 - 3, L / 2 + 3, j * TL + (j === NL ? -.4 : .1), j * TL + (j === NL ? 4 : 1.6), .2, MERAH, { mulai: 1.1 }); }
+  // dak atap dan lantai teratas yang mundur, dengan rangka beton di terasnya
+  const dak = (p, y, w) => D.plat(p, y, w), I = kot(x0 + 4.5, z0 + 4, x1 - 4.5, z1 - 4.5); for (const q of [kot(x0, z0, x1, c), kot(x0, d, x1, z1), kot(x0, c, a, d), kot(b, c, x1, d), kot(x0, z1, -397.5, z2), kot(-356, z1, x1, z2)]) dak(q, H, '#a29f95');
+  D.dinding(I, H, H + 4.2, '#d5d4cc', { kaki: 1 }); for (let i = 0; i < 4; i++) { const f = D.mukaKe(I, i, H); D.deret(f, Math.round(f.L / 7), 3.2, 1.6, 1.3, { kaca: '#252b2f', bagi: 3 }); }
+  for (const s of [0, 1]) { const x = s ? x1 : x0, e = s ? -1 : 1; for (let k = 0; k < 7; k++) { const z = 101 + k * 8.2; D.kotak(x + e * .7, z, .7, .8, H, H + 3, 0, '#d8d8d2'); D.balok([x + e * .4, H + 2.7, z], [x + e * 4.6, H + 2.7, z], .7, '#d8d8d2'); } D.balok([x + e * 2.6, H + 2.4, 99], [x + e * 2.6, H + 2.4, 151], .22, '#8e4b46'); }
+  // atap keliling cokelat tua, bubungan di tengah lebarnya
+  { const o = D.geser(I, 1), i = kot(a + .9, c + .9, b - .9, d - .9), y = H + 4.1, r = o.map((q, k) => [(q[0] + i[k][0]) / 2, (q[1] + i[k][1]) / 2]); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4, w = k === 1 ? '#7b3f3a' : ATAP, N = [[0, 2, -1], [1, 2, 0], [0, 2, 1], [-1, 2, 0]][k]; D.bidang('genteng', [[o[k][0], y, o[k][1]], [o[m][0], y, o[m][1]], [r[m][0], y + 1.7, r[m][1]], [r[k][0], y + 1.7, r[k][1]]], N, C(w)); D.bidang('genteng', [[i[k][0], y, i[k][1]], [i[m][0], y, i[m][1]], [r[m][0], y + 1.7, r[m][1]], [r[k][0], y + 1.7, r[k][1]]], [-N[0], 2, -N[2]], C(ATAP, .92)); D.bidang('tembok', [[o[k][0], y - .3, o[k][1]], [o[m][0], y - .3, o[m][1]], [o[m][0], y, o[m][1]], [o[k][0], y, o[k][1]]], [N[0], 0, N[2]], C('#cfcdc5')); } }
+  // menara lift abu-abu, tandon oranye
+  for (const [x, z, u, v] of [[-379, 104.5, 6.4, 10], [-377, 140, 6.4, 8]]) { D.kotak(x, z, u, v, 1.2, H + 8.4, 0, ABU); D.plat(D.sudut(x, z, u + .8, v + .8), H + 8.6, '#5a4f49', { tepi: .3 }); }
+  for (const [x, z] of [[-349, 97], [-349, 99.4], [-351.6, 97]]) D.tabung(x, z, .9, H, H + 2.2, '#c2512f', { n: 10 });
+  return D.jadi();
+}
+
+function lain(K) {
+  const D = K.daerah('sekitargku'), { C, R } = K;
+  // gelanggang olahraga: dua atap seng pelana putih dan satu merah pudar
+  D.dinding(GELANGGANG, 0, 6.6, '#ddd6c3'); D.dinding(GELANGGANG2, 0, 6.6, '#ddd6c3'); for (const [q, w] of [[kot(-257, -5, -236, 33), '#cfcac1'], [kot(-236, -5, -215, 33), '#d8d4cb'], [GELANGGANG2, '#94605a']]) { D.limas(q, 6.6, 3.2, w, { b: 'seng', lebih: .8, pelana: true, sejajar: 1, ujung: '#a23a35' }); for (const i of [0, 2]) { const f = D.mukaKe(q, i); for (let u = 2; u < f.L - 2; u += 4) f(u, u + 2.6, 4.4, 5.8, '#3d4447'); f.kotak(0, f.L, 6.2, 6.6, .3, '#a23a35'); } }
+  { const f = D.mukaKe(GELANGGANG, 2); for (const u of [8, 29]) f(u, u + 5, 0, 3.4, '#2a2f31'); D.limas(kot(-252, 34, -216, 39.5), 3.2, .5, '#c9c5bd', { b: 'seng', lebih: .2 }); for (let x = -251; x < -216; x += 5) D.kotak(x, 39, .16, .16, 0, 3.2, 0, '#8e8f8c', { atap: false }); }
+  // Gedung L: genteng merah, atap lengkung hitam di atas ruang besarnya, halaman kecil
+  { const p = GEDUNGL; D.dinding(p, 0, 7.4, '#c9bba6'); for (let i = 0; i < p.length; i++) { const f = D.mukaKe(p, i); if (f.L < 7) continue; const n = Math.round(f.L / 4); for (let k = 0; k <= n; k++) f.kotak(Math.max(0, f.L * k / n - .25), Math.min(f.L, f.L * k / n + .25), 0, 7.2, .3, '#9b4a3f'); for (const y of [1, 4.6]) D.deret(f, n, 2.3, y, 1.5, { kaca: '#262c2f' }); f.kotak(0, f.L, 3.6, 4, .5, '#b7a794'); }
+    const o = D.geser(p, 1.2), pusat = [-453.5, 124], r = p.map(q => [pusat[0] + (q[0] - pusat[0]) * .52, pusat[1] + (q[1] - pusat[1]) * .72]); for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length, m = [(o[i][0] + o[j][0]) / 2 - pusat[0], (o[i][1] + o[j][1]) / 2 - pusat[1]]; D.bidang('genteng', [[o[i][0], 7.2, o[i][1]], [o[j][0], 7.2, o[j][1]], [r[j][0], 10.4, r[j][1]], [r[i][0], 10.4, r[i][1]]], [m[0], 14, m[1]], C('#9c4a3c')); } D.plat(o, 7.15, '#6b5a50', { turun: true }); D.plat(r, 10.4, '#8f4438', { b: 'genteng' });
+    atapLengkung(D, K, kot(-461, 104, -444, 123), 10.4, 2.2, { warna: '#3a3836', tepi: '#54504c', lebih: .3, tebal: .3 }); D.bibir(kot(-459, 129, -447, 139), 10.3, 10.9, .5, '#8a4b40'); D.plat(kot(-458.5, 129.5, -447.5, 138.5), 10.45, '#23211f'); }
+  // teras penghubung dan gudang kecil di belakang asrama putri
+  for (const [x, z] of PUTRI) { D.dinding(D.sudut(x, z - 29.5, 11, 6), 0, 2.8, '#6b6862'); D.limas(D.sudut(x, z - 29.5, 11, 6), 2.8, .9, '#4a4644', { b: 'seng', lebih: .4 }); }
+  // selasar: atap seng putih di tiang besi, melebar di dua tempat tunggu
+  for (const q of SELASAR) for (let i = 0; i < q.length - 1; i++) { const [A, B] = [q[i], q[i + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]), r = Math.atan2(B[1] - A[1], B[0] - A[0]), n = Math.max(1, Math.round(L / 6)); D.kotak((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, L + .6, 3, 2.75, 2.92, r, '#cfcdc6', { b: 'seng', bawah: true }); for (let k = 0; k <= n; k++) for (const e of [-1.1, 1.1]) D.kotak(A[0] + (B[0] - A[0]) * k / n - Math.sin(r) * e, A[1] + (B[1] - A[1]) * k / n + Math.cos(r) * e, .1, .1, 0, 2.75, r, '#8d9092', { atap: false }); }
+  for (const [x, z, w, r] of [[-391, 71, 22, .06], [-461, 74.4, 22, 0]]) { const p = D.sudut(x, z, w, 7.6, r); D.limas(p, 3.1, .9, '#dcdbd6', { b: 'seng', lebih: .3 }); for (const s of D.geser(p, -.4)) D.tabung(...s, .09, 0, 3.1, '#8d9092', { n: 6, tutup: false }); }
+  // jembatan kecil dan saung di kolam, tepi kolam dari batu
+  D.kotak(-317.5, 206, 1.6, 12, .1, .3, 0, '#b8b4a8'); D.limas(D.sudut(-317.5, 211.6, 4, 4), 2.4, 1.2, '#8a5a40', { lebih: .4 }); D.kotak(-317.5, 211.6, 4, 4, .05, .32, 0, '#8c6a4c'); for (const s of D.sudut(-317.5, 211.6, 3.4, 3.4)) D.kotak(...s, .14, .14, 0, 2.4, 0, '#6b4a34', { atap: false });
+  for (const p of [...AIR, EMPANG]) p.forEach((A, i) => { const B = p[(i + 1) % p.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]); D.kotak((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, L + .5, .6, -.5, .22, Math.atan2(B[1] - A[1], B[0] - A[0]), '#a5a196'); });
+  return D.jadi();
+}
+
+function pohon(K, tanam) {
+  const { R, tebar, keGaris, dalam } = K, gd = [kot(-415, 86, -341, 164), kot(-284, -10, -210, 41), kot(-474, 92, -433, 157), kot(-352, 158, -335, 181), BETON], jl = [JALAN.putri, JALAN.gku, JALAN.kolam];
+  const no = (x, z) => gd.some(q => dalam(q, x, z)) || jl.some(([q, w]) => keGaris(q, x, z) < w / 2 + 1.6) || SELASAR.some(q => keGaris(q, x, z) < 2.8) || LORONG.some(([X, w, a, b]) => Math.abs(x - X) < w / 2 + .1 && z > a - 4 && z < b + 2) || LINTAS.some(([a, b, Z, w]) => Math.abs(z - Z) < w / 2 + .1 && x > a - 2 && x < b + 2) || [...AIR, EMPANG].some(q => dalam(q, x, z) || keGaris([...q, q[0]], x, z) < 2) || Math.abs(x + 420) < 4 && z > 84 && z < 174 || PUTRI.some(([X, Z]) => Math.abs(x - X) < 14.5 && Math.abs(z - Z) < 27) || Math.abs(z + 13.5) < 2.4 || Math.abs(x + 391) < 14 && Math.abs(z - 71) < 7 || Math.abs(x + 461) < 14 && Math.abs(z - 74) < 7;
+  const hijau = (a, b, m = 1) => { const k = R(a, b); return [k * R(.92, 1.18) * m, k, k * R(.72, .95)]; }, W = (L, a, b, c, d) => L.map(([x, z]) => [x, z, R(a, b), R(0, 6.28), hijau(c, d, R(0, 1) < .1 ? 1.35 : 1), 0]);
+  const parkir = tebar(kot(-334, 60, -207, 222), 6.2, no), barat = [...tebar(kot(-498, 158, -334, 238), 7.4, no), ...tebar(kot(-498, 92, -414, 158), 7.4, no)], halaman = [[-319, 0], [-363, 0], [-407, 0], [-449.5, 0]].flatMap(([x]) => { const L = []; for (let z = -6; z < 44; z += 7.4) for (const e of [-4.4, 4.4]) L.push([x + e + R(-.6, .6), z + R(-.8, .8)]); return L; }).filter(([x, z]) => !no(x, z)), taman = tebar(kot(-498, 58, -404, 72), 7, no);
+  return [tanam('peneduhgku', 'peneduhjauh', [...W(parkir, .8, 1.25, .2, .38), ...W(barat, .8, 1.3, .2, .36)]), tanam('pohongku', 'pohonhalaman', [...W(halaman, .7, 1.05, .32, .48), ...W(taman, .8, 1.2, .32, .48)])];
+}

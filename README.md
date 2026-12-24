@@ -121,6 +121,8 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `tengah.js` | Daerah: lapangan bola, Bandung Techno Park, gedung bundar bertugu, kebun, dan kolam |
 | `aula.js` | Daerah: Convention Hall dan gedung kuliah putih di sekitarnya |
 | `gedung.js` | Bentuk gedung kampus yang dipakai beberapa daerah |
+| `gku.js` | Daerah: GKU, asrama putri, gelanggang olahraga, Gedung L, dan parkiran di bawah pohon |
+| `motor.js` | Motor parkir yang dipakai beberapa daerah |
 | `kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |
 | `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |

@@ -2,10 +2,10 @@
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
-  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-18, 140], [-26, 172], [-36, 200], [-50, 220], [-96, 239], [-108, 250], [-114, 275], [-138, 352], [-156, 386], [-262, 388], [-352, 386], [-352, 238], [-216, 224]],
+  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-18, 140], [-26, 172], [-36, 200], [-50, 220], [-96, 239], [-108, 250], [-114, 275], [-138, 352], [-156, 386], [-262, 388], [-352, 386], [-352, 232], [-510, 232], [-510, -22], [-300, -22], [-216, -14]],
   mulai: [[0, 0]],
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
-  batasDrone: [[-235, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [20, 280], [-90, 420], [-370, 420], [-370, 200], [-235, 200]],
+  batasDrone: [[-235, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [20, 280], [-90, 420], [-370, 420], [-370, 250], [-530, 250], [-530, -50], [-235, -50]],
   tinggiDrone: 125,
   // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
@@ -20,6 +20,9 @@ export const jelajah = {
     { nama: 'Techno Park', jalan: [-125, 214], arah: 20, drone: [-190, 42, 205], arahDrone: 55, tunduk: -20 },
     { nama: 'Kolam', jalan: [-180, 137], arah: 135, drone: [-222, 26, 112], arahDrone: 125, tunduk: -8 },
     { nama: 'Convention Hall', jalan: [-179, 292], arah: 237, drone: [-140, 30, 330], arahDrone: 308, tunduk: -16 },
+    { nama: 'GKU', jalan: [-338, 166.5], arah: 283, drone: [-300, 45, 215], arahDrone: 300, tunduk: -12 },
+    { nama: 'Asrama putri', jalan: [-330, 50.5], arah: 292, drone: [-480, 50, 60], arahDrone: 60, tunduk: -16 },
+    { nama: 'Parkir motor GKU', jalan: [-225, 100], arah: 200, drone: [-240, 62, 10], arahDrone: 232, tunduk: -18 },
     { nama: 'Gerbang', jalan: [-45, 13], arah: 0, drone: [-62, 24, 32], arahDrone: 320, tunduk: -14 },
     { nama: 'Jalan selatan', jalan: [-3, 34], arah: 280, drone: [-8, 20, 80], arahDrone: 280, tunduk: -14 },
   ],

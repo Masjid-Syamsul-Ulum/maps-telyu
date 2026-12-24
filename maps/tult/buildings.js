@@ -2,7 +2,7 @@
 // Letak dan ukuran dari pose kamera drone yang dihitung dari rekaman. Semua tekstur dilukis di sini, tidak ada piksel rekaman.
 // Satu bahan = satu draw call. Bahan bertanda userData.pantul memakai peta pantul sendiri (disetel terangnya oleh cahaya.js).
 // selatan: true = pakai bersama ground(T, { selatan: true }) (jalan selatan dan pagar hasil ukur ulang, halaman asrama dari ground.js)
-import { GEDUNG, diKompleks as diAsrama, bangunanAsrama } from './asrama.js';
+import { GEDUNG, PUTRI, diKompleks as diAsrama, bangunanAsrama } from './asrama.js';
 import { diKampus } from './kampus.js';
 const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
 import { petaLingkar, bangunanLingkar, SUKAPURA } from './lingkar.js';
@@ -387,7 +387,7 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false } = {}) {
     for (const s of [-1, 1]) for (let i = 0; i < 8; i++) bx('beton', s * (w + 1.25), 0, (i - 3.5) * 6, 2.5, .13, 6, kk(R(.50, .57)), 'b');
     // teras masuk beratap di sisi x-
     bx('beton', -w - 3.4, 3.0, 0, 5, .36, 6.2, kk(.8), ''); for (const e of [-2.7, 2.7]) for (const x of [-w - 5.5, -w - 2.6]) bx('merah', x, 0, e, .42, 3.0, .42, W1, 'bt', .7); bx('beton', -w - 3.5, 0, 0, 5.6, .3, 6.6, W1, 'b'); bx('beton', -w - 6.5, 0, 0, .5, .15, 6.6, W1, 'b'); }
-  const DORM = GEDUNG;
+  const DORM = [...GEDUNG, ...PUTRI];
 
   // ================= LAHAN DEKAT: peta warna besar + tekstur rinci diulang (di shader) =================
   const LX = -180, LZ = -136, LW = 310, LD = 210;
@@ -497,7 +497,7 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false } = {}) {
   // satuan terang sama dengan langit di cahaya.js; dihitung sekali di prosesor
   const petaPantul = (() => { const w = HP ? 512 : 1024, h = w / 2, d = new Uint16Array(w * h * 4), E = [27, 33, -58], hf = T.DataUtils.toHalfFloat, BR = [.316, -.949], PS = [.306, .259, -.916];
     const langit = (x, y, z, o) => { const q = Math.max(1e-4, Math.hypot(x, z)), k = ((x * BR[0] + z * BR[1]) / q + 1) / 2, a = Math.acos(klem(x * PS[0] + y * PS[1] + z * PS[2], -1, 1)) * 57.2958, t = halus(0, .75, y), s = halus(.1, .95, k), g1 = 2.5 * Math.exp(-((a / 24) ** 2)), g2 = .95 * Math.exp(-((a / 62) ** 2)), T0 = [.66, .71, .775], B0 = [.98, .95, .91], Z0 = [1.0, 1.02, 1.05], u = x / (y + .28), v = z / (y + .28), aw = 1 + .22 * (ambil(aW, u * .16, v * .16) * .7 + ambil(aW, u * .43 + .3, v * .43) * .3 - .5); const lt = camp(.86 + .39 * halus(.18, .62, y), 1, s * .8); for (let i = 0; i < 3; i++) { const c = T0[i] + (B0[i] - T0[i]) * s; o[i] = (c + (Z0[i] - c) * t + g1 * [1, .93, .82][i] + g2 * [1, .965, .9][i]) * aw * lt; } }; // sisi timur: langit berawan lebih gelap di dekat cakrawala
-    const KT = DORM.map(([x, z]) => [x - 8.4, x + 8.4, z - 24, z + 24]), o = [0, 0, 0], kena = (dx, dy, dz) => { // sinar ke lahan dan kotak asrama
+    const KT = GEDUNG.map(([x, z]) => [x - 8.4, x + 8.4, z - 24, z + 24]), o = [0, 0, 0], kena = (dx, dy, dz) => { // sinar ke lahan dan kotak asrama
       let t = -E[1] / dy, j = -1, sisi = 0; if (dy > -.002) t = 900; for (let i = 0; i < 4; i++) { const b = KT[i], hb = 13.6; let a0 = 0, a1 = t, ax2 = 0; for (const [e, v, lo, hi, id] of [[E[0], dx, b[0], b[1], 1], [E[2], dz, b[2], b[3], 2], [E[1], dy, -1, hb, 3]]) { const p = (lo - e) / v, q = (hi - e) / v, n = Math.min(p, q), f = Math.max(p, q); if (n > a0) { a0 = n; ax2 = id; } a1 = Math.min(a1, f); } if (a0 < a1 && a0 < t && a0 > 0) { t = a0; j = i; sisi = ax2; } }
       const X = E[0] + dx * t, Y = E[1] + dy * t, Z = E[2] + dz * t; if (j >= 0) { if (sisi === 3) { const k = .8 + .4 * ambil(aH, X / 30, Z / 9); return [.50 * k, .37 * k, .35 * k]; } const s = ((sisi === 1 ? Z : X) % 6.2 + 6.2) % 6.2, fl = (Y % 3.12) / 3.12; if (sisi === 2) return Math.abs(X - (KT[j][0] + KT[j][1]) / 2) < 1.4 ? [.24, .02, .04] : [.62, .62, .62]; if (Math.abs(Z - (KT[j][2] + KT[j][3]) / 2) < 5.4 && Y > 11.5) return [.26, .02, .045]; if (s < .5) return [.26, .02, .045]; if (s > 3 && s < 3.45) return [.16, .055, .045]; if (fl > .3 && fl < .72 && (s > .9 && s < 2.1 || s > 3.9 && s < 5.2)) return [.025, .03, .035]; return Y < 3 ? [.2, .21, .22] : [.62, .62, .62]; }
       const n = ambil(aW, X / 60, Z / 60), m = ambil(aH, X / 60, Z / 60); if (X > -19 && X < 24 && Z > -80 && Z < 24) { const k = .85 + .3 * n; return m > .66 ? [.09, .11, .04] : [.225 * k, .195 * k, .17 * k]; } const g = n * .6 + m * .4; return g > .52 ? [.070, .080, .055] : g > .40 ? [.135, .135, .085] : [.21, .18, .145]; };

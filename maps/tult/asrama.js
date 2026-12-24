@@ -20,6 +20,9 @@ export const GEDUNG = [
   [-177.5, -151, 0, 1],     // 6
 ];
 
+// asrama putri di selatan kompleks: bentuk gedungnya sama, letak dari foto satelit
+export const PUTRI = [[-297, 15, 0, 0], [-341.6, 15, 0, 1], [-385.6, 24.5, 0, 0], [-428.6, 29.6, 0, 0], [-470.6, 30, 0, 1]];
+
 const TEPI = [[-22, 24], [-46, 30], [-46, 82], [-143, 82], [-143, 30], [-213, 30], [-213, -207], [-91, -208], [-24.5, -127], [-20, -97]];
 export const diKompleks = (x, z) => { let c = false; for (let i = 0, j = TEPI.length - 1; i < TEPI.length; j = i++) if ((TEPI[i][1] > z) !== (TEPI[j][1] > z) && x < (TEPI[j][0] - TEPI[i][0]) * (z - TEPI[i][1]) / (TEPI[j][1] - TEPI[i][1]) + TEPI[i][0]) c = !c; return c; };
 
