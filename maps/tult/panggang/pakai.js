@@ -95,7 +95,7 @@ export async function pakai(T, { scene, hp = false, dunia = null, cahaya = null,
   if (rec && !cocok) peringatan.push('bentuk berubah sejak dipanggang: ' + kunci); if (!rec) peringatan.push('belum dipanggang: ' + kunci);
   if (cocok && rec.cara === 'atlas') { beriAtlas(g, rec, kunci); tambal(b, 'atlas'); stat.atlas++; }
   else { const v = cocok && rec.cara === 'titik' ? u8(rec.nilai) : null, tn = cocok && rec.cara === 'tanah'; beriTitik(g, n, a => { for (let i = 0; i < n; i++) { a[i * 4] = v ? v[i] : nm === 'granit' ? 200 : 224; a[i * 4 + 1] = v || nm === 'granit' ? 0 : tn ? 255 : 128; } });
-   if (m.isInstancedMesh) { const jm = m.instanceMatrix.count, f = new Uint8Array(jm).fill(170); if (cocok && rec.buah && rec.nb <= jm) f.set(u8(rec.buah)); g.setAttribute('aPi', new T.InstancedBufferAttribute(f, 1, true)); }
+   if (m.isInstancedMesh && !(!(cocok && rec.buah) && g.getAttribute('aPi')?.count >= m.instanceMatrix.count)) { const jm = m.instanceMatrix.count, f = new Uint8Array(jm).fill(170); if (cocok && rec.buah && rec.nb <= jm) f.set(u8(rec.buah)); g.setAttribute('aPi', new T.InstancedBufferAttribute(f, 1, true)); } // satu bentuk bisa dipakai beberapa mesh: larik terpanjang yang menang
    tambal(b, 'titik'); stat[v ? 'titik' : tn ? 'tanah' : 'cadangan']++; } };
  for (const m of L) satu(m);
  if (cahaya?.kuat) cahaya.kuat.value = 0;
