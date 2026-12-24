@@ -155,7 +155,7 @@ Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, temp
 
 ## Berkas GLB
 
-Tombol **Unduh GLB** di menu Tempat memberi satu berkas berisi semua area dengan detail lengkap. Berkas itu bisa dibuka di Blender (File > Import > glTF 2.0), Unity, Unreal, dan Godot.
+Tombol **Unduh GLB** di menu Tempat memberi satu berkas berisi semua area dengan detail lengkap. Berkas itu sudah dicoba di Blender (File > Import > glTF 2.0). Formatnya standar, jadi bisa juga dipakai di Godot, Unreal, dan Unity (lewat paket glTFast).
 
 - Skala 1 satuan = 1 meter, sumbu Y ke atas, utara ke arah -Z.
 - Objek dikelompokkan per area, lalu per jenis: Bangunan, Tanaman, Kendaraan, Lampu, Benda kecil, Lantai.

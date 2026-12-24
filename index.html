@@ -16,7 +16,8 @@ h1{font-size:22px;line-height:1.15;font-weight:800;margin:0}
 #fps{pointer-events:auto;cursor:pointer;font-size:13px;font-variant-numeric:tabular-nums}
 #alat{display:flex;gap:8px;pointer-events:auto}
 button,.tombol{font:inherit;min-height:44px;padding:4px 16px;border:0;border-radius:6px;background:#fff;color:var(--tinta);cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+.tombol{display:flex;align-items:center;width:100%;margin-bottom:8px;text-decoration:none}
+button:focus-visible,.tombol:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
 #mode{display:flex;background:#1d2430cc;border-radius:8px;padding:3px}
 #mode button{min-height:38px;background:none;color:#fff}#mode [aria-pressed=true]{background:#fff;color:var(--tinta)}
 #menu{position:fixed;top:calc(68px + var(--a));right:calc(16px + var(--r));width:min(300px,calc(100vw - 32px));max-height:calc(100dvh - 84px - var(--a) - var(--b));overflow:auto;padding:14px;border-radius:10px;background:#1d2430f0}
@@ -74,7 +75,7 @@ try {
   // berkas GLB untuk diedit di aplikasi lain; keterangannya ditulis oleh alat/glb.mjs
   fetch(`./maps/${id}/unduh/info.json`).then(r => r.ok ? r.json() : null).then(u => {
     if (!u) return; const a = el('unduh'); a.href = u.alamat; a.download = u.berkas; a.textContent = `Unduh GLB (${Math.round(u.ukuran / 1e6)} MB)`;
-    el('unduhIsi').textContent = `Isi semua area dengan detail lengkap, skala meter, dibuat ${u.tanggal}. Bisa dibuka di Blender, Unity, Unreal, dan Godot.`; for (const k of ['unduhJudul', 'unduh', 'unduhIsi']) el(k).hidden = false;
+    el('unduhIsi').textContent = `Isi semua area dengan detail lengkap, skala meter, dibuat ${u.tanggal}. Bisa dibuka di Blender, Godot, Unreal, dan Unity (paket glTFast).`; for (const k of ['unduhJudul', 'unduh', 'unduhIsi']) el(k).hidden = false;
   }).catch(() => {});
 
   // ---------- pesan singkat di bawah layar
