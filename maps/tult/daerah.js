@@ -9,7 +9,7 @@
 // mendekat dan dibuang lagi waktu sudah jauh.
 import { baca } from './jaring.js';
 export const DAERAH = [
-  { nama: 'timur', ambil: () => import('./timur.js') },
+  { nama: 'timur', judul: 'Timur TULT', ambil: () => import('./timur.js') },
 ];
 const DEKAT = 150, JAUH = 230;
 

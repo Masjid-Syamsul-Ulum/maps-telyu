@@ -1,1 +1,3 @@
 node_modules
+*.glb.tmp
+maps/*/unduh/*.glb

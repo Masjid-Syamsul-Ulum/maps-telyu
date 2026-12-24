@@ -153,7 +153,28 @@ node alat/jalur.mjs nama-map    # lantai yang bisa dipijak
 
 Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, tempat itu tidak bisa didatangi dari titik mulai.
 
+## Berkas GLB
+
+Tombol **Unduh GLB** di menu Tempat memberi satu berkas berisi semua area dengan detail lengkap. Berkas itu bisa dibuka di Blender (File > Import > glTF 2.0), Unity, Unreal, dan Godot.
+
+- Skala 1 satuan = 1 meter, sumbu Y ke atas, utara ke arah -Z.
+- Objek dikelompokkan per area, lalu per jenis: Bangunan, Tanaman, Kendaraan, Lampu, Benda kecil, Lantai.
+- Benda yang sama, misalnya 340 motor, dibuat dari sedikit mesh bersama (13 untuk motor). Edit satu, yang memakai mesh itu ikut berubah.
+- Corak lantai dan kanstin sudah dipanggang menjadi tekstur biasa.
+- Yang tidak ikut: langit, cakrawala, pengaturan cahaya, bayangan, gerak angin, dan noda halus di tembok.
+
+Berkasnya disimpan di cabang `unduh`, supaya cabang `main` tetap ringan. Cara membuat ulang setelah map berubah (perlu paket `gl` dan layar, misalnya `xvfb-run`):
+
+```bash
+npm i --no-save @napi-rs/canvas gl
+node alat/glb.mjs tult          # hasilnya di maps/tult/unduh/
+```
+
+Kalau dipakai di tempat lain, cantumkan kredit di bawah ini. Data OpenStreetMap di dalamnya berlisensi ODbL.
+
 ## Kredit
+
+- Model mobil, motor, gedung, dan tanaman: buatan sendiri, dibuat lewat kode.
 
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
 - Letak kompleks asrama dan Jl. Sukapura: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
