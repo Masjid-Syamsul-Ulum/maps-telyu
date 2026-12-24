@@ -2,7 +2,8 @@
 //
 //   import { muat } from './maps/tult/index.js';
 //   const map = await muat({ scene, renderer });
-//   map.ikut(camera, dt);            // tiap bingkai, sebelum renderer.render()
+//   map.ikut(camera, dt);            // tiap bingkai
+//   map.gambar(scene, camera);       // menggantikan renderer.render(scene, camera)
 //
 // Satuan meter, Y ke atas. +X utara, -X selatan, +Z timur, -Z barat, lantai parkir di y = 0.
 // Titik nol dunia = satu petak parkir yang kosong, jadi enak dipakai sebagai titik mulai.
@@ -17,12 +18,14 @@ import { buatDaerah } from './daerah.js';
 import { baca, mekarkan } from './jaring.js';
 import { cars, PARKED } from './cars.js';
 import { cahaya as pasangCahaya } from './cahaya.js';
+import { MUTU, baku } from './grafis/mutu.js';
 import { pakai } from './panggang/pakai.js';
 import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 
 export { jelajah, padat } from './jelajah.js';
+export { MUTU, baku } from './grafis/mutu.js';
 
 export const nama = 'Telkom University';
 export const kredit = 'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: rekaman drone sendiri, 23 Juli 2026';
@@ -32,20 +35,20 @@ const NOL = [11.85, 4.6];
 
 // opsi:
 //   hp       true = versi ringan untuk telepon (gambar lebih kecil, rumput dan daun lebih sedikit)
+//   mutu     'ringan', 'tinggi', atau 'ultra': bayangan, pantulan, rumput, dan pengolahan akhir (grafis/mutu.js). Bawaannya menurut hp
 //   posisi   [x, z] letak titik nol map di dunia
 //   cahaya   false = jangan pasang langit, kabut, lampu, dan tone mapping; pencahayaan diurus pemakai
 //   rinci    true = semua bentuk selalu lengkap (dipakai alat/), false = benda jauh memakai bentuk ringan
 //   tahap    fungsi(teks), dipanggil tiap ganti langkah
-export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahaya = true, rinci = false, siluet = true, tahap = () => {} }) {
+export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posisi = [0, 0], cahaya = true, rinci = false, siluet = true, tahap = () => {} }) {
   const langkah = async teks => { tahap(teks); await new Promise(f => setTimeout(f, 30)); };
-  const aniso = hp ? 4 : 8, maks = hp ? 512 : 1024;
+  const aniso = hp ? 4 : 16, maks = hp ? 512 : 1024, Q = MUTU[mutu] || MUTU[baku(hp)];
 
   await langkah('Menyiapkan langit…');
   const janjiGambar = muatGambar(T, { aniso }); janjiGambar.catch(() => {});
-  const L = cahaya ? await pasangCahaya(T, { scene, renderer, hp }) : null;
-  if (L) for (const o of [L.sun, L.sun.target]) { o.position.x += posisi[0]; o.position.z += posisi[1]; }
-
   const akar = new T.Group(), benda = {};
+  const L = cahaya ? await pasangCahaya(T, { scene, renderer, akar, mutu: Q, hp }) : null;
+
   akar.name = 'tult';
   akar.position.set(posisi[0] - NOL[0], 0, posisi[1] - NOL[1]);
   scene.add(akar);
@@ -67,21 +70,21 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
   pasang('mobil', cars(T, { aniso, gltf: await (rinci ? mobilLengkap() : mobilRingan()) }));
 
   await langkah('Mengatur cahaya…');
-  const panggang = await pakai(T, { scene: akar, dunia: akar, hp });
+  const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
-  const D = rinci ? null : jarak(T, { akar, hp });
+  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak });
 
   // daerah lain: siluetnya langsung ada, isinya dimuat waktu kamera mendekat
   await langkah('Menyiapkan daerah lain…');
   const W = await buatDaerah({
     T, akar, hp, rinci, siluet,
     bekal: { gambar, K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
-    pasang: g => { panggang.tambah(g); kotor.tambah(g); const lepas = D?.pasang(g); renderer.shadowMap.needsUpdate = true; return lepas; },
+    pasang: g => { panggang.tambah(g); kotor.tambah(g); const lepas = D?.pasang(g); L?.segarkan(); return lepas; },
   });
   benda.daerah = W.grup;
-  renderer.shadowMap.needsUpdate = true;
+  L?.segarkan();
   // diambil sesudah gambar pertama tampil
-  let menyusul = rinci; const susulkan = async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } };
+  let menyusul = rinci; const susulkan = async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } L?.segarkan(); } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } };
 
   return {
     akar,                                       // THREE.Group berisi seluruh map
@@ -91,11 +94,14 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
     hambat: benda.detail.userData.hambat.map(([x, z, r]) => ({ x: x + akar.position.x, z: z + akar.position.z, r })),
     mobilParkir: PARKED.map(m => ({ x: m.x + akar.position.x, z: m.z + akar.position.z, sudut: m.angle, panjang: m.length, lebar: m.width })),
     terang: (x, z) => panggang.terang(x - akar.position.x, z - akar.position.z),
-    ikut: (kamera, dt = 0, kuat = .55) => {
-      L?.ikut(kamera, dt, kuat); D?.ikut(kamera, renderer);
+    ikut: (kamera, dt = 0) => {
+      L?.ikut(kamera, dt, D); D?.ikut(kamera);
       if (!menyusul) { menyusul = true; setTimeout(susulkan, 300); }
       W.ikut(kamera.position.x - akar.position.x, kamera.position.z - akar.position.z);
     },
+    gambar: (adegan, kamera) => L ? L.gambar(adegan, kamera) : renderer.render(adegan, kamera),
+    mutu,
+    hemat: () => L?.hemat() || false,          // matikan pengolahan akhir; dipanggil halaman kalau perangkatnya keberatan
     siap: (x, z) => W.siap(x - akar.position.x, z - akar.position.z), // tunggu daerah di sekitar titik ini selesai dimuat,
   };
 }

@@ -123,9 +123,9 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
         void RE_Direct_Daun(const in IncidentLight L, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 Nc, const in PhysicalMaterial m, inout ReflectedLight r) {
           float d = dot(N, L.direction), depan = saturate((d + .3) / 1.3), belakang = saturate((.35 - d) / 1.35) * vDaun;
-          r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * (depan * depan + belakang * vec3(.62, .6, .22));
+          r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * (depan * depan + belakang * vec3(.72, 1.12, .24));
           float h = saturate(dot(N, normalize(L.direction + E))); h *= h; h *= h; h *= h;
-          r.directSpecular += L.color * h * h * .012 * depan * vDaun;
+          r.directSpecular += L.color * h * h * .03 * depan * vDaun;
         }
         #undef RE_Direct
         #define RE_Direct RE_Direct_Daun`)
@@ -144,7 +144,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
       // sisi atas daun jauh lebih terang daripada sisi bawah yang terlihat dari tanah
       .replace('#include <color_fragment>', `#include <color_fragment>
         float atasnya = dot(normalize(vViewPosition), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
-        diffuseColor.rgb *= mix(vec3(1.), mix(mix(vec3(.88, .88, .82), vec3(1.28, 1.27, 1.1), smoothstep(-.18, .1, atasnya)), vec3(1.12, 1.12, .98), smoothstep(.08, .6, atasnya)), vDaun);`)
+        diffuseColor.rgb *= mix(vec3(1.), mix(mix(vec3(.88, .88, .82), vec3(1.28, 1.27, 1.1), smoothstep(-.18, .1, atasnya)), vec3(1.12, 1.12, .98), smoothstep(.08, .6, atasnya)) * 1.5, vDaun);`)
       // cakupan di sekitar ambang (bukan di atasnya saja), supaya tajuk yang jauh tidak menipis
       .replace('#include <alphatest_fragment>', `
         #ifdef ALPHA_TO_COVERAGE
@@ -153,7 +153,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
           if (diffuseColor.a < alphaTest) discard;
         #endif`);
   };
-  mat.customProgramCacheKey = () => 'tult-daun3';
+  mat.customProgramCacheKey = () => 'tult-daun4';
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { jam.value = angin * (performance.now() / 1000 % 4000); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
 

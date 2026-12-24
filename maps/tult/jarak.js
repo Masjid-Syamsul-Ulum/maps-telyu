@@ -1,7 +1,8 @@
 // Detail menurut jarak. Dipasang paling akhir, sesudah semua bahan jadi:
 //
 //   const J = jarak(T, { akar, hp });
-//   J.ikut(kamera, renderer);          // tiap bingkai, sebelum menggambar
+//   J.ikut(kamera);                    // tiap bingkai, sebelum menggambar
+//   J.untukBayang(kameraBayang, rinci) // isi untuk satu peta bayangan (grafis/bayang.js); panggil ikut() lagi sesudahnya
 //   const lepas = J.pasang(grup);      // daerah yang dimuat belakangan; lepas() sebelum dibuang
 //
 // Tidak ada bentuk kedua yang dibuat tangan; versi ringannya diturunkan dari bentuk yang sama:
@@ -10,7 +11,6 @@
 //              Pohon yang kartunya sedikit dan besar (gugus.w >= 2) berkurang lebih lambat.
 //   kendaraan  titik-titik yang berdekatan disatukan (selisihnya di bawah dua piksel di jarak gantinya).
 //   gedung     dipecah per petak supaya yang di luar pandangan tidak digambar; dari jauh, bagian yang sangat kecil dilewati.
-// Penggambaran pertama selalu lengkap karena peta bayangan dibuat dari situ.
 const acak = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 // titik yang jatuh di sel yang sama (dan menghadap arah serupa) disatukan
@@ -29,9 +29,9 @@ const sisi = (P, a, b) => Math.hypot(P.getX(a) - P.getX(b), P.getY(a) - P.getY(b
 
 export const MOBIL = [[26, .07], [75, .17]]; // jarak ganti dan ukuran sel
 
-export function jarak(T, { akar, hp = false }) {
+export function jarak(T, { akar, hp = false, kali = 1 }) {
   const p0 = new T.Vector3().setScalar(1e9), a0 = new T.Vector3(), dariNama = new Map();
-  const LAMBAT = 1.9, D0 = hp ? 17 : 26, dorong = [], potong = [], lihat = [], pangkat = 1.25, sisa = .055, F = d => Math.min(1, Math.max(sisa, Math.pow(D0 / d, pangkat))), diUjung = f => D0 * Math.pow(f, -1 / pangkat);
+  const LAMBAT = 1.9, D0 = (hp ? 17 : 26) * kali, dorong = [], potong = [], lihat = [], pangkat = 1.25, sisa = .055, F = d => Math.min(1, Math.max(sisa, Math.pow(D0 / d, pangkat))), diUjung = f => D0 * Math.pow(f, -1 / pangkat);
 
   // ---------- daun
   const bahanDaun = new Set(), daun = g => {
@@ -94,9 +94,16 @@ export function jarak(T, { akar, hp = false }) {
   const Fr = new T.Frustum(), M4 = new T.Matrix4(), arah = new T.Vector3(); let proyeksi = 0;
   const tepi = lihat.map(([m, d]) => { m.computeBoundingSphere(); return [m, d, m.boundingSphere.center.clone().applyMatrix4(m.matrixWorld), m.boundingSphere.radius]; });
   const kirim = (t, n) => { t.m.count = n; t.m.visible = n > 0; if (n) for (const a of t.isi) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
-  function lengkap() { p0.setScalar(1e9); for (const { n, L, dari } of dorong) { L[0].isi.forEach((a, e) => a?.array.set(dari[e])); L.forEach((t, j) => kirim(t, j ? 0 : n)); } for (const { g, batas } of potong) g.setDrawRange(0, batas[0][1]); }
-  function ikut(k, r) {
-    if (r?.shadowMap.needsUpdate) { lengkap(); return; } // peta bayangan digambar dari bentuk lengkap
+  // isi untuk peta bayangan: semua benda di dalam kotak kamera k, juga yang di luar pandangan pemain. rinci 0 = lengkap, 1 = ringan, 2 = paling ringan
+  function untukBayang(k, rinci) {
+    p0.setScalar(1e9); Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes;
+    for (const { n, pusat, L, dari } of dorong) { const isi = L.map(() => 0), t = Math.min(rinci, L.length - 1);
+      for (let i = 0; i < n; i++) { let luar = false; for (let j = 0; j < 4; j++) if (B[j].normal.x * pusat[i * 5] + B[j].normal.y * pusat[i * 5 + 1] + B[j].normal.z * pusat[i * 5 + 2] + B[j].constant < -pusat[i * 5 + 3]) { luar = true; break; } if (luar) continue; const q = isi[t]++; for (let e = 0; e < dari.length; e++) { const a = L[t].isi[e]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[e]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
+      L.forEach((t, j) => kirim(t, isi[j])); }
+    for (const { g, batas } of potong) g.setDrawRange(0, batas[Math.min(rinci, batas.length - 1)][1]);
+    return rinci ? [1, .42, .17][rinci] : 1;
+  }
+  function ikut(k) {
     k.updateMatrixWorld(); k.getWorldDirection(arah); const pr = k.projectionMatrix.elements[0] + k.projectionMatrix.elements[5];
     if (k.position.distanceToSquared(p0) < 1 && arah.dot(a0) > .9945 && Math.abs(pr - proyeksi) < .01) return; p0.copy(k.position); a0.copy(arah); proyeksi = pr; // geser 1 m atau menoleh 6 derajat
     Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes, { x, y, z } = k.position;
@@ -111,5 +118,5 @@ export function jarak(T, { akar, hp = false }) {
   }
   // bentuk baru untuk benda berulang yang sudah terpasang (mobil: bentuk lengkapnya datang belakangan)
   const ganti = (m, bentuk) => { const q = dariNama.get(m); if (!q) return; const baru = bentuk[0].attributes; q.sb.forEach(([nm], i) => { if (baru[nm]) q.dari[i + 2] = baru[nm].array.slice(); }); q.L.forEach((t, j) => { const g = bentuk[j], lama = t.m.geometry; for (const [nm] of q.sb) g.setAttribute(nm, lama.attributes[nm]); t.m.geometry = g; }); p0.setScalar(1e9); };
-  return { ikut, pasang, ganti, info: () => ({ berulang: dorong.length, potongan: potong.length }) };
+  return { ikut, pasang, ganti, untukBayang, info: () => ({ berulang: dorong.length, potongan: potong.length }) };
 }

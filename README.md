@@ -19,7 +19,9 @@ Map yang sudah ada:
 | Lebih cepat | `Shift` | Dorong penuh |
 | Naik dan turun (drone) | `E` dan `Q` | Tombol Naik dan Turun |
 
-Tombol **Jalan** dan **Drone** mengganti cara bergerak, **Tempat** memindahkanmu ke lokasi lain. Gerak dibatasi ke daerah yang map-nya sudah ada. Kecepatannya ada di `LAJU` di `jelajah.js`.
+Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Menu** memindahkanmu ke lokasi lain. **Kualitas gambar** ada di Menu: Ringan, Tinggi, atau Ultra. Kalau belum dipilih, telepon memakai Ringan dan komputer memakai Tinggi. Pilihannya disimpan di browser.
+
+Gerak dibatasi ke daerah yang map-nya sudah ada. Kecepatannya ada di `LAJU` di `jelajah.js`.
 
 ## Membuka di komputer sendiri
 
@@ -52,8 +54,8 @@ import { muat } from './maps/tult/index.js';
 const map = await muat({ scene, renderer });
 
 renderer.setAnimationLoop(() => {
-  map.ikut(camera, dt);          // menyesuaikan terang gambar dengan arah kamera
-  renderer.render(scene, camera);
+  map.ikut(camera, dt);          // bayangan, pajanan, dan detail menurut letak kamera
+  map.gambar(scene, camera);     // menggantikan renderer.render(), sekalian pengolahan akhirnya
 });
 ```
 
@@ -62,6 +64,7 @@ Pilihan untuk `muat()`:
 | Nama | Bawaan | Arti |
 | --- | --- | --- |
 | `hp` | `false` | Versi ringan untuk telepon |
+| `mutu` | menurut `hp` | `'ringan'`, `'tinggi'`, atau `'ultra'`. Isinya di `grafis/mutu.js` |
 | `posisi` | `[0, 0]` | Letak titik nol map di dunia, `[x, z]` |
 | `cahaya` | `true` | `false` = langit, kabut, lampu, dan tone mapping tidak dipasang, kamu atur sendiri |
 | `rinci` | `false` | `true` = semua bentuk lengkap dan semua daerah langsung dimuat |
@@ -76,14 +79,16 @@ Yang dikembalikan:
 | `hambat` | Lingkaran penghalang benda kecil: `{ x, z, r }` |
 | `mobilParkir` | Kotak 19 mobil parkir: `{ x, z, sudut, panjang, lebar }` |
 | `terang(x, z)` | Terang langit di satu titik lantai, untuk meredupkan benda yang lewat di bawah pohon |
-| `cahaya` | Lampu dan langit. `map.cahaya.bayangBenda(obj)` memberi bayangan di bawah benda bergerak |
+| `cahaya` | Matahari, langit, dan bayangan. `map.cahaya.segarkan()` menggambar ulang bayangan |
+| `gambar(scene, camera)` | Menggambar satu bingkai lengkap dengan pengolahan akhir. Buat renderer dengan `antialias: false` di mutu Tinggi dan Ultra |
 | `siap(x, z)` | Promise yang selesai waktu daerah di sekitar titik itu sudah dimuat |
 | `jauh` | Nilai `camera.far` yang disarankan |
 
 Perlu diingat:
 
 - Dengan `cahaya: true`, map ini mengubah tone mapping, bayangan, dan rumus kabut milik renderer dan Three.js, jadi berlaku juga untuk benda lain di halaman yang sama.
-- Bayangan matahari digambar sekali saja supaya ringan. Kalau ada benda yang kamu pindahkan atau sembunyikan, panggil `renderer.shadowMap.needsUpdate = true`.
+- Bayangan matahari digambar ulang hanya waktu kamera berpindah cukup jauh. Kalau ada benda yang kamu pindahkan atau sembunyikan, panggil `map.cahaya.segarkan()`.
+- Cahaya dan bayangannya disisipkan ke shader Three.js r170. Versi lain bisa gagal dengan pesan `grafis: versi Three.js tidak cocok`.
 - `ikut()` juga mengatur detail menurut jarak dan memuat daerah di sekitar kamera, jadi panggil tiap bingkai.
 - `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di folder `jalur/`, dan dibaca oleh `jelajah.js` di folder utama.
 
@@ -111,7 +116,8 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `cars.js`, `cars.glb` | 19 mobil parkir |
 | `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
-| `cahaya.js`, `langit.jpg` | Langit, matahari, kabut |
+| `cahaya.js`, `langit.jpg` | Langit, matahari, udara |
+| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman) |
 | `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
@@ -176,7 +182,7 @@ Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, temp
 
 ## Berkas GLB
 
-Tombol **Unduh GLB** di menu Tempat memberi satu berkas berisi semua area dengan detail lengkap. Berkas itu sudah dicoba di Blender (File > Import > glTF 2.0). Formatnya standar, jadi bisa juga dipakai di Godot, Unreal, dan Unity (lewat paket glTFast).
+Tombol **Unduh GLB** di Menu memberi satu berkas berisi semua area dengan detail lengkap. Berkas itu sudah dicoba di Blender (File > Import > glTF 2.0). Formatnya standar, jadi bisa juga dipakai di Godot, Unreal, dan Unity (lewat paket glTFast).
 
 - Skala 1 satuan = 1 meter, sumbu Y ke atas, utara ke arah -Z.
 - Objek dikelompokkan per area, lalu per jenis: Bangunan, Tanaman, Kendaraan, Lampu, Benda kecil, Lantai.
