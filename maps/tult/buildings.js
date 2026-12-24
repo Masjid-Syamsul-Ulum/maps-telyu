@@ -2,6 +2,7 @@
 // Letak dan ukuran dari pose kamera drone yang dihitung dari rekaman. Semua tekstur dilukis di sini, tidak ada piksel rekaman.
 // Satu bahan = satu draw call. Bahan bertanda userData.pantul memakai peta pantul sendiri (disetel terangnya oleh cahaya.js).
 // selatan: true = pakai bersama ground(T, { selatan: true }) (jalan selatan dan pagar hasil ukur ulang, halaman asrama dari ground.js)
+import { SURYA, langit as langitDunia } from './cahaya.js';
 import { GEDUNG, PUTRI, diKompleks as diAsrama, bangunanAsrama } from './asrama.js';
 import { diKampus } from './kampus.js';
 const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
@@ -495,8 +496,8 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false } = {}) {
 
   // ================= PANTULAN KACA: langit berawan + lahan, asrama dan parkiran dilihat dari muka menara =================
   // satuan terang sama dengan langit di cahaya.js; dihitung sekali di prosesor
-  const petaPantul = (() => { const w = HP ? 512 : 1024, h = w / 2, d = new Uint16Array(w * h * 4), E = [27, 33, -58], hf = T.DataUtils.toHalfFloat, BR = [.316, -.949], PS = [.306, .259, -.916];
-    const langit = (x, y, z, o) => { const q = Math.max(1e-4, Math.hypot(x, z)), k = ((x * BR[0] + z * BR[1]) / q + 1) / 2, a = Math.acos(klem(x * PS[0] + y * PS[1] + z * PS[2], -1, 1)) * 57.2958, t = halus(0, .75, y), s = halus(.1, .95, k), g1 = 2.5 * Math.exp(-((a / 24) ** 2)), g2 = .95 * Math.exp(-((a / 62) ** 2)), T0 = [.66, .71, .775], B0 = [.98, .95, .91], Z0 = [1.0, 1.02, 1.05], u = x / (y + .28), v = z / (y + .28), aw = 1 + .22 * (ambil(aW, u * .16, v * .16) * .7 + ambil(aW, u * .43 + .3, v * .43) * .3 - .5); const lt = camp(.86 + .39 * halus(.18, .62, y), 1, s * .8); for (let i = 0; i < 3; i++) { const c = T0[i] + (B0[i] - T0[i]) * s; o[i] = (c + (Z0[i] - c) * t + g1 * [1, .93, .82][i] + g2 * [1, .965, .9][i]) * aw * lt; } }; // sisi timur: langit berawan lebih gelap di dekat cakrawala
+  const petaPantul = (() => { const w = HP ? 512 : 1024, h = w / 2, d = new Uint16Array(w * h * 4), E = [27, 33, -58], hf = T.DataUtils.toHalfFloat, BR = [SURYA[0], SURYA[2]];
+    const langit = (x, y, z, o) => { const q = Math.max(1e-4, Math.hypot(x, z)), k = ((x * BR[0] + z * BR[1]) / q + 1) / 2, s = halus(.1, .95, k), u = x / (y + .28), v = z / (y + .28), aw = 1 + .22 * (ambil(aW, u * .16, v * .16) * .7 + ambil(aW, u * .43 + .3, v * .43) * .3 - .5), lt = camp(.86 + .39 * halus(.18, .62, y), 1, s * .8); langitDunia(x, y, z, o); for (let i = 0; i < 3; i++) o[i] *= aw * lt; }; // sisi seberang matahari lebih gelap di dekat cakrawala
     const KT = GEDUNG.map(([x, z]) => [x - 8.4, x + 8.4, z - 24, z + 24]), o = [0, 0, 0], kena = (dx, dy, dz) => { // sinar ke lahan dan kotak asrama
       let t = -E[1] / dy, j = -1, sisi = 0; if (dy > -.002) t = 900; for (let i = 0; i < 4; i++) { const b = KT[i], hb = 13.6; let a0 = 0, a1 = t, ax2 = 0; for (const [e, v, lo, hi, id] of [[E[0], dx, b[0], b[1], 1], [E[2], dz, b[2], b[3], 2], [E[1], dy, -1, hb, 3]]) { const p = (lo - e) / v, q = (hi - e) / v, n = Math.min(p, q), f = Math.max(p, q); if (n > a0) { a0 = n; ax2 = id; } a1 = Math.min(a1, f); } if (a0 < a1 && a0 < t && a0 > 0) { t = a0; j = i; sisi = ax2; } }
       const X = E[0] + dx * t, Y = E[1] + dy * t, Z = E[2] + dz * t; if (j >= 0) { if (sisi === 3) { const k = .8 + .4 * ambil(aH, X / 30, Z / 9); return [.50 * k, .37 * k, .35 * k]; } const s = ((sisi === 1 ? Z : X) % 6.2 + 6.2) % 6.2, fl = (Y % 3.12) / 3.12; if (sisi === 2) return Math.abs(X - (KT[j][0] + KT[j][1]) / 2) < 1.4 ? [.24, .02, .04] : [.62, .62, .62]; if (Math.abs(Z - (KT[j][2] + KT[j][3]) / 2) < 5.4 && Y > 11.5) return [.26, .02, .045]; if (s < .5) return [.26, .02, .045]; if (s > 3 && s < 3.45) return [.16, .055, .045]; if (fl > .3 && fl < .72 && (s > .9 && s < 2.1 || s > 3.9 && s < 5.2)) return [.025, .03, .035]; return Y < 3 ? [.2, .21, .22] : [.62, .62, .62]; }
@@ -518,10 +519,10 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false } = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTd;').replace('#include <aomap_fragment>', `#include <aomap_fragment>
 	{ float tD = ( 1.0 - smoothstep( 34.9, 35.2, distance( vTd.xz, vec2( ${O[0]}, ${O[1]} ) ) ) ) * step( vTd.y, 4.76 ) * step( 27.0, distance( vTd.xz, vec2( ${O[0]}, ${O[1]} ) ) ); float tK = mix( 1.0, mix( .66, .40, smoothstep( .3, 4.6, vTd.y ) ), tD );
 	reflectedLight.indirectDiffuse *= tK; reflectedLight.directDiffuse *= tK; reflectedLight.indirectSpecular *= tK; reflectedLight.directSpecular *= tK; }`); });
-  // atap asrama dilihat rendah ke arah barat (membelakangi cahaya) merah tua, dari atas pucat
+  // atap asrama dilihat rendah ke arah matahari (membelakangi cahaya) merah tua, dari atas pucat
   const atapS = m => beri(m, 'tultgenteng', s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	#ifdef USE_FOG
-	{ vec3 vd = normalize( vFogArah ); float r = ( 1.0 - smoothstep( .22, .55, - vd.y ) ) * smoothstep( .3, .95, dot( normalize( vd.xz + vec2( 1e-4 ) ), vec2( .316, -.949 ) ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( .44, .27, .26 ), r ); }
+	{ vec3 vd = normalize( vFogArah ); float r = ( 1.0 - smoothstep( .22, .55, - vd.y ) ) * smoothstep( .3, .95, dot( normalize( vd.xz + vec2( 1e-4 ) ), vec2( ${SURYA[0]}, ${SURYA[2]} ) ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( .44, .27, .26 ), r ); }
 	#endif`); });
   const lahanS = m => beri(m, 'tultlahan3', s => { s.uniforms.tRinci = { value: tRinci }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLh = position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLh;\nuniform sampler2D tRinci;').replace('#include <map_fragment>', `#include <map_fragment>
 	{ float rJ = clamp( ( sampledDiffuseColor.a - .4 ) / .6, 0.0, 1.0 ); vec4 rA = texture2D( tRinci, vLh / 1.9 ), rB = texture2D( tRinci, vec2( vLh.y, - vLh.x ) / 8.3 ), rC = texture2D( tRinci, vLh / 31.0 );

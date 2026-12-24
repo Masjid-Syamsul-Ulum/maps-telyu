@@ -1,7 +1,7 @@
 // Lahan parkir TULT: titik-titiknya dijiplak dari rekaman drone (meter; x kanan, z ke bawah peta, y atas)
 const a=(...p)=>pair(p,(x,y)=>[x/32-22,y/32-24]),b=(...p)=>pair(p,(x,y)=>[x/28-22,y/28-75]);
 function pair(p,f){const o=[];for(let i=0;i<p.length;i+=2)o.push(f(p[i],p[i+1]));return o}
-import{tanahAsrama}from'./asrama.js';
+import{SURYA}from'./cahaya.js';import{tanahAsrama}from'./asrama.js';
 import{tanahLingkar}from'./lingkar.js';
 export const ROWS={
 A:[...b(285,1322,255,1335,238,1360,228,1400,226,1470),...a(258,100,262,160,280,190,338,208,330,130,323,62,530,42,700,27),...b(725,1440,900,1418,1095,1397,1105,1470),...a(1270,110,1300,92,1325,60,1338,20),...b(1172,1380,1165,1310,1158,1260,1145,1240,1120,1232,1085,1230,1095,1290,1105,1355,900,1385,760,1395,600,1415,300,1447,290,1380)],
@@ -152,9 +152,9 @@ else if(K!=13)ao*=mix(1.,.80,smoothstep(.26,.05,dk));
 {float ld=K==2?(sd>4.5?.12:sd<2.5?.26:.52):K==3?.34:K==1?.045:K==0||K==6?.012:K==4?.36:K==8?.06:0.;
  if(ld>0.){float jl=1.-smoothstep(.010,.030,px);if(K!=4&&K!=5)ld=ld*(.35+1.3*mc.a)+1.25*smoothstep(.34,.08,dk)*(K==0||K==6?.35:1.);if(jl>0.&&ld>.004){vec2 n2=nr;vec4 q=daun(vW,.118,ld,px,n2);C=C*(1.-q.a*jl)+q.rgb*jl;q=daun(mat2(.82,-.57,.57,.82)*vW+3.3,.165,ld*.9,px,n2);C=C*(1.-q.a*jl)+q.rgb*jl;nr=mix(nr,n2,jl);}
  C=mix(C,vec3(.36,.25,.13),min(.12,ld*.10)*(1.-jl));}}
-// kamera drone: jalan tampak jauh lebih gelap dilihat rendah ke arah langit barat, lebih terang dari atas ke arah timur (diukur dari f2, c67, a121, h129)
+// kamera drone: jalan tampak jauh lebih gelap dilihat rendah ke arah matahari, lebih terang dari atas ke arah seberangnya (diukur dari f2, c67, a121, h129)
 #ifdef USE_FOG
-{vec3 vd=normalize(vFogArah);float br=dot(normalize(vd.xz+vec2(1e-4)),vec2(.316,-.949)),rd=1.-smoothstep(.05,.36,-vd.y),gl=(K<=1||K==6||K==8||K>=11)?.50:K==2||K==3||K==7?.80:1.;
+{vec3 vd=normalize(vFogArah);float br=dot(normalize(vd.xz+vec2(1e-4)),vec2(${SURYA[0]},${SURYA[2]})),rd=1.-smoothstep(.05,.36,-vd.y),gl=(K<=1||K==6||K==8||K>=11)?.50:K==2||K==3||K==7?.80:1.;
 C*=mix(mix(K==4||K==7?1.42:K==2?1.32:1.24,K==4?.84:.93,smoothstep(-.5,.6,br)),mix(K==2?.86:1.,gl,smoothstep(-.1,.8,br)),rd);}
 #endif
 }diffuseColor.rgb=C;`;

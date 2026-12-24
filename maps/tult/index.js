@@ -24,7 +24,7 @@ import { jarak, rapatkan, MOBIL } from './jarak.js';
 export { jelajah, padat } from './jelajah.js';
 
 export const nama = 'TULT dan asrama';
-export const kredit = 'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: Poly Haven, CC0';
+export const kredit = 'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: rekaman drone sendiri, 23 Juli 2026';
 
 // letak petak kosong itu di koordinat denah (koordinat yang dipakai semua modul di folder ini)
 const NOL = [11.85, 4.6];

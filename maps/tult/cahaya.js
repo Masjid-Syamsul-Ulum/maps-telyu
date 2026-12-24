@@ -1,6 +1,7 @@
-// Langit, cahaya, kabut dan bayangan lembut untuk parkiran TULT (sore berawan terang, matahari di balik awan di barat).
-// Arah dunia: -Z barat (sisi terang), +Z timur, +X utara, -X selatan, Y ke atas.
-// Gambar langit: tult/langit.jpg, motif awan dari Poly Haven "Kloofendal Overcast (Pure Sky)" (CC0).
+// Langit, cahaya, kabut dan bayangan lembut (pagi cerah berawan tipis, matahari rendah di timur laut).
+// Arah dunia: -Z barat, +Z timur, +X utara, -X selatan, Y ke atas.
+// Gambar langit: tult/langit.jpg, dibuat dari rekaman drone sendiri di atas TULT, 23 Juli 2026 pukul 06:35: 26 gambar disambung
+// keliling, gedung dan gunungnya dibuang, lalu warna dan awannya diteruskan sampai ke atas kepala. Letak matahari sesuai aslinya.
 // Pakai:
 //   const L = await cahaya(T, { scene, renderer, hp });      // sebelum modul lain digambar pertama kali
 //   ... scene.add(parkiran) ...
@@ -12,32 +13,32 @@
 // di tanah, dan menggambar ulang peta bayangan. Panggil lagi hanya kalau benda diam berubah.
 
 const SKALA = 1.42;                       // penguat seluruh cahaya; ubah satu angka ini untuk lebih terang / gelap
-const BARAT = [.316, 0, -.949];           // arah matahari (mendatar) dari cakram matahari di rekaman
-const PUSAT = [.306, .259, -.916];        // pusat terang di balik awan, 15 derajat di atas cakrawala
-const KUNCI = [.262, .743, -.616];        // arah lampu utama (dinaikkan supaya bayangan pendek seperti hari berawan)
+export const SURYA = [.448, 0, .894];     // arah matahari (mendatar), sama dengan letaknya di langit.jpg
+const PUSAT = [.443, .141, .885];         // pusat terang, 8 derajat di atas cakrawala
+const KUNCI = [.393, .485, .781];         // arah lampu utama (dinaikkan ke 29 derajat supaya bayangan tidak menutupi seluruh parkiran)
 const PETA = { x: -180, z: -136, w: 288, d: 208, px: 1536, py: 1110 }; // daerah bayangan panggang, meter
 
 const halus = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // terang langit (linear) per arah; bagian bawah = pantulan tanah
 export function langit(x, y, z, o = [0, 0, 0]) {
-  const h = Math.max(1e-4, Math.hypot(x, z)), k = ((x * BARAT[0] + z * BARAT[2]) / h + 1) / 2, a = Math.acos(Math.max(-1, Math.min(1, x * PUSAT[0] + y * PUSAT[1] + z * PUSAT[2]))) * 57.2958;
+  const h = Math.max(1e-4, Math.hypot(x, z)), k = ((x * SURYA[0] + z * SURYA[2]) / h + 1) / 2, a = Math.acos(Math.max(-1, Math.min(1, x * PUSAT[0] + y * PUSAT[1] + z * PUSAT[2]))) * 57.2958;
   const up = Math.max(0, y), t = halus(0, .75, up), s = halus(.1, .95, k), g1 = 2.5 * Math.exp(-((a / 24) ** 2)), g2 = .95 * Math.exp(-((a / 62) ** 2));
-  const T0 = [.66, .71, .775], B0 = [.98, .95, .91], Z0 = [1.0, 1.02, 1.05];
-  for (let i = 0; i < 3; i++) { const c = T0[i] + (B0[i] - T0[i]) * s; o[i] = c + (Z0[i] - c) * t + g1 * [1, .93, .82][i] + g2 * [1, .965, .9][i]; }
+  const T0 = [.52, .62, .78], B0 = [1.12, .99, .80], Z0 = [.70, .85, 1.04];
+  for (let i = 0; i < 3; i++) { const c = T0[i] + (B0[i] - T0[i]) * s; o[i] = c + (Z0[i] - c) * t + g1 * [1, .86, .62][i] + g2 * [1, .91, .75][i]; }
   if (y < 0) { const r = [.262, .236, .206], j = halus(0, .12, -y); for (let i = 0; i < 3; i++) o[i] = (o[i] * .62) * (1 - j) + r[i] * (.86 + .28 * s) * j; }
   return o;
 }
 
-// ---------- kabut yang warnanya ikut arah pandang: putih hangat ke barat, abu kebiruan ke timur
+// ---------- kabut yang warnanya ikut arah pandang: keemasan ke matahari, kebiruan ke seberangnya
 function kabut(T) {
   const S = T.ShaderChunk; if (S.__tult) return; S.__tult = true;
   S.fog_pars_vertex = S.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;');
   S.fog_vertex = S.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogArah = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;');
   S.fog_pars_fragment = S.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;');
   S.fog_fragment = S.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
-	float fogBarat = dot( normalize( vFogArah.xz + vec2( 1e-4 ) ), vec2( ${BARAT[0]}, ${BARAT[2]} ) );
-	vec3 fogWarna = fogColor * mix( mix( vec3( .955, .985, 1.02 ), vec3( 1.0 ), smoothstep( -1.0, .2, fogBarat ) ), vec3( 1.13, 1.125, 1.115 ), smoothstep( .62, .99, fogBarat ) );
-	fogFactor = 1.0 - exp( - vFogDepth * fogDensity * ( 1.0 + vFogDepth * .0011 ) ); // udara sore berdebu: di atas 1 km hampir putih
+	float fogSurya = dot( normalize( vFogArah.xz + vec2( 1e-4 ) ), vec2( ${SURYA[0]}, ${SURYA[2]} ) );
+	vec3 fogWarna = fogColor * mix( mix( vec3( .715, .80, .915 ), vec3( .985, .985, .98 ), smoothstep( -.75, .45, fogSurya ) ), vec3( 1.045, 1.015, .945 ), smoothstep( .45, .95, fogSurya ) );
+	fogFactor = 1.0 - exp( - vFogDepth * fogDensity * ( 1.0 + vFogDepth * .0011 ) ); // udara pagi berkabut tipis: di atas 1 km hampir putih
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogWarna, fogFactor );`);
 }
 
@@ -76,15 +77,15 @@ export async function cahaya(T, { scene, renderer: r, hp = false } = {}) {
   // langit yang terlihat
   const sky = await new T.TextureLoader().loadAsync(new URL('./langit.jpg', import.meta.url).href);
   sky.colorSpace = T.SRGBColorSpace; sky.mapping = T.EquirectangularReflectionMapping; sky.generateMipmaps = false; sky.minFilter = T.LinearFilter; scene.background = sky;
-  scene.fog = new T.FogExp2(0xd2cecb, .00062);
+  scene.fog = new T.FogExp2(0xe6e4df, .00058);
   // cahaya langit: rentang terang penuh, dihitung dari rumus
   const W = 256, H = 128, d = new Uint16Array(W * H * 4), hf = T.DataUtils.toHalfFloat, o = [0, 0, 0];
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = ((i + .5) / W - .5) * 2 * Math.PI, e = ((j + .5) / H - .5) * Math.PI, c = Math.cos(e); langit(c * Math.cos(a), Math.sin(e), c * Math.sin(a), o); const q = (j * W + i) * 4; d[q] = hf(o[0]); d[q + 1] = hf(o[1]); d[q + 2] = hf(o[2]); d[q + 3] = hf(1); }
   const dt = new T.DataTexture(d, W, H, T.RGBAFormat, T.HalfFloatType); dt.mapping = T.EquirectangularReflectionMapping; dt.minFilter = dt.magFilter = T.LinearFilter; dt.wrapS = T.RepeatWrapping; dt.needsUpdate = true;
   const pm = new T.PMREMGenerator(r); const env = pm.fromEquirectangular(dt).texture; pm.dispose(); dt.dispose();
   scene.environment = env; scene.environmentIntensity = SKALA;
-  // lampu utama: sisi barat yang lebih terang, bayangan sekali gambar
-  const sun = new T.DirectionalLight(0xfff4e6, 1.05 * SKALA), P = [-8, 0, -22], n = hp ? 1024 : 2048;
+  // lampu utama: matahari pagi, bayangan sekali gambar
+  const sun = new T.DirectionalLight(0xffdfb8, 1.75 * SKALA), P = [-8, 0, -22], n = hp ? 1024 : 2048;
   sun.target.position.set(...P); sun.position.set(P[0] + KUNCI[0] * 80, KUNCI[1] * 80, P[2] + KUNCI[2] * 80); sun.castShadow = true; sun.shadow.mapSize.set(n, n);
   Object.assign(sun.shadow.camera, { left: -58, right: 58, top: 58, bottom: -58, near: 1, far: 190 }); sun.shadow.normalBias = .06; sun.shadow.bias = -.0005; sun.shadow.radius = 2.2; sun.shadow.intensity = .85;
   scene.add(sun, sun.target); r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
@@ -128,10 +129,10 @@ export async function cahaya(T, { scene, renderer: r, hp = false } = {}) {
     let b = 0; try { b = panggang(akar, kecuali, n); } catch (e) { U.gelapKuat.value = 0; console.warn('bayangan panggang dilewati:', e.message); }
     r.shadowMap.needsUpdate = true; return b;
   }
-  // pajanan otomatis: makin banyak langit (dan makin ke barat) makin gelap lahannya; langit sendiri tetap putih
+  // pajanan otomatis: makin banyak langit (dan makin ke matahari) makin gelap lahannya; langit sendiri tetap putih
   const vd = new T.Vector3(); let pj = 1, awal = true;
   function ikut(cam, dt = 0, kuat = 1) {
-    cam.getWorldDirection(vd); const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)), brt = halus(.1, .95, (vd.x * BARAT[0] + vd.z * BARAT[2]) / h), lgt = halus(-.62, -.05, vd.y);
+    cam.getWorldDirection(vd); const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)), brt = halus(.1, .95, (vd.x * SURYA[0] + vd.z * SURYA[2]) / h), lgt = halus(-.62, -.05, vd.y);
     const tuju = 1 - kuat * lgt * (.30 + .20 * brt); pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2)); awal = false; r.toneMappingExposure = pj; return pj;
   }
   // bayangan sentuh di bawah benda bergerak: kotak lembut, inti hampir hitam di bawah lantai mobil

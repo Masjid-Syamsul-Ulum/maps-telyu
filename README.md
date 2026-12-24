@@ -196,5 +196,5 @@ Kalau dipakai di tempat lain, cantumkan kredit di bawah ini. Data OpenStreetMap 
 
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
 - Letak kompleks asrama dan Jl. Sukapura: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
-- Langit: motif awan dari "Kloofendal Overcast (Pure Sky)", Poly Haven, CC0.
+- Langit: buatan sendiri dari rekaman drone di atas TULT, 23 Juli 2026 pukul 06:35. Gambarnya disambung keliling, gedung dan gunungnya dibuang, dan bagian di atas kepala diteruskan dari awan yang sama.
 - Three.js r170, lisensi MIT (`lib/LICENSE-three.txt`).
