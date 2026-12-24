@@ -16,7 +16,7 @@ const APART = [-452, 588]; // pusat podium apartemen
 
 export async function bangun({ T, K, lantai, tanam, hp, jeda, mobil: mobilParkir }) {
   parkir = [];
-  const g = lantai(tanah); await jeda(); { const a = geserGaris(KALI, 4), b = geserGaris(KALI, -4), L = []; for (let i = 0; i < KALI.length - 1; i++) L.push([a[i], a[i + 1], b[i + 1], b[i]]); g.add(K.air(L, -.03, '#3f4436')); }
+  const g = lantai(tanah); await jeda(); { const a = geserGaris(KALI, 4), b = geserGaris(KALI, -4), L = []; for (let i = 0; i < KALI.length - 1; i++) L.push([a[i], a[i + 1], b[i + 1], b[i]]); { const kali = K.air(L, -.03, '#3f4436'); kali.userData.tanpaCermin = true; g.add(kali); } }
   g.add(...gedung(K).children); await jeda(); g.add(...depan(K).children); await jeda(); g.add(...luar(K).children); await jeda();
   { const n = [-.572, .82], c = [(CTF[0][0] + CTF[3][0]) / 2, (CTF[0][1] + CTF[3][1]) / 2]; g.add(K.tulisan('Creating the Future', { w: 27, h: 2.6, x: c[0] + n[0] * .62 + 3.6, y: 12.9, z: c[1] + n[1] * .62 + 2.6, arah: Math.atan2(n[0], n[1]), warna: '#96525a', tebal: 700 })); }
   for (const [t, u, w] of [['Telkom', -1, 7], ['University', 1, 9.4]]) { const a = u * .19, r = 29; g.add(K.tulisan(t, { w, h: 1.7, x: TUGU[0] + Math.sin(a) * r, y: 2.3, z: TUGU[1] + Math.cos(a) * r - 1.4, arah: a, warna: '#e6e7e6', tebal: 700 })); }

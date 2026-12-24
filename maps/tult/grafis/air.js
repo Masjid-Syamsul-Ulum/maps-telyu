@@ -4,7 +4,7 @@
 import { KUNCI } from './inti.js';
 export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
   const L = new Set(), U = { gfCermin: { value: null }, gfCerminM: { value: new T.Matrix4() }, gfCerminAda: { value: 0 } }, bahan = new WeakSet(), uk = new T.Vector2();
-  let rt = null, hitung = 0; const vk = new T.PerspectiveCamera(), Fr = new T.Frustum(), M4 = new T.Matrix4(), bola = new T.Sphere(), p = new T.Vector3(), t = new T.Vector3(), bid = new T.Plane(), v4 = new T.Vector4(), q4 = new T.Vector4(), a0 = new T.Vector3(1e9), b0 = new T.Vector3();
+  let rt = null, hitung = 0, giliran = 0; const vk = new T.PerspectiveCamera(), Fr = new T.Frustum(), M4 = new T.Matrix4(), bola = new T.Sphere(), p = new T.Vector3(), t = new T.Vector3(), bid = new T.Plane(), v4 = new T.Vector4(), q4 = new T.Vector4(), a0 = new T.Vector3(1e9), b0 = new T.Vector3();
   const pasangBahan = m => { if (bahan.has(m)) return; bahan.add(m); m.roughness = 1; m.metalness = 0; m.envMapIntensity = .7; const lama = m.onBeforeCompile; m.onBeforeCompile = (s, x) => { lama?.call(m, s, x); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAir;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAir = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAir; uniform sampler2D gfCermin; uniform mat4 gfCerminM; uniform float gfCerminAda;')
@@ -12,7 +12,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
       .replace('#include <normal_fragment_maps>', `vec3 aP = vAir - cameraPosition; float aJ = length( aP ), aT = gfWaktu.x; vec2 aR = ( texture2D( normalMap, vAir.xz / 5.3 + aT * vec2( .021, .013 ) ).xy + texture2D( normalMap, vec2( vAir.z, - vAir.x ) / 2.1 + aT * vec2( - .035, .027 ) ).xy * .7 + texture2D( normalMap, vAir.zx / .83 + aT * vec2( .05, - .06 ) ).xy * .5 * exp( - aJ * .05 ) - vec2( 1.1 - .5 * .5 * ( 1.0 - exp( - aJ * .05 ) ) ) ) * .13; aR *= .35 + .65 * exp( - aJ * .012 );
 	vec3 aN = normalize( vec3( aR.x, 1.0, aR.y ) ); normal = normalize( ( viewMatrix * vec4( aN, 0.0 ) ).xyz );`)
       .replace('#include <opaque_fragment>', `{ vec3 aE = - aP / aJ; float aF = .02 + .98 * pow( 1.0 - max( dot( aE, aN ), 0.0 ), 5.0 ); vec3 aK = reflect( - aE, aN ); aK.y = abs( aK.y ) + .01; vec3 aL = gfAmbilLangit( normalize( aK ), 2.0 );
-	vec4 aC = gfCerminM * vec4( vAir.x, vAir.y, vAir.z, 1.0 ); vec2 aU = aC.xy / aC.w + aR * vec2( .55, .9 ) * ( .35 + .65 / ( 1.0 + aJ * .03 ) ); if ( gfCerminAda > .5 && all( greaterThan( aU, vec2( .001 ) ) ) && all( lessThan( aU, vec2( .999 ) ) ) ) { vec4 aS = texture2D( gfCermin, aU ); aL = mix( aL, aS.rgb, aS.a ); }
+	vec4 aC = gfCerminM * vec4( vAir.x, vAir.y, vAir.z, 1.0 ); vec2 aU = aC.xy / aC.w + aR * vec2( .55, .9 ) * ( .35 + .65 / ( 1.0 + aJ * .03 ) ); if ( gfCerminAda > .5 ) { aU = clamp( aU, .003, .997 ); vec4 aS = texture2D( gfCermin, aU ); aL = mix( aL, aS.rgb, aS.a ); }
 	float aH = pow( max( dot( reflect( - aE, normalize( vec3( aR.x * 1.6, 1.0, aR.y * 1.6 ) ) ), vec3( ${KUNCI.join()} ) ), 0.0 ), 420.0 );
 	outgoingLight = totalDiffuse * .62 * ( 1.0 - aF ) + aL * aF + vec3( 1.0, .85, .62 ) * aH * 9.0; if ( gfWaktu.z > .5 ) diffuseColor.rgb = vec3( 0.0 ); }
 #include <opaque_fragment>`); };
@@ -23,15 +23,15 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
     k.getWorldPosition(p); k.getWorldDirection(t).add(p); vk.position.set(p.x, 2 * y - p.y, p.z); vk.up.set(0, 1, 0).applyQuaternion(k.quaternion); vk.up.y *= -1; vk.lookAt(t.x, 2 * y - t.y, t.z); vk.near = k.near; vk.far = k.far; vk.projectionMatrix.copy(k.projectionMatrix); vk.updateMatrixWorld(); vk.projectionMatrixInverse.copy(vk.projectionMatrix).invert();
     // yang di bawah permukaan dipotong: bidang dekat kamera dimiringkan sejajar air
     U.gfCerminM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vk.projectionMatrix).multiply(vk.matrixWorldInverse);
-    J?.ikut(vk); bid.setFromNormalAndCoplanarPoint(t.set(0, 1, 0), p.set(0, y - .02, 0)).applyMatrix4(vk.matrixWorldInverse); v4.set(bid.normal.x, bid.normal.y, bid.normal.z, bid.constant); const P = vk.projectionMatrix, e = P.elements; q4.set((Math.sign(v4.x) + e[8]) / e[0], (Math.sign(v4.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); v4.multiplyScalar(2 / v4.dot(q4)); e[2] = v4.x; e[6] = v4.y; e[10] = v4.z + 1; e[14] = v4.w;
+    J?.ikut(vk, 1.7); bid.setFromNormalAndCoplanarPoint(t.set(0, 1, 0), p.set(0, y - .02, 0)).applyMatrix4(vk.matrixWorldInverse); v4.set(bid.normal.x, bid.normal.y, bid.normal.z, bid.constant); const P = vk.projectionMatrix, e = P.elements; q4.set((Math.sign(v4.x) + e[8]) / e[0], (Math.sign(v4.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); v4.multiplyScalar(2 / v4.dot(q4)); e[2] = v4.x; e[6] = v4.y; e[10] = v4.z + 1; e[14] = v4.w;
     const tutup = [...L, ...sembunyi()].filter(o => o?.visible); for (const o of tutup) o.visible = false; const rt0 = r.getRenderTarget(), nada = r.toneMapping, cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(); r.toneMapping = T.NoToneMapping; r.setClearColor(0, 1); r.setRenderTarget(rt); r.clear(); r.render(scene, vk); r.setRenderTarget(rt0); r.setClearColor(cc, ca); r.toneMapping = nada; for (const o of tutup) o.visible = true; U.gfCerminAda.value = 1;
   }
   return {
     tambah(m) { pasangBahan(m.material); L.add(m); }, lepas(m) { L.delete(m); },
     ikut(k, J) {
-      if (!besar || !L.size) return; k.updateMatrixWorld(); Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); let y = null, dekat = 260;
-      for (const m of L) { if (!m.parent) { L.delete(m); continue; } m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); bola.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); if (!Fr.intersectsSphere(bola)) continue; const d = bola.center.distanceTo(k.position) - bola.radius; if (d < dekat) { dekat = d; m.getWorldPosition(p); y = m.geometry.attributes.position.getY(0) + p.y; } }
-      if (y === null || k.position.y < y) { return; } k.getWorldDirection(t); if (a0.distanceTo(k.position) < .002 && b0.distanceTo(t) < .0005 && ++hitung % 4) return; a0.copy(k.position); b0.copy(t); cermin(k, y, J);
+      if (!besar || !L.size) return; k.updateMatrixWorld(); Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); let y = null, dekat = 34 + Math.max(0, k.position.y) * 3.2; // dari tanah, air yang jauh tertutup pohon
+      for (const m of L) { if (!m.parent) { L.delete(m); continue; } m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); bola.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); if (m.userData.tanpaCermin || !Fr.intersectsSphere(bola)) continue; m.getWorldPosition(p); const V = m.geometry.attributes.position; let d = 1e9; for (let i = 0; i < V.count; i++) d = Math.min(d, Math.hypot(V.getX(i) + p.x - k.position.x, V.getZ(i) + p.z - k.position.z)); if (d < dekat) { dekat = d; y = V.getY(0) + p.y; } }
+      if (y === null || k.position.y < y) { U.gfCerminAda.value = 0; return; } if (U.gfCerminAda.value && ++giliran % 2) return; k.getWorldDirection(t); if (a0.distanceTo(k.position) < .002 && b0.distanceTo(t) < .0005 && ++hitung % 4) return; a0.copy(k.position); b0.copy(t); cermin(k, y, J);
     },
     matikan() { besar = 0; U.gfCerminAda.value = 0; rt?.dispose(); rt = null; }, buang() { rt?.dispose(); },
   };

@@ -17,7 +17,7 @@ const LORONG = [[-263, 6.5, 55, 84], [-248, 5.5, 57, 84], [-229.5, 5.5, 53, 84],
 const SELASAR = [[[-283, 47.6], [-345, 49.4], [-358, 52.6], [-374, 64.6], [-392, 74.6], [-420, 76.4], [-490, 78]], [[-283, 189.4], [-338, 189.4], [-424, 191]]];
 
 export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
-  const g = lantai(tanah); await jeda(); g.add(K.air(AIR, -.02, '#243a33'), K.air([EMPANG], -.02, '#4a4433'));
+  const g = lantai(tanah); await jeda(); g.add(K.air(AIR, -.02, '#243a33'), K.air([EMPANG], -.02, '#6e6248'));
   g.add(...gku(K).children); await jeda(); g.add(...lain(K).children); await jeda();
   const m = []; for (const [x, w, a, b] of LORONG.slice(0, 8)) for (const e of [-1, 1]) m.push([a + 2, b - 2, x + e * (w / 2 - 1.1), .52]);
   g.add(motorParkir(K, T, deretMotor(K, m, { hemat: hp, tegak: true }))); g.add(...pohon(K, tanam)); return g;

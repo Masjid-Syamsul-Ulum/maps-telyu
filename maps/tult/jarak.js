@@ -76,7 +76,7 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
       if (nm === 'serasah') { lihat.push([m, hp ? 24 : 42]); continue; }
       if (g.attributes.aux) { if (n < 60) continue; pasangDaun(m.material); ulang(m, daun(g), { skala: true }); }
       else if (/^mobil_(?!bayangan)/.test(nm)) { if (n > 200) ulang(m, MOBIL.map(([mulai, sel]) => ({ mulai, g: rapatkan(T, g, sel) }))); }
-      else if (nm === 'skuter') ulang(m, n > 600 ? [{ mulai: 14, g: rapatkan(T, g, .05) }, { mulai: 45, g: rapatkan(T, g, .13) }] : [{ mulai: 45, g: rapatkan(T, g, .15) }, { mulai: 120, g: rapatkan(T, g, .26) }]);
+      else if (nm === 'skuter') ulang(m, n > 600 ? [{ mulai: hp ? 9 : 16, g: rapatkan(T, g, .06) }, { mulai: hp ? 26 : 42, g: rapatkan(T, g, .15) }, { mulai: hp ? 70 : 110, g: rapatkan(T, g, .3) }] : [{ mulai: 45, g: rapatkan(T, g, .15) }, { mulai: 120, g: rapatkan(T, g, .26) }]);
       else if (nm === 'asrama') { const { ix, banyak } = urutBesar(g); g.setIndex(ix); ulang(m, [{ mulai: 70, g: bagi(T, g, ix, banyak(.45)) }, { mulai: 150, g: bagi(T, g, ix, banyak(1.1)) }]); }
       continue;
     }
@@ -103,13 +103,13 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
     for (const { g, batas } of potong) g.setDrawRange(0, batas[Math.min(rinci, batas.length - 1)][1]);
     return rinci ? [1, .42, .17][rinci] : 1;
   }
-  function ikut(k) {
+  function ikut(k, kasar = 1) { // kasar > 1 = pakai bentuk yang lebih ringan (pantulan air)
     k.updateMatrixWorld(); k.getWorldDirection(arah); const pr = k.projectionMatrix.elements[0] + k.projectionMatrix.elements[5];
     if (k.position.distanceToSquared(p0) < 1 && arah.dot(a0) > .9945 && Math.abs(pr - proyeksi) < .01) return; p0.copy(k.position); a0.copy(arah); proyeksi = pr; // geser 1 m atau menoleh 6 derajat
     Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes, { x, y, z } = k.position;
     for (const { n, pusat, L, dari } of dorong) {
       const isi = L.map(() => 0);
-      for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d / pusat[i * 5 + 4], lebih = R + 1.5 + d * .13; let luar = false; for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue;
+      for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d * kasar / pusat[i * 5 + 4], lebih = R + 1.5 + d * .13; let luar = false; for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue;
         let t = L.length - 1; while (t && de < L[t].mulai) t--; const q = isi[t]++; for (let e = 0; e < dari.length; e++) { const a = L[t].isi[e]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[e]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
       L.forEach((t, j) => kirim(t, isi[j]));
     }
