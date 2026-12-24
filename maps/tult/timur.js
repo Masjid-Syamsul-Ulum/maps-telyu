@@ -1,13 +1,14 @@
 // Sisi timur TULT dan parkiran motor, dicocokkan dengan rekaman drone (Juli sampai November 2026) dan foto satelit:
 // tiga gedung di timur laut, saung di kebun, bangunan putih kecil di gerbang, pos kedua, dan motor yang parkir.
 // Koordinat denah: x utara, z timur, meter.
+import { motorParkir, deretMotor } from './motor.js';
 const PUTIH = '#e3e4e3', KACA = '#23292d';
 
 // gedung putih empat lantai (selesai dibangun), rumah beratap pelana, dan kos beratap limas
 const G1 = [[72.8, -2.6], [68.7, -20.2], [79.3, -22.8], [83.6, -5.9]], G2 = [[84.6, -5.7], [81, -21.4], [89.6, -23.4], [93, -8]], G3 = [[93.6, -8.7], [90.2, -24.3], [103.2, -27.4], [106.2, -12.3]];
 
 export async function bangun({ T, K, lantai, hp }) {
-  const G = lantai(tanahTimur); G.add(...bangunanTimur(K).children, motorParkir(K, { T, hemat: hp })); return G;
+  const G = lantai(tanahTimur); G.add(...bangunanTimur(K).children, motorParkir(K, T, letakMotor(K, hp))); return G;
 }
 
 function bangunanTimur(K) {
@@ -47,21 +48,10 @@ function bangunanTimur(K) {
 
 // deret motor di foto satelit: [x awal, x akhir, z, isi 0..1]; motor menghadap sumbu z
 const DERET = [[-18.5, -8.5, 43.6, .8], [-18.5, -8.5, 47, .7], [-29.5, -23, 51, .8], [-14, 4.6, 50.6, .8], [-30, 3.6, 54.4, .7], [-30, 3, 59.4, .75], [-30, 2.6, 61.8, .7], [-19, 2, 65.6, .8], [-30, -21, 65.6, .6], [-30, 1.4, 69.6, .7], [-16, .6, 73.8, .75], [-15, -3.4, 76.4, .6], [-46, -3, 84.4, .55], [-47, -4, 88.6, .6], [-46, -5, 92.6, .45]];
-function motorParkir(K, { T, hemat = false }) {
-  const { R, rnd } = K, p = [], c = [], ix = [], sudut = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
-  const tri = (a, b, d, w) => { const o = p.length / 3; for (const v of [a, b, d]) { p.push(...v); c.push(...w); } ix.push(o, o + 1, o + 2); };
-  const badan = (rusuk, w) => { // potongan melintang berurutan dari ekor ke depan: [z, yBawah, yAtas, setengahLebar]
-    for (let i = 0; i < rusuk.length - 1; i++) { const [z0, a0, b0, h0] = rusuk[i], [z1, a1, b1, h1] = rusuk[i + 1], A = [[-h0, a0, z0], [h0, a0, z0], [h0 * .8, b0, z0], [-h0 * .8, b0, z0]], B = [[-h1, a1, z1], [h1, a1, z1], [h1 * .8, b1, z1], [-h1 * .8, b1, z1]]; for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; tri(A[k], B[m], A[m], w); tri(A[k], B[k], B[m], w); } } const f = (r, s) => { const [z, a, b, h] = r, q = [[-h, a, z], [h, a, z], [h * .8, b, z], [-h * .8, b, z]]; s > 0 ? (tri(q[0], q[1], q[2], w), tri(q[0], q[2], q[3], w)) : (tri(q[0], q[2], q[1], w), tri(q[0], q[3], q[2], w)); }; f(rusuk[0], -1); f(rusuk.at(-1), 1); };
-  const CAT = [1, 1, 1], HITAM = [.03, .03, .034];
-  for (const z of [-.62, .62]) for (const s of [-1, 1]) for (let i = 1; i < 7; i++) { const q = j => [s * .055, .28 + sudut[j][1] * .28, z + sudut[j][0] * .28]; s > 0 ? tri(q(0), q(i + 1), q(i), HITAM) : tri(q(0), q(i), q(i + 1), HITAM); }
-  for (const z of [-.62, .62]) for (let i = 0; i < 8; i++) { const a = sudut[i], b = sudut[(i + 1) % 8], q = (e, s) => [s * .055, .28 + e[1] * .28, z + e[0] * .28]; tri(q(a, -1), q(b, 1), q(b, -1), HITAM); tri(q(a, -1), q(a, 1), q(b, 1), HITAM); }
-  badan([[-.82, .52, .70, .07], [-.55, .38, .74, .14], [-.12, .32, .70, .15], [.02, .30, .42, .14], [.30, .30, .42, .14], [.36, .30, .84, .17], [.52, .52, .98, .13], [.60, .74, .94, .06]], CAT);
-  badan([[-.76, .72, .80, .11], [-.40, .73, .82, .13], [-.06, .69, .76, .10]], HITAM); badan([[.36, .98, 1.02, .30], [.42, .98, 1.03, .30]], HITAM);
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals();
-  const letak = []; for (const [a, b, z, isi] of DERET) for (let x = a; x <= b; x += .78) if (rnd() < isi * (hemat ? .6 : 1)) letak.push([x + R(-.08, .08), z + R(-.18, .18), (rnd() < .5 ? 0 : Math.PI) + R(-.12, .12)]);
+function letakMotor(K, hemat) {
+  const { R, rnd } = K, letak = deretMotor(K, DERET, { hemat });
   for (let i = 0; i < 24; i++) if (rnd() < .8) letak.push([-39.2 + R(-.4, .4), 53 + i * 1.02, Math.PI / 2 + R(-.12, .12)]);
-  const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .1 }), letak.length), o = new T.Object3D(), w = new T.Color(), WN = ['#1b1d20', '#202327', '#2a2d31', '#8f9499', '#b9bcbd', '#6e1a20', '#7f1c22', '#1c2c48', '#3b4148', '#15171a', '#a7aaa9'];
-  letak.forEach(([x, z, r], i) => { o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, w.set(WN[rnd() * WN.length | 0])); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
+  return letak;
 }
 
 // lantai: beton parkiran motor bersudut bulat, jalur paving di sekelilingnya, tanah kerikil di selatan, dan depan tiga gedung
