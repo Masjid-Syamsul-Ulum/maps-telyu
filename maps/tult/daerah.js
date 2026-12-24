@@ -10,6 +10,7 @@
 import { baca } from './jaring.js';
 export const DAERAH = [
   { nama: 'plaza', judul: 'Plaza dan sisi barat TULT', ambil: () => import('./plaza.js') },
+  { nama: 'aula', judul: 'Convention Hall', ambil: () => import('./aula.js') },
   { nama: 'tengah', judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
   { nama: 'timur', judul: 'Timur TULT', ambil: () => import('./timur.js') },
 ];
