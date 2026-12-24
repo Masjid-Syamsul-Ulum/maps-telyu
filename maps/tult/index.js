@@ -18,6 +18,7 @@ import { baca, mekarkan } from './jaring.js';
 import { cars, PARKED } from './cars.js';
 import { cahaya as pasangCahaya } from './cahaya.js';
 import { pakai } from './panggang/pakai.js';
+import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 
@@ -40,6 +41,7 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
   const aniso = hp ? 4 : 8, maks = hp ? 512 : 1024;
 
   await langkah('Menyiapkan langit…');
+  const janjiGambar = muatGambar(T, { aniso }); janjiGambar.catch(() => {});
   const L = cahaya ? await pasangCahaya(T, { scene, renderer, hp }) : null;
   if (L) for (const o of [L.sun, L.sun.target]) { o.position.x += posisi[0]; o.position.z += posisi[1]; }
 
@@ -53,8 +55,8 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
   await langkah('Menyusun parkiran…');
   pasang('tanah', ground(T, { aniso, max: maks, selatan: true }));
   pasang('detail', detail(T, { aniso, selatan: true }));
-  await langkah('Menyusun gedung…');
-  pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true }));
+  await langkah('Menyusun gedung…'); const gambar = await janjiGambar;
+  pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true, gambar }));
   await langkah('Menanam pohon…');
   pasang('tanaman', plants(T, { aniso, hemat: hp }));
   await langkah('Memarkir mobil…');
@@ -73,7 +75,7 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
   await langkah('Menyiapkan daerah lain…');
   const W = await buatDaerah({
     T, akar, hp, rinci, siluet,
-    bekal: { K: kit(T, { aniso, hp }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
+    bekal: { gambar, K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
     pasang: g => { panggang.tambah(g); kotor.tambah(g); const lepas = D?.pasang(g); renderer.shadowMap.needsUpdate = true; return lepas; },
   });
   benda.daerah = W.grup;

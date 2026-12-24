@@ -112,6 +112,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
 | `cahaya.js`, `langit.jpg` | Langit, matahari, kabut |
+| `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
@@ -132,7 +133,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
 | `index.js` | Menyusun semuanya |
 
-Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
+Hampir semua bentuk dan gambarnya dibuat oleh kode. Pengecualiannya langit dan isi folder `gambar/`, yang diolah dari footage drone. Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
 
 ## Yang sudah dan belum dicocokkan
 

@@ -12,7 +12,7 @@ registerHooks({ resolve(s, c, n) {
   if (u) return { url: pathToFileURL(path.join(AKAR, u)).href, format: 'module', shortCircuit: true };
   const r = n(s, c); return r.url.startsWith('file:') && !r.url.includes('node_modules') ? { ...r, format: 'module' } : r;
 } });
-class Gambar { constructor() { this.L = {}; } addEventListener(t, f) { this.L[t] = f; } removeEventListener() {} set src(u) { loadImage(u.startsWith('file:') ? fileURLToPath(u) : u).then(i => { this.width = i.width; this.height = i.height; this.L.load?.call(this); }, e => this.L.error?.(e)); } }
+class Gambar { constructor() { this.L = {}; } addEventListener(t, f) { this.L[t] = f; } removeEventListener() {} set src(u) { loadImage(u.startsWith('file:') ? fileURLToPath(u) : u).then(i => { this.asli = i; this.width = i.width; this.height = i.height; this.L.load?.call(this); }, e => this.L.error?.(e)); } }
 const G = globalThis, elemen = t => t === 'canvas' ? createCanvas(1, 1) : new Gambar(), unduh = G.fetch;
 Object.assign(G, { DOMMatrix, Path2D, ImageData, window: G, self: G, Image: Gambar, HTMLCanvasElement: Canvas, HTMLImageElement: Gambar, document: { createElement: elemen, createElementNS: (_, t) => elemen(t) } });
 G.ProgressEvent = class { constructor(t, o) { Object.assign(this, o); } };

@@ -8,7 +8,10 @@
 //   scene.add(D.jadi());
 //
 // Semua warna diberi sebagai '#rrggbb'. Tekstur dilukis di sini, tidak ada piksel rekaman.
-export function kit(T, { aniso = 8, hp = false } = {}) {
+import { kumpulan, bahanSekitar } from './sekitar.js';
+export function kit(T, { aniso = 8, hp = false, gambar } = {}) {
+  // rumah dan ruko pengisi: K.rumah(benih).rumah({...}), lalu K.jadiRumah(kumpulan)
+  const rumah = benih => kumpulan(T, benih), jadiRumah = q => { const m = new T.Mesh(q.geo(), bahanSekitar(T, gambar)); m.name = 'sekitar'; m.castShadow = m.receiveShadow = true; return m; };
   let seed = 4711; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const R = (a, b) => a + (b - a) * rnd(), PI = Math.PI, cc = new T.Color(), simpan = {}, C = (h, k = 1) => { const q = Array.isArray(h) ? h : simpan[h] ||= cc.set(h).toArray(); return k === 1 ? q : q.map(v => v * k); };
   const kanvas = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); f(g, w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
@@ -93,5 +96,5 @@ export function kit(T, { aniso = 8, hp = false } = {}) {
   const tebar = (p, s, hindar = () => false, acak = .42) => { const o = [], x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), z0 = Math.min(...p.map(q => q[1])), z1 = Math.max(...p.map(q => q[1])); let b = 0; for (let z = z0 + s / 2; z < z1; z += s * .87, b ^= 1) for (let x = x0 + s * (b ? .25 : .75); x < x1; x += s) { const X = x + R(-acak, acak) * s, Z = z + R(-acak, acak) * s; if (dalam(p, X, Z) && !hindar(X, Z)) o.push([X, Z]); } return o; };
   // jarak titik ke garis patah
   const keGaris = (p, x, z) => { let m = 1e9; for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], l = (c - a) ** 2 + (d - b) ** 2, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); m = Math.min(m, Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t)); } return m; };
-  return { daerah, C, R, rnd, BAHAN, hp, air, tulisan, dalam, tebar, keGaris };
+  return { daerah, rumah, jadiRumah, C, R, rnd, BAHAN, hp, air, tulisan, dalam, tebar, keGaris };
 }

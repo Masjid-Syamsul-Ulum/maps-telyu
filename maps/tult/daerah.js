@@ -25,6 +25,11 @@ export async function buatDaerah({ T, akar, bekal, pasang, hp = false, rinci = f
   if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); pasang(g); } return { grup, ikut() {}, siap: async () => {} }; }
 
   const bahan = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }); bahan.name = 'siluet';
+  // noda, genteng, dan rumput samar supaya bentuk sederhana dari jauh tidak tampak seperti plastik
+  if (bekal.gambar) { bahan.onBeforeCompile = s => { s.uniforms.tTanah = { value: bekal.gambar.tanah }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSl; varying vec3 vSn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSl = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vSn = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tTanah; varying vec3 vSl; varying vec3 vSn;').replace('#include <color_fragment>', `#include <color_fragment>
+	{ float dt = step( .35, abs( vSn.y ) ); vec3 c = diffuseColor.rgb, a = texture2D( tTanah, vSl.xz / 23.0 ).rgb, b = texture2D( tTanah, vec2( vSl.z, - vSl.x ) / 71.0 ).rgb; float hj = smoothstep( .02, .25, ( c.g - max( c.r, c.b ) ) / max( c.g, .01 ) ) * dt, u = abs( vSn.x ) > abs( vSn.z ) ? vSl.z : vSl.x;
+	float n = mix( texture2D( tTanah, vec2( u / 9.0, vSl.y / 46.0 ) ).b * .6 + b.g * .4, mix( a.g, a.r, hj ) * .55 + mix( b.g, b.r, hj ) * .45, dt ); diffuseColor.rgb = c * mix( vec3( 1.0 ), mix( vec3( .52, .53, .54 ), vec3( 1.42, 1.38, 1.30 ), n ), mix( .45, 1.0, max( hj, dt * .6 ) ) ); }`); }; bahan.customProgramCacheKey = () => 'siluet2'; }
   if (siluet) await Promise.all(DAERAH.map(async d => {
     const S = await baca(T, new URL(`./siluet/${d.nama}.bin`, import.meta.url).href), g = new T.Group(); g.name = 'siluet-' + d.nama;
     for (const m of S.mesh) { const q = new T.Mesh(m.g, bahan); q.name = 'siluet'; q.scale.setScalar(S.skala); q.position.set(...S.pusat); g.add(q); }
