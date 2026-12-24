@@ -13,9 +13,12 @@ export const petaLingkar = { jalan: [...lengkung(-142, 70, ...LUAR), ...lengkung
 
 export function tanahLingkar({ datar, kanstin }) {
   const { jalan, pintu, pelataran } = petaLingkar;
-  datar(5, 1, [[46, -97.2], [18, -97.2], [18, -112.8], [24.3, -114.2], [84, -126.2], [101, -128], [104, -62], [104, -29], [75, -22.4], [75, -40]], .03, { sd: 16 });
+  // nomor lapisan kecil = di atas: dari jauh urutan ini yang menentukan, bukan beda tinggi beberapa sentimeter
+  datar(5, 6, [[46, -97.2], [18, -97.2], [18, -112.8], [24.3, -114.2], [84, -126.2], [101, -128], [104, -62], [104, -29], [75, -22.4], [75, -40]], .03, { sd: 16 });
   datar(0, 4, jalan, .05); datar(0, 4, pintu, .048);
   datar(7, 0, pelataran[0], .056, { e: () => [2.4, 2.4], sd: 1 }); datar(6, 0, pelataran[1], .056, { sd: 1 });
+  // jalur pejalan kaki batako di luar kanstin, dengan bibir beton pucat
+  for (const [a, b] of [[-118, -76], [-36, -5.4], [5.4, 66]]) { const g = d => lengkung(a, b, LUAR[0] + d, LUAR[1] + d); datar(8, 3, [...g(.1), ...g(1.35).reverse()], .1, { sd: 1 }); kanstin(g(1.42), false, { jenis: 1, h: .13, w: .16, bl: 1.2, sisi: -1, sd: 15, y: .03 }); }
   // kanstin di kedua tepi, terputus di pintu, pelataran, dan pertemuan dengan parkiran
   for (const [a, b] of [[-118, -76], [-36, -5.4], [5.4, 66]]) kanstin(lengkung(a, b, ...LUAR), false, { sisi: 1, sd: 11, y: .03 });
   kanstin(lengkung(-112, 62, ...DALAM, 48), false, { sisi: -1, sd: 12, y: .03 });
@@ -30,4 +33,4 @@ export function bangunanLingkar({ tembok, C }) {
 // [x, z, lebar, tinggi]: semak pangkas di antara jalan dan menara
 export const SEMAK_LINGKAR = [22, 34, 46, 58, 70, 80, -30, -48, -64, -80].map((s, i) => [...titik(s, 32.6, 39.6), 1.7 + i % 3 * .25, 1.5 + i % 2 * .25]);
 // [x, z, skala]: pohon di tepi luar
-export const POHON_LINGKAR = [[-14, 46, 53], [-26, 47, 54], [-40, 47, 55], [16, 45.5, 52.5], [28, 46, 53], [66, 44, 53], [-92, 44, 54], [-104, 44, 54]].map(([s, a, b], i) => [...titik(s, a, b), .8 + i % 3 * .15]);
+export const POHON_LINGKAR = [[-8, 47.6, 56], [-20, 45.4, 52.6], [-33, 49.5, 58], [10, 48, 56], [22, 48.4, 55.5], [36, 45, 52.6], [44, 47, 54.5], [54, 45, 53], [-82, 45.4, 55.2], [-14, 46, 53], [-26, 47, 54], [-40, 47, 55], [16, 45.5, 52.5], [28, 46, 53], [66, 44, 53], [-92, 44, 54], [-104, 44, 54]].map(([s, a, b], i) => [...titik(s, a, b), .8 + i % 3 * .15]);

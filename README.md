@@ -132,6 +132,7 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 
 - Letak menara TULT, plaza, parkiran, pos jaga, gedung utilitas, dan jalan: cocok, selisihnya paling jauh sekitar 5 meter.
 - Ukuran podium TULT: sekitar 64 x 75 meter, cocok dengan foto satelit.
+- Muka utara TULT: sebelumnya putih polos, sekarang kaca hijau dua belas lantai dengan tulisan nama kampus di atasnya, sesuai rekaman 31 Juli 2026. Lambang di mahkota sengaja dikosongkan.
 - Jalan lingkar utara TULT: digeser 11 meter mendekati menara, dan Jl. Sukapura ditambahkan.
 - Plaza TULT: dibentuk ulang dari footage drone, 7 x 5 petak berselang-seling batako dan grass-block. Panjangnya 3 meter lebih dari versi lama.
 - Kompleks asrama: disusun ulang menjadi 12 gedung sesuai peta.
