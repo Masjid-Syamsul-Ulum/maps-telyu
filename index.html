@@ -21,6 +21,7 @@ button:focus-visible,.tombol:focus-visible{outline:3px solid var(--kuning);outli
 #mode{display:flex;background:#1d2430cc;border-radius:8px;padding:3px}
 #mode button{min-height:38px;background:none;color:#fff}#mode [aria-pressed=true]{background:#fff;color:var(--tinta)}
 #menu{position:fixed;top:calc(68px + var(--a));right:calc(16px + var(--r));width:min(300px,calc(100vw - 32px));max-height:calc(100dvh - 84px - var(--a) - var(--b));overflow:auto;padding:14px;border-radius:10px;background:#1d2430f0}
+#mutu{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;margin-bottom:8px;border-radius:8px;background:#0b0f16}#mutu button{min-height:40px;padding:4px;background:none;color:#fff;font-size:15px}#mutu [aria-pressed=true]{background:#fff;color:var(--tinta)}
 #tempat{display:grid;gap:6px;margin-bottom:14px}#tempat button{text-align:left}
 h2{font-size:15px;margin:0 0 6px}#menu p{margin:0 0 12px;font-size:14px}small{font-size:12px;opacity:.85}
 #kabar{position:fixed;left:50%;bottom:calc(28px + var(--b));transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));padding:10px 16px;border-radius:8px;background:#1d2430d9;text-align:center;font-size:15px;pointer-events:none;opacity:0;transition:opacity .35s}
@@ -40,10 +41,11 @@ h2{font-size:15px;margin:0 0 6px}#menu p{margin:0 0 12px;font-size:14px}small{fo
   <div><h1 id="judul">Maps Tel-U</h1><div id="fps"></div></div>
   <div id="alat" hidden>
     <div id="mode" role="group" aria-label="Cara menjelajah"><button data-mode="jalan" aria-pressed="true">Jalan</button><button data-mode="drone" aria-pressed="false">Drone</button></div>
-    <button id="bukaMenu" aria-expanded="false" aria-controls="menu">Tempat</button>
+    <button id="bukaMenu" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
 </header>
 <section id="menu" hidden>
+  <h2>Kualitas gambar</h2><div id="mutu" role="group" aria-label="Kualitas gambar"></div><p id="mutuIsi"></p>
   <h2>Pindah ke</h2><div id="tempat"></div>
   <h2 id="unduhJudul" hidden>Pakai di aplikasi 3D</h2><a id="unduh" class="tombol" hidden></a><p id="unduhIsi" hidden></p>
   <h2>Kontrol</h2><p id="kontrol"></p>
@@ -65,11 +67,14 @@ try {
   document.title = M.nama + ' | Maps Tel-U'; el('judul').textContent = M.nama; el('kredit').textContent = M.kredit;
 
   const hp = matchMedia('(pointer:coarse)').matches;
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  let rasio = Math.min(devicePixelRatio, hp ? 1.5 : 2); renderer.setPixelRatio(rasio);
+  // kualitas gambar: pilihan pemakai disimpan; kalau belum memilih, mengikuti perangkat
+  const simpanan = { baca(k) { try { return localStorage.getItem(k); } catch { return null; } }, tulis(k, v) { try { localStorage.setItem(k, v); } catch { /* mode privat */ } } };
+  const dipilih = M.MUTU?.[simpanan.baca('mutu')] ? simpanan.baca('mutu') : null, mutu = dipilih || M.baku?.(hp), Q = M.MUTU?.[mutu];
+  const renderer = new T.WebGLRenderer({ antialias: !Q?.pasca, powerPreference: 'high-performance' });
+  let rasio = Math.min(devicePixelRatio, Q?.rasio || (hp ? 1.5 : 2)); renderer.setPixelRatio(rasio);
   document.body.prepend(renderer.domElement);
   const scene = new T.Scene(), kamera = new T.PerspectiveCamera(60, 1, .15, 3200);
-  const map = await M.muat({ scene, renderer, hp, tahap: t => { el('pesan').textContent = t; } });
+  const map = await M.muat({ scene, renderer, hp, mutu, tahap: t => { el('pesan').textContent = t; } });
   kamera.far = map.jauh;
 
   // berkas GLB untuk diedit di aplikasi lain; keterangannya ditulis oleh alat/glb.mjs
@@ -100,7 +105,13 @@ try {
   let tujuan; const kunjungi = async t => { tujuan = t; const p = J.mode === 'drone' ? [t.drone[0], t.drone[2]] : t.jalan, tunda = setTimeout(() => kabar(`Memuat ${t.nama}…`, 20), 250); try { await map.siap(...p); if (tujuan === t) await J.pindah(t); } finally { clearTimeout(tunda); if (el('kabar').textContent.startsWith('Memuat')) el('kabar').classList.remove('tampil'); } };
   for (const t of M.jelajah.tempat) { const b = document.createElement('button'); b.textContent = t.nama; b.onclick = () => { menu(false); return kunjungi(t); }; el('tempat').append(b); }
 
+  // mengganti kualitas memuat ulang halaman, lalu kembali ke tempat dan arah yang sama
+  const isiMutu = { ringan: 'Untuk telepon dan laptop tanpa kartu grafis.', tinggi: 'Bayangan halus, sinar matahari, dan rumput sungguhan.', ultra: 'Semua efek penuh. Perlu kartu grafis yang kuat.' };
+  for (const [k, m] of Object.entries(M.MUTU || {})) { const b = document.createElement('button'); b.textContent = m.nama; b.setAttribute('aria-pressed', k === mutu); b.onclick = () => { if (k === mutu) return; simpanan.tulis('mutu', k); const S = J.keadaan; try { sessionStorage.setItem('letak', JSON.stringify([id, S.mode, S.x, S.y, S.z, S.arah, S.tunduk])); } catch { /* mode privat */ } location.reload(); }; el('mutu').append(b); }
+  el('mutuIsi').textContent = isiMutu[mutu] || '';
+
   addEventListener('resize', ukur); await pilih('jalan'); await J.pindah(M.jelajah.tempat[0]);
+  try { const L = JSON.parse(sessionStorage.getItem('letak')); sessionStorage.removeItem('letak'); if (L?.[0] === id) { const [, m, x, y, z, a, t] = L; await map.siap(x, z); await pilih(m); const d = a * 180 / Math.PI, n = t * 180 / Math.PI; await J.pindah({ jalan: [x, z], tinggi: y, arah: d, drone: [x, y, z], arahDrone: d, tunduk: n }); } } catch { /* mulai dari tempat pertama */ }
   el('pesan').remove(); el('alat').hidden = false; kabar(petunjuk(), 9);
 
   // ketuk angka FPS untuk melihat beban gambarnya
@@ -108,12 +119,13 @@ try {
   let n = 0, t = performance.now(), lalu = t, pelan = 0;
   renderer.setAnimationLoop(kini => {
     const dt = Math.min(.1, Math.max(0, kini - lalu) / 1000); lalu = kini;
-    J.langkah(dt); map.ikut(kamera, dt); renderer.render(scene, kamera);
+    J.langkah(dt); map.ikut(kamera, dt); map.gambar ? map.gambar(scene, kamera) : renderer.render(scene, kamera);
     n++; kini = performance.now(); if (kini - t < 1000) return;
     const f = n * 1000 / (kini - t); const b = renderer.info.render; el('fps').textContent = Math.round(f) + ' FPS' + (rinci ? ` · ${Math.round(b.triangles / 1000)} ribu segitiga · ${b.calls} gambar · ketajaman ${rasio.toFixed(2)}` : ''); n = 0; t = kini;
     // perangkat berat: turunkan ketajaman sedikit demi sedikit sampai lancar
     pelan = f < 34 && !document.hidden ? pelan + 1 : 0;
     if (pelan > 2 && rasio > 1) { rasio = Math.max(1, rasio - .25); renderer.setPixelRatio(rasio); ukur(); pelan = 0; }
+    else if (pelan > 5 && !dipilih && map.hemat?.()) { kabar('Efek berat dimatikan supaya lancar. Bisa diatur di Menu.', 6); pelan = 0; }
   });
 } catch (e) { console.error(e); el('pesan').textContent = 'Map gagal dimuat di perangkat ini: ' + e.message; }
 </script>
