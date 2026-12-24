@@ -2,6 +2,7 @@
 const a=(...p)=>pair(p,(x,y)=>[x/32-22,y/32-24]),b=(...p)=>pair(p,(x,y)=>[x/28-22,y/28-75]);
 function pair(p,f){const o=[];for(let i=0;i<p.length;i+=2)o.push(f(p[i],p[i+1]));return o}
 import{tanahAsrama}from'./asrama.js';
+import{tanahLingkar}from'./lingkar.js';
 export const ROWS={
 A:[...b(285,1322,255,1335,238,1360,228,1400,226,1470),...a(258,100,262,160,280,190,338,208,330,130,323,62,530,42,700,27),...b(725,1440,900,1418,1095,1397,1105,1470),...a(1270,110,1300,92,1325,60,1338,20),...b(1172,1380,1165,1310,1158,1260,1145,1240,1120,1232,1085,1230,1095,1290,1105,1355,900,1385,760,1395,600,1415,300,1447,290,1380)],
 B:a(315,375,280,385,262,410,252,440,248,480,250,600,255,670,270,700,300,722,330,738,318,650,314,573,545,548,688,535,850,517,1183,482,1195,560,1206,635,1240,630,1270,612,1290,585,1302,520,1322,400,1328,350,1320,310,1300,288,1265,282,1180,288,1192,370,1203,436,1050,455,960,463,775,483,545,505,322,528,319,450),
@@ -299,7 +300,7 @@ panah(3.3,-16.4,0,1);panah(.8,.3,0,3);panah(19.2,-1.2,1.35,3,2);panah(21.8,-15.4
 const kotak=(x,z,w,h,r)=>{const c=Math.cos(r),s=Math.sin(r);return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q])=>[x+(p*c-q*s)/2,z+(p*s+q*c)/2])};
 for(const[x,z]of[[2.6,-63.5],[3.8,-55.9]]){datar(7,0,kotak(x,z,1,1,-.06),.136,{sd:3});datar(14,0,kotak(x,z,.78,.78,-.06),.142,{a:-.06,o:[x,z]})}
 datar(8,0,kotak(-26.6,-18.7,1.3,5.7,.05),.075,{sd:5});
-if(selatan)tanahAsrama({datar,garis,kanstin});
+if(selatan){tanahAsrama({datar,garis,kanstin});tanahLingkar({datar,kanstin})}
 // ---------- lampu galvanis: tapak beton, pelat baut, tiang segi delapan, lengan melengkung
 const LM={p:[],n:[],u:[],c:[],i:[]},m4=new T.Matrix4(),tr=(x,y,z,r=0)=>new T.Matrix4().makeRotationY(r).setPosition(x,y,z);
 function tambah(g,mx,c,uv=1,rata){if(rata){g=g.toNonIndexed();g.computeVertexNormals()}g.applyMatrix4(mx);const q=LM,o=q.p.length/3,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){q.p.push(P.getX(i),P.getY(i),P.getZ(i));q.n.push(N.getX(i),N.getY(i),N.getZ(i));q.u.push(U.getX(i)*(uv[0]||uv),U.getY(i)*(uv[1]||uv*4));q.c.push(...c)}if(g.index)for(const i of g.index.array)q.i.push(o+i);else for(let i=0;i<P.count;i++)q.i.push(o+i)}

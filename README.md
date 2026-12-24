@@ -106,6 +106,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `plants.js` | Pohon, semak, rumput, jerami |
 | `detail.js` | Rak sepeda, sepeda, motor, rambu, kerucut, pembatas, pagar |
 | `cars.js`, `cars.glb` | 19 mobil parkir |
+| `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
 | `cahaya.js`, `langit.jpg` | Langit, matahari, kabut |
 | `nyata.js` | Debu, noda, lumut, daun kering |
@@ -121,6 +122,8 @@ Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dico
 Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 
 - Letak menara TULT, plaza, parkiran, pos jaga, gedung utilitas, dan jalan: cocok, selisihnya paling jauh sekitar 5 meter.
+- Ukuran podium TULT: sekitar 64 x 75 meter, cocok dengan foto satelit.
+- Jalan lingkar utara TULT: digeser 11 meter mendekati menara, dan Jl. Sukapura ditambahkan.
 - Kompleks asrama: disusun ulang menjadi 12 gedung sesuai peta.
 - Arah `+X` di map ini melenceng sekitar 2,5 derajat dari utara sebenarnya.
 
@@ -144,6 +147,6 @@ Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, temp
 ## Kredit
 
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
-- Letak dan ukuran kompleks asrama: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
+- Letak kompleks asrama dan Jl. Sukapura: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
 - Langit: motif awan dari "Kloofendal Overcast (Pure Sky)", Poly Haven, CC0.
 - Three.js r170, lisensi MIT (`lib/LICENSE-three.txt`).

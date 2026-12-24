@@ -2,6 +2,7 @@
 // Semua tanaman memakai satu atlas yang digambar di sini (bukan foto) dan satu material.
 // hemat: true = untuk telepon, helai rumput pendek dikurangi (tajuk dan tikar jerami tetap)
 import { pohonAsrama, diKompleks } from './asrama.js';
+import { SEMAK_LINGKAR, POHON_LINGKAR } from './lingkar.js';
 export function plants(T, { aniso = 8, hemat = false } = {}) {
   let seed = 7;
   const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -389,5 +390,9 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   // helai pendek hanya digambar kalau kamera cukup dekat
   { const I = helaian.i, n = I.length / 6, U = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0;[U[i], U[j]] = [U[j], U[i]]; } helaian.i = U.flatMap(q => I.slice(q * 6, q * 6 + 6)); const m = jaring('helaian', helaian, false), P = V(0, 0, 0); m.onBeforeRender = (r, s, cam) => { sebelum(r); P.set(MX, 0, MZ).applyMatrix4(m.matrixWorld); const d = cam.position.distanceTo(P); m.geometry.setDrawRange(0, (n * jepit(1.7 - d / 24, .12) | 0) * 6); }; }
   G.userData.trunks = [[7.7, 8.1], [2.85, 8.75], [-2.6, 9.3], [-8.85, 10.3], [-12.9, 10.8], [-9, -7.7], [.4, -8.1], [9.7, -9.1], [14.9, -10], [14.63, 2.83], [13.05, 8.85], [16.9, -6.2]];
+  // tepi jalan lingkar menara: bentuk pohon dan semak yang sama, ditanam terakhir supaya acakan di atas tidak bergeser
+  const bentuk = n => G.getObjectByName(n).geometry.clone();
+  tanam('perdulingkar', bentuk('perdu'), SEMAK_LINGKAR.map(([x, z, w, h]) => [x, z, [w / .82, h, w / .82], , [.95, 1, .9], .03]));
+  tanam('pohonlingkar', bentuk('pohonhalaman'), POHON_LINGKAR.map(([x, z, s]) => [x, z, s, , [.42, .4, .4], .02]));
   return G;
 }
