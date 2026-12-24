@@ -18,5 +18,7 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
       S[Math.floor((Math.atan2(z, x) / (2 * PI) + 1) % 1 * jur)][q() * B.length | 0].push([X, Z, Math.round(derau(X / 600, Z / 600) * 6) * .35 + (q() < .5 ? 0 : PI)]); if (q() < .8) pohon.push([X + R(-L, L) / 2, Z + R(-L, L) / 2, R(5, 9), R(6, 11)]); }
     const o = new T.Object3D(); for (const s of S) s.forEach((D, k) => { if (!D.length) return; const m = new T.InstancedMesh(B[k], bahan, D.length); D.forEach(([x, z, a], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = nama; m.castShadow = m.receiveShadow = false; m.computeBoundingSphere(); G.add(m); }); };
   isi(62, DEKAT, 450, hp ? 900 : 1250, 14, 'kotadekat'); isi(124, JAUH, hp ? 900 : 1250, hp ? 2000 : 2900, 14, 'kotajauh');
-  if (papan) G.add(papan(pohon)); return G;
+  // semak bergerombol di ladang dan tegalan dekat kampus: tajuk pohon kecil yang batangnya terbenam
+  const semak = []; for (let i = 0; i < 40000 && semak.length < (hp ? 260 : 900); i++) { const a = R(0, 2 * PI), r = Math.sqrt(R(90 * 90, 620 * 620)), x = PUSAT[0] + Math.cos(a) * r, z = PUSAT[1] + Math.sin(a) * r, g = guna(x, z); if (g !== 0 && g !== 3 && g !== 5 || derau(x / 38, z / 38) < .52 || diKampus(x, z) || x > -190 && x < 46 && z > -170 && z < 240 || guna.jalan?.(x, z, 3)) continue; const h = R(2.2, 4.6); semak.push([x, z, h * R(1.1, 1.6), h, -h * R(.38, .5)]); }
+  if (papan) { G.add(papan(pohon)); G.add(papan(semak)); } return G;
 }
