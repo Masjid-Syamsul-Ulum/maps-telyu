@@ -45,7 +45,7 @@ const [x0, z0, x1, z1] = kotak(J.batas).map((v, i) => i < 2 ? Math.floor(v) - 1 
 const [u0, w0, u1, w1] = kotak(J.batasDrone).map((v, i) => i < 2 ? Math.floor(v) - 1 : Math.ceil(v) + 1), DW = (u1 - u0) / LANGIT, DH = (w1 - w0) / LANGIT, puncak = new Float32Array(DW * DH);
 const tidur = Array.from({ length: W * H }, () => null);
 for (const [P, jenis] of segitiga()) {
-  cacah(P, x0, z0, PETAK, W, H, (i, j, a, b) => { if (b < -.5) return; const q = tidur[j * W + i] ??= []; q.push([a, b]); });
+  cacah(P, x0, z0, PETAK, W, H, (i, j, a, b) => { if (jenis.benam) { a -= .6; b += 2.4; } if (b < -.5) return; const q = tidur[j * W + i] ??= []; q.push([a, b]); });
   if (jenis.drone) cacah(P, u0, w0, LANGIT, DW, DH, (i, j, a, b) => { const k = j * DW + i; if (b > puncak[k]) puncak[k] = b; });
 }
 for (let c = 0; c < tidur.length; c++) { const q = tidur[c]; if (!q) continue; q.sort((a, b) => a[0] - b[0]); const o = [q[0]]; for (const s of q) { const e = o.at(-1); if (s[0] <= e[1] + .02) e[1] = Math.max(e[1], s[1]); else o.push(s); } tidur[c] = o; }
