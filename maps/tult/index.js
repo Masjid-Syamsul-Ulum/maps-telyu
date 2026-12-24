@@ -12,6 +12,8 @@ import { ground } from './ground.js';
 import { detail } from './detail.js';
 import { buildings } from './buildings.js';
 import { plants } from './plants.js';
+import { kit } from './kit.js';
+import { bangunanTimur, motorParkir } from './timur.js';
 import { cars, PARKED } from './cars.js';
 import { cahaya as pasangCahaya } from './cahaya.js';
 import { pakai } from './panggang/pakai.js';
@@ -50,6 +52,9 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
   pasang('detail', detail(T, { aniso, selatan: true }));
   await langkah('Menyusun gedung…');
   pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true }));
+  const K = kit(T, { aniso, hp }), sekitar = new T.Group();
+  sekitar.add(...bangunanTimur(K).children, motorParkir(K, { T, hemat: hp }));
+  pasang('sekitar', sekitar);
   await langkah('Menanam pohon…');
   pasang('tanaman', plants(T, { aniso, hemat: hp }));
   await langkah('Memarkir mobil…');

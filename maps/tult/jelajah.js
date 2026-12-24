@@ -2,7 +2,7 @@
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
-  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-17, 95], [-9, 67], [-43, 67], [-43, 74], [-141, 74], [-141, 27], [-216, 27]],
+  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-17, 95], [-18, 92], [-60, 92], [-60, 74], [-141, 74], [-141, 27], [-216, 27]],
   mulai: [[0, 0]],
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
   batasDrone: [[-228, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [-228, 98]],
@@ -32,6 +32,7 @@ export function padat(mesh) {
   if (grup === 'detail') return {};
   if (grup === 'mobil') return /bayangan|kaca/.test(n) ? null : {};
   if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
+  if (grup === 'sekitar') return {};
   if (grup === 'tanaman') return /tikar|helaian/.test(n) ? null : /^perdu/.test(n) ? {} : { saring: kulit, maks: .9 };
   return null;
 }

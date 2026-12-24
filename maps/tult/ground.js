@@ -1,6 +1,7 @@
 // Lahan parkir TULT: titik-titiknya dijiplak dari rekaman drone (meter; x kanan, z ke bawah peta, y atas)
 const a=(...p)=>pair(p,(x,y)=>[x/32-22,y/32-24]),b=(...p)=>pair(p,(x,y)=>[x/28-22,y/28-75]);
 function pair(p,f){const o=[];for(let i=0;i<p.length;i+=2)o.push(f(p[i],p[i+1]));return o}
+import { tanahTimur } from './timur.js';
 import{tanahAsrama}from'./asrama.js';
 import{tanahLingkar}from'./lingkar.js';
 export const ROWS={
@@ -300,7 +301,7 @@ panah(3.3,-16.4,0,1);panah(.8,.3,0,3);panah(19.2,-1.2,1.35,3,2);panah(21.8,-15.4
 const kotak=(x,z,w,h,r)=>{const c=Math.cos(r),s=Math.sin(r);return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q])=>[x+(p*c-q*s)/2,z+(p*s+q*c)/2])};
 for(const[x,z]of[[2.6,-63.5],[3.8,-55.9]]){datar(7,0,kotak(x,z,1,1,-.06),.136,{sd:3});datar(14,0,kotak(x,z,.78,.78,-.06),.142,{a:-.06,o:[x,z]})}
 datar(8,0,kotak(-26.6,-18.7,1.3,5.7,.05),.075,{sd:5});
-if(selatan){tanahAsrama({datar,garis,kanstin});tanahLingkar({datar,kanstin})}
+if(selatan){tanahAsrama({datar,garis,kanstin});tanahLingkar({datar,kanstin});tanahTimur({datar,kanstin})}
 // ---------- lampu galvanis: tapak beton, pelat baut, tiang segi delapan, lengan melengkung
 const LM={p:[],n:[],u:[],c:[],i:[]},m4=new T.Matrix4(),tr=(x,y,z,r=0)=>new T.Matrix4().makeRotationY(r).setPosition(x,y,z);
 function tambah(g,mx,c,uv=1,rata){if(rata){g=g.toNonIndexed();g.computeVertexNormals()}g.applyMatrix4(mx);const q=LM,o=q.p.length/3,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){q.p.push(P.getX(i),P.getY(i),P.getZ(i));q.n.push(N.getX(i),N.getY(i),N.getZ(i));q.u.push(U.getX(i)*(uv[0]||uv),U.getY(i)*(uv[1]||uv*4));q.c.push(...c)}if(g.index)for(const i of g.index.array)q.i.push(o+i);else for(let i=0;i<P.count;i++)q.i.push(o+i)}
