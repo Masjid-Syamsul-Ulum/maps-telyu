@@ -11,16 +11,13 @@
 //   - daun dibuat lebih terang, karena bahan standar tidak punya cahaya yang menembus daun
 //   - jaring besar dipecah jadi benda satu per satu, diberi nama, dan dikelompokkan per daerah lalu per jenis
 // Yang tidak ikut: langit, cahaya, bayangan panggang, goyangan angin, noda di dinding, dan siluet cakrawala.
-import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
-import { createCanvas } from '@napi-rs/canvas'; import { AKAR } from './rumah.mjs';
-const nama = process.argv[2] || 'tult', F = path.join(AKAR, 'maps', nama), url = f => pathToFileURL(path.join(F, f)).href, buatGL = createRequire(import.meta.url)('gl');
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+import { createCanvas } from '@napi-rs/canvas'; import { AKAR } from './rumah.mjs'; import { buatGL } from './layar.mjs';
+const nama = process.argv[2] || 'tult', F = path.join(AKAR, 'maps', nama), url = f => pathToFileURL(path.join(F, f)).href;
 const T = await import('three'), M = await import(url('index.js')), { diKompleks } = await import(url('asrama.js')), { DAERAH } = await import(url('daerah.js')), { ekspor = {} } = await import(url('ekspor.js'));
 
 // ---------- penggambar di belakang layar
-const UK = 2048, gl = buatGL(16, 16, { createWebGL2Context: true, antialias: false, alpha: true, preserveDrawingBuffer: true }); if (!gl) throw Error('WebGL tidak bisa dibuka; jalankan lewat xvfb-run');
-{ let flip = false; const ps = gl.pixelStorei.bind(gl), t2 = gl.texImage2D.bind(gl), s2 = gl.texSubImage2D.bind(gl); gl.pixelStorei = (k, v) => { if (k === 0x9240) flip = !!v; else if (k !== 0x9241 && k !== 0x9243) ps(k, v); };
-  const px = (im, f) => { const w = im.width, h = im.height, d = im.getContext ? im.getContext('2d').getImageData(0, 0, w, h).data : im.data, n = { [gl.RGBA]: 4, [gl.RGB]: 3, 0x8227: 2, 0x1903: 1 }[f], o = new Uint8Array(w * h * n); for (let y = 0; y < h; y++) { const q = (flip ? h - 1 - y : y) * w; for (let x = 0; x < w; x++) for (let k = 0; k < n; k++) o[(y * w + x) * n + k] = d[(q + x) * 4 + k]; } return [w, h, o]; };
-  gl.texImage2D = (...a) => a.length === 6 ? t2(a[0], a[1], a[2], ...px(a[5], a[3]).slice(0, 2), 0, a[3], a[4], px(a[5], a[3])[2]) : t2(...a); gl.texSubImage2D = (...a) => { if (a.length !== 7) return s2(...a); const [w, h, o] = px(a[6], a[4]); return s2(a[0], a[1], a[2], a[3], w, h, a[4], a[5], o); }; gl.getContextAttributes ||= () => ({}); }
+const UK = 2048, gl = buatGL(16, 16);
 const R = new T.WebGLRenderer({ context: gl, canvas: { width: 16, height: 16, style: {}, addEventListener() {}, removeEventListener() {} } }); console.warn = () => {};
 const adegan = new T.Scene(), map = await M.muat({ scene: adegan, renderer: R, cahaya: false, rinci: true }); adegan.updateMatrixWorld(true);
 const balik = map.akar.matrixWorld.clone().invert(), semua = []; map.akar.traverse(o => { if (o.isMesh) semua.push(o); });

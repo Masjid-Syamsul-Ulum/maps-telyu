@@ -7,10 +7,11 @@ export const jelajah = {
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
   batasDrone: [[-228, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [-228, 98]],
   tinggiDrone: 125,
-  // jalan = berdiri di sini; drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
+  // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
     { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
     { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
+    { nama: 'Tangga TULT', jalan: [9.4, -67.4], tinggi: 7, arah: 200, drone: [-26, 9, -50], arahDrone: 38, tunduk: 4 },
     { nama: 'Belakang TULT', jalan: [79.5, -62], arah: 180, drone: [128, 34, -98], arahDrone: 160, tunduk: -8 },
     { nama: 'Asrama', jalan: [-69, -46], arah: 90, drone: [-12, 22, -6], arahDrone: 220, tunduk: -16 },
     { nama: 'Asrama Park', jalan: [-119, -100], arah: 90, drone: [-150, 30, -60], arahDrone: 311, tunduk: -28 },

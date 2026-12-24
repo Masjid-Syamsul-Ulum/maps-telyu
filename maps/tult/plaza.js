@@ -1,0 +1,124 @@
+// Plaza dan tangga depan TULT, lalu parkiran kecil dan gedung utilitas di sisi baratnya.
+// Plaza dicocokkan dengan rekaman drone (Juli sampai November 2026) dan foto satelit: 7 x 5 petak yang berselang-seling
+// batako tulang ikan dan grass-block, dibatasi pita beton kemerahan. Koordinat denah: x utara, z timur, meter.
+const PUTIH = '#e6e6e2', MERAH = '#a01f26';
+// kisi petak: u ke utara (0 = tepi petak di sisi tangga), v ke timur
+export const KISI = { a: .125, o: [2.2, -72] };
+const di = (u, v) => { const c = Math.cos(KISI.a), s = Math.sin(KISI.a); return [KISI.o[0] + u * c + v * s, KISI.o[1] - u * s + v * c]; };
+
+// tembok putih rendah: dua ruas, terbuka di sisi jalan barat dan di kaki tangga
+const TEMBOK_B = [[5, -68], [3.2, -68.1], [2.2, -72], [-7, -71.05], [-10.4, -70.6], [-12.1, -69.8], [-13.1, -68.4], [-13.45, -66.5], [-14.7, -66.4]];
+const TEMBOK_T = [[6.86, -55.29], [4.96, -54.2], [5.43, -50.36], [.14, -49.93], [-8, -49.05], [-10.6, -48.8], [-12.2, -49.8], [-13, -51.5], [-13.3, -54.2], [-14.6, -54.25]];
+// kanstin hitam putih di luarnya
+const TEPI_B = [[9.2, -67.2], [9.3, -70], [9.2, -73.4], [8.6, -74.5], [7.6, -74.9], [2.3, -73.75], [-7, -72.75], [-10.9, -72.25], [-13.4, -71.1], [-14.8, -69], [-15.2, -66.4]];
+const TEPI_T = [[-15.1, -54.2], [-14.9, -51.2], [-13.7, -48.9], [-11.3, -47.45], [-6.64, -47.96], [.14, -48.64], [5.14, -49.36], [9.79, -49.75], [11.04, -50.36], [11.57, -52.14], [11.04, -53.93], [10.32, -55.71]];
+// parkiran kecil di barat: jalur tanam berkepala dua, dan pulau di mulut jalan lingkar
+const JALUR = [[-12.3, -82.45], [-12.2, -76.9], [-13, -76.3], [-14.6, -76.6], [-15.9, -78.6], [-16.4, -82], [-16.3, -86], [-15.4, -87.8], [-13.6, -88.1], [-12.5, -87], [-12.35, -83.55], [5.1, -84.9], [5.9, -88.9], [7.6, -89.4], [8.8, -88.4], [9.4, -86], [9.3, -82], [8.8, -79.8], [7.5, -78.5], [5.7, -78.6], [5.2, -83.85]];
+const PULAU = [[13.9, -71.2], [13.6, -76], [13.4, -81.4], [13.9, -83.4], [15.4, -84.4], [17.2, -83.9], [18.3, -82], [18.2, -77.5], [17.5, -73], [16.9, -70.4]];
+
+export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
+  const G = lantai(tanah); await jeda();
+  G.add(...tangga(T, K).children, ...pintu(T, K).children, ...gedungUtilitas(K).children); await jeda();
+  G.add(...pohon(tanam)); return G;
+}
+
+// garis tembok tebal w: muka luar, muka dalam, topi, dan tutup di kedua ujung
+function pita(D, C, p, w, y0, y1, warna) {
+  const n = p.length, c = C(warna), kaki = [.8, .8, 1, 1], g = p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], s = (u, v) => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [-(v[1] - u[1]) / l, (v[0] - u[0]) / l]; }, m = i ? s(a, q) : s(q, b), k = i < n - 1 ? s(q, b) : m, d = 1 + m[0] * k[0] + m[1] * k[1]; return [(m[0] + k[0]) / Math.max(.5, d), (m[1] + k[1]) / Math.max(.5, d)]; });
+  const f = (i, e, y) => [p[i][0] + g[i][0] * e * w / 2, y, p[i][1] + g[i][1] * e * w / 2];
+  for (let i = 0; i < n - 1; i++) { for (const e of [-1, 1]) D.bidang('tembok', [f(i, e, y0), f(i + 1, e, y0), f(i + 1, e, y1), f(i, e, y1)], [g[i][0] * e, 0, g[i][1] * e], c, { gelap: kaki }); D.bidang('tembok', [f(i, -1, y1), f(i + 1, -1, y1), f(i + 1, 1, y1), f(i, 1, y1)], [0, 1, 0], c); }
+  for (const [i, j] of [[0, 1], [n - 1, n - 2]]) D.bidang('tembok', [f(i, -1, y0), f(i, 1, y0), f(i, 1, y1), f(i, -1, y1)], [p[i][0] - p[j][0], 0, p[i][1] - p[j][1]], c);
+}
+
+function tanah({ datar, garis, kanstin, smooth }) {
+  const P = [...TEMBOK_B].reverse().slice(1).concat(Array.from({ length: 9 }, (_, i) => { const t = 1 - i / 8; return [7.05 - 1.13 * t - 7.6 * t * (1 - t), -56 - 12.04 * t]; }), TEMBOK_T.slice(0, -1)), H = .1, licin = p => smooth(p, false);
+  datar(9, 0, P, .13, { a: -KISI.a, o: KISI.o });
+  datar(5, 0, [...licin(TEPI_B), ...[...TEMBOK_B].reverse(), [8.4, -67.2]], H, { sd: 11 }); datar(5, 0, [...licin(TEPI_T), [9.4, -56.6], ...TEMBOK_T].map(q => q), H, { sd: 11 });
+  kanstin(licin(TEPI_B), false, { sisi: -1, sd: 31 }); kanstin(licin(TEPI_T), false, { sisi: 1, sd: 32 });
+  // undakan landai di mulut plaza
+  datar(7, 0, [[-14.6, -66.3], [-13.4, -66.4], [-13.25, -54.2], [-14.5, -54.25]], .075, { e: () => [1.2, .6], sd: 1 }); kanstin([[-14.6, -66.2], [-14.5, -54.35]], false, { jenis: 1, h: .08, w: .12, bl: 1.2, sisi: 1 });
+  // tutup lubang periksa
+  const kotak = (x, z, w) => { const c = Math.cos(KISI.a), s = -Math.sin(KISI.a); return [[-w, -w], [w, -w], [w, w], [-w, w]].map(([p, q]) => [x + (p * c - q * s) / 2, z + (p * s + q * c) / 2]); };
+  for (const [u, v] of [[-.72, 5.55], [-.72, 14.9]]) { const [x, z] = di(u, v); datar(7, 0, kotak(x, z, 1), .136, { sd: 3 }); datar(14, 0, kotak(x, z, .78), .142, { a: -KISI.a, o: [x, z] }); }
+  // parkiran barat
+  for (const p of [JALUR, PULAU]) { const q = smooth(p, true); datar(5, 0, q, H, { sd: 11 }); kanstin(q, true); }
+  for (let i = 0; i < 7; i++) { const x = -10.9 + i * 2.6, z = -82.6 - (x + 12.3) * .08; if (x < 5) garis(11, 0, [[x, z + .1], [x + .42, z + 4.6]], .1, 0, { sd: 1 }); if (x < 4) garis(11, 0, [[x, z - 1.3], [x - .42, z - 5.6]], .1, 0, { sd: 1 }); }
+  // tepi barat: trotoar beton di kaki gedung, lalu kanstin yang menyambung ke jalan lingkar
+  const kaki = [[-19.4, -91], [6.4, -94.1], [11.4, -94.6]], sambung = smooth([[11.4, -94.6], [15.4, -95], [18.6, -96.3], [22, -98.7], [27.5, -104.2], [34.9, -110.3]], false);
+  datar(7, 0, [...kaki, [11.4, -96.4], [6.4, -96.4], [-19.4, -93]], .11, { e: () => [2.4, 2.4], sd: 1 }); kanstin(kaki, false, { sisi: 1, h: .12, jenis: 1, sd: 33 });
+  datar(5, 0, [...sambung, [30, -113], [18, -112], [11.6, -104], [11.4, -96.4]], H, { sd: 14 }); kanstin(sambung, false, { sisi: 1, sd: 34 });
+}
+
+// tangga lengkung dari plaza: tiga lintasan, sebelas anak tangga tiap lintasan (titik sudut pagarnya hasil triangulasi)
+function tangga(T, K) {
+  const D = K.daerah('tangga'), { C, R } = K, S = [[7, 0, -56], [10.56, 1.75, -57.46], [11.66, 1.75, -57.61], [15.09, 3.7, -57.97], [17.3, 3.7, -58.19], [20.5, 5.6, -58.35]], N = [[5.87, 0, -68.04], [9.57, 1.75, -66.48], [10.6, 1.75, -66.44], [14.01, 3.7, -66.7], [16.38, 3.7, -67.04], [20.06, 5.6, -67.33]];
+  const tepi = (E, s) => { const f = s * 5, i = Math.min(4, f | 0), t = f - i; return [0, 1, 2].map(k => E[i][k] + (E[i + 1][k] - E[i][k]) * t); }, cembung = s => Math.max(0, 1 - s * 5 / 1.7) ** .8 * 1.9, NB = 12, granit = K.BAHAN.granit ? 'granit' : 'tembok';
+  const baris = (s, maju = 0) => Array.from({ length: NB + 1 }, (_, k) => { const t = k / NB, a = tepi(S, s), b = tepi(N, s); return [a[0] + (b[0] - a[0]) * t - cembung(s) * 4 * t * (1 - t) + maju, a[2] + (b[2] - a[2]) * t]; });
+  const anak = []; for (let f = 0; f < 5; f++) { const n = f % 2 ? 1 : 11; for (let i = 0; i < n; i++) anak.push([(f + i / n) / 5, (f + (i + 1) / n) / 5, f % 2 ? 0 : [1.75, 0, 1.95, 0, 1.9][f] / 11]); }
+  let y = 0; const injak = C('#c3c4c0'), tegak = C('#b4b5b1'), alur = C('#6f706d');
+  for (const [a, b, h] of anak) { const A = baris(a), E = baris(b), y1 = y + h, v = R(.96, 1.03), w = injak.map(q => q * v);
+    for (let k = 0; k < NB; k++) { const j = k + 1; if (h) D.bidang(granit, [[A[k][0], y, A[k][1]], [A[j][0], y, A[j][1]], [A[j][0], y1, A[j][1]], [A[k][0], y1, A[k][1]]], [-1, 0, 0], tegak);
+      D.bidang(granit, [[A[k][0], y1, A[k][1]], [A[j][0], y1, A[j][1]], [E[j][0], y1, E[j][1]], [E[k][0], y1, E[k][1]]], [0, 1, 0], w, { uv: [[A[k][1] / 1.2, A[k][0] / 1.2], [A[j][1] / 1.2, A[j][0] / 1.2], [E[j][1] / 1.2, E[j][0] / 1.2], [E[k][1] / 1.2, E[k][0] / 1.2]] });
+      if (h) D.bidang('hias', [[A[k][0] + .035, y1, A[k][1]], [A[j][0] + .035, y1, A[j][1]], [A[j][0] + .065, y1, A[j][1]], [A[k][0] + .065, y1, A[k][1]]], [0, 1, 0], alur); }
+    y = y1; }
+  { const a = tepi(S, 1), b = tepi(N, 1); D.bidang(granit, [[a[0], 5.6, a[2]], [b[0], 5.6, b[2]], [26, 5.61, -67.6], [26, 5.61, -59.6]], [0, 1, 0], injak); } // pelataran atas
+  const bawah = p => Math.max(0, p[1] - 1.05), tb = .32, c1 = C(PUTIH), c2 = C(PUTIH, .84);
+  for (const [E, sg] of [[S, 1], [N, -1]]) { const e = [...E, [E[5][0] + 2.2, 5.6, E[5][2]]], f = (p, o, yy) => [p[0], yy, p[2] + sg * o], t = p => p[1] + .8;
+    for (let i = 0; i < e.length - 1; i++) { const a = e[i], b = e[i + 1]; D.bidang('tembok', [f(a, tb, bawah(a)), f(b, tb, bawah(b)), f(b, tb, t(b)), f(a, tb, t(a))], [0, 0, sg], c1, { gelap: [.82, .82, 1, 1] }); D.bidang('tembok', [f(a, 0, a[1] - .1), f(b, 0, b[1] - .1), f(b, 0, t(b)), f(a, 0, t(a))], [0, 0, -sg], c1, { gelap: [.8, .8, 1, 1] }); D.bidang('tembok', [f(a, 0, t(a)), f(b, 0, t(b)), f(b, tb, t(b)), f(a, tb, t(a))], [0, 1, 0], c1); if (!i) D.bidang('tembok', [f(a, 0, 0), f(a, tb, 0), f(a, tb, t(a)), f(a, 0, t(a))], [-1, 0, 0], c1); }
+    // pegangan pipa nirkarat di atas tembok
+    const r = e.map(p => [p[0], p[1] + 1.06, p[2] + sg * tb / 2]); r[0][0] += .15; pipa(D, C, r, .04, '#d3d7d8');
+    for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.7)); for (let k = 0; k <= n; k++) { const q = k / n, p = [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * (i || k ? q : .04)); D.tabung(p[0], p[2], .018, p[1] - .28, p[1], '#b9bdbe', { n: 5, tutup: false }); } } }
+  for (let i = 0; i < 5; i++) D.bidang('tembok', [[S[i][0], bawah(S[i]), S[i][2] + .3], [S[i + 1][0], bawah(S[i + 1]), S[i + 1][2] + .3], [N[i + 1][0], bawah(N[i + 1]), N[i + 1][2] - .3], [N[i][0], bawah(N[i]), N[i][2] - .3]], [0, -1, 0], c2.map(q => q * .7));
+  for (const [x, z, h] of [[10.8, -57.9, 1.2], [18.6, -58.2, 4.2], [10.4, -65.8, 1.2], [18.2, -66.6, 4.2]]) D.tabung(x, z, .62, -.2, h, MERAH, { n: 18, tutup: false });
+  // tembok plaza, dan tiang bendera yang tapaknya di petak kedua dari barat
+  pita(D, C, TEMBOK_B, .22, 0, .5, PUTIH); pita(D, C, TEMBOK_T, .22, 0, .5, PUTIH);
+  return D.jadi();
+}
+
+// pipa menyusuri titik-titik, sambungan dipotong menurut garis bagi
+function pipa(D, C, p, r, warna, n = 7, b = 'logam') {
+  const c = C(warna), kur = (a, e) => a.map((v, i) => v - e[i]), sat = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }, sil = (a, e) => [a[1] * e[2] - a[2] * e[1], a[2] * e[0] - a[0] * e[2], a[0] * e[1] - a[1] * e[0]];
+  const cc = p.map((q, i) => { const d = sat(kur(p[Math.min(p.length - 1, i + 1)], p[Math.max(0, i - 1)])), s = sat(sil(d, Math.abs(d[1]) > .97 ? [1, 0, 0] : [0, 1, 0])), u = sil(s, d); return Array.from({ length: n }, (_, k) => { const t = k / n * Math.PI * 2, x = Math.cos(t) * r, y = Math.sin(t) * r; return [[0, 1, 2].map(j => q[j] + s[j] * x + u[j] * y), [0, 1, 2].map(j => s[j] * x + u[j] * y)]; }); });
+  for (let i = 0; i < p.length - 1; i++) for (let k = 0; k < n; k++) { const m = (k + 1) % n, a = cc[i][k], e = cc[i][m], f = cc[i + 1][m], g = cc[i + 1][k]; D.bidang(b, [a[0], e[0], f[0], g[0]], [0, 1, 2].map(j => a[1][j] + e[1][j]), c); }
+}
+
+// mulut gedung di ujung tangga: tiang merah, nama tiga fakultas, dan rangka pipa putih di bawah kanopi
+function pintu(T, K) {
+  const D = K.daerah('pintu'), { C } = K, c = [22.4, -62.9], y = 9.24;
+  for (const [x, z] of [[24.7, -64.5], [24.6, -59.7], [24.4, -68.6]]) D.tabung(x, z, .44, 5.6, 9.3, MERAH, { n: 18, tutup: false });
+  const titik = (t, k, h = y) => [c[0] + 6.1 * k * Math.cos(t), h, c[1] + 6.4 * k * Math.sin(t)], PI = Math.PI, W = '#e2e2de';
+  pipa(D, C, Array.from({ length: 27 }, (_, i) => titik(PI * (.42 + 1.16 * i / 26), 1.01, 9.42)), .2, W, 8, 'tembok');
+  for (const k of [.72, .42]) pipa(D, C, Array.from({ length: 17 }, (_, i) => titik(PI * (.42 + 1.16 * i / 16), k, y - .16)), .06, W, 5, 'tembok');
+  for (let i = 0; i < 9; i++) { const t = PI * (.5 + i / 8); pipa(D, C, [titik(t, .99, 9.3), titik(t, .72, y - .16), titik(t, .42, y - .3), [c[0] + 1.6, y - .5, c[1] + 1.9 * Math.sin(t)]], .065, W, 5, 'tembok'); }
+  // papan nama: huruf logam di dinding gelap
+  const tulis = (baris, kanan) => { const w = 1024, h = 512, k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.fillStyle = '#d6d8d8'; g.textBaseline = 'alphabetic'; g.textAlign = kanan ? 'right' : 'left'; let yy = 0; for (const [s, u] of baris) { g.font = `700 ${u}px "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif`; yy += u * 1.02; g.fillText(s, kanan ? w - 8 : 8, yy, w - 16); } const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const G = D.jadi(); for (const [b, kanan, z] of [[[['Fakultas', 66], ['Teknik Elektro', 118], ['Fakultas', 66], ['Rekayasa Industri', 118]], true, -66.72], [[['Fakultas', 66], ['Informatika', 118]], false, -62.35]]) { const m = new T.Mesh(new T.PlaneGeometry(2.66, 1.33), new T.MeshStandardMaterial({ map: tulis(b, kanan), alphaTest: .45, roughness: .5, metalness: .2, side: T.DoubleSide })); m.position.set(kanan ? 25.42 : 25.62, 8.05, z); m.rotation.y = -Math.PI / 2; m.name = 'tulisan'; G.add(m); }
+  return G;
+}
+
+// gedung utilitas: badan putih panjang, kisi cokelat di bawah lisplang, atap logam datar, dan serambi tangki di ujung utara
+function gedungUtilitas(K) {
+  const D = K.daerah('utilitas'), a = -.112, p = D.sudut(-6.2, -99.4, 25.6, 10.4, a), H = 4.3; D.dinding(p, 0, H, '#dfe0dc'); D.dinding(D.geser(p, .02), 0, .4, '#96979a');
+  const at = D.geser(p, .75); D.dinding(at, H - .1, H + .55, '#e4e4e0'); D.plat(at, H - .1, '#a9a8a4', { turun: true }); D.plat(D.geser(at, 0), H + .55, '#a3a3a4', { b: 'seng' }); D.bibir(at, H + .5, H + .68, .22, '#d4d4cf');
+  const f = D.mukaKe(p, 2), k = f.L; // muka ke parkiran; u dari utara ke selatan
+  for (const [u, w] of [[1.1, 3], [5.1, 2.1], [8.6, 2.1], [12.4, 2.1], [16.4, 2.1], [20.6, 1.8]]) { f(u, u + w, H - 1.35, H - .35, '#7d7266'); for (let i = 0; i < 6; i++) f(u, u + w, H - 1.3 + i * .16, H - 1.22 + i * .16, '#b3a896', { maju: .05 }); }
+  for (const u of [3.2, 15.2]) { f(u, u + 2, 0, 2.5, '#8c8f8e'); f(u + .97, u + 1.03, 0, 2.5, '#5f6261', { maju: .05 }); f.kotak(u - .5, u + 2.5, 2.75, 2.85, 1.3, '#d9dad6'); }
+  for (const u of [6.4, 10.2, 18.8, 23.2]) f(u, u + 1, 1.2, 2, '#4d5357', { b: 'kaca' });
+  { const b = D.mukaKe(p, 0); for (let i = 0; i < 6; i++) b(1.4 + i * 4, 3.4 + i * 4, H - 1.3, H - .4, '#7d7266'); }
+  // serambi: atap lebih rendah berlisplang putih, dua tangki bulat di balik jeruji
+  const s = D.sudut(8.9, -101.1, 4.7, 9.4, a), hs = 3.05; for (const i of [1, 2]) D.kotak(...D.geser(s, -.2)[i], .28, .28, 0, hs, a, '#e1e1dd', { atap: false }); D.dinding(s, hs, hs + .62, '#e4e4e0'); D.plat(s, hs, '#8f8d88', { turun: true }); D.plat(D.geser(s, -.2), hs + .5, '#7c4a42', { b: 'seng' }); D.bibir(s, hs + .3, hs + .62, .2, '#dcdcd7'); D.plat(s, .12, '#8a8883');
+  const t = D.mukaKe(s, 2); const bulat = (u, y, r) => { const [x, z] = t.titik(u, -1.1), [x1, z1] = t.titik(u, -4.2), n = 18; for (let i = 0; i < n; i++) { const A = i / n * 2 * Math.PI, B = (i + 1) / n * 2 * Math.PI, q = (x0, z0, w, rr) => [x0 + Math.cos(w) * rr, y + Math.sin(w) * rr, z0]; D.bidang('tembok', [q(x, z, A, r), q(x, z, B, r), q(x1, z1, B, r), q(x1, z1, A, r)], [Math.cos((A + B) / 2), Math.sin((A + B) / 2), 0], K.C('#d9d9d4')); D.bidang('tembok', [[x, y, z + .16], q(x, z, A, r), q(x, z, B, r)], [0, 0, 1], K.C('#e6e5df')); } };
+  bulat(1.6, 1.35, .95); bulat(3.45, 1.85, .62); for (let i = 0; i <= 14; i++) { const [x, z] = t.titik(.25 + i * .3, 0); D.tabung(x, z, .014, .1, 1.9, '#3a3c3d', { n: 4, tutup: false }); } for (const y of [.35, 1.85]) t.kotak(.2, 4.5, y, y + .05, .04, '#3a3c3d');
+  // tembok rendah, hidran merah, dan rambu dilarang masuk di mulut jalan lingkar
+  D.kotak(13.6, -96.6, 3.4, .14, 0, .5, -.05, '#d8d7d1'); for (const [x, z] of [[19.6, -99.6]]) { D.tabung(x, z, .12, 0, .75, '#b3201f', { n: 8 }); D.kotak(x, z, .5, .16, .42, .56, 0, '#b3201f'); }
+  { const [x, z] = [21.4, -100.2]; D.tabung(x, z, .035, 0, 2.3, '#6f2024', { n: 6 }); const q = (w, r, e) => [x + e, 2.05 + Math.sin(w) * r, z + Math.cos(w) * r]; for (let i = 0; i < 16; i++) { const A = i / 16 * 2 * Math.PI, B = (i + 1) / 16 * 2 * Math.PI; for (const e of [.05, -.05]) D.bidang('hias', [[x + e, 2.05, z], q(A, .32, e), q(B, .32, e)], [e, 0, 0], K.C('#c01d22')); } for (const e of [.07, -.07]) D.bidang('hias', [[x + e, 1.98, z - .22], [x + e, 1.98, z + .22], [x + e, 2.12, z + .22], [x + e, 2.12, z - .22]], [e, 0, 0], K.C('#efefec')); }
+  return D.jadi();
+}
+
+function pohon(tanam) {
+  return [
+    tanam('ketapangbarat', 'ketapang4', [[-7.8, -83.6, 1.35, 1], [-3.6, -83.9, 1.3, 2.2], [.4, -84.2, 1.4, .4], [7.2, -86.4, 1.35, 3]].map(([x, z, s, r]) => [x, z, s, r, [.95, .97, .9], .08])),
+    tanam('ketapangbaratbesar', 'ketapang3', [[-14.3, -81.6, 1.05, .7, [.62, .68, .6], .08]]),
+    tanam('menjaribarat', 'menjari3', [[15.6, -78.2, 1.5, .4], [4.5, -71.2, 1.55, 1.8], [8.2, -53.4, 1.5, 2.6]].map(([x, z, s, r]) => [x, z, s, r, [1, 1, .95], .08])),
+  ];
+}

@@ -73,7 +73,7 @@ export async function muat({ scene, renderer, hp = false, posisi = [0, 0], cahay
   await langkah('Menyiapkan daerah lain…');
   const W = await buatDaerah({
     T, akar, hp, rinci, siluet,
-    bekal: { K: kit(T, { aniso, hp }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan },
+    bekal: { K: kit(T, { aniso, hp }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
     pasang: g => { panggang.tambah(g); kotor.tambah(g); const lepas = D?.pasang(g); renderer.shadowMap.needsUpdate = true; return lepas; },
   });
   benda.daerah = W.grup;

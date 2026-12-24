@@ -9,6 +9,7 @@
 // mendekat dan dibuang lagi waktu sudah jauh.
 import { baca } from './jaring.js';
 export const DAERAH = [
+  { nama: 'plaza', judul: 'Plaza dan sisi barat TULT', ambil: () => import('./plaza.js') },
   { nama: 'timur', judul: 'Timur TULT', ambil: () => import('./timur.js') },
 ];
 const DEKAT = 150, JAUH = 230;
@@ -22,7 +23,7 @@ export async function buatDaerah({ T, akar, bekal, pasang, hp = false, rinci = f
   if (siluet) await Promise.all(DAERAH.map(async d => {
     const S = await baca(T, new URL(`./siluet/${d.nama}.bin`, import.meta.url).href), g = new T.Group(); g.name = 'siluet-' + d.nama;
     for (const m of S.mesh) { const q = new T.Mesh(m.g, bahan); q.name = 'siluet'; q.scale.setScalar(S.skala); q.position.set(...S.pusat); g.add(q); }
-    if (S.pohon.length && bekal.papan) g.add(bekal.papan(S.pohon)); grup.add(g); L.push({ d, S, g, isi: null, janji: null });
+    if (S.pohon.length && bekal.papan) { const q = bekal.papan(S.pohon); g.add(q); bekal.catat?.(q); } grup.add(g); L.push({ d, S, g, isi: null, janji: null });
   }));
   const jarakKe = (q, x, z) => { const [a, b, c, e] = q.S.kotak; return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - e)); };
   const muat = q => q.janji ||= bangun(q.d).then(g => { if (!q.janji) return; grup.add(g); q.isi = { g, lepas: pasang(g) }; q.g.visible = false; }).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.janji = null; q.gagal = performance.now(); });

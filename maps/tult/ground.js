@@ -20,9 +20,6 @@ const UK={kiri:[...b(135,0,118,640,100,1250,92,1540),[-18.72,-13],[-18.83,-4.3],
  tepi:[[18.95,22],[18.5,24.1],[17.75,26.45],[17.15,28.7],[16.7,30.1],[15.75,31.7],[14.99,35.85],[14.24,41.22],[13.48,46.37],[12.3,52],[11.27,56.13],[9.3,66],[7.6,75.07],[5.7,88.03],[2.7,102.4]],talang:[[19.1,24.1],[18.6,26.4],[18.04,28.8],[17.72,30.3]],
  pagar:[...WALLR.filter(p=>p[1]<-3),[24.45,3.2],[23.35,8.6],[22.7,12.1],[21.9,15.2],[21.35,17.8],[20.65,20.4],[19.9,24],[19.3,26.8],[18.62,30.4],[17.9,32.2],[16.7,32.4],[16.16,36.2],[15.59,39.15],[15,42.9],[14.5,45.7],[13.4,48.2],[12.9,50.4],[12.55,55],[12.4,61.1],[11.28,65.9],[10.26,69.1],[8.92,74.2],[7.7,79.5],[6.11,86.3],[3.4,102.4]]};
 const TOWERK=b(1255,590,1300,690,1375,800,1440,900,1475,1000,1500,1080,1560,1130,1640,1185,1730,1235,1830,1280,1960,1325);
-const PLAZA=b(300,215,690,185,700,260,757,277,748,400,765,500,808,552,755,582,768,690,620,702,290,738,275,640);
-const PLB=b(232,745,255,800,290,775,430,757,620,738,760,718,890,707,925,690,940,640,925,590,905,540,808,552,755,582,768,690,620,702,290,738);
-const PLT=b(300,215,690,185,700,260,757,277,850,215,850,165,690,150,480,172,300,192,235,190,222,320,275,325);
 // deret petak: [ujung kiri di kanstin, ujung kanan, arah (1 = turun, -1 = naik)]
 export const BAYS=[
  [a(314,573)[0],a(1183,482)[0],1],[a(322,528)[0],a(1192,437)[0],-1],
@@ -102,7 +99,7 @@ float grs(float d,float w,float px){return min(1.,(2.*w+.002)/px)*(1.-smoothstep
 const FRAG_ISI=`
 vec3 C=vec3(.3);vec2 nr=vec2(0.);float rg=.93,ao=1.;{
 int K=int(vK.x+.5);float sd=vK.y;vec2 P=vU.xy,E=vU.zw,dX=dFdx(P),dY=dFdy(P);float px=max(length(dX),length(dY)),dkt=1.-smoothstep(.02,.075,px),jh=smoothstep(.014,.05,px);
-vec2 mu=(vW-uM.xy)/uM.zw;vec4 mc=texture2D(tM,mu);if(any(greaterThan(abs(mu-.5),vec2(.499))))mc=vec4(1.,K==0?.27:.5,K==4?.24:K==0?.9:.5,.5);
+vec2 mu=(vW-uM.xy)/uM.zw,te=smoothstep(vec2(.499),vec2(.44,.45),abs(mu-.5));vec4 mc=mix(vec4(1.,K==0?.36:.5,K==4?.24:K==0?.9:.5,.5),texture2D(tM,clamp(mu,.002,.998)),K==0?te.x*te.y:step(.0001,te.x*te.y));
 float dk=mc.r*1.25,rl=mc.g*2.,fm=mc.b;
 if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
  vec2 g=P/.105,o=floor(g);float m=mod(o.x-o.y,4.);if(m>.5&&m<1.5)o.x-=1.;else if(m>1.5&&m<2.5)o.y-=1.;vec2 h=hs2(o+7.),k=hs2(o.yx+91.);
@@ -140,10 +137,12 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
  if(K==6){C=vec3(.106,.099,.091)*(1.+.45*sd)*l*(.62+.76*d.a);C*=.86+.28*e.a;nr=lr(t);rg=.90;}
  else if(K==7){C=mix(vec3(.245,.216,.176),vec3(.290,.262,.220),d.a)*(1.+.3*sd)*(.45+1.1*e.a)*(.72+.56*t.a);nr=lr(t)*.28;if(E.x>0.){vec2 g=abs(fract(P/E.xy)-.5)*E.xy,j=E.xy*.5-g;C*=1.-.55*grs(min(j.x,j.y),.005,px);}}
  else if(K==8){vec2 g=P/vec2(.21,.105);g.x+=mod(floor(g.y),2.)*.5;vec2 o=floor(g),f=min(fract(g),1.-fract(g))*vec2(.21,.105),h=hs2(o+sd*7.);C=mix(vec3(.130,.119,.101),vec3(.148,.129,.105),h.y)*(1.+(h.x-.5)*.26*mix(.35,1.,dkt))*(.62+.76*d.a)*(.65+.7*t.a);nr=lr(t)*.4;C=mix(C,vec3(.07,.06,.045),grs(min(f.x,f.y),.0022,px)*.75);if(sd==6.)C*=vec3(1.32,.90,.78);}
- else if(K==9){vec2 q=fract(P/2.93)*2.93,w=min(q,2.93-q),cl=floor(P/2.93)*31.;bool sx=w.x<.115,sy=w.y<.115;float j,l2=1.;vec2 o;
-  if(sx||sy){float g=(sx?q.y:q.x)/.24417;o=vec2(floor(g),sx?3.:9.)+cl;j=min(min(fract(g),1.-fract(g))*.24417,.115-(sx?w.x:w.y));C=vec3(.232,.202,.162);}
-  else{vec2 g=(q-.115)/.38571,f=min(fract(g),1.-fract(g))*.38571;o=floor(g)+cl;j=min(f.x,f.y);C=mix(vec3(.158,.134,.107),vec3(.186,.160,.128),hs(o));}
-  C*=(1.+(hs(o+5.)-.5)*.16)*(.60+.80*d.a)*(.72+.56*e.a)*(.8+.4*t.a);C=mix(C,vec3(.10,.085,.065),grs(j,.003,px)*.6);nr=lr(t)*.2;rg=.8;}
+ else if(K==9){ // plaza: petak 2,96 x 3,125 m berselang-seling tulang ikan dan grass-block, pita beton sikat kemerahan
+  vec2 q=vec2(-P.x/2.96,P.y/3.125),id=floor(q),f=(q-id)*vec2(2.96,3.125),w=min(f,vec2(2.96,3.125)-f);float pt=P.x>0.?-1.:min(w.x,w.y)-.125,bs=smoothstep(px*.6+.003,-px*.6-.003,pt);
+  vec3 cp;vec2 np;if(mod(id.x+id.y,2.)<.5){vec2 g=P/.105,o=floor(g);float m=mod(o.x-o.y,4.);if(m>.5&&m<1.5)o.x-=1.;else if(m>1.5&&m<2.5)o.y-=1.;vec2 h=hs2(o+7.);vec4 u=ub(P/1.26,1.,dX/1.26,dY/1.26);np=lr(u);cp=mix(vec3(.192,.182,.152),vec3(.205,.182,.150),h.y)*(1.+(h.x-.5)*.18*mix(.4,1.,dkt))*mix(tr(u.b),1.,.25);cp=mix(cp,vec3(.070,.066,.038)*(.6+.6*tr(u.b)),u.a*.75);}
+  else{vec2 g=P.yx/vec2(.35,.4971),o=floor(g),r=g-o,h=hs2(o+3.),sc=vec2(1./1.05,1./.9942);vec4 u=ub((r+vec2(floor(h.x*3.),floor(h.y*2.)))/vec2(3.,2.),0.,dX.yx*sc,dY.yx*sc);np=lr(u).yx;float gr=smoothstep(.40,.66,e.a*.55+d.a*.55);cp=mix(vec3(.205,.186,.146),vec3(.215,.196,.156),h.y)*(1.+(h.x-.5)*.16)*tr(u.b);cp=mix(cp,mix(vec3(.070,.056,.036),vec3(.085,.110,.034),gr)*(tr(u.b)*1.2),u.a);cp=mix(cp,vec3(.110,.120,.052),gr*.30);}
+  vec3 cb=mix(vec3(.225,.172,.148),vec3(.262,.205,.176),e.a)*(.62+.76*t.a)*(.80+.40*d.a);if(P.x>.125){vec2 g=abs(fract(P/vec2(6.,3.125))-.5)*vec2(6.,3.125);cb*=1.-.45*grs(min(3.-g.x,1.5625-g.y),.006,px);}cb*=mix(1.,.72,smoothstep(.55,.8,d.a*.6+e.a*.4)*step(0.,P.x));
+  C=mix(cp*(.74+.52*d.a),cb,bs);nr=mix(np*.9,lr(t)*.35,bs);C=mix(C,vec3(.07,.055,.04),grs(abs(pt),.004,px)*.6*step(P.x,0.));rg=.9;}
  else if(K==10){C=mix(vec3(.080,.150,.074),vec3(.128,.190,.108),e.a)*(.55+.9*d.a)*(.75+.5*t.a);C=mix(C,vec3(.33,.31,.26)*l,smoothstep(.60,.70,e.a)*.6);nr=lr(t)*.4;}
  else if(K==13){float u=abs(E.x);C=vec3(.030,.026,.020)*(.5+t.a)*mix(.35,1.3,smoothstep(.2,.95,u));C=mix(C,vec3(.10,.075,.045)*l,smoothstep(.56,.7,e.a)*.35);rg=.8;ao=.55;}
  else{vec2 g=abs(fract(P/vec2(.045,.30))-.5)*vec2(.045,.30);float b=grs(.0225-g.x,.007,px)*step(g.y,.13);C=mix(vec3(.155,.148,.138)*(.5+t.a),vec3(.012),b)*(.6+.8*d.a);rg=.62;nr=lr(t)*.3;}
@@ -195,7 +194,7 @@ const pasang=(m,vd,vi,fd,fi,nm,uni,key)=>{m.onBeforeCompile=s=>{Object.assign(s.
 export function ground(T,{aniso=8,max=1024,selatan=false}={}){
 const G=new T.Group(),R=rng(7),tS=ubin(T,max,aniso);
 const smoothR={};for(const k in ROWS)smoothR[k]=smooth(ROWS[k],true);
-const med=smooth(MED,true),SL=selatan?UK:{kiri:LEFT,gerbang:GATE,pos:GATE2,kanan:RIGHT,pagar:WALLR},left=smooth(SL.kiri,false),right=smooth([[70,-22.6],[62,-20.9],[54.5,-20.6],...SL.kanan],false),g2=smooth(SL.pos,false),gt=smooth(SL.gerbang,false),tk=smooth(TOWERK,false),plb=smooth(b(232,745,255,800,290,775,430,757,620,738,760,718,890,707,925,690,940,640,925,590,905,540),false),plt=b(222,320,235,190,300,170,480,150,690,128,850,140);
+const med=smooth(MED,true),SL=selatan?UK:{kiri:LEFT,gerbang:GATE,pos:GATE2,kanan:RIGHT,pagar:WALLR},left=smooth(SL.kiri,false),right=smooth([[70,-22.6],[62,-20.9],[54.5,-20.6],...SL.kanan],false),g2=smooth(SL.pos,false),gt=smooth(SL.gerbang,false),tk=smooth(TOWERK,false);
 // deret petak: titik (f sepanjang kanstin, d menjauhi kanstin)
 const DR=BAYS.map(([A,B,s])=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L],n=[-u[1]*s,u[0]*s];return{A,B,s,L,u,n,a:Math.atan2(u[1],u[0]),pt:(f,d)=>[A[0]+u[0]*f+n[0]*d,A[1]+u[1]*f+n[1]*d]}});
 // garis yang digeser sejajar (untuk selokan, setapak, tembok rendah)
@@ -208,7 +207,7 @@ const X0=-24,Z0=-82,SX=64,SZ=124,PM=12,mw=SX*PM,mh=SZ*PM,[mc,mg]=cv(mw,mh),px=p=
 const jalur=(p,closed)=>{mg.beginPath();p.forEach((q,i)=>mg[i?'lineTo':'moveTo'](...px(q)));closed&&mg.closePath()},isi=(p,v)=>{mg.fillStyle=`rgb(${v},${v},${v})`;jalur(p,true);mg.fill()},gores=(p,v,w,al=1,cl)=>{mg.globalAlpha=al;mg.strokeStyle=`rgb(${v},${v},${v})`;mg.lineWidth=w*PM;jalur(p,cl);mg.stroke();mg.globalAlpha=1},bintik=(x,z,rx,rz,q,v,al)=>{mg.globalAlpha=al;mg.fillStyle=`rgb(${v},${v},${v})`;mg.beginPath();mg.ellipse((x-X0)*PM,(z-Z0)*PM,rx*PM,rz*PM,q,0,7);mg.fill();mg.globalAlpha=1};
 const ambil=r=>{const d=mg.getImageData(0,0,mw,mh).data,o=new Float32Array(mw*mh);for(let i=0;i<o.length;i++)o[i]=d[i*4]/255;return r?kabur(kabur(o,mw,mh,r,false),mw,mh,r,false):o};
 const bersih=v=>{mg.fillStyle=`rgb(${v},${v},${v})`;mg.fillRect(0,0,mw,mh)};mg.lineJoin=mg.lineCap='round';
-bersih(255);for(let w=1.25;w>0;w-=.0625){const v=Math.round(w/1.25*255);for(const k in smoothR)gores(smoothR[k],v,w*2,1,true);gores(med,v,w*2,1,true);for(const p of[left,right,g2,gt,tk,plb,plt])gores(p,v,w*2)}
+bersih(255);for(let w=1.25;w>0;w-=.0625){const v=Math.round(w/1.25*255);for(const k in smoothR)gores(smoothR[k],v,w*2,1,true);gores(med,v,w*2,1,true);for(const p of[left,right,g2,gt,tk])gores(p,v,w*2)}
 const jarak=ambil(0);
 // terang nisbi: 128 = 1
 const JK=[[-19.6,-97],[-13,-97],[-13.6,-49],[-13.1,-20],[-12.4,3],[-12.8,13.5],[-19.6,15]],JR=[[16.5,17],[19.5,3],[21,-14],[24.5,-30],[30,-40],[62,-40],[62,-19],[26,-19],[21,18]],JB=[[-20,14.2],[-7,15.4],[11,13.4],[20,11],[20,24],[-20,24]],JU=[[-12,-56],[14,-60],[24,-52],[17.5,-39],[8,-41],[-9.5,-39.5]];
@@ -288,17 +287,14 @@ datar(7,0,pita(selat,.08,4.5),.13,{e:()=>[2.4,2.4]});datar(5,1,[...geser(barat,5
 // lantai hijau di tepi jalan barat dan gang antar asrama
 datar(10,0,[[-57.1,10.4],[-24.6,11.1],[-24.2,zg-.05],...[...gt].filter(p=>p[0]<-24.2&&p[0]>-57).reverse(),[-57.1,zg+.3]],.10);datar(10,0,[[-71,10.2],[-60,10.4],[-60,zg+.4],[-71,zg+.75]],.10);datar(8,0,[[-59.9,zg+.45],[-57.2,zg+.35],[-57.1,10.4],[-60,10.4]],.10,{sd:4});
 datar(7,0,[[-24.25,13.6],[left[left.length-1][0]-.02,13.6],[-19.42,zg-.6],[-19.62,zg-.32],[-24.25,zg-.06]],.13,{e:()=>[2.4,2.4]});
-// halaman upacara
-datar(9,0,PLAZA,.13,{a:-.06});datar(4,0,smooth(PLB,true),H,{sd:11});datar(4,0,PLT,H,{sd:11});kanstin(plb,false,{sisi:1});kanstin(plt,false,{sisi:-1});
-kanstin(b(300,215,690,185,700,260,757,277),false,{jenis:1,h:.32,w:.2,bl:1.1,sisi:1});kanstin(b(808,552,755,582,768,690,620,702,290,738,275,640,300,215),false,{jenis:1,h:.32,w:.2,bl:1.1,sisi:1});datar(8,0,b(232,335,275,335,265,700,232,700),.11,{sd:4});
+// halaman upacara dan parkiran kecil di baratnya: lihat plaza.js
 // garis putih dan panah kuning yang sudah aus; batako di bawahnya tetap terlihat
 [a(298,200,315,372),a(282,738,305,915),a(487,1278,506,1486),a(1270,112,1297,288),a(1206,640,1235,862),b(1310,1090,1445,1372),b(890,692,1075,680)].forEach(l=>garis(11,0,l,.11,0,{pola:pj(sa),sd:1}));
 const panah=(x,z,r,lj,rupa=0)=>{const c=Math.cos(r),s=Math.sin(r),f=p=>p.map(([p,q])=>[x+p*c-q*s,z+p*s+q*c]),o={...pj(DR[lj].a,DR[lj].A),e:()=>[0,1],sd:rupa?1:0};if(!rupa){datar(12,0,f([[-.10,-.14],[.60,-.14],[.60,.14],[-.10,.14]]),0,o);datar(12,0,f([[-.58,0],[-.10,-.28],[-.10,.28]]),0,o)}
  else{datar(12,0,f([[-.2,-.13],[1.5,-.13],[1.5,.13],[-.2,.13]]),0,o);datar(12,0,f([[-.75,0],[-.2,-.34],[-.2,.34]]),0,o);if(rupa>1){datar(12,0,f([[.45,.13],[.75,.13],[.35,.85],[.10,.72]]),0,o);datar(12,0,f([[-.12,.62],[.56,.98],[-.02,1.30]]),0,o)}}};
 panah(3.3,-16.4,0,1);panah(.8,.3,0,3);panah(19.2,-1.2,1.35,3,2);panah(21.8,-15.4,1.75,3,2);panah(-16.1,-14.4,-1.5,3,2);panah(14.6,16.2,2.6,3,1);panah(3.6,17.7,.05,3,1);panah(24.1,-26.4,2.0,3,2);panah(53.4,-25.3,-.25,3,1);panah(-16.4,-37,-1.55,3,1);
-// tutup lubang periksa di halaman upacara dan pelat gelap di halaman asrama
+// pelat gelap di halaman asrama
 const kotak=(x,z,w,h,r)=>{const c=Math.cos(r),s=Math.sin(r);return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q])=>[x+(p*c-q*s)/2,z+(p*s+q*c)/2])};
-for(const[x,z]of[[2.6,-63.5],[3.8,-55.9]]){datar(7,0,kotak(x,z,1,1,-.06),.136,{sd:3});datar(14,0,kotak(x,z,.78,.78,-.06),.142,{a:-.06,o:[x,z]})}
 datar(8,0,kotak(-26.6,-18.7,1.3,5.7,.05),.075,{sd:5});
 if(selatan){tanahAsrama({datar,garis,kanstin});tanahLingkar({datar,kanstin})}
 // ---------- lampu galvanis: tapak beton, pelat baut, tiang segi delapan, lengan melengkung
@@ -308,7 +304,7 @@ function tapak(x,z,w,h,r,y0=0){const c=.022,q=KT,cs=Math.cos(r),sn=Math.sin(r),f
  F([[-t,h,t],[t,h,t],[t,h,-t],[-t,h,-t]],[0,1,0],[[0,0],[w,0],[w,w],[0,w]],[[0,0],[0,0],[0,0],[0,0]]);
  for(const[nx,nz]of[[0,1],[1,0],[0,-1],[-1,0]]){const p=(a,y,b)=>[a*nz+b*nx,y,-a*nx+b*nz];F([p(-s,0,s),p(s,0,s),p(s,h-c,s),p(-s,h-c,s)],[nx,0,nz],[[0,0],[w,0],[w,h],[0,h]],[[0,-h],[0,-h],[0,-c],[0,-c]]);F([p(-s,h-c,s),p(s,h-c,s),p(t,h,t),p(-t,h,t)],[nx*.7,.7,nz*.7],[[0,h],[w,h],[w-c,h+c],[c,h+c]],[[0,-c],[0,-c],[0,0],[0,0]])}}
 const ABU=[.41,.425,.42],GELAP=[.045,.045,.05],PUTIH=[.66,.67,.66],KARAT=[.105,.066,.045],lengan=(titik,rr)=>new T.TubeGeometry(new T.CatmullRomCurve3(titik.map(v=>new T.Vector3(...v))),9,rr,6);
-const TAMBAHAN=[[[29.5,-19.3],[2.5]],[[40.2,-23.2],[1.5]],[[43,-28.9],[-1.9]]]; // tiang di rumput segitiga dan sisi menara
+const TAMBAHAN=[[[29.5,-19.3],[2.5]],[[40.2,-23.2],[1.5]],[[43,-28.9],[-1.9]],[[8.2,-74],[1.2]],[[-1.6,-83.9],[-Math.PI/2+.1,Math.PI/2+.1]],[[-11.7,-83],[-Math.PI/2+.1,Math.PI/2+.1]],[[15.8,-83.2],[0]]]; // tiang di rumput segitiga, sisi menara, dan parkiran barat
 [...LAMPS(),...TAMBAHAN].forEach(([[x,z],arms],i)=>{const r0=.10+(i%3-1)*.05,hb=.385,atas=arms.length>1?8.2:7;tapak(x,z,.50,hb,r0);
  tambah(new T.BoxGeometry(.36,.022,.36),tr(x,hb+.011,z,r0),[.40,.41,.42]);
  for(let k=0;k<4;k++){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([.08,0,0,.172,0,0,.08,.17,0, .08,0,0,.08,.17,0,.172,0,0],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,.1,0,0,.2,0,0,0,.2,.1,0],2));g.computeVertexNormals();tambah(g,tr(x,hb+.022,z,r0+k*Math.PI/2),[.42,.43,.44]);
@@ -318,9 +314,9 @@ const TAMBAHAN=[[[29.5,-19.3],[2.5]],[[40.2,-23.2],[1.5]],[[43,-28.9],[-1.9]]]; 
   const rs=arms[utara],rr=arms[1-utara];tambah(lengan([[0,8.1,0],[.10,8.8,0],[.36,9.6,0],[.80,10.2,0],[1.12,10.42,0]],.036),tr(x,0,z,rs),ABU);tambah(new T.BoxGeometry(.44,.07,.38),new T.Matrix4().makeRotationZ(-.16).premultiply(tr(0,10.47,0)).premultiply(tr(x,0,z,rs)).multiply(tr(1.28,.2,0)),GELAP);
   tambah(lengan([[0,8.0,0],[.12,8.6,0],[.42,9.05,0],[.85,9.27,0],[1.1,9.30,0]],.030),tr(x,0,z,rr),ABU);const h=new T.CylinderGeometry(.10,.13,.055,8);h.scale(2.5,1,1);h.translate(1.36,9.31,0);tambah(h,tr(x,0,z,rr),PUTIH)}
  else{tambah(lengan([[0,6.95,0],[.10,7.6,0],[.42,8.2,0],[1.0,8.55,0],[1.62,8.62,0]],.036),tr(x,0,z,arms[0]),ABU);const h=new T.CylinderGeometry(.10,.135,.065,8);h.scale(2.7,1,1);h.translate(1.95,8.62,0);tambah(h,tr(x,0,z,arms[0]),PUTIH)}});
-tambah(new T.CylinderGeometry(.035,.055,10,10,1,true),tr(-8.9,5.2,-58.6),[.60,.60,.60]);tambah(new T.SphereGeometry(.07,8,6),tr(-8.9,10.24,-58.6),[.62,.50,.2]);
-{const g=new T.CylinderGeometry(.42,.50,.30,20),q=KT,o=q.p.length/3,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){q.p.push(P.getX(i)-8.9,P.getY(i)+.27,P.getZ(i)-58.6);q.n.push(N.getX(i),N.getY(i),N.getZ(i));q.u.push(U.getX(i)*2,U.getY(i)*.4);q.k.push(.5,.2,P.getY(i)-.15,1+9/64)}for(const i of g.index.array)q.i.push(o+i)}
-{const f=new T.PlaneGeometry(1.8,1.2,18,10);f.translate(.9,0,0);const P=f.attributes.position,c=[];for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);P.setXYZ(i,x*.72,y-x*.42,Math.sin(x*5+y)*.12*x);c.push(...(y>0?[.62,.02,.03]:[.8,.8,.78]))}f.setAttribute('color',new T.Float32BufferAttribute(c,3));f.computeVertexNormals();const m=new T.Mesh(f,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.8}));m.position.set(-8.85,9.4,-58.6);m.castShadow=true;m.name='bendera';G.add(m)}
+tambah(new T.CylinderGeometry(.035,.055,10,10,1,true),tr(-9.7,5.2,-59.2),[.60,.60,.60]);tambah(new T.SphereGeometry(.07,8,6),tr(-9.7,10.24,-59.2),[.62,.50,.2]);
+{const g=new T.CylinderGeometry(.42,.50,.30,20),q=KT,o=q.p.length/3,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){q.p.push(P.getX(i)-9.7,P.getY(i)+.27,P.getZ(i)-59.2);q.n.push(N.getX(i),N.getY(i),N.getZ(i));q.u.push(U.getX(i)*2,U.getY(i)*.4);q.k.push(.5,.2,P.getY(i)-.15,1+9/64)}for(const i of g.index.array)q.i.push(o+i)}
+{const f=new T.PlaneGeometry(1.8,1.2,18,10);f.translate(.9,0,0);const P=f.attributes.position,c=[];for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);P.setXYZ(i,x*.72,y-x*.42,Math.sin(x*5+y)*.12*x);c.push(...(y>0?[.62,.02,.03]:[.8,.8,.78]))}f.setAttribute('color',new T.Float32BufferAttribute(c,3));f.computeVertexNormals();const m=new T.Mesh(f,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.8}));m.position.set(-9.65,9.4,-59.2);m.castShadow=true;m.name='bendera';G.add(m)}
 // ---------- galvanis: bercak kristal seng
 const galv=(()=>{const w=256,h=256,[c,g]=cv(w,h),im=g.createImageData(w,h),q=(sd,r)=>baku(kabur(kabur(acak(w*h,sd),w,h,r),w,h,r)),a1=q(8,2),a2=q(21,3),a3=q(5,1),a4=q(33,14),r=rng(19),S=Array.from({length:230},()=>{const k=r();return[r()*w,r()*h,k<.30?.10+r()*.10:k<.42?-.07-r()*.05:(r()-.5)*.035]});
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const X=x+a1[i]*2.6,Y=y+a2[i]*3.2;let b=1e9,v=0;for(const s of S){let dx=Math.abs(X-s[0]),dy=Math.abs(Y-s[1]);if(dx>w/2)dx=w-dx;if(dy>h/2)dy=h-dy;const d=dx*dx+dy*dy*.8;if(d<b){b=d;v=s[2]}}v=186*(1+v*.24*(1+.35*a4[i])+.040*a4[i]+.022*a3[i]);im.data[i*4]=v*.97;im.data[i*4+1]=v;im.data[i*4+2]=v*1.015;im.data[i*4+3]=255}g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;return t})();

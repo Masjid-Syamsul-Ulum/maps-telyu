@@ -92,7 +92,7 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
     const p = S.mode === 'drone' ? [t.drone[0], t.drone[2]] : t.jalan; await sekitar(p[0], p[1], 90);
     S.geser.set(0, 0, 0);
     if (S.mode === 'drone') { taruh(t.drone[0], t.drone[1], t.drone[2]); S.arah = t.arahDrone * RAD; S.tunduk = t.tunduk * RAD; }
-    else { taruh(...pijakan(t.jalan[0], t.jalan[1], 1)); S.arah = t.arah * RAD; S.tunduk = 0; }
+    else { taruh(...pijakan(t.jalan[0], t.jalan[1], t.tinggi ?? 1)); S.arah = t.arah * RAD; S.tunduk = 0; }
     pasangKamera();
   }
   async function ganti(mode) {

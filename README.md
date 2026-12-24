@@ -117,13 +117,14 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
 | `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |
 | `daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
-| `timur.js` | Daerah pertama: gedung di timur laut TULT dan parkiran motor |
+| `plaza.js` | Daerah: plaza, tangga, mulut gedung TULT, parkiran kecil dan gedung utilitas di baratnya |
+| `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
 | `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung |
 | `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
 | `index.js` | Menyusun semuanya |
 
-Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. Tampilannya sama dengan versi di Nyetir.
+Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
 
 ## Yang sudah dan belum dicocokkan
 
@@ -132,12 +133,13 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 - Letak menara TULT, plaza, parkiran, pos jaga, gedung utilitas, dan jalan: cocok, selisihnya paling jauh sekitar 5 meter.
 - Ukuran podium TULT: sekitar 64 x 75 meter, cocok dengan foto satelit.
 - Jalan lingkar utara TULT: digeser 11 meter mendekati menara, dan Jl. Sukapura ditambahkan.
+- Plaza TULT: dibentuk ulang dari footage drone, 7 x 5 petak berselang-seling batako dan grass-block. Panjangnya 3 meter lebih dari versi lama.
 - Kompleks asrama: disusun ulang menjadi 12 gedung sesuai peta.
 - Arah `+X` di map ini melenceng sekitar 2,5 derajat dari utara sebenarnya.
 
 Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.
 
-Peta terang di `panggang/luas.webp` disusun oleh `alat/terang.mjs`. Jalankan ulang kalau letak bangunan di `asrama.js` berubah.
+Bayangan lembut di tanah (`panggang/luas.webp` dan `panggang/lot.webp`) dihitung oleh `alat/langit.mjs`. Jalankan ulang kalau gedung atau pohon berpindah.
 
 ## Menambah map baru
 
@@ -149,6 +151,14 @@ Setiap kali bentuk atau batas map berubah, hitung ulang lantai yang bisa dipijak
 npm i --no-save @napi-rs/canvas
 node alat/ringan.mjs nama-map   # bentuk ringan mobil dan siluet daerah
 node alat/jalur.mjs nama-map    # lantai yang bisa dipijak
+```
+
+Bayangan lembut di tanah perlu paket `gl` dan layar (misalnya `xvfb-run`):
+
+```bash
+npm i --no-save @napi-rs/canvas gl
+node alat/langit.mjs nama-map luas
+node alat/langit.mjs nama-map lot
 ```
 
 Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, tempat itu tidak bisa didatangi dari titik mulai.

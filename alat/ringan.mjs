@@ -25,7 +25,7 @@ for (const d of map.benda.daerah.children) {
     for (let k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) {
       mx.copy(balik).multiply(m.matrixWorld); if (m.isInstancedMesh) { m.getMatrixAt(k, mi); mx.multiply(mi); }
       if (g.attributes.aux) { g.computeBoundingBox(); const b = g.boundingBox.clone().applyMatrix4(mx); if (b.max.y > 2) pohon.push([+((b.min.x + b.max.x) / 2).toFixed(1), +((b.min.z + b.max.z) / 2).toFixed(1), +((b.max.x - b.min.x) / 2.1).toFixed(2), +(b.max.y / 2).toFixed(2)]); continue; }
-      if (m.name === 'kanstin' || m.isInstancedMesh && (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).radius < 1.6) continue; // motor dan benda kecil tidak terlihat dari jarak siluet
+      if (/^(kanstin|tulisan|logam)$/.test(m.name) || m.isInstancedMesh && (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).radius < 1.6) continue; // motor dan benda kecil tidak terlihat dari jarak siluet
       m.isInstancedMesh && m.instanceColor ? m.getColorAt(k, kc) : kc.setRGB(1, 1, 1); nm.getNormalMatrix(mx); const S = m.name === 'lahan' ? g.attributes.aS : null, K = m.name === 'kacagedung' ? .8 : .93, q = S ? lantai : { p, c, n, ix }, o = q.p.length / 3;
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mx); w.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); q.p.push(v.x, v.y, v.z); q.n.push(w.x, w.y, w.z); const t = S ? LANTAI[Math.floor(S.getZ(i))] || [.2, .19, .17] : [C.getX(i) * kc.r * K, C.getY(i) * kc.g * K, C.getZ(i) * kc.b * K]; q.c.push(...t); }
       for (let i = 0; i < I.count; i++) q.ix.push(o + I.getX(i)); } });
