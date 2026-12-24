@@ -10,6 +10,8 @@
 import { SURYA, KUNCI, PUSAT, siapkan, bersama, GLSL_LANGIT } from './grafis/inti.js';
 import { bayang } from './grafis/bayang.js';
 import { pasca } from './grafis/pasca.js';
+import { rumput } from './grafis/rumput.js';
+import { air } from './grafis/air.js';
 export { SURYA };
 export const SKALA = { matahari: 7.2, langit: 1.0 }; // terang matahari dan cahaya langit; perbandingannya menentukan sedalam apa teduhnya
 
@@ -34,7 +36,7 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   const kubah = env => { const m = new T.Mesh(new T.SphereGeometry(1, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: !env, fog: false, uniforms: { gfLangit: { value: sky }, gfUdara: bersama.gfUdara },
     vertexShader: `varying vec3 vA; void main() { vA = position; ${env ? 'gl_Position = projectionMatrix * modelViewMatrix * vec4( position * 50.0, 1.0 );' : 'gl_Position = ( projectionMatrix * vec4( mat3( modelViewMatrix ) * position, 0.0 ) ); gl_Position.z = gl_Position.w * .9999999;'} }`,
     fragmentShader: `${GLSL_LANGIT} varying vec3 vA; void main() { vec3 d = normalize( vA ); vec3 c = gfAmbilLangit( vec3( d.x, max( d.y, .012 ), d.z ), 0.0 ); float s = gfSinar( d );
-	float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ), c, 1.22 ) * vec3( .92, .97, 1.06 );
+	float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ), c, ${env ? '.72' : '1.22'} ) * vec3( ${env ? '1.0, .985, .985' : '.92, .97, 1.06'} );
 	c += vec3( 1.0, .78, .48 ) * ( .16 * pow( s, 8.0 ) + .7 * pow( s, 90.0 ) + 3.0 * pow( s, 900.0 ) );
 	${env ? 'c = mix( c, vec3( .235, .215, .17 ), smoothstep( .01, - .10, d.y ) );' : 'c += vec3( 1.0, .86, .62 ) * 26.0 * smoothstep( .99987, .99996, s ); c = mix( gfWarnaUdara( d ), c, smoothstep( - .005, .10, d.y ) );'}
 	gl_FragColor = vec4( c, 1.0 );
@@ -48,13 +50,16 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   const B = bayang(T, { renderer: r, akar, arah: KUNCI, tingkat: mutu.bayang }); B.pasang(scene, 0xffdcb4, SKALA.matahari);
   let P = mutu.pasca && (r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float')) ? pasca(T, { renderer: r, mutu }) : null;
 
+  const G = mutu.rumput ? rumput(T, { renderer: r, scene, akar, jumlah: mutu.rumput, jauh: mutu.jauhRumput, sembunyi: [langitnya] }) : null;
+  const A = air(T, { renderer: r, scene, besar: mutu.cermin, sembunyi: () => [G?.mesh] });
+
   // pajanan otomatis: makin banyak langit (dan makin ke matahari) makin gelap lahannya, seperti kamera drone di rekaman
   const vd = new T.Vector3(); let pj = 1, awal = true;
   function ikut(cam, dt = 0, J = null) {
-    bersama.gfWaktu.value[0] = performance.now() / 1000 % 4000; B.ikut(cam, J);
+    bersama.gfWaktu.value[0] = performance.now() / 1000 % 4000; B.ikut(cam, J); G?.ikut(cam); A.ikut(cam, J);
     cam.getWorldDirection(vd); const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)), brt = halus(.1, .95, (vd.x * SURYA[0] + vd.z * SURYA[2]) / h), lgt = halus(-.62, -.05, vd.y);
     const tuju = 1.26 - lgt * (.08 + .24 * brt); pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2)); awal = false; r.toneMappingExposure = pj; return pj;
   }
   const gambar = (adegan, kamera) => P ? P.gambar(adegan, kamera, pj, bersama.gfWaktu.value[0]) : (r.setRenderTarget(null), r.render(adegan, kamera));
-  return { matahari: B.lampu[0], ikut, gambar, segarkan: B.segarkan, sky, env, langit: langitnya, get pasca() { return P; }, hemat() { if (!P) return false; P.buang(); P = null; return true; }, bayang: B, jauh: 3200, buang() { B.buang(); P?.buang(); } };
+  return { matahari: B.lampu[0], ikut, gambar, segarkan() { B.segarkan(); G?.segarkan(); }, rumput: G, air: A, sky, env, langit: langitnya, get pasca() { return P; }, hemat() { if (!P) return false; P.buang(); P = null; A.matikan(); return true; }, bayang: B, jauh: 3200, buang() { B.buang(); P?.buang(); G?.buang(); A.buang(); } };
 }

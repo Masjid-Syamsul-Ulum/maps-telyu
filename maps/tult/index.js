@@ -79,7 +79,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   const W = await buatDaerah({
     T, akar, hp, rinci, siluet,
     bekal: { gambar, K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
-    pasang: g => { panggang.tambah(g); kotor.tambah(g); const lepas = D?.pasang(g); L?.segarkan(); return lepas; },
+    pasang: g => { panggang.tambah(g); kotor.tambah(g); if (L) g.traverse(m => { if (m.name === 'air') L.air.tambah(m); }); const lepas = D?.pasang(g); L?.segarkan(); return lepas; },
   });
   benda.daerah = W.grup;
   L?.segarkan();

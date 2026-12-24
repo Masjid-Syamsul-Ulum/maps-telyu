@@ -117,7 +117,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
 | `cahaya.js`, `langit.jpg` | Langit, matahari, udara |
-| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman) |
+| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan) |
 | `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `panggang/` | Bayangan lembut yang sudah dihitung |

@@ -10,7 +10,7 @@ const BADAN = [[-513, 204], [-470, 204], ...elips(-470.5, 215, 5.6, 9.6, -80, 80
 const GENTENG = [kot(-611, 244, -572, 284), kot(-609, 293, -571, 332), kot(-557, 244, -518, 284), kot(-554, 292, -515, 328)];
 
 export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
-  const g = lantai(tanah); await jeda(); g.add(K.air([UTARA, SELATAN], -.03, '#3c4a22')); g.add(...rektorat(K).children); await jeda();
+  const g = lantai(tanah); await jeda(); g.add(K.air([UTARA, SELATAN], -.03, '#58682a')); g.add(...rektorat(K).children); await jeda();
   g.add(...danau(K).children); await jeda(); g.add(...jalan(K).children);
   g.add(K.tulisan('REKTORAT', { w: 9.4, h: 1.5, x: -493, y: H + 2.5, z: 231.6, warna: '#b3242b', tebal: 700 }), K.tulisan('BANGKIT', { w: 4.6, h: .55, x: -488, y: .5, z: 249.02, warna: '#e8e8e4' }));
   for (const [z, a] of [[312.92, PI], [313.28, 0]]) g.add(K.tulisan('my', { w: 2.1, h: 1.7, x: -371 + (a ? .75 : -.75), y: YG + 1.45, z, arah: a, warna: '#a3222c' }), K.tulisan('U', { w: 1.3, h: 1.7, x: -371 + (a ? -.85 : .85), y: YG + 1.45, z, arah: a, warna: '#55595e' }));
