@@ -1,17 +1,36 @@
-// Motor parkir sederhana, satu bentuk digambar berulang. letak = [[x, z, putar], …] di koordinat denah.
+// Motor matik parkir. Satu bentuk digambar berulang; bentuk jauhnya diturunkan otomatis oleh jarak.js.
+// Badannya disusun dari penampang lonjong berurutan, dan sengaja tanpa merek dan pelat nomor.
+function bentuk(T) {
+  const p = [], n = [], c = [], ix = [], CAT = [1, 1, 1], HITAM = [.022, .022, .024], KULIT = [.03, .029, .028], ABU = [.16, .165, .17], KROM = [.52, .53, .54], MERAH = [.55, .02, .015], LAMPU = [.86, .88, .86], SEIN = [.75, .25, .03];
+  const titik = (v, m, w) => { p.push(...v); n.push(...m); c.push(...w); return p.length / 3 - 1; }, sat = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
+  // penampang: [z, y, setengah lebar, setengah tinggi, lancip atas]; superelips supaya sisinya agak datar
+  const badan = (R, w, { s = 12, pangkat = 2.6 } = {}) => { const A = R.map(([z, y, a, b, l = 1], i) => { const q = R[Math.max(0, i - 1)], r = R[Math.min(R.length - 1, i + 1)], dz = r[0] - q[0] || .01, da = (r[2] - q[2]) / dz, db = (r[3] - q[3]) / dz, dy = (r[1] - q[1]) / dz; return Array.from({ length: s }, (_, k) => { const t = k / s * 2 * Math.PI, C = Math.cos(t), S = Math.sin(t), e = 2 / pangkat, X = Math.sign(C) * Math.abs(C) ** e, Y = Math.sign(S) * Math.abs(S) ** e, m = Y > 0 ? 1 + (l - 1) * Y : 1, N = sat([Math.sign(C) * Math.abs(C) ** (2 - e) / a, Math.sign(S) * Math.abs(S) ** (2 - e) / b, 0]); return titik([X * a * m, y + Y * b, z], sat([N[0], N[1], -(N[0] * da * X + N[1] * (db * Y + dy))]), w); }); });
+    for (let i = 0; i < A.length - 1; i++) for (let k = 0; k < s; k++) { const m = (k + 1) % s; ix.push(A[i][k], A[i][m], A[i + 1][m], A[i][k], A[i + 1][m], A[i + 1][k]); }
+    for (const [i, d] of [[0, -1], [A.length - 1, 1]]) { const [z, y, a, b, l = 1] = R[i], o = titik([0, y, z], [0, 0, d], w), K = A[i].map(j => titik([p[j * 3], p[j * 3 + 1], p[j * 3 + 2]], [0, 0, d], w)); K.forEach((j, k) => d > 0 ? ix.push(o, j, K[(k + 1) % s]) : ix.push(o, K[(k + 1) % s], j)); } };
+  const pipa = (a, b, r, w, s = 6) => { const d = sat(b.map((v, i) => v - a[i])), u = sat(Math.abs(d[1]) < .9 ? [-d[2], 0, d[0]] : [1, 0, 0]), v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], L = [a, b].map(q => Array.from({ length: s }, (_, k) => { const t = k / s * 2 * Math.PI, m = u.map((x, i) => x * Math.cos(t) + v[i] * Math.sin(t)); return titik(q.map((x, i) => x + m[i] * r), m, w); })); for (let k = 0; k < s; k++) { const m = (k + 1) % s; ix.push(L[0][k], L[0][m], L[1][m], L[0][k], L[1][m], L[1][k]); } };
+  const roda = z => { const R = .205, r = .052, S = 18, s = 6, y = R + r, A = []; for (let i = 0; i < S; i++) { const t = i / S * 2 * Math.PI, C = Math.cos(t), D = Math.sin(t); A.push(Array.from({ length: s }, (_, k) => { const q = k / s * 2 * Math.PI, m = Math.cos(q); return titik([Math.sin(q) * r * .95, y + D * (R + m * r), z + C * (R + m * r)], [Math.sin(q), D * m, C * m], HITAM); })); }
+    for (let i = 0; i < S; i++) for (let k = 0; k < s; k++) { const a = A[i], b = A[(i + 1) % S], m = (k + 1) % s; ix.push(a[k], b[m], a[m], a[k], b[k], b[m]); }
+    pipa([-.05, y, z], [.05, y, z], .045, ABU, 8); for (let i = 0; i < 5; i++) { const t = i / 5 * 2 * Math.PI + .3; pipa([0, y, z], [0, y + Math.sin(t) * R, z + Math.cos(t) * R], .014, ABU, 4); } pipa([.03, y, z], [.036, y, z], .1, KROM, 12); };
+  roda(-.62); roda(.63);
+  badan([[-.93, .70, .03, .035], [-.84, .69, .085, .06], [-.62, .63, .135, .115, .92], [-.38, .57, .15, .155, .9], [-.16, .53, .145, .16, .9], [-.06, .50, .12, .13, .9]], CAT);          // badan belakang
+  badan([[-.80, .775, .09, .03], [-.60, .785, .135, .042], [-.34, .765, .15, .045], [-.10, .735, .125, .045], [.02, .70, .06, .035]], KULIT);                                   // jok
+  badan([[-.10, .345, .13, .055], [.10, .335, .15, .045], [.30, .345, .14, .05], [.36, .40, .11, .07]], ABU);                                                                   // pijakan
+  badan([[.27, .60, .165, .26, .82], [.335, .62, .20, .29, .74], [.40, .63, .17, .29, .72], [.455, .62, .09, .22, .7]], CAT);                                                   // tameng depan
+  badan([[.30, .92, .07, .07], [.36, .945, .115, .085], [.44, .94, .10, .075], [.50, .925, .05, .05]], CAT); badan([[.455, .93, .07, .042], [.512, .925, .045, .03]], LAMPU);     // batok dan lampu
+  badan([[.36, .56, .035, .03], [.50, .585, .062, .035], [.63, .60, .066, .03], [.80, .545, .055, .025], [.90, .47, .03, .02]], CAT, { s: 8 });                                // sepatbor depan
+  badan([[-.955, .665, .055, .028], [-.92, .67, .075, .034]], MERAH, { s: 8 }); for (const s of [-1, 1]) { pipa([s * .1, .665, -.90], [s * .135, .665, -.93], .02, SEIN, 5); }
+  for (const s of [-1, 1]) { pipa([s * .062, .26, .63], [s * .062, .62, .50], .02, ABU); pipa([s * .05, .97, .40], [s * .30, 1.0, .33], .016, HITAM); pipa([s * .235, .994, .348], [s * .335, 1.0, .318], .024, KULIT, 7); pipa([s * .2, 1.0, .36], [s * .27, 1.15, .36], .007, HITAM, 4); badan([[.352, 1.19, .05, .034], [.366, 1.19, .058, .04], [.378, 1.19, .05, .034]].map(q => q), HITAM, { s: 8 }); for (let i = p.length / 3 - (8 * 3 + 2 * 9); i < p.length / 3; i++) p[i * 3] += s * .29; }
+  badan([[-.72, .30, .045, .06], [-.42, .29, .06, .07], [-.18, .30, .065, .08], [.02, .32, .05, .05]], ABU, { s: 8 });                                                          // mesin
+  for (let i0 = p.length / 3, k = 0; k < 1; k++) { badan([[-.98, .37, .035, .035], [-.94, .37, .052, .055], [-.60, .315, .05, .052], [-.48, .29, .03, .03]], HITAM, { s: 9 }); for (let i = i0; i < p.length / 3; i++) p[i * 3] += .135; } // knalpot
+  badan([[-.90, .47, .06, .02], [-.72, .56, .07, .02], [-.5, .53, .06, .02]], HITAM, { s: 6 }); pipa([-.09, .30, -.12], [-.2, .02, -.04], .012, ABU, 5);                       // sepatbor belakang, standar samping
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
+}
+const WARNA = [['#0d0e10', 9], ['#16181b', 5], ['#c9ccce', 4], ['#8d1218', 4], ['#5a5f64', 3], ['#13264a', 2], ['#26406e', 1], ['#d8d9d6', 2], ['#4b1418', 1], ['#1f3b34', 1]], UNDI = WARNA.flatMap(([w, k]) => Array(k).fill(w));
+let bersama = null; // satu geometri untuk semua daerah
+// letak = [[x, z, putar], …] di koordinat denah
 export function motorParkir(K, T, letak) {
-  const { rnd } = K, p = [], c = [], ix = [], sudut = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
-  const tri = (a, b, d, w) => { const o = p.length / 3; for (const v of [a, b, d]) { p.push(...v); c.push(...w); } ix.push(o, o + 1, o + 2); };
-  const badan = (rusuk, w) => { // potongan melintang berurutan dari ekor ke depan: [z, yBawah, yAtas, setengahLebar]
-    for (let i = 0; i < rusuk.length - 1; i++) { const [z0, a0, b0, h0] = rusuk[i], [z1, a1, b1, h1] = rusuk[i + 1], A = [[-h0, a0, z0], [h0, a0, z0], [h0 * .8, b0, z0], [-h0 * .8, b0, z0]], B = [[-h1, a1, z1], [h1, a1, z1], [h1 * .8, b1, z1], [-h1 * .8, b1, z1]]; for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; tri(A[k], B[m], A[m], w); tri(A[k], B[k], B[m], w); } } const f = (r, s) => { const [z, a, b, h] = r, q = [[-h, a, z], [h, a, z], [h * .8, b, z], [-h * .8, b, z]]; s > 0 ? (tri(q[0], q[1], q[2], w), tri(q[0], q[2], q[3], w)) : (tri(q[0], q[2], q[1], w), tri(q[0], q[3], q[2], w)); }; f(rusuk[0], -1); f(rusuk.at(-1), 1); };
-  const CAT = [1, 1, 1], HITAM = [.03, .03, .034];
-  for (const z of [-.62, .62]) for (const s of [-1, 1]) for (let i = 1; i < 7; i++) { const q = j => [s * .055, .28 + sudut[j][1] * .28, z + sudut[j][0] * .28]; s > 0 ? tri(q(0), q(i + 1), q(i), HITAM) : tri(q(0), q(i), q(i + 1), HITAM); }
-  for (const z of [-.62, .62]) for (let i = 0; i < 8; i++) { const a = sudut[i], b = sudut[(i + 1) % 8], q = (e, s) => [s * .055, .28 + e[1] * .28, z + e[0] * .28]; tri(q(a, -1), q(b, 1), q(b, -1), HITAM); tri(q(a, -1), q(a, 1), q(b, 1), HITAM); }
-  badan([[-.82, .52, .70, .07], [-.55, .38, .74, .14], [-.12, .32, .70, .15], [.02, .30, .42, .14], [.30, .30, .42, .14], [.36, .30, .84, .17], [.52, .52, .98, .13], [.60, .74, .94, .06]], CAT);
-  badan([[-.76, .72, .80, .11], [-.40, .73, .82, .13], [-.06, .69, .76, .10]], HITAM); badan([[.36, .98, 1.02, .30], [.42, .98, 1.03, .30]], HITAM);
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals();
-  const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .1 }), letak.length), o = new T.Object3D(), w = new T.Color(), WN = ['#1b1d20', '#202327', '#2a2d31', '#8f9499', '#b9bcbd', '#6e1a20', '#7f1c22', '#1c2c48', '#3b4148', '#15171a', '#a7aaa9'];
-  letak.forEach(([x, z, r], i) => { o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, w.set(WN[rnd() * WN.length | 0])); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
+  const { rnd } = K, m = new T.InstancedMesh((bersama ||= bentuk(T)).clone(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .05, envMapIntensity: 1.25 }), letak.length), o = new T.Object3D(), w = new T.Color();
+  letak.forEach(([x, z, r], i) => { o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, w.set(UNDI[rnd() * UNDI.length | 0])); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
 }
 
 // deret motor: [x awal, x akhir, z, isi 0..1], motor menghadap sumbu z; tegak = true menukar x dan z
