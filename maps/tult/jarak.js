@@ -2,7 +2,8 @@
 //
 //   const J = jarak(T, { akar, hp });
 //   J.ikut(kamera);                    // tiap bingkai, sebelum menggambar
-//   J.untukBayang(kameraBayang, rinci) // isi untuk satu peta bayangan (grafis/bayang.js); panggil ikut() lagi sesudahnya
+//   J.berulang, J.milik, J.batas       // bahan untuk peta bayangan (grafis/bayang.js)
+//   J.geser(mesh, i, letak)            // satu benda berulang dipindah
 //   const lepas = J.pasang(grup);      // daerah yang dimuat belakangan; lepas() sebelum dibuang
 //
 // Tidak ada bentuk kedua yang dibuat tangan; versi ringannya diturunkan dari bentuk yang sama:
@@ -30,7 +31,7 @@ const sisi = (P, a, b) => Math.hypot(P.getX(a) - P.getX(b), P.getY(a) - P.getY(b
 export const MOBIL = [[26, .07], [75, .17]]; // jarak ganti dan ukuran sel
 
 export function jarak(T, { akar, hp = false, kali = 1 }) {
-  const p0 = new T.Vector3().setScalar(1e9), a0 = new T.Vector3(), dariNama = new Map();
+  const p0 = new T.Vector3().setScalar(1e9), a0 = new T.Vector3(), dariNama = new Map(), milik = new Set(), batasnya = new Map();
   const LAMBAT = 1.9, D0 = (hp ? 17 : 26) * kali, dorong = [], potong = [], lihat = [], pangkat = 1.25, sisa = .055, F = d => Math.min(1, Math.max(sisa, Math.pow(D0 / d, pangkat))), diUjung = f => D0 * Math.pow(f, -1 / pangkat);
 
   // ---------- daun
@@ -54,7 +55,7 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
     G.computeBoundingSphere(); const bs = G.boundingSphere, mx = new T.Matrix4(), v = new T.Vector3(), W = m.matrixWorld, pusat = new Float32Array(n * 5); for (let i = 0; i < n; i++) { mx.fromArray(asal.m, i * 16).premultiply(W); v.copy(bs.center).applyMatrix4(mx); const e = asal.m; pusat.set([v.x, v.y, v.z, bs.radius * mx.getMaxScaleOnAxis(), skala ? Math.max(1, Math.hypot(e[i * 16 + 4], e[i * 16 + 5], e[i * 16 + 6])) : 1], i * 5); }
     for (const t of tingkat) { const g = t.g; for (const [nm, a] of sb) g.setAttribute(nm, new T.InstancedBufferAttribute(a.array.slice(), a.itemSize, a.normalized)); const q = new T.InstancedMesh(g, m.material, n); if (asal.c) q.instanceColor = new T.InstancedBufferAttribute(asal.c.slice(), 3); q.name = m.name; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.renderOrder = m.renderOrder; q.onBeforeRender = m.onBeforeRender; q.onAfterRender = m.onAfterRender; q.count = 0; q.visible = false; m.parent.add(q); L.push({ mulai: t.mulai, m: q }); }
     for (const t of L) { t.m.frustumCulled = false; t.isi = [t.m.instanceMatrix, t.m.instanceColor, ...sb.map(([nm]) => t.m.geometry.attributes[nm])]; t.isi.forEach(a => a?.setUsage?.(T.DynamicDrawUsage)); }
-    dorong.push({ n, pusat, L, dari: [asal.m, asal.c, ...asal.x] }); dariNama.set(m, dorong.at(-1)); dorong.at(-1).sb = sb;
+    dorong.push({ n, pusat, L, dari: [asal.m, asal.c, ...asal.x] }); dariNama.set(m, dorong.at(-1)); dorong.at(-1).sb = sb; for (const t of L) milik.add(t.m);
   };
   // buang segitiga kecil dari jauh: segitiga diurutkan dari yang terbesar
   const urutBesar = (g, pilih) => { const P = g.attributes.position, I = g.index, S = []; for (const i of pilih || Array.from({ length: I.count / 3 }, (_, k) => k * 3)) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); S.push([Math.max(sisi(P, a, b), sisi(P, b, c), sisi(P, a, c)), a, b, c]); } S.sort((a, b) => b[0] - a[0]); return { ix: susunIndeks(T, S.flatMap(s => [s[1], s[2], s[3]]), P.count), banyak: u => { let n = 0; while (n < S.length && S[n][0] >= u) n++; return n * 3; } }; };
@@ -64,7 +65,7 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
     const g = m.geometry, P = g.attributes.position; if (!g.index) g.setIndex(susunIndeks(T, Array.from({ length: P.count }, (_, i) => i), P.count)); const I = g.index, K = new Map(), r = m.renderOrder;
     for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2), x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, z = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3, d = Math.max(Math.abs(x), Math.abs(z)), s = d > 300 ? sel * 8 : sel, k = s + ':' + Math.floor(x / s) + ',' + Math.floor(z / s); (K.get(k) || K.set(k, []).get(k)).push(i); }
     const v = new T.Vector3(); for (const L of K.values()) { const { ix, banyak } = urutBesar(g, L), o = bagi(T, g, ix), kotak = new T.Box3(); for (let i = 0; i < ix.count; i++) kotak.expandByPoint(v.fromBufferAttribute(P, ix.getX(i))); o.boundingBox = kotak; o.boundingSphere = kotak.getBoundingSphere(new T.Sphere()); const q = new T.Mesh(o, m.material); q.name = m.name; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.renderOrder = r; q.userData = m.userData; q.onBeforeRender = m.onBeforeRender; q.onAfterRender = m.onAfterRender; m.parent.add(q);
-      if (buang.length) potong.push({ g: o, pusat: o.boundingSphere.center.clone().applyMatrix4(m.parent.matrixWorld), r: o.boundingSphere.radius, batas: [[0, ix.count], ...buang.map(([d, u]) => [d, banyak(u)])] }); }
+      if (buang.length) { potong.push({ g: o, pusat: o.boundingSphere.center.clone().applyMatrix4(m.parent.matrixWorld), r: o.boundingSphere.radius, batas: [[0, ix.count], ...buang.map(([d, u]) => [d, banyak(u)])] }); batasnya.set(o, potong.at(-1).batas); } }
     m.removeFromParent();
   };
 
@@ -85,7 +86,7 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
     pecah(m, 80, nm === 'kanstin' ? [] : nm === 'lampu' ? [[60, .2], [150, .5]] : [[70, .22], [150, .6]]);
   }
   const a = dorong.slice(n0[0]), b = potong.slice(n0[1]); p0.setScalar(1e9);
-  return () => { for (const [L, x] of [[dorong, a], [potong, b]]) for (const q of x) L.splice(L.indexOf(q), 1); };
+  return () => { for (const [L, x] of [[dorong, a], [potong, b]]) for (const q of x) { L.splice(L.indexOf(q), 1); batasnya.delete(q.g); q.L?.forEach(t => milik.delete(t.m)); if (q.L) dariNama.delete(q.L[0].m); } };
   }
 
   pasang(akar);
@@ -94,15 +95,6 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
   const Fr = new T.Frustum(), M4 = new T.Matrix4(), arah = new T.Vector3(); let proyeksi = 0;
   const tepi = lihat.map(([m, d]) => { m.computeBoundingSphere(); return [m, d, m.boundingSphere.center.clone().applyMatrix4(m.matrixWorld), m.boundingSphere.radius]; });
   const kirim = (t, n) => { t.m.count = n; t.m.visible = n > 0; if (n) for (const a of t.isi) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
-  // isi untuk peta bayangan: semua benda di dalam kotak kamera k, juga yang di luar pandangan pemain. rinci 0 = lengkap, 1 = ringan, 2 = paling ringan
-  function untukBayang(k, rinci) {
-    p0.setScalar(1e9); Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes;
-    for (const { n, pusat, L, dari } of dorong) { const isi = L.map(() => 0), t = Math.min(rinci, L.length - 1);
-      for (let i = 0; i < n; i++) { let luar = false; for (let j = 0; j < 4; j++) if (B[j].normal.x * pusat[i * 5] + B[j].normal.y * pusat[i * 5 + 1] + B[j].normal.z * pusat[i * 5 + 2] + B[j].constant < -pusat[i * 5 + 3]) { luar = true; break; } if (luar) continue; const q = isi[t]++; for (let e = 0; e < dari.length; e++) { const a = L[t].isi[e]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[e]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
-      L.forEach((t, j) => kirim(t, isi[j])); }
-    for (const { g, batas } of potong) g.setDrawRange(0, batas[Math.min(rinci, batas.length - 1)][1]);
-    return rinci ? [1, .42, .17][rinci] : 1;
-  }
   function ikut(k, kasar = 1) { // kasar > 1 = pakai bentuk yang lebih ringan (pantulan air)
     k.updateMatrixWorld(); k.getWorldDirection(arah); const pr = k.projectionMatrix.elements[0] + k.projectionMatrix.elements[5];
     if (k.position.distanceToSquared(p0) < 1 && arah.dot(a0) > .9945 && Math.abs(pr - proyeksi) < .01) return; p0.copy(k.position); a0.copy(arah); proyeksi = pr; // geser 1 m atau menoleh 6 derajat
@@ -118,5 +110,7 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
   }
   // bentuk baru untuk benda berulang yang sudah terpasang (mobil: bentuk lengkapnya datang belakangan)
   const ganti = (m, bentuk) => { const q = dariNama.get(m); if (!q) return; const baru = bentuk[0].attributes; q.sb.forEach(([nm], i) => { if (baru[nm]) q.dari[i + 2] = baru[nm].array.slice(); }); q.L.forEach((t, j) => { const g = bentuk[j], lama = t.m.geometry; for (const [nm] of q.sb) g.setAttribute(nm, lama.attributes[nm]); t.m.geometry = g; }); p0.setScalar(1e9); };
-  return { ikut, pasang, ganti, untukBayang, info: () => ({ berulang: dorong.length, potongan: potong.length }) };
+  // satu benda berulang dipindah (mobil parkir yang terdorong); false kalau bendanya tidak diatur di sini
+  const v1 = new T.Vector3(), geser = (m, i, letak) => { const q = dariNama.get(m); if (!q) return false; letak.toArray(q.dari[0], i * 16); v1.setFromMatrixPosition(letak).applyMatrix4(m.matrixWorld).toArray(q.pusat, i * 5); q.pusat[i * 5 + 1] += .7; q.pusat[i * 5 + 3] = 3; p0.setScalar(1e9); return true; };
+  return { ikut, pasang, ganti, geser, berulang: dorong, milik, batas: batasnya, info: () => ({ berulang: dorong.length, potongan: potong.length }) };
 }

@@ -25,7 +25,7 @@ function bentuk(T) {
   badan([[-.90, .47, .06, .02], [-.72, .56, .07, .02], [-.5, .53, .06, .02]], HITAM, { s: 6 }); pipa([-.09, .30, -.12], [-.2, .02, -.04], .012, ABU, 5);                       // sepatbor belakang, standar samping
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
 }
-const WARNA = [['#0d0e10', 9], ['#16181b', 5], ['#c9ccce', 4], ['#8d1218', 4], ['#5a5f64', 3], ['#13264a', 2], ['#26406e', 1], ['#d8d9d6', 2], ['#4b1418', 1], ['#1f3b34', 1]], UNDI = WARNA.flatMap(([w, k]) => Array(k).fill(w));
+const WARNA = [['#0d0e10', 9], ['#16181b', 5], ['#b3b6b8', 4], ['#5f1d22', 4], ['#5a5f64', 3], ['#1b2940', 2], ['#32455f', 1], ['#bebfbb', 2], ['#4b1418', 1], ['#1f3b34', 1]], UNDI = WARNA.flatMap(([w, k]) => Array(k).fill(w));
 let bersama = null; // satu geometri untuk semua daerah
 // letak = [[x, z, putar], …] di koordinat denah
 export function motorParkir(K, T, letak) {

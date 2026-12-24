@@ -1,8 +1,18 @@
 // Pengolahan akhir gambar: teduh di sela benda, pendar cahaya terang, sinar matahari di udara, nada warna, dan ketajaman.
-//   const P = pasca(T, { renderer, mutu });  P.gambar(adegan, kamera, pajanan);
+//   const P = pasca(T, { renderer, mutu });  P.gambar(adegan, kamera, pajanan, waktu, opsi);
+//   P.skala = .8                 gambar 3D dibuat lebih kecil dari kanvas, lalu dibesarkan waktu tahap terakhir
+//   P.bahanLayar(tekstur)        bahan untuk gambar kecil di atas layar (spion), dengan nada warna yang sama
+//   opsi.gerak dan opsi.latar    kabur gerak dan latar lembut, lihat lensa.js. Tanpa opsi, tidak ada tahap tambahan
 // Adegan digambar ke kanvas rentang terang penuh (16 bit) dengan tepi halus (MSAA), baru diolah di sini.
 import { GLSL_NADA, KUNCI, PUSAT } from './inti.js';
+import { lensa } from './lensa.js';
 const VS = 'varying vec2 v; void main() { v = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
+// pajanan, mata, nada, lalu warna: dipakai gambar utama dan gambar kecil di atasnya
+const WARNA = `${GLSL_NADA} uniform sampler2D tMata; uniform vec4 uAtur;
+vec3 gfCahaya( vec3 c ) { return c * uAtur.x * clamp( pow( .32 / max( texture2D( tMata, vec2( .5 ) ).r, .01 ), .62 ), .82, 2.1 ); }
+vec3 gfWarnai( vec3 c ) { c = gfNada( c ); float l = dot( c, vec3( .2126, .7152, .0722 ) );
+	c = mix( vec3( l ), c, uAtur.z ); c = mix( c, c * c * ( 3.0 - 2.0 * c ), uAtur.w ); // pekat dan kontras, bawaannya netral
+	return mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0031308 ) ), vec3( 1.0 / 2.4 ) ) - .055, step( .0031308, c ) ); }`;
 const DALAM = `uniform sampler2D tDalam; uniform vec4 uKam; uniform vec2 uTan;
 float jauhnya( vec2 u ) { float z = textureLod( tDalam, u, 0.0 ).r; return uKam.x * uKam.y / ( uKam.y - z * ( uKam.y - uKam.x ) ); } // near far
 vec3 letak( vec2 u, float j ) { return vec3( ( u * 2.0 - 1.0 ) * uTan * j, - j ); }
@@ -38,12 +48,12 @@ void main() {
   const mata = wadah(1, 1, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); let mataSiap = false, waktuLalu = 0;
   // pendar: gambar dikecilkan berulang lalu dibesarkan lagi sambil dijumlah
   const TURUN = `uniform sampler2D a; uniform vec2 px; uniform float awal; varying vec2 v; vec3 A( float x, float y ) { vec3 c = min( texture2D( a, v + px * vec2( x, y ) ).rgb, vec3( 60.0 ) ); return awal > .5 ? c / ( 1.0 + .25 * max( c.r, max( c.g, c.b ) ) ) : c; }
-void main() { vec3 c = A( 0.0, 0.0 ) * .125 + ( A( - 2.0, 2.0 ) + A( 2.0, 2.0 ) + A( - 2.0, - 2.0 ) + A( 2.0, - 2.0 ) ) * .03125 + ( A( 0.0, 2.0 ) + A( - 2.0, 0.0 ) + A( 2.0, 0.0 ) + A( 0.0, - 2.0 ) ) * .0625 + ( A( - 1.0, 1.0 ) + A( 1.0, 1.0 ) + A( - 1.0, - 1.0 ) + A( 1.0, - 1.0 ) ) * .125; if ( awal > .5 ) c *= smoothstep( .75, 2.4, dot( c, vec3( .2126, .7152, .0722 ) ) ); gl_FragColor = vec4( c, 1.0 ); }`;
+void main() { vec3 c = A( 0.0, 0.0 ) * .125 + ( A( - 2.0, 2.0 ) + A( 2.0, 2.0 ) + A( - 2.0, - 2.0 ) + A( 2.0, - 2.0 ) ) * .03125 + ( A( 0.0, 2.0 ) + A( - 2.0, 0.0 ) + A( 2.0, 0.0 ) + A( 0.0, - 2.0 ) ) * .0625 + ( A( - 1.0, 1.0 ) + A( 1.0, 1.0 ) + A( - 1.0, - 1.0 ) + A( 1.0, - 1.0 ) ) * .125; if ( awal > .5 ) c *= smoothstep( .95, 2.6, dot( c, vec3( .2126, .7152, .0722 ) ) ); gl_FragColor = vec4( c, 1.0 ); }`;
   const mTurun = bahan(TURUN, { a: { value: null }, px: px(), awal: { value: 0 } });
   const mNaik = bahan(`uniform sampler2D a; uniform vec2 px; varying vec2 v; void main() { vec3 c = texture2D( a, v ).rgb * 4.0; c += ( texture2D( a, v + px * vec2( 1.0, 0.0 ) ).rgb + texture2D( a, v - px * vec2( 1.0, 0.0 ) ).rgb + texture2D( a, v + px * vec2( 0.0, 1.0 ) ).rgb + texture2D( a, v - px * vec2( 0.0, 1.0 ) ).rgb ) * 2.0; c += texture2D( a, v + px ).rgb + texture2D( a, v - px ).rgb + texture2D( a, v + px * vec2( 1.0, - 1.0 ) ).rgb + texture2D( a, v + px * vec2( - 1.0, 1.0 ) ).rgb; gl_FragColor = vec4( c / 16.0 * .82, 1.0 ); }`, { a: { value: null }, px: px() }, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true });
   // berkas sinar: langit yang terlihat di sekitar matahari dijulurkan menjauhinya, terhalang gedung dan daun
   const mBerkas = bahan(`${DALAM} uniform sampler2D a; uniform vec3 uTitik; varying vec2 v; void main() { vec2 e = ( uTitik.xy - v ) / 28.0 * .85; vec2 u = v + e * gradien( gl_FragCoord.xy ); float s = 0.0, w = 1.0, W = 0.0; for ( int i = 0; i < 28; i ++ ) { float l = step( 900.0, jauhnya( u ) ); vec2 q = ( u - uTitik.xy ) * vec2( uTan.x / uTan.y, 1.0 ); s += w * l * exp( - dot( q, q ) * 5.0 ); W += w; w *= .955; u += e; } gl_FragColor = vec4( vec3( s / W * uTitik.z ), 1.0 ); }`, { ...U, a: { value: null }, uTitik: { value: new T.Vector3() } });
-  const mAkhir = bahan(`${GLSL_NADA} ${DALAM} uniform sampler2D a, tTeduh, tPendar, tBerkas, tMata; uniform vec2 px; uniform vec4 uAtur; uniform float uBerkas, uWaktu; varying vec2 v;
+  const mAkhir = bahan(`${WARNA} ${DALAM} uniform sampler2D a, tTeduh, tPendar, tBerkas; uniform vec2 px; uniform float uBerkas, uWaktu; varying vec2 v;
 void main() {
 	vec3 c = texture2D( a, v ).rgb; float j = jauhnya( v );
 	vec2 t = vec2( 1.0 );
@@ -54,34 +64,33 @@ void main() {
 	vec3 n = texture2D( a, v + vec2( 0.0, px.y ) ).rgb, s = texture2D( a, v - vec2( 0.0, px.y ) ).rgb, e = texture2D( a, v + vec2( px.x, 0.0 ) ).rgb, w = texture2D( a, v - vec2( px.x, 0.0 ) ).rgb; // menajamkan di ruang nada supaya tepi terang tidak berpendar
 	vec3 k = gfNada( c ), lo = min( k, min( min( gfNada( n ), gfNada( s ) ), min( gfNada( e ), gfNada( w ) ) ) ), hi = max( k, max( max( gfNada( n ), gfNada( s ) ), max( gfNada( e ), gfNada( w ) ) ) ); vec3 am = sqrt( clamp( min( lo, 1.0 - hi ) / max( hi, vec3( .001 ) ), 0.0, 1.0 ) ) * - .125 * TAJAM; c = max( ( c + ( n + s + e + w ) * am ) / ( 1.0 + 4.0 * am ), 0.0 );
 	#endif
-	float ao = pow( t.x, 1.35 ), l = dot( c, vec3( .2126, .7152, .0722 ) ); c *= mix( ao, 1.0, smoothstep( .8, 3.5, l ) * .55 ) * mix( vec3( 1.0 ), vec3( 1.06, 1.0, .95 ), ( 1.0 - ao ) * .5 ); c *= mix( .62, 1.0, t.y );
-	c += texture2D( tPendar, v ).rgb * uAtur.y; c += vec3( 1.0, .80, .52 ) * texture2D( tBerkas, v ).r * uBerkas * ( 1.0 - exp( - j / 420.0 ) ); // makin tebal udaranya makin kelihatan
-	vec2 q = ( v - .5 ) * vec2( 1.0, .85 ); c *= uAtur.x * clamp( pow( .34 / max( texture2D( tMata, vec2( .5 ) ).r, .01 ), .65 ), .80, 2.5 ) * ( 1.0 - dot( q, q ) * .42 );
-	c = gfNada( c ); l = dot( c, vec3( .2126, .7152, .0722 ) );
-	c = mix( vec3( l ), c, uAtur.z ); c = mix( c, c * c * ( 3.0 - 2.0 * c ), uAtur.w ); // pekat, lalu kontras
-	c = mix( c * vec3( .985, .998, 1.02 ), c * vec3( 1.03, 1.005, .955 ), smoothstep( .05, .75, l ) ); // teduh agak dingin, terang agak hangat
-	c = mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0031308 ) ), vec3( 1.0 / 2.4 ) ) - .055, step( .0031308, c ) );
+	float ao = pow( t.x, 1.35 ), l = dot( c, vec3( .2126, .7152, .0722 ) ); c *= mix( ao, 1.0, smoothstep( .8, 3.5, l ) * .55 ) * mix( vec3( 1.0 ), vec3( 1.03, 1.0, .97 ), ( 1.0 - ao ) * .5 ); c *= mix( .62, 1.0, t.y );
+	c += texture2D( tPendar, v ).rgb * uAtur.y; c += vec3( 1.0, .93, .82 ) * texture2D( tBerkas, v ).r * uBerkas * ( 1.0 - exp( - j / 420.0 ) ); // makin tebal udaranya makin kelihatan
+	vec2 q = ( v - .5 ) * vec2( 1.0, .85 ); c = gfWarnai( gfCahaya( c ) * ( 1.0 - dot( q, q ) * .22 ) ); l = dot( c, vec3( .2126, .7152, .0722 ) ); l *= l;
 	c += ( gradien( gl_FragCoord.xy + fract( uWaktu ) * 61.0 ) - .5 ) * ( .012 * ( 1.0 - l ) + .004 );
-	gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 ); }`, { ...U, a: { value: null }, tTeduh: { value: null }, tPendar: { value: null }, tBerkas: { value: null }, tMata: { value: mata.texture }, px: px(), uAtur: { value: new T.Vector4(1, .10, 1.06, .16) }, uBerkas: { value: 0 }, uWaktu: { value: 0 } }, { defines: { ...(mutu.teduh ? { TEDUH: mutu.teduh.toFixed(1) } : {}), ...(mutu.tajam ? { TAJAM: mutu.tajam.toFixed(2) } : {}) } });
+	gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 ); }`, { ...U, a: { value: null }, tTeduh: { value: null }, tPendar: { value: null }, tBerkas: { value: null }, tMata: { value: mata.texture }, px: px(), uAtur: { value: new T.Vector4(1, .07, 1, 0) }, uBerkas: { value: 0 }, uWaktu: { value: 0 } }, { defines: { ...(mutu.teduh ? { TEDUH: mutu.teduh.toFixed(1) } : {}), ...(mutu.tajam ? { TAJAM: mutu.tajam.toFixed(2) } : {}) } });
 
-  let W = 0, H = 0, utama, teduh = [], pendar = [], berkas; const uk = new T.Vector2(), S = new T.Vector3(), M = new T.Matrix4();
-  function ukur() { r.getDrawingBufferSize(uk); if (uk.x === W && uk.y === H) return; buang(); W = uk.x; H = uk.y;
+  const L = lensa(T, { bahan, lukis, wadah, U, DALAM }), ua = mAkhir.uniforms;
+  const bahanLayar = map => new T.ShaderMaterial({ vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: `${WARNA} uniform sampler2D map; varying vec2 v; void main() { gl_FragColor = vec4( clamp( gfWarnai( gfCahaya( texture2D( map, v ).rgb ) ), 0.0, 1.0 ), 1.0 ); }`, uniforms: { map: { value: map }, tMata: ua.tMata, uAtur: ua.uAtur }, depthTest: false, depthWrite: false, toneMapped: false });
+  let skala = 1, W = 0, H = 0, utama, teduh = [], pendar = [], berkas; const uk = new T.Vector2(), S = new T.Vector3(), M = new T.Matrix4();
+  function ukur() { r.getDrawingBufferSize(uk).multiplyScalar(skala).round(); if (uk.x === W && uk.y === H) return; buang(); W = uk.x; H = uk.y;
     const dt = new T.DepthTexture(W, H, T.UnsignedIntType); dt.minFilter = dt.magFilter = T.NearestFilter; utama = wadah(W, H, { depthBuffer: true, depthTexture: dt, samples: mutu.msaa });
     if (mutu.teduh) { const w = Math.ceil(W / mutu.teduh), h = Math.ceil(H / mutu.teduh); teduh = [wadah(w, h), wadah(w, h)]; }
     let w = W, h = H; for (let i = 0; i < 6 && Math.min(w, h) > 12; i++) { w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); pendar.push(wadah(w, h)); } berkas = wadah(Math.max(1, W >> 2), Math.max(1, H >> 2), { type: T.UnsignedByteType }); }
-  function buang() { for (const t of [utama, ...teduh, ...pendar, berkas]) { t?.depthTexture?.dispose(); t?.dispose(); } teduh = []; pendar = []; utama = berkas = null; W = H = 0; }
-  function gambar(adegan, k, pajanan = 1, waktu = 0) {
+  function buang() { L.lepas(); for (const t of [utama, ...teduh, ...pendar, berkas]) { t?.depthTexture?.dispose(); t?.dispose(); } teduh = []; pendar = []; utama = berkas = null; W = H = 0; }
+  function gambar(adegan, k, pajanan = 1, waktu = 0, opsi = null) {
     ukur(); const nada = r.toneMapping, ar = r.info.autoReset; r.toneMapping = T.NoToneMapping; r.setRenderTarget(utama); r.render(adegan, k); r.info.autoReset = false;
     U.tDalam.value = utama.depthTexture; U.uKam.value.set(k.near, k.far, 0, 0); U.uTan.value.set(1 / k.projectionMatrix.elements[0], 1 / k.projectionMatrix.elements[5]);
     if (mutu.teduh) { mTeduh.uniforms.px.value.set(1 / W, 1 / H); mTeduh.uniforms.uSurya.value.set(...KUNCI).transformDirection(k.matrixWorldInverse); mTeduh.uniforms.uProy.value.copy(k.projectionMatrix); lukis(mTeduh, teduh[0]); const { width: w, height: h } = teduh[0]; mHalus.uniforms.a.value = teduh[0].texture; mHalus.uniforms.px.value.set(1 / w, 0); lukis(mHalus, teduh[1]); mHalus.uniforms.a.value = teduh[1].texture; mHalus.uniforms.px.value.set(0, 1 / h); lukis(mHalus, teduh[0]); }
+    const jadi = opsi ? L.gambar(utama.texture, k, W, H, opsi) : utama.texture;
     let a = utama; pendar.forEach((t, i) => { mTurun.uniforms.a.value = a.texture; mTurun.uniforms.px.value.set(1 / a.width, 1 / a.height); mTurun.uniforms.awal.value = i ? 0 : 1; lukis(mTurun, t); a = t; });
     const ac = r.autoClear; r.autoClear = false; for (let i = pendar.length - 1; i; i--) { mNaik.uniforms.a.value = pendar[i].texture; mNaik.uniforms.px.value.set(1 / pendar[i].width, 1 / pendar[i].height); lukis(mNaik, pendar[i - 1]); } r.autoClear = ac;
     mMata.uniforms.a.value = utama.texture; mMata.uniforms.uPelan.value = mataSiap ? 1 - Math.exp(-Math.min(.2, Math.max(0, waktu - waktuLalu)) * 1.6) : 1; mataSiap = true; waktuLalu = waktu; { const q = r.autoClear; r.autoClear = false; lukis(mMata, mata); r.autoClear = q; }
     // letak matahari di layar
     S.set(...PUSAT).multiplyScalar(1000).add(k.position); S.applyMatrix4(k.matrixWorldInverse); const depan = -S.z / 1000; S.applyMatrix4(k.projectionMatrix); const kuat = mutu.berkas && depan > .05 ? Math.min(1, depan * 2) * Math.max(0, 1 - Math.max(0, Math.max(Math.abs(S.x), Math.abs(S.y)) - 1) / .9) : 0;
     if (kuat > 0) { mBerkas.uniforms.uTitik.value.set(S.x * .5 + .5, S.y * .5 + .5, 1); lukis(mBerkas, berkas); }
-    const u = mAkhir.uniforms; u.a.value = utama.texture; u.tTeduh.value = teduh[0]?.texture; u.tPendar.value = pendar[0].texture; u.tBerkas.value = berkas.texture; u.px.value.set(1 / W, 1 / H); u.uAtur.value.x = pajanan; u.uBerkas.value = kuat * .34; u.uWaktu.value = waktu; lukis(mAkhir, null);
+    const u = mAkhir.uniforms; u.a.value = jadi; u.tTeduh.value = teduh[0]?.texture; u.tPendar.value = pendar[0].texture; u.tBerkas.value = berkas.texture; u.px.value.set(1 / W, 1 / H); u.uAtur.value.x = pajanan; u.uBerkas.value = kuat * .16; u.uWaktu.value = waktu; lukis(mAkhir, null);
     r.toneMapping = nada; r.info.autoReset = ar;
   }
-  return { gambar, buang, kagetkan() { mataSiap = false; }, atur: mAkhir.uniforms.uAtur.value, get wadah() { return utama; } };
+  return { gambar, bahanLayar, get skala() { return skala; }, set skala(v) { skala = Math.min(1, Math.max(.3, v)); }, ukuran: () => [W, H], buang() { buang(); L.buang(); mata.dispose(); }, kagetkan() { mataSiap = false; }, atur: mAkhir.uniforms.uAtur.value, get wadah() { return utama; } };
 }

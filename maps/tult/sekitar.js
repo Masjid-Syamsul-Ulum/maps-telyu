@@ -24,6 +24,8 @@ const CAT = [['#bdb8ae', 9], ['#aaa59b', 8], ['#b9ab93', 7], ['#97938c', 7], ['#
 const ATAP = [[0, 10], [1, 9], [3, 7], [2, 5], [4, 4], [6, 4], [5, 2]];
 const undi = (L, q) => { let s = 0; for (const [, n] of L) s += n; q *= s; for (const [v, n] of L) if ((q -= n) < 0) return v; return L[0][0]; };
 
+// cat di luar ruang: yang pekat dipudarkan matahari dan debu (linear, terangnya tetap)
+export const pudar = c => { const a = Math.max(...c), s = a > 0 ? (a - Math.min(...c)) / a : 0, t = Math.min(1, Math.max(0, (s - .5) / .35)), k = 1 - .32 * t * t * (3 - 2 * t), l = c[0] * .2126 + c[1] * .7152 + c[2] * .0722; return c.map(v => l + (v - l) * k); };
 export function kumpulan(T, benih = 5) {
   const Q = { p: [], n: [], u: [], c: [], i: [] }; let sd = benih;
   const acak = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * acak();

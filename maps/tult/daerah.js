@@ -9,19 +9,22 @@
 // mendekat dan dibuang lagi waktu sudah jauh.
 import { baca } from './jaring.js';
 export const DAERAH = [
-  { nama: 'plaza', judul: 'Plaza dan sisi barat TULT', ambil: () => import('./plaza.js') },
-  { nama: 'aula', judul: 'Convention Hall', ambil: () => import('./aula.js') },
-  { nama: 'gku', judul: 'GKU, asrama putri, dan parkir hutan', ambil: () => import('./gku.js') },
-  { nama: 'danau', judul: 'Rektorat dan danau', ambil: () => import('./danau.js') },
-  { nama: 'selatan', judul: 'Gerbang depan, bundaran, dan gedung selatan', ambil: () => import('./selatan.js') },
-  { nama: 'tengah', judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
-  { nama: 'timur', judul: 'Timur TULT', ambil: () => import('./timur.js') },
+  { nama: 'plaza', benih: -470520693, judul: 'Plaza dan sisi barat TULT', ambil: () => import('./plaza.js') },
+  { nama: 'aula', benih: -790226678, judul: 'Convention Hall', ambil: () => import('./aula.js') },
+  { nama: 'gku', benih: 1784075187, judul: 'GKU, asrama putri, dan parkir hutan', ambil: () => import('./gku.js') },
+  { nama: 'danau', benih: -506642156, judul: 'Rektorat dan danau', ambil: () => import('./danau.js') },
+  { nama: 'selatan', benih: -578487680, judul: 'Gerbang depan, bundaran, dan gedung selatan', ambil: () => import('./selatan.js') },
+  { nama: 'tengah', benih: -505796825, judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
+  { nama: 'timur', benih: -697033737, judul: 'Timur TULT', ambil: () => import('./timur.js') },
 ];
 const DEKAT = 150, JAUH = 230;
 
 export async function buatDaerah({ T, akar, bekal, pasang, hp = false, rinci = false, siluet = true }) {
   const grup = new T.Group(), jeda = () => new Promise(f => setTimeout(f, 0)), L = []; grup.name = 'daerah'; akar.add(grup);
-  const bangun = async d => { const M = await d.ambil(), g = await M.bangun({ T, hp, jeda, ...bekal }); g.name = d.nama; return g; };
+  // angka acaknya dipakai bersama, jadi daerah dibangun bergiliran dan masing-masing mulai dari benihnya sendiri:
+  // letak pohonnya selalu sama dengan siluet dan peta jalurnya, tidak peduli daerah mana yang didatangi dulu
+  let antre = Promise.resolve();
+  const bangun = async d => { const M = await d.ambil(), g = await (antre = antre.catch(() => {}).then(() => { bekal.K.benih(d.benih); return M.bangun({ T, hp, jeda, ...bekal }); })); g.name = d.nama; return g; };
   if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); pasang(g); } return { grup, ikut() {}, siap: async () => {} }; }
 
   const bahan = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }); bahan.name = 'siluet';

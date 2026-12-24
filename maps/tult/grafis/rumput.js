@@ -19,7 +19,7 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
 attribute vec4 gfAcak; attribute float gfSisi; uniform sampler2D gfPeta; uniform highp sampler2D gfTinggi; uniform vec4 gfKotak, gfWaktuR; uniform vec3 gfKam; varying vec3 gfWarna; varying float gfNaik;`).replace('#include <begin_vertex>', `
 float gR = gfAcak.w; vec2 gP = gfKam.xz + mod( gfAcak.xy * gR * 2.0 - gfKam.xz + gR, gR * 2.0 ) - gR; float gJ = distance( gP, gfKam.xz );
 vec2 gU = ( gP - gfKotak.xy ) * gfKotak.z + .5; gU.y = 1.0 - gU.y; vec3 gC = textureLod( gfPeta, gU, 0.0 ).rgb; float gH = ${ATAS} - textureLod( gfTinggi, gU, 0.0 ).r * ${DALAM.toFixed(1)};
-float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.03, .16, gB ) * step( .004, gC.g ); // seberapa hijau tanahnya
+float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.03, .16, gB ) * step( .004, gC.g ) * ( 1.0 - smoothstep( .36, .46, gC.b / max( gC.g, .004 ) ) ); // seberapa hijau tanahnya; hijau yang banyak birunya itu cat lantai
 float gN = sin( gP.x * .37 + 1.7 * sin( gP.y * .23 ) ) * sin( gP.y * .41 + 1.3 * sin( gP.x * .19 ) ) * .5 + .5;
 float gT = step( gfAcak.z, gK * ( .55 + .6 * gN ) + .04 * step( .5, gK * 8.0 ) ) * ( 1.0 - smoothstep( gR * .72, gR * .98, gJ ) ); // tumbuh atau tidak
 float gA = fract( gfAcak.z * 91.7 + gfAcak.x * 13.1 ) * 6.283, gM = fract( gfAcak.z * 37.3 ); mat2 gQ = mat2( cos( gA ), sin( gA ), - sin( gA ), cos( gA ) );
@@ -34,7 +34,7 @@ gfNaik = clamp( gS, 0.0, 1.0 ); gfWarna = gC * mix( vec3( .50, .52, .48 ), mix( 
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 gfWarna; varying float gfNaik;').replace('#include <color_fragment>', 'diffuseColor.rgb = gfWarna;')
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
-void RE_Direct_Helai( const in IncidentLight L, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 Nc, const in PhysicalMaterial m, inout ReflectedLight r ) { float d = saturate( dot( N, L.direction ) ), b = saturate( - dot( E, L.direction ) ); r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * ( d * ( .75 + .5 * gfNaik ) + b * b * gfNaik * vec3( .9, 1.1, .3 ) ); }
+void RE_Direct_Helai( const in IncidentLight L, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 Nc, const in PhysicalMaterial m, inout ReflectedLight r ) { float d = saturate( dot( N, L.direction ) ), b = saturate( - dot( E, L.direction ) ); r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * ( d * ( .75 + .5 * gfNaik ) + b * b * gfNaik * vec3( .85, .95, .38 ) ); }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Helai`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= .4; material.specularF90 = .15;'); };
   m.customProgramCacheKey = () => 'gfrumput';
@@ -42,7 +42,7 @@ void RE_Direct_Helai( const in IncidentLight L, const in vec3 P, const in vec3 N
 
   let px = 1e9, pz = 1e9, kotor = true, lalu = 0;
   function foto(x, z) { px = x; pz = z; kotor = false; kam.position.set(x, ATAS, z); kam.lookAt(x, -9, z); kam.updateMatrixWorld(); U.gfKotak.value.set(x, z, 1 / L, 0);
-    const tutup = [M, ...sembunyi].filter(o => o?.visible); akar.traverseVisible(o => { if (o.isMesh && !LANTAI.test(o.name) && !o.children.length) tutup.push(o); }); for (const o of tutup) o.visible = false;
+    const tutup = [M, ...sembunyi, ...scene.children.filter(o => o !== akar && !o.isLight && o !== M && !sembunyi.includes(o))].filter(o => o?.visible); /* yang difoto hanya lantai map, bukan benda milik pemakai */ akar.traverseVisible(o => { if (o.isMesh && !LANTAI.test(o.name) && !o.children.length) tutup.push(o); }); for (const o of tutup) o.visible = false;
     const rt0 = r.getRenderTarget(), cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(), nada = r.toneMapping; r.toneMapping = T.NoToneMapping; bersama.gfWaktu.value[2] = 1; r.setClearColor(0, 0); r.setRenderTarget(rt); r.clear(); r.render(scene, kam); r.setRenderTarget(rt0); r.setClearColor(cc, ca); r.toneMapping = nada; bersama.gfWaktu.value[2] = 0; for (const o of tutup) o.visible = true; }
   return { mesh: M, segarkan() { kotor = true; }, ikut(k) { const { x, y, z } = k.position; U.gfKam.value.copy(k.position); M.visible = y < jauh * .8; if (!M.visible) return; const t = performance.now(); if (Math.hypot(x - px, z - pz) > 7 || (kotor && t - lalu > 400)) { lalu = t; foto(x, z); } }, buang() { M.removeFromParent(); g.dispose(); m.dispose(); rt.dispose(); dt.dispose(); } };
 }

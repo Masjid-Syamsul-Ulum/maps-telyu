@@ -14,7 +14,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
       .replace('#include <opaque_fragment>', `{ vec3 aE = - aP / aJ; float aF = .02 + .98 * pow( 1.0 - max( dot( aE, aN ), 0.0 ), 5.0 ); vec3 aK = reflect( - aE, aN ); aK.y = abs( aK.y ) + .01; vec3 aL = gfAmbilLangit( normalize( aK ), 2.0 );
 	vec4 aC = gfCerminM * vec4( vAir.x, vAir.y, vAir.z, 1.0 ); vec2 aU = aC.xy / aC.w + aR * vec2( .55, .9 ) * ( .35 + .65 / ( 1.0 + aJ * .03 ) ); if ( gfCerminAda > .5 ) { aU = clamp( aU, .003, .997 ); vec4 aS = texture2D( gfCermin, aU ); aL = mix( aL, aS.rgb, aS.a ); }
 	float aH = pow( max( dot( reflect( - aE, normalize( vec3( aR.x * 1.6, 1.0, aR.y * 1.6 ) ) ), vec3( ${KUNCI.join()} ) ), 0.0 ), 420.0 );
-	outgoingLight = totalDiffuse * .50 * ( 1.0 - aF ) + aL * aF + vec3( 1.0, .85, .62 ) * aH * 9.0; if ( gfWaktu.z > .5 ) diffuseColor.rgb = vec3( 0.0 ); }
+	outgoingLight = totalDiffuse * .50 * ( 1.0 - aF ) + aL * aF + vec3( 1.0, .93, .80 ) * aH * 6.0; if ( gfWaktu.z > .5 ) diffuseColor.rgb = vec3( 0.0 ); }
 #include <opaque_fragment>`); };
     const k = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k() + '|gfair'; m.needsUpdate = true; };
   function cermin(k, y, J) {

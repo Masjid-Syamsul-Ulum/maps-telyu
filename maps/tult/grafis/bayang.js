@@ -1,44 +1,76 @@
 // Bayangan matahari yang ikut kamera, dalam beberapa tingkat luas: yang dekat tajam, yang jauh mencakup seluruh kampus.
 //   const B = bayang(T, { renderer, akar, arah, tingkat });
 //   B.pasang(adegan, warna, terang);  B.ikut(kamera, J)   tiap bingkai, sebelum menggambar
-//   B.segarkan()                                          sesudah benda diam berubah
-// Peta digambar hanya saat kamera bergeser cukup jauh, paling banyak satu tingkat tiap bingkai, jadi biayanya tersebar.
+//   B.segarkan()                                          sesudah benda diam berubah; B.goyang() kalau cuma benda kecil di dekat kamera
+//   const lepas = B.tambah(grup)                          benda diam di luar akar yang juga menjatuhkan bayangan
+// Peta digambar ulang hanya saat kamera bergeser cukup jauh. Yang baru dicicil di peta cadangan selama beberapa bingkai, lalu ditukar,
+// jadi kamera yang melaju tidak tersendat. Kamera yang meloncat jauh langsung mendapat peta lengkap.
+// Tiap benda punya wakil di adegan bayangan, jadi susunan untuk mata pemain (jarak.js) tidak terganggu.
 // Lampu kedua dan seterusnya cuma pembawa peta bayangan; cahayanya dihitung sekali (lihat LAMPU di inti.js).
+const CICIL = 260e3, BANYAK = 90, KALI = 9; // segitiga dan panggilan gambar per bingkai; satu peta paling lama KALI bingkai
 export function bayang(T, { renderer: r, akar, arah, tingkat }) {
   const kosong = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), D = new T.Vector3(...arah).normalize(), kiri = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), D).normalize(), atas = new T.Vector3().crossVectors(D, kiri), TINGGI = 340;
-  const bahan = new Map(), pusat = new T.Vector3(), pandang = new T.Vector3();
+  const bahan = new Map(), pusat = new T.Vector3(), pandang = new T.Vector3(), sisa = { value: 1 };
   // bahan kedalaman: hanya bentuk dan lubang daunnya
   const dalam = m => { const k = m.userData.bayang ||= `${m.side === T.DoubleSide ? 2 : 0}|${m.alphaTest > 0 && m.map ? m.map.uuid : ''}|${m.name === 'daun' ? 1 : 0}`; let b = bahan.get(k); if (b) return b;
     b = new T.MeshBasicMaterial({ side: T.DoubleSide, fog: false, toneMapped: false, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.6, polygonOffsetUnits: 2 }); if (m.alphaTest > 0 && m.map) { b.map = m.map; b.alphaTest = m.alphaTest * .9; }
     if (m.name === 'daun') { b.onBeforeCompile = s => { s.uniforms.gfSisa = sisa; s.vertexShader = 'attribute vec4 gugus;uniform float gfSisa;\n' + s.vertexShader.replace('#include <project_vertex>', `if(gugus.w!=1.&&gfSisa<1.){float jr=gugus.w-2.*step(1.5,gugus.w);transformed=gugus.xyz+(transformed-gugus.xyz)*(1.-smoothstep(gfSisa*.996,gfSisa*1.2,jr))*min(pow(gfSisa,-.44),3.4);}
 #include <project_vertex>`); }; b.customProgramCacheKey = () => 'gfbayangdaun'; }
-    bahan.set(k, b); return b; }, sisa = { value: 1 };
+    bahan.set(k, b); return b; };
+  const peta = ukuran => { const dt = new T.DepthTexture(ukuran, ukuran, T.UnsignedIntType); dt.compareFunction = T.LessEqualCompare; dt.minFilter = dt.magFilter = T.LinearFilter; return new T.WebGLRenderTarget(ukuran, ukuran, { format: T.RedFormat, type: T.UnsignedByteType, depthTexture: dt, generateMipmaps: false }); };
+  const cadangan = new Map(tingkat.map(t => [t.ukuran, null])); // satu peta cadangan per ukuran, dipakai bergantian
   const L = tingkat.map(({ jari, ukuran, geser, rinci }, i) => {
     const lampu = new T.DirectionalLight(0xffffff, 0); lampu.castShadow = true; lampu.position.copy(D); lampu.name = 'surya' + i;
-    const dt = new T.DepthTexture(ukuran, ukuran, T.UnsignedIntType); dt.compareFunction = T.LessEqualCompare; dt.minFilter = dt.magFilter = T.LinearFilter;
-    const rt = new T.WebGLRenderTarget(ukuran, ukuran, { format: T.RedFormat, type: T.UnsignedByteType, depthTexture: dt, generateMipmaps: false }), k = new T.OrthographicCamera(-jari, jari, jari, -jari, 1, TINGGI * 2), s = lampu.shadow;
-    s.autoUpdate = false; s.needsUpdate = false; s.map = { texture: dt, dispose() {} }; s.mapSize.set(ukuran, ukuran); s.normalBias = jari * 2 / ukuran * 1.1 + .006; s.bias = 0; s.matrix = new T.Matrix4().makeScale(0, 0, 0);
+    const rt = peta(ukuran), k = new T.OrthographicCamera(-jari, jari, jari, -jari, 1, TINGGI * 2), s = lampu.shadow;
+    s.autoUpdate = false; s.needsUpdate = false; s.map = { texture: rt.depthTexture, dispose() {} }; s.mapSize.set(ukuran, ukuran); s.radius = Math.min(2.2, Math.max(1, .046 * ukuran / (jari * 2))); /* tepi bayangan melembut karena udaranya berkabut */ s.normalBias = jari * 2 / ukuran * 1.1 * s.radius ** .6 + .006; s.bias = 0; s.matrix = new T.Matrix4().makeScale(0, 0, 0);
     return { lampu, rt, k, s, jari, ukuran, geser, rinci, p: new T.Vector3(1e9, 0, 0), kotor: true, siap: false };
   });
-  function gambar(t, J, x, z) {
-    const px = t.jari * 2 / t.ukuran; pusat.set(x, 6, z); t.p.copy(pusat);
+
+  // ---------- wakil tiap benda yang menjatuhkan bayangan
+  const adegan = new T.Scene(), lain = new Set(), lalu = new T.Vector3(1e9, 0, 0), st = { panggil: 0, segitiga: 0, peta: 0 }; adegan.matrixWorldAutoUpdate = false;
+  let diam = new Map(), ulang = new Map(), daftarLama = true, Jkini = null, kerja = null;
+  const tampak = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, satu = m => Array.isArray(m) ? m[0] : m;
+  const siapkan = q => { q.matrixAutoUpdate = q.matrixWorldAutoUpdate = q.frustumCulled = q.visible = false; adegan.add(q); return q; };
+  function kumpulkan(J) {
+    const d0 = diam, u0 = ulang; diam = new Map(); ulang = new Map(); daftarLama = false; Jkini = J; kerja = null; const milik = J?.milik || new Set();
+    for (const g of [akar, ...lain]) { if (!tampak(g)) continue; g.updateMatrixWorld(); g.traverseVisible(m => { if (!m.isMesh || !m.castShadow || milik.has(m) || diam.has(m) || satu(m.material).transparent) return; let q = d0.get(m); if (!q) { q = siapkan(m.isInstancedMesh ? new T.InstancedMesh(m.geometry, dalam(satu(m.material)), 0) : new T.Mesh(m.geometry, dalam(satu(m.material)))); q.matrixWorld = m.matrixWorld; } diam.set(m, q); }); }
+    for (const e of J?.berulang || []) { const m = e.L[0].m; if (!m.castShadow || !m.parent || !tampak(m.parent) || satu(m.material).transparent) continue; let q = u0.get(e); if (!q) { q = siapkan(new T.InstancedMesh(m.geometry, dalam(satu(m.material)), e.n)); q.instanceMatrix.setUsage(T.DynamicDrawUsage); q.matrixWorld = m.matrixWorld; } ulang.set(e, q); }
+    for (const [m, q] of d0) if (!diam.has(m)) q.removeFromParent(); for (const [e, q] of u0) if (!ulang.has(e)) { q.removeFromParent(); q.dispose(); }
+  }
+  const banyak = g => Math.min(g.drawRange.count, g.index ? g.index.count : g.attributes.position.count) / 3, Fr = new T.Frustum(), M4 = new T.Matrix4(), bola = new T.Sphere();
+  // menyiapkan satu peta: letak kamera matahari dan daftar benda di dalam kotaknya
+  function mulai(t, J, x, z) {
+    const px = t.jari * 2 / t.ukuran; pusat.set(x, 6, z); t.p.copy(pusat); t.kotor = false;
     const a = Math.round(pusat.dot(kiri) / px) * px, b = Math.round(pusat.dot(atas) / px) * px, c = pusat.dot(D); // dikunci ke kisi supaya tepinya tidak merayap
     t.k.position.copy(D).multiplyScalar(c + TINGGI).addScaledVector(kiri, a).addScaledVector(atas, b); t.k.up.copy(atas); t.k.lookAt(pandang.copy(t.k.position).sub(D)); t.k.updateMatrixWorld(); t.k.updateProjectionMatrix();
-    t.s.matrix.copy(kosong).multiply(t.k.projectionMatrix).multiply(t.k.matrixWorldInverse);
-    sisa.value = J ? J.untukBayang(t.k, t.rinci) : 1;
-    const semula = [], sembunyi = []; akar.traverseVisible(o => { if (!o.isMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (o.castShadow && !m.transparent) { semula.push(o, o.material, o.onBeforeRender, o.onAfterRender); o.material = dalam(m); o.onBeforeRender = o.onAfterRender = () => {}; } else if (!o.children.length) sembunyi.push(o); });
-    for (const o of sembunyi) o.visible = false;
-    const rt0 = r.getRenderTarget(), au = r.shadowMap.autoUpdate, nu = r.shadowMap.needsUpdate, ib = akar.matrixWorldAutoUpdate; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; r.setRenderTarget(t.rt); r.clear(true, true, false); r.render(akar, t.k); r.setRenderTarget(rt0); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu; akar.matrixWorldAutoUpdate = ib;
-    for (const o of sembunyi) o.visible = true; for (let i = 0; i < semula.length; i += 4) { const o = semula[i]; o.material = semula[i + 1]; o.onBeforeRender = semula[i + 2]; o.onAfterRender = semula[i + 3]; }
-    t.kotor = false; t.siap = true;
+    Fr.setFromProjectionMatrix(M4.multiplyMatrices(t.k.projectionMatrix, t.k.matrixWorldInverse)); const B = Fr.planes.slice(0, 4).map(p => p.clone()), antre = []; let jumlah = 0; for (const g of lain) g.updateMatrixWorld();
+    for (const [m, q] of diam) { const g = m.geometry; q.geometry = g; if (m.isInstancedMesh) { q.instanceMatrix = m.instanceMatrix; q.count = m.count; m.boundingSphere || m.computeBoundingSphere(); bola.copy(m.boundingSphere); } else { g.boundingSphere || g.computeBoundingSphere(); bola.copy(g.boundingSphere); } bola.applyMatrix4(m.matrixWorld);
+      if (B.some(p => p.distanceToPoint(bola.center) < -bola.radius)) continue; const n = J?.batas.get(g); if (n && !n[Math.min(t.rinci, n.length - 1)][1]) continue; const s = (n ? n[Math.min(t.rinci, n.length - 1)][1] / 3 : banyak(g)) * (m.isInstancedMesh ? m.count : 1); jumlah += s; antre.push({ q, s, n: n ? n[Math.min(t.rinci, n.length - 1)][1] : null }); }
+    for (const [e, q] of ulang) antre.push({ q, e, i: 0 }); kerja = { t, B, antre, i: 0, jumlah, cicil: 0, sisa: J ? [1, .42, .17][t.rinci] ?? 1 : 1 };
+  }
+  // benda berulang: hanya buah yang bayangannya bisa masuk kotak, paling banyak sejatah segitiga; sisanya di bingkai berikut
+  function isi(b, { t, B }, jatah) { const { q, e } = b, { n, pusat: P, L: Q, dari: [S] } = e, A = q.instanceMatrix.array; q.geometry = Q[Math.min(t.rinci, Q.length - 1)].m.geometry; const g = banyak(q.geometry); let k = 0, i = b.i;
+    for (; i < n && (!k || (k + 1) * g <= jatah); i++) { const X = P[i * 5], Y = P[i * 5 + 1], Z = P[i * 5 + 2], R = P[i * 5 + 3]; let luar = false; for (let j = 0; j < 4; j++) { const p = B[j]; if (p.normal.x * X + p.normal.y * Y + p.normal.z * Z + p.constant < -R) { luar = true; break; } } if (luar) continue; for (let w = 0, u = k * 16, o = i * 16; w < 16; w++) A[u + w] = S[o + w]; k++; }
+    b.i = i; q.count = k; if (k) { q.instanceMatrix.clearUpdateRanges(); q.instanceMatrix.addUpdateRange(0, k * 16); q.instanceMatrix.needsUpdate = true; } return k * g; }
+  function cicil(jatah) {
+    const K = kerja, { t, antre } = K, cad = cadangan.get(t.ukuran) || cadangan.set(t.ukuran, peta(t.ukuran)).get(t.ukuran), pakai = []; let n = 0;
+    while (K.i < antre.length && n < jatah && (pakai.length < BANYAK || jatah === Infinity)) { const a = antre[K.i], s = a.e ? isi(a, K, jatah - n) : a.s, putus = a.e && a.i < a.e.n; if (!putus) K.i++; if (!s) continue; n += s; a.q.visible = true; if (a.n !== null && !a.e) { a.lama = a.q.geometry.drawRange.count; a.q.geometry.setDrawRange(0, a.n); } pakai.push(a); if (putus) break; }
+    const rt0 = r.getRenderTarget(), ac = r.autoClear; sisa.value = K.sisa; r.autoClear = false; r.setRenderTarget(cad); if (!K.cicil++) r.clear(true, true, false); if (pakai.length) { r.render(adegan, t.k); st.panggil += r.info.render.calls; } st.segitiga += n; r.setRenderTarget(rt0); r.autoClear = ac;
+    for (const a of pakai) { a.q.visible = false; if (a.lama !== undefined) a.q.geometry.setDrawRange(0, a.lama); }
+    if (K.i < antre.length) return; cadangan.set(t.ukuran, t.rt); t.rt = cad; t.s.map.texture = cad.depthTexture; t.s.matrix.copy(kosong).multiply(t.k.projectionMatrix).multiply(t.k.matrixWorldInverse); t.siap = true; kerja = null; st.peta++;
   }
   return {
-    lampu: L.map(t => t.lampu),
+    lampu: L.map(t => t.lampu), dalam, biaya: () => ({ ...st }),
     pasang(adegan, warna, terang) { r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; L[0].lampu.color.set(warna); L[0].lampu.intensity = terang; for (const t of L) adegan.add(t.lampu, t.lampu.target); },
-    segarkan() { for (const t of L) t.kotor = true; },
-    ikut(kam, J) { let ada = false; kam.getWorldDirection(pandang); const h = Math.hypot(pandang.x, pandang.z) || 1, ax = pandang.x / h, az = pandang.z / h;
-      for (const t of L) { const maju = t.jari * .55 * Math.min(1, h * 1.2), x = kam.position.x + ax * maju, z = kam.position.z + az * maju; if (t.siap && !t.kotor && Math.hypot(x - t.p.x, z - t.p.z) < t.geser) continue; if (ada && t.siap) continue; gambar(t, J, x, z); ada = true; }
-      return ada; },
-    buang() { for (const t of L) { t.lampu.removeFromParent(); t.lampu.target.removeFromParent(); t.rt.dispose(); t.rt.depthTexture.dispose(); } for (const b of bahan.values()) b.dispose(); bahan.clear(); },
+    segarkan() { daftarLama = true; for (const t of L) t.kotor = true; },
+    goyang() { for (const t of L.slice(0, 2)) t.kotor = true; },
+    tambah(g) { lain.add(g); this.segarkan(); return () => { lain.delete(g); this.segarkan(); }; },
+    lupakan() { daftarLama = true; }, // daftar benda disusun lagi tanpa menggambar ulang petanya
+    ikut(kam, J) { st.panggil = st.segitiga = 0; if (daftarLama || J !== Jkini) kumpulkan(J); kam.getWorldDirection(pandang); const h = Math.hypot(pandang.x, pandang.z) || 1, ax = pandang.x / h, az = pandang.z / h, loncat = lalu.distanceTo(kam.position) > 6; lalu.copy(kam.position); let pilih = null, k = 1;
+      for (const t of L) { const maju = t.jari * .55 * Math.min(1, h * 1.2); t.x = kam.position.x + ax * maju; t.z = kam.position.z + az * maju; const d = Math.hypot(t.x - t.p.x, t.z - t.p.z), u = d / t.geser;
+        if (!t.siap || loncat && u >= 1) { mulai(t, J, t.x, t.z); cicil(Infinity); } else if (kerja?.t === t) { if (d > t.jari * .4) cicil(Infinity); } else if (Math.max(u, t.kotor ? 1.2 : 0) >= k) { k = Math.max(u, 1.2); pilih = t; } }
+      if (!kerja && pilih) mulai(pilih, J, pilih.x, pilih.z); if (kerja) cicil(Math.max(CICIL, kerja.jumlah / KALI));
+      return st.segitiga > 0; },
+    buang() { for (const t of L) { t.lampu.removeFromParent(); t.lampu.target.removeFromParent(); } for (const rt of [...L.map(t => t.rt), ...cadangan.values()]) { rt?.depthTexture.dispose(); rt?.dispose(); } for (const b of bahan.values()) b.dispose(); bahan.clear(); for (const q of ulang.values()) q.dispose(); },
   };
 }

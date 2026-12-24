@@ -19,7 +19,9 @@ Map yang sudah ada:
 | Lebih cepat | `Shift` | Dorong penuh |
 | Naik dan turun (drone) | `E` dan `Q` | Tombol Naik dan Turun |
 
-Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Menu** memindahkanmu ke lokasi lain. **Kualitas gambar** ada di Menu: Ringan, Tinggi, atau Ultra. Kalau belum dipilih, telepon memakai Ringan dan komputer memakai Tinggi. Pilihannya disimpan di browser.
+Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Menu** memindahkanmu ke lokasi lain.
+
+Waktu pertama dibuka, situs bertanya dulu gambar mana yang mau dipakai: Ringan, Tinggi, atau Ultra. Map baru diunduh sesudah itu. Perangkatmu diuji kira-kira satu detik, lalu pilihan yang cocok diberi tanda; hasilnya tidak dikirim ke mana pun. Pilihannya disimpan di browser dan bisa diganti lewat **Ubah gambar** di Menu. Kalau tersendat, gambarnya diturunkan dengan pemberitahuan, dan kamu bisa menolaknya. `?mutu=ultra` di alamat melewati pertanyaan itu.
 
 Gerak dibatasi ke daerah yang map-nya sudah ada. Kecepatannya ada di `LAJU` di `jelajah.js`.
 
@@ -67,6 +69,7 @@ Pilihan untuk `muat()`:
 | `mutu` | menurut `hp` | `'ringan'`, `'tinggi'`, atau `'ultra'`. Isinya di `grafis/mutu.js` |
 | `posisi` | `[0, 0]` | Letak titik nol map di dunia, `[x, z]` |
 | `cahaya` | `true` | `false` = langit, kabut, lampu, dan tone mapping tidak dipasang, kamu atur sendiri |
+| `bergerak` | `false` | `true` = kendaraan milikmu yang berjalan punya bayangan sendiri, lewat `map.bayangan.bergerak()` |
 | `rinci` | `false` | `true` = semua bentuk lengkap dan semua daerah langsung dimuat |
 | `tahap` | kosong | Fungsi yang menerima teks kemajuan muat |
 
@@ -80,7 +83,12 @@ Yang dikembalikan:
 | `mobilParkir` | Kotak 19 mobil parkir: `{ x, z, sudut, panjang, lebar }` |
 | `terang(x, z)` | Terang langit di satu titik lantai, untuk meredupkan benda yang lewat di bawah pohon |
 | `cahaya` | Matahari, langit, dan bayangan. `map.cahaya.segarkan()` menggambar ulang bayangan |
-| `gambar(scene, camera)` | Menggambar satu bingkai lengkap dengan pengolahan akhir. Buat renderer dengan `antialias: false` di mutu Tinggi dan Ultra |
+| `ikut(camera, dt, benda)` | Panggil tiap bingkai. `benda` boleh kosong, atau letak kendaraan yang diikuti kamera: daun yang menghalanginya memudar |
+| `gambar(scene, camera, opsi)` | Menggambar satu bingkai lengkap dengan pengolahan akhir. Buat renderer dengan `antialias: false` di mutu Tinggi dan Ultra. `opsi` untuk kabur gerak dan latar lembut, lihat `grafis/lensa.js` |
+| `bayangan` | Bayangan untuk benda milikmu: `tambah(grup)`, `bergerak(objek)`, `sentuh(objek)`, `goyang()`, `kotor()`. `null` kalau `cahaya: false` |
+| `geser(mesh, i, matriks)` | Memindahkan satu benda berulang, misalnya mobil parkir |
+| `susun(camera, kasar)` | Memilih bentuk jauh dan dekat menurut kamera lain, misalnya kamera spion |
+| `olah(mutu)`, `hemat()` | Mengganti atau mematikan pengolahan akhir tanpa memuat ulang |
 | `siap(x, z)` | Promise yang selesai waktu daerah di sekitar titik itu sudah dimuat |
 | `jauh` | Nilai `camera.far` yang disarankan |
 
@@ -89,6 +97,7 @@ Perlu diingat:
 - Dengan `cahaya: true`, map ini mengubah tone mapping, bayangan, dan rumus kabut milik renderer dan Three.js, jadi berlaku juga untuk benda lain di halaman yang sama.
 - Bayangan matahari digambar ulang hanya waktu kamera berpindah cukup jauh. Kalau ada benda yang kamu pindahkan atau sembunyikan, panggil `map.cahaya.segarkan()`.
 - Cahaya dan bayangannya disisipkan ke shader Three.js r170. Versi lain bisa gagal dengan pesan `grafis: versi Three.js tidak cocok`.
+- Foto bahan dan daun ukuran besar, dan langit yang tajam, baru diunduh sesudah gambar pertama tampil. Di mutu Ringan tidak diunduh sama sekali.
 - `ikut()` juga mengatur detail menurut jarak dan memuat daerah di sekitar kamera, jadi panggil tiap bingkai.
 - `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di folder `jalur/`, dan dibaca oleh `jelajah.js` di folder utama.
 
@@ -116,8 +125,10 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `cars.js`, `cars.glb` | 19 mobil parkir |
 | `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
-| `cahaya.js`, `langit.jpg` | Langit, matahari, udara |
-| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca) |
+| `cahaya.js`, `langit/` | Langit, matahari, udara. Terang matahari dan langit diatur di `SKALA` |
+| `bahan.js`, `bahan/` | Foto paving, aspal, beton, rumput, tembok, dan atap, dalam ukuran 512 dan 1024 piksel |
+| `daunfoto.js`, `daun/` | Foto daun, ranting, dan kulit pohon |
+| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
 | `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
 | `nyata.js` | Debu, noda, lumut, daun kering |
@@ -140,7 +151,11 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
 | `index.js` | Menyusun semuanya |
 
-Hampir semua bentuk dan gambarnya dibuat oleh kode. Pengecualiannya langit dan isi folder `gambar/`, yang diolah dari footage drone. Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
+Semua bentuknya dibuat oleh kode. Gambar di `gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
+
+## Warna dan cahaya
+
+Warnanya mengikuti rekaman di kampus aslinya pada hari kemarau yang berkabut tipis: langit krem pucat, jalan abu hangat sampai ke tempat teduh, hijau zaitun yang berdebu, cat yang memudar, dan kejauhan yang larut di udara. Yang diatur sumbernya, bukan lapisan warna di atas gambar: terang matahari dan langit di `SKALA` (`cahaya.js`), warna udara di `gfHambur` dan lengkung nadanya di `gfNada` (`grafis/inti.js`), warna lantai di `ground.js`, dan cat gedung di `pudar` (`sekitar.js`).
 
 ## Yang sudah dan belum dicocokkan
 
@@ -171,13 +186,27 @@ node alat/ringan.mjs nama-map   # bentuk ringan mobil dan siluet daerah
 node alat/jalur.mjs nama-map    # lantai yang bisa dipijak
 ```
 
+Gambar contoh dan besar unduhan di layar pilihan (`aset/mutu/`) dibuat ulang tiap warna atau isi map berubah, perlu `playwright`:
+
+```bash
+node alat/pratinjau.mjs
+```
+
 Bayangan lembut di tanah perlu paket `gl` dan layar (misalnya `xvfb-run`):
 
 ```bash
-npm i --no-save @napi-rs/canvas gl
+npm i --no-save @napi-rs/canvas gl@10.0.0-rc.3
 node alat/langit.mjs nama-map luas
 node alat/langit.mjs nama-map lot
 ```
+
+Gambar yang diolah dari foto CC0 dibuat ulang dengan Python (`pillow` dan `numpy`). Perintah lengkapnya ada di awal tiap berkas:
+
+| Skrip | Hasil |
+| --- | --- |
+| `alat/bahan/bahan.py` | `bahan/`, sumbernya diunduh sendiri dari Poly Haven |
+| `alat/tanaman/atlas.py` | `daun/`, sumbernya diunduh dulu dari Poly Haven dan ambientCG |
+| `alat/langit/langit.py` | `langit/`, dari berkas HDR 8k di Poly Haven |
 
 Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, tempat itu tidak bisa didatangi dari titik mulai.
 
@@ -194,7 +223,7 @@ Tombol **Unduh GLB** di Menu memberi satu berkas berisi semua area dengan detail
 Berkasnya disimpan di cabang `unduh`, supaya cabang `main` tetap ringan. Cara membuat ulang setelah map berubah (perlu paket `gl` dan layar, misalnya `xvfb-run`):
 
 ```bash
-npm i --no-save @napi-rs/canvas gl
+npm i --no-save @napi-rs/canvas gl@10.0.0-rc.3
 node alat/glb.mjs tult          # hasilnya di maps/tult/unduh/
 ```
 
@@ -202,9 +231,11 @@ Kalau dipakai di tempat lain, cantumkan kredit di bawah ini. Data OpenStreetMap 
 
 ## Kredit
 
-- Model mobil, motor, gedung, dan tanaman: buatan sendiri, dibuat lewat kode.
-
+- Model mobil, motor, gedung, dan bentuk tanaman: buatan sendiri, dibuat lewat kode.
+- Gambar rumah kampung dan pohon jauh di `gambar/`: diolah dari rekaman drone sendiri.
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
 - Letak kompleks asrama dan Jl. Sukapura: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
-- Langit: buatan sendiri dari rekaman drone di atas TULT, 23 Juli 2026 pukul 06:35. Gambarnya disambung keliling, gedung dan gunungnya dibuang, dan bagian di atas kepala diteruskan dari awan yang sama.
+- Langit dan cahayanya: ["Sunflowers (Pure Sky)"](https://polyhaven.com/a/sunflowers_puresky), Sergej Majboroda dan Jarod Guest, Poly Haven, [CC0](https://polyhaven.com/license). Disiapkan dengan `alat/langit/langit.py`.
+- Foto daun, rumput, dan kulit pohon, semuanya CC0, disusun jadi satu atlas dengan `alat/tanaman/atlas.py`: Poly Haven [Pachira Aquatica 01](https://polyhaven.com/a/pachira_aquatica_01) (Rob Tuytel dan Rico Cilliers), [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) (Rob Tuytel dan Rico Cilliers), [Island Tree 01](https://polyhaven.com/a/island_tree_01) (Rob Tuytel dan Rico Cilliers), [Anthurium Botany 01](https://polyhaven.com/a/anthurium_botany_01) (Rob Tuytel dan Rico Cilliers), [Fern 02](https://polyhaven.com/a/fern_02) (Rob Tuytel dan Rico Cilliers), [Searsia Lucida](https://polyhaven.com/a/searsia_lucida) (James Ray Cock dan Jenelle van Heerden), [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) (Rico Cilliers), [Periwinkle Plant](https://polyhaven.com/a/periwinkle_plant) (Amal Kumar), [Japanese Camphor Bark](https://polyhaven.com/a/japanese_camphor_bark) (Charlotte Baglioni), [Tree Bark 03](https://polyhaven.com/a/tree_bark_03) (Rob Tuytel); ambientCG (Lennart Demes) [LeafSet002](https://ambientcg.com/view?id=LeafSet002), [LeafSet011](https://ambientcg.com/view?id=LeafSet011), [LeafSet013](https://ambientcg.com/view?id=LeafSet013), [LeafSet018](https://ambientcg.com/view?id=LeafSet018), [LeafSet022](https://ambientcg.com/view?id=LeafSet022), [Foliage001](https://ambientcg.com/view?id=Foliage001), [Foliage005](https://ambientcg.com/view?id=Foliage005), [Foliage008](https://ambientcg.com/view?id=Foliage008).
+- Foto aspal, paving, rumput, tembok, dan atap, semuanya CC0 dari Poly Haven, disiapkan dengan `alat/bahan/bahan.py`: [Herringbone Pavement 03](https://polyhaven.com/a/herringbone_pavement_03) (Rob Tuytel), [Interlocking Concrete Pavers](https://polyhaven.com/a/interlocking_concrete_pavers) (Amal Kumar), [Forest Ground 03](https://polyhaven.com/a/forrest_ground_03) (Rob Tuytel), [Grass Ground](https://polyhaven.com/a/grass_ground) (Charlotte Baglioni), [Asphalt Pit Lane](https://polyhaven.com/a/asphalt_pit_lane) (Dimitrios Savva), [Brushed Concrete 2](https://polyhaven.com/a/brushed_concrete_2) (Dario Barresi, Dimitrios Savva), [Painted Concrete](https://polyhaven.com/a/painted_concrete) (Dario Barresi, Dimitrios Savva), [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) (Amal Kumar), [Corrugated Iron 02](https://polyhaven.com/a/corrugated_iron_02) (Jenelle van Heerden, Sergej Majboroda), [Clay Roof Tiles 03](https://polyhaven.com/a/clay_roof_tiles_03) (Amal Kumar).
 - Three.js r170, lisensi MIT (`lib/LICENSE-three.txt`).

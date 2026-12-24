@@ -21,7 +21,8 @@ button:focus-visible,.tombol:focus-visible{outline:3px solid var(--kuning);outli
 #mode{display:flex;background:#1d2430cc;border-radius:8px;padding:3px}
 #mode button{min-height:38px;background:none;color:#fff}#mode [aria-pressed=true]{background:#fff;color:var(--tinta)}
 #menu{position:fixed;top:calc(68px + var(--a));right:calc(16px + var(--r));width:min(300px,calc(100vw - 32px));max-height:calc(100dvh - 84px - var(--a) - var(--b));overflow:auto;padding:14px;border-radius:10px;background:#1d2430f0}
-#mutu{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;margin-bottom:8px;border-radius:8px;background:#0b0f16}#mutu button{min-height:40px;padding:4px;background:none;color:#fff;font-size:15px}#mutu [aria-pressed=true]{background:#fff;color:var(--tinta)}
+#mutu .tombol{justify-content:space-between;margin-bottom:14px}#kabar button{display:block;margin:8px auto 2px}#kabar.tampil:has(button){pointer-events:auto}
+.tanya{--t-latar:var(--tinta);--t-teks:#fff;--t-isi:#c9ced8;--t-kartu:#2a3342;--t-garis:#465064;--t-pilih:#fff;--t-fokus:var(--kuning);--t-tombol:#fff;--t-tombol-teks:var(--tinta);--t-cocok:var(--tinta);--t-cocok-latar:#dfe5ee;--t-sudut:8px;--t-huruf:system-ui,sans-serif;--t-judul:system-ui,sans-serif;--t-angka:system-ui,sans-serif}
 #tempat{display:grid;gap:6px;margin-bottom:14px}#tempat button{text-align:left}
 h2{font-size:15px;margin:0 0 6px}#menu p{margin:0 0 12px;font-size:14px}small{font-size:12px;opacity:.85}
 #kabar{position:fixed;left:50%;bottom:calc(28px + var(--b));transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));padding:10px 16px;border-radius:8px;background:#1d2430d9;text-align:center;font-size:15px;pointer-events:none;opacity:0;transition:opacity .35s}
@@ -45,7 +46,7 @@ h2{font-size:15px;margin:0 0 6px}#menu p{margin:0 0 12px;font-size:14px}small{fo
   </div>
 </header>
 <section id="menu" hidden>
-  <h2>Kualitas gambar</h2><div id="mutu" role="group" aria-label="Kualitas gambar"></div><p id="mutuIsi"></p>
+  <div id="mutu"><h2>Kualitas gambar</h2><button id="ubahMutu" class="tombol"><span>Ubah gambar</span><small></small></button></div>
   <h2>Pindah ke</h2><div id="tempat"></div>
   <h2 id="unduhJudul" hidden>Pakai di aplikasi 3D</h2><a id="unduh" class="tombol" hidden></a><p id="unduhIsi" hidden></p>
   <h2>Kontrol</h2><p id="kontrol"></p>
@@ -54,22 +55,24 @@ h2{font-size:15px;margin:0 0 6px}#menu p{margin:0 0 12px;font-size:14px}small{fo
 <div id="terbang" hidden><button data-naik="1">Naik</button><button data-naik="-1">Turun</button></div>
 <div id="tongkat" hidden><i></i></div>
 <div id="kabar" role="status"></div>
-<div id="pesan" role="status">Memuat map…</div>
+<div id="pesan" role="status"></div>
+<noscript>Maps Tel-U butuh JavaScript. Nyalakan dulu di browser ini.</noscript>
 <script type="module">
 const el = id => document.getElementById(id);
 try {
-  const T = await import('three');
-  const { buatJelajah } = await import('./jelajah.js');
   // satu map = satu folder di maps/, dibuka dengan ?map=nama-folder
   const id = new URLSearchParams(location.search).get('map') || 'tult';
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('nama map tidak dikenal');
+  // kunjungan pertama: tanya dulu gambarnya, baru unduh three.js dan map. Map tanpa pilihan gambar langsung dibuka
+  const [Y, N] = await Promise.all(['layar', 'pilihan'].map(f => import(`./maps/${id}/grafis/${f}.js`))).catch(() => []), I = Y && N.ingatan('mutu'), tanya = o => Y.tanya({ ingat: I, contoh: './aset/mutu/', utuh: true, ...o });
+  if (Y?.perlu(I)) { el('pesan').textContent = ''; await tanya({ judul: 'Maps Tel-U' }); } el('pesan').textContent = 'Memuat map…';
+  const T = await import('three');
+  const { buatJelajah } = await import('./jelajah.js');
   const M = await import(`./maps/${id}/index.js`);
   document.title = M.nama + ' | Maps Tel-U'; el('judul').textContent = M.nama; el('kredit').textContent = M.kredit;
 
   const hp = matchMedia('(pointer:coarse)').matches;
-  // kualitas gambar: pilihan pemakai disimpan; kalau belum memilih, mengikuti perangkat
-  const simpanan = { baca(k) { try { return localStorage.getItem(k); } catch { return null; } }, tulis(k, v) { try { localStorage.setItem(k, v); } catch { /* mode privat */ } } };
-  const dipilih = M.MUTU?.[simpanan.baca('mutu')] ? simpanan.baca('mutu') : null, mutu = dipilih || M.baku?.(hp), Q = M.MUTU?.[mutu];
+  const mutu = I?.mutu || M.baku?.(hp), Q = M.MUTU?.[mutu];
   const renderer = new T.WebGLRenderer({ antialias: !Q?.pasca, powerPreference: 'high-performance' });
   let rasio = Math.min(devicePixelRatio, Q?.rasio || (hp ? 1.5 : 2)); renderer.setPixelRatio(rasio);
   document.body.prepend(renderer.domElement);
@@ -85,7 +88,7 @@ try {
 
   // ---------- pesan singkat di bawah layar
   let habis = 0, batasLalu = -1e9;
-  const kabar = (teks, detik) => { el('kabar').textContent = teks; el('kabar').classList.add('tampil'); clearTimeout(habis); habis = setTimeout(() => el('kabar').classList.remove('tampil'), detik * 1000); };
+  const kabar = (teks, detik) => { if (el('kabar').matches('.tampil:has(button)')) return; el('kabar').textContent = teks; el('kabar').classList.add('tampil'); clearTimeout(habis); habis = setTimeout(() => el('kabar').classList.remove('tampil'), detik * 1000); };
   const J = await buatJelajah({
     T, kamera, kanvas: renderer.domElement, info: M.jelajah, alamat: `./maps/${id}/jalur/`,
     saatBatas() { const t = performance.now(); if (t - batasLalu > 4000) kabar('Map-nya baru sampai sini.', 2.5); batasLalu = t; },
@@ -106,9 +109,11 @@ try {
   for (const t of M.jelajah.tempat) { const b = document.createElement('button'); b.textContent = t.nama; b.onclick = () => { menu(false); return kunjungi(t); }; el('tempat').append(b); }
 
   // mengganti kualitas memuat ulang halaman, lalu kembali ke tempat dan arah yang sama
-  const isiMutu = { ringan: 'Untuk telepon dan laptop tanpa kartu grafis.', tinggi: 'Bayangan halus, sinar matahari, dan rumput sungguhan.', ultra: 'Semua efek penuh. Perlu kartu grafis yang kuat.' };
-  for (const [k, m] of Object.entries(M.MUTU || {})) { const b = document.createElement('button'); b.textContent = m.nama; b.setAttribute('aria-pressed', k === mutu); b.onclick = () => { if (k === mutu) return; simpanan.tulis('mutu', k); const S = J.keadaan; try { sessionStorage.setItem('letak', JSON.stringify([id, S.mode, S.x, S.y, S.z, S.arah, S.tunduk])); } catch { /* mode privat */ } location.reload(); }; el('mutu').append(b); }
-  el('mutuIsi').textContent = isiMutu[mutu] || '';
+  let diam = false; const muatUlang = () => { const S = J.keadaan; try { sessionStorage.setItem('letak', JSON.stringify([id, S.mode, S.x, S.y, S.z, S.arah, S.tunduk])); } catch { /* mode privat */ } const u = I.ulang(); u === location.href ? location.reload() : location.replace(u); };
+  const tulisMutu = () => { el('ubahMutu').lastElementChild.textContent = M.MUTU[I.mutu || mutu].nama; };
+  if (I) { tulisMutu(); el('ubahMutu').onclick = async () => { diam = true; if (await tanya({ judul: 'Ubah gambar', ubah: true })) muatUlang(); else diam = false; }; } else el('mutu').hidden = true;
+  // gambarnya diturunkan karena tersendat: orangnya diberi tahu, dan boleh menolak
+  const kabarTurun = () => { const [teks, tombol] = N.kabarTurun('ringan', mutu), b = document.createElement('button'); I.turunkan('ringan'); tulisMutu(); kabar(teks, 14); b.textContent = tombol; b.onclick = () => { el('kabar').classList.remove('tampil'); I.pilih(mutu); I.tetapkan(); tulisMutu(); map.olah?.(mutu) || muatUlang(); }; el('kabar').append(b); setTimeout(() => b.remove(), 14500); };
 
   addEventListener('resize', ukur); await pilih('jalan'); await J.pindah(M.jelajah.tempat[0]);
   try { const L = JSON.parse(sessionStorage.getItem('letak')); sessionStorage.removeItem('letak'); if (L?.[0] === id) { const [, m, x, y, z, a, t] = L; await map.siap(x, z); await pilih(m); const d = a * 180 / Math.PI, n = t * 180 / Math.PI; await J.pindah({ jalan: [x, z], tinggi: y, arah: d, drone: [x, y, z], arahDrone: d, tunduk: n }); } } catch { /* mulai dari tempat pertama */ }
@@ -118,6 +123,7 @@ try {
   let rinci = false; el('fps').onclick = () => { rinci = !rinci; };
   let n = 0, t = performance.now(), lalu = t, pelan = 0;
   renderer.setAnimationLoop(kini => {
+    if (diam) { n = pelan = 0; t = lalu = kini; return; } // tertutup layar pilihan: map berhenti digambar
     const dt = Math.min(.1, Math.max(0, kini - lalu) / 1000); lalu = kini;
     J.langkah(dt); map.ikut(kamera, dt); map.gambar ? map.gambar(scene, kamera) : renderer.render(scene, kamera);
     n++; kini = performance.now(); if (kini - t < 1000) return;
@@ -125,7 +131,7 @@ try {
     // perangkat berat: turunkan ketajaman sedikit demi sedikit sampai lancar
     pelan = f < 34 && !document.hidden ? pelan + 1 : 0;
     if (pelan > 2 && rasio > 1) { rasio = Math.max(1, rasio - .25); renderer.setPixelRatio(rasio); ukur(); pelan = 0; }
-    else if (pelan > 5 && !dipilih && map.hemat?.()) { kabar('Efek berat dimatikan supaya lancar. Bisa diatur di Menu.', 6); pelan = 0; }
+    else if (pelan > 5 && !I?.tetap && map.hemat?.()) { if (I) kabarTurun(); pelan = 0; }
   });
 } catch (e) { console.error(e); el('pesan').textContent = 'Map gagal dimuat di perangkat ini: ' + e.message; }
 </script>

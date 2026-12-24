@@ -4,7 +4,7 @@
 // PARKED: x,z pusat mobil di koordinat peta; angle = rotasi Y (hidung ke (sin a, cos a)); length,width meter. Petak mobil pemakai (11.85,4.6) dan petak di sebelahnya kosong.
 const D=Math.PI/180;
 // warna sRGB, logam, kasar, lapis bening
-export const CAT={putih:[.90,.905,.905,0,.42,1],hitam:[.022,.026,.034,0,.35,1],perak:[.70,.71,.73,.6,.42,1],perakmuda:[.80,.81,.825,.35,.42,1],abu:[.25,.257,.272,.35,.42,1],marun:[.34,.028,.075,.15,.38,1],toska:[.49,.74,.73,0,.55,.5]};
+export const CAT={putih:[.765,.77,.765,0,.38,1],hitam:[.020,.023,.030,0,.35,1],perak:[.66,.675,.70,.75,.36,1],perakmuda:[.76,.77,.785,.6,.36,1],abu:[.24,.25,.27,.6,.38,1],marun:[.36,.025,.06,.35,.36,1],toska:[.49,.74,.73,0,.55,.5]};
 // [tipe, x, z, arah derajat, warna, skala lebar, tinggi, panjang, {atap, rel, debu, kusam, y}]
 const DATA=[
 ['mpv',-3.1,-11.2,-174,'hitam',1,.965,1,{rel:1,debu:.35}],
@@ -36,7 +36,7 @@ varying vec4 vW;varying vec4 vS;varying vec4 vL;varying vec3 vK;
 `,vi=`#include <begin_vertex>
 {float a=_warna.a;vW=vec4(pow(_warna.rgb,vec3(2.2)),a);vS=_sifat;
 #ifdef BODI
-if(a>.6){vW=vec4(a>.9?cat:cat3.rgb,1.);vS.xyz=vec3(cat2.y,cat2.x,cat2.z);}else if(a>.4){float d=length((modelViewMatrix*instanceMatrix*vec4(position,1.)).xyz),k=clamp(6.4*projectionMatrix[1][1]/d,0.,1.);vW=mix(vec4(cat,1.),vec4(vW.rgb,0.),k);vS.xyz=mix(vec3(cat2.y,cat2.x,cat2.z),vS.xyz,k);}
+if(a>.6){vW=vec4(a>.9?cat:cat3.rgb,1.);vS.xyz=vec3(cat2.y,cat2.x,cat2.z);}else if(a>.4){float d=length((modelViewMatrix*instanceMatrix*vec4(position,1.)).xyz),k=clamp(4.6*projectionMatrix[1][1]/d,0.,1.);vW=mix(vec4(cat,1.),vec4(max(vW.rgb,cat*.16),0.),k)/*celah pintu: bayangan, bukan garis hitam*/;vS.xyz=mix(vec3(cat2.y,cat2.x,cat2.z),vS.xyz,k);}
 else{vW.a=0.;if(a>.2&&cat3.w<.5)transformed=vec3(0.,.6,0.);}
 #endif
 vL=vec4(position,normal.y);vK=vec3(cat4,instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);}`,
@@ -64,12 +64,12 @@ const bodi=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.4,metalness:0,c
 bodi.onBeforeCompile=s=>{s.uniforms.uPohon=pohon;s.vertexShader='#define BODI\n'+vk+s.vertexShader.replace('#include <begin_vertex>',vi);
  s.fragmentShader=fk+s.fragmentShader
  .replace('#include <color_fragment>',`bool dalam=!gl_FrontFacing&&abs(dot(normalize(vNormal),normalize(vViewPosition)))>.16;
-float tb=ns(vL.zy*5.+vK.z)*.6+ns(vL.zy*17.+vK.z)*.4,db=vK.x*(smoothstep(.60,.12,vL.y+tb*.22-.08)*.62+.08*tb+.05*smoothstep(.6,1.,vL.w));db*=mix(.55,1.,vW.a);
+float tb=ns(vL.zy*5.+vK.z)*.6+ns(vL.zy*17.+vK.z)*.4,db=vK.x*(smoothstep(.56,.12,vL.y+tb*.22-.08)*.42+.035*tb+.03*smoothstep(.6,1.,vL.w));db*=mix(.55,1.,vW.a);
 float ks=0.;if(vK.y>.5&&vW.a>.5){vec2 q=vL.xz;float e=ns(q*2.3)*.6+ns(q*7.)*.3+ns(q*23.)*.1;ks=smoothstep(.55,.92,vL.w)*(smoothstep(.50,.98,vL.z+(e-.5)*.7)+smoothstep(-1.30,-1.62,vL.z+(e-.5)*.4))*(.80+.35*e);ks=min(ks,.96);}
-diffuseColor.rgb=vW.rgb;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.205,.20)*(.75+.5*ns(vL.xz*3.1)),ks);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.165,.135,.098),db);if(dalam)diffuseColor.rgb=vec3(.012);`)
+diffuseColor.rgb=vW.rgb*mix(1.,mix(.62,1.08,abs(dot(normalize(vNormal),normalize(vViewPosition)))),vS.y*vW.a);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.205,.20)*(.75+.5*ns(vL.xz*3.1)),ks);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.165,.135,.098),db);if(dalam)diffuseColor.rgb=vec3(.012);`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=dalam?1.:mix(mix(vS.x,.85,ks),.9,db);')
  .replace('#include <metalnessmap_fragment>','float metalnessFactor=dalam?0.:vS.y*(1.-ks)*(1.-db);')
- .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=dalam?0.:vS.z*(1.-ks)*(1.-db*.8);if(vW.a>.5){material.specularColor=mix(vec3(.012),diffuseColor.rgb,metalnessFactor);material.specularF90=mix(.25,1.,metalnessFactor);}')
+ .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=dalam?0.:vS.z*(1.-ks)*(1.-db*.8);material.clearcoatF0=vec3(.06);if(vW.a>.5){material.specularColor=mix(vec3(.012),diffuseColor.rgb,metalnessFactor);material.specularF90=mix(.25,1.,metalnessFactor);}')
  .replace('#include <lights_fragment_maps>',cermin.replace('AMP','mix(1.05,.30,smoothstep(.02,.30,diffuseColor.g))').replace('clearcoatRadiance*=gp','clearcoatRadiance*=gp*mix(.45,1.,smoothstep(.02,.25,diffuseColor.g))')).replace('#include <aomap_fragment>',ao)};
 // kaca: pantulan langit menaikkan kepekatan, supaya kaca gelap tetap memantul
 const kaca=new T.MeshStandardMaterial({color:0xffffff,roughness:.03,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});kaca.name='mobil_kaca';
