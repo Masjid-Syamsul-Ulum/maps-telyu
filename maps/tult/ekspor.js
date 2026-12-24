@@ -1,6 +1,6 @@
 // Keterangan untuk berkas unduhan GLB (dibuat oleh alat/glb.mjs). Koordinat denah: x utara, z timur.
 const NAMA = [ // [x, z, jari-jari, nama]: benda yang pusatnya di dalam lingkaran ini diberi nama
-  [53.9, -67.4, 14, 'Menara TULT'], [-230, 268, 14, 'Convention Hall'], [-378, 125, 40, 'GKU'], [-236, 14, 24, 'Gelanggang olahraga'], [-453, 124, 18, 'Gedung L'], [1.2, 27.9, 2.5, 'Pos jaga gerbang'], [-19.3, 35.6, 4, 'Gedung rendah parkiran motor'], [-5.3, -98.7, 5, 'Gedung utilitas'], [27.65, -3.3, 2, 'Gudang papan'], [22.9, 12.5, 1, 'Papan putih'], [-61.6, 2.1, 1.5, 'Gazebo asrama'],
+  [53.9, -67.4, 14, 'Menara TULT'], [-230, 268, 14, 'Convention Hall'], [-378, 125, 40, 'GKU'], [-493, 215, 24, 'Gedung Bangkit'], [-372, 305, 12, 'Tenda danau'], [-445, 335, 6, 'Menara pemancar'], [-236, 14, 24, 'Gelanggang olahraga'], [-453, 124, 18, 'Gedung L'], [1.2, 27.9, 2.5, 'Pos jaga gerbang'], [-19.3, 35.6, 4, 'Gedung rendah parkiran motor'], [-5.3, -98.7, 5, 'Gedung utilitas'], [27.65, -3.3, 2, 'Gudang papan'], [22.9, 12.5, 1, 'Papan putih'], [-61.6, 2.1, 1.5, 'Gazebo asrama'],
   [76.2, -12.5, 3, 'Gedung putih empat lantai'], [87, -14.5, 3, 'Rumah pelana'], [98.3, -18, 3, 'Kos timur laut'], [51.4, 13.7, 3, 'Saung kebun'], [-24.6, 28.4, 2, 'Bangunan putih gerbang'], [-33.4, 29.4, 2.5, 'Sayap bergenteng gerbang'], [-1.2, 77.8, 1.5, 'Pos jalan selatan'], [-63.5, 116, 8, 'Techno Park gedung besar'], [-63.5, 155.5, 6, 'Techno Park gedung kecil'], [-104.2, 182.4, 6, 'Gedung bundar Techno Park'],
 ];
 export const ekspor = {
