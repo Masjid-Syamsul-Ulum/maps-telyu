@@ -29,8 +29,8 @@ vec3 gfAmbilLangit( vec3 d, float halus ) { vec2 u = vec2( atan( d.z, d.x ) * .1
 	return ( - ( .03 - .59 * c ) + sqrt( ( .03 - .59 * c ) * ( .03 - .59 * c ) + .56 * ( 2.51 - 2.43 * min( c, vec3( .955 ) ) ) * c ) ) / ( 2.0 * ( 2.51 - 2.43 * min( c, vec3( .955 ) ) ) ) / .62; }
 float gfSinar( vec3 d ) { return max( dot( d, gfPusat ), 0.0 ); }
 // warna udara di satu arah = langit tepat di atas cakrawala arah itu, ditambah hamburan di sekitar matahari
-vec3 gfWarnaUdara( vec3 d ) { float a = atan( d.z, d.x ), s = gfSinar( normalize( vec3( d.x, max( d.y, .02 ), d.z ) ) ); vec3 c = gfAmbilLangit( vec3( cos( a ), .075, sin( a ) ), 5.0 ); c *= 1.0 / max( 1.0, dot( c, vec3( .2126, .7152, .0722 ) ) / 1.25 );
-	return c * vec3( .86, .90, .95 ) + vec3( 1.0, .74, .44 ) * ( .14 * pow( s, 5.0 ) + .45 * pow( s, 32.0 ) ); }
+vec3 gfWarnaUdara( vec3 d ) { float a = atan( d.z, d.x ), s = gfSinar( normalize( vec3( d.x, max( d.y, .02 ), d.z ) ) ); vec3 c = gfAmbilLangit( vec3( cos( a ), .075, sin( a ) ), 5.0 ); float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ) * vec3( 1.0, .99, .97 ), c, .5 ) / max( 1.0, l / 1.1 );
+	return c * vec3( .86, .90, .95 ) + vec3( 1.0, .84, .64 ) * ( .07 * pow( s, 5.0 ) + .34 * pow( s, 32.0 ) ); }
 // bagian cahaya yang hilang di udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
 float gfPudar( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * j, r = exp( - clamp( ( y0 - gfUdara.w ) * k, -1.0, 40.0 ) ) * ( abs( t ) > 1e-3 ? ( 1.0 - exp( - clamp( t, -40.0, 40.0 ) ) ) / t : 1.0 );
 	j *= j / ( j + 45.0 ); // udara di dekat kamera tetap bening

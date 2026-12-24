@@ -55,7 +55,7 @@ void main() {
 	vec3 k = gfNada( c ), lo = min( k, min( min( gfNada( n ), gfNada( s ) ), min( gfNada( e ), gfNada( w ) ) ) ), hi = max( k, max( max( gfNada( n ), gfNada( s ) ), max( gfNada( e ), gfNada( w ) ) ) ); vec3 am = sqrt( clamp( min( lo, 1.0 - hi ) / max( hi, vec3( .001 ) ), 0.0, 1.0 ) ) * - .125 * TAJAM; c = max( ( c + ( n + s + e + w ) * am ) / ( 1.0 + 4.0 * am ), 0.0 );
 	#endif
 	float ao = pow( t.x, 1.35 ), l = dot( c, vec3( .2126, .7152, .0722 ) ); c *= mix( ao, 1.0, smoothstep( .8, 3.5, l ) * .55 ) * mix( vec3( 1.0 ), vec3( 1.06, 1.0, .95 ), ( 1.0 - ao ) * .5 ); c *= mix( .62, 1.0, t.y );
-	c += texture2D( tPendar, v ).rgb * uAtur.y; c += vec3( 1.0, .80, .52 ) * texture2D( tBerkas, v ).r * uBerkas;
+	c += texture2D( tPendar, v ).rgb * uAtur.y; c += vec3( 1.0, .80, .52 ) * texture2D( tBerkas, v ).r * uBerkas * ( 1.0 - exp( - j / 420.0 ) ); // makin tebal udaranya makin kelihatan
 	vec2 q = ( v - .5 ) * vec2( 1.0, .85 ); c *= uAtur.x * clamp( pow( .34 / max( texture2D( tMata, vec2( .5 ) ).r, .01 ), .65 ), .80, 2.5 ) * ( 1.0 - dot( q, q ) * .42 );
 	c = gfNada( c ); l = dot( c, vec3( .2126, .7152, .0722 ) );
 	c = mix( vec3( l ), c, uAtur.z ); c = mix( c, c * c * ( 3.0 - 2.0 * c ), uAtur.w ); // pekat, lalu kontras
@@ -80,7 +80,7 @@ void main() {
     // letak matahari di layar
     S.set(...PUSAT).multiplyScalar(1000).add(k.position); S.applyMatrix4(k.matrixWorldInverse); const depan = -S.z / 1000; S.applyMatrix4(k.projectionMatrix); const kuat = mutu.berkas && depan > .05 ? Math.min(1, depan * 2) * Math.max(0, 1 - Math.max(0, Math.max(Math.abs(S.x), Math.abs(S.y)) - 1) / .9) : 0;
     if (kuat > 0) { mBerkas.uniforms.uTitik.value.set(S.x * .5 + .5, S.y * .5 + .5, 1); lukis(mBerkas, berkas); }
-    const u = mAkhir.uniforms; u.a.value = utama.texture; u.tTeduh.value = teduh[0]?.texture; u.tPendar.value = pendar[0].texture; u.tBerkas.value = berkas.texture; u.px.value.set(1 / W, 1 / H); u.uAtur.value.x = pajanan; u.uBerkas.value = kuat * .55; u.uWaktu.value = waktu; lukis(mAkhir, null);
+    const u = mAkhir.uniforms; u.a.value = utama.texture; u.tTeduh.value = teduh[0]?.texture; u.tPendar.value = pendar[0].texture; u.tBerkas.value = berkas.texture; u.px.value.set(1 / W, 1 / H); u.uAtur.value.x = pajanan; u.uBerkas.value = kuat * .34; u.uWaktu.value = waktu; lukis(mAkhir, null);
     r.toneMapping = nada; r.info.autoReset = ar;
   }
   return { gambar, buang, kagetkan() { mataSiap = false; }, atur: mAkhir.uniforms.uAtur.value, get wadah() { return utama; } };
