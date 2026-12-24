@@ -39,6 +39,9 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
 	float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ), c, ${env ? '.72' : '1.22'} ) * vec3( ${env ? '1.0, .985, .985' : '.92, .97, 1.06'} );
 	c += vec3( 1.0, .78, .48 ) * ( .16 * pow( s, 8.0 ) + .7 * pow( s, 90.0 ) + 3.0 * pow( s, 900.0 ) );
 	${env ? 'c = mix( c, vec3( .235, .215, .17 ), smoothstep( .01, - .10, d.y ) );' : 'c += vec3( 1.0, .86, .62 ) * 26.0 * smoothstep( .99987, .99996, s ); c = mix( gfWarnaUdara( d ), c, smoothstep( - .005, .10, d.y ) );'}
+	${env ? '' : `{ // gunung di sekeliling cekungan Bandung, samar di balik udara: lebih tinggi di selatan, lebih rendah di utara
+		float a = atan( d.z, d.x ), h = .030 + .034 * smoothstep( -.2, .9, - d.x ) + .012 * smoothstep( .3, 1.0, d.x ), g = h * ( .52 + .30 * sin( a * 3.0 + 1.1 ) * sin( a * 5.0 + .4 ) + .16 * sin( a * 11.0 + 2.0 * sin( a * 4.0 ) ) + .06 * sin( a * 37.0 + 3.0 * sin( a * 9.0 ) ) + .02 * sin( a * 131.0 ) ), g2 = h * .62 * ( .5 + .34 * sin( a * 4.0 + 2.6 ) + .18 * sin( a * 13.0 + .8 ) + .05 * sin( a * 53.0 ) );
+		vec3 u = gfWarnaUdara( d ); c = mix( c, u * vec3( .80, .86, .95 ), .62 * smoothstep( .0007, - .0007, d.y - g ) ); c = mix( c, u * vec3( .70, .77, .85 ), .55 * smoothstep( .0007, - .0007, d.y - g2 ) ); }`}
 	gl_FragColor = vec4( c, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -51,7 +54,7 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   let P = mutu.pasca && (r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float')) ? pasca(T, { renderer: r, mutu }) : null;
 
   const G = mutu.rumput ? rumput(T, { renderer: r, scene, akar, jumlah: mutu.rumput, jauh: mutu.jauhRumput, sembunyi: [langitnya] }) : null;
-  const A = air(T, { renderer: r, scene, besar: mutu.cermin, sembunyi: () => [G?.mesh] });
+  const A = air(T, { renderer: r, scene, besar: mutu.cermin, sembunyi: () => [G?.mesh, akar.getObjectByName('kota')] });
 
   // pajanan otomatis: makin banyak langit (dan makin ke matahari) makin gelap lahannya, seperti kamera drone di rekaman
   const vd = new T.Vector3(); let pj = 1, awal = true;

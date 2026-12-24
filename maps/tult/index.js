@@ -23,6 +23,7 @@ import { kacaBerisi } from './grafis/kaca.js';
 import { pakai } from './panggang/pakai.js';
 import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
+import { kota } from './kota.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 
 export { jelajah, padat } from './jelajah.js';
@@ -61,6 +62,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   pasang('detail', detail(T, { aniso, selatan: true }));
   await langkah('Menyusun gedung…'); const gambar = await janjiGambar;
   pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true, gambar }));
+  if (L) { const { guna, papan } = benda.gedung.userData; akar.add(kota(T, { gambar, guna, papan, hp })); } // hanya pemandangan, tidak ikut alat/ dan GLB
   await langkah('Menanam pohon…');
   pasang('tanaman', plants(T, { aniso, hemat: hp }));
   await langkah('Memarkir mobil…');

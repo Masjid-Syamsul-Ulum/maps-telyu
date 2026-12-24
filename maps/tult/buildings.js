@@ -550,6 +550,6 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false, gambar } 
     // pohon jauh untuk siluet daerah lain: [x, z, lebar, tinggi]
     papan = daftar => { const g = new T.Group(); for (const m of bagi(daftar.map(([x, z, w, h], i) => { const k = .46 + .30 * (i * .618 % 1); return [x, z, i * 2.4, [w, h, w], [k, k * 1.02, k * .95], -.1]; }), 'pohonjauh')) g.add(m); return g; }; }
   { const g = new T.BufferGeometry(), p = [], u = [], ix = []; for (const [r, H, l, n] of [[760, 15, 0, 48], [1700, 36, 1, 48]]) { const o = p.length / 3; for (let i = 0; i <= n; i++) { const a = i / n * 2 * PI; for (const y of [0, 1]) { p.push(JC[0] + Math.cos(a) * r, y ? H : -1.5, JC[1] + Math.sin(a) * r); u.push(i / n * (l ? 3 : 4), 1 - (l * .5 + (y ? .008 : .492))); } if (i) ix.push(o + i * 2 - 2, o + i * 2, o + i * 2 - 1, o + i * 2, o + i * 2 + 1, o + i * 2 - 1); } } g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(ix); const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: tCakra, alphaTest: .5, side: T.DoubleSide, color: 0xffffff })); m.name = 'cakrawala'; G.add(m); }
-  G.userData = { papan, menara: { pusat: O, radius: [30.7, 36.2], atap: YA, puncak: 102, podium: 18.2, lantai: FL } };
+  G.userData = { papan, guna, menara: { pusat: O, radius: [30.7, 36.2], atap: YA, puncak: 102, podium: 18.2, lantai: FL } };
   return G;
 }
