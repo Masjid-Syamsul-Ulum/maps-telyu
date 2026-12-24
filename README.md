@@ -64,6 +64,7 @@ Pilihan untuk `muat()`:
 | `hp` | `false` | Versi ringan untuk telepon |
 | `posisi` | `[0, 0]` | Letak titik nol map di dunia, `[x, z]` |
 | `cahaya` | `true` | `false` = langit, kabut, lampu, dan tone mapping tidak dipasang, kamu atur sendiri |
+| `rinci` | `false` | `true` = semua bentuk lengkap dan semua daerah langsung dimuat |
 | `tahap` | kosong | Fungsi yang menerima teks kemajuan muat |
 
 Yang dikembalikan:
@@ -71,18 +72,20 @@ Yang dikembalikan:
 | Nama | Isi |
 | --- | --- |
 | `akar` | `THREE.Group` berisi seluruh map |
-| `benda` | Grup per jenis: `tanah`, `detail`, `gedung`, `tanaman`, `mobil`. Sembunyikan dengan `map.benda.mobil.visible = false` |
+| `benda` | Grup per jenis: `tanah`, `detail`, `gedung`, `tanaman`, `mobil`, `daerah`. Sembunyikan dengan `map.benda.mobil.visible = false` |
 | `hambat` | Lingkaran penghalang benda kecil: `{ x, z, r }` |
 | `mobilParkir` | Kotak 19 mobil parkir: `{ x, z, sudut, panjang, lebar }` |
 | `terang(x, z)` | Terang langit di satu titik lantai, untuk meredupkan benda yang lewat di bawah pohon |
 | `cahaya` | Lampu dan langit. `map.cahaya.bayangBenda(obj)` memberi bayangan di bawah benda bergerak |
+| `siap(x, z)` | Promise yang selesai waktu daerah di sekitar titik itu sudah dimuat |
 | `jauh` | Nilai `camera.far` yang disarankan |
 
 Perlu diingat:
 
 - Dengan `cahaya: true`, map ini mengubah tone mapping, bayangan, dan rumus kabut milik renderer dan Three.js, jadi berlaku juga untuk benda lain di halaman yang sama.
 - Bayangan matahari digambar sekali saja supaya ringan. Kalau ada benda yang kamu pindahkan atau sembunyikan, panggil `renderer.shadowMap.needsUpdate = true`.
-- `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di `jalur.json`, dan dibaca oleh `jelajah.js` di folder utama.
+- `ikut()` juga mengatur detail menurut jarak dan memuat daerah di sekitar kamera, jadi panggil tiap bingkai.
+- `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di folder `jalur/`, dan dibaca oleh `jelajah.js` di folder utama.
 
 ## Satuan dan arah
 
@@ -112,7 +115,12 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
-| `jalur.json` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs` |
+| `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |
+| `daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
+| `timur.js` | Daerah pertama: gedung di timur laut TULT dan parkiran motor |
+| `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
+| `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung |
+| `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
 | `index.js` | Menyusun semuanya |
 
 Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. Tampilannya sama dengan versi di Nyetir.
@@ -139,7 +147,8 @@ Setiap kali bentuk atau batas map berubah, hitung ulang lantai yang bisa dipijak
 
 ```bash
 npm i --no-save @napi-rs/canvas
-node alat/jalur.mjs nama-map
+node alat/ringan.mjs nama-map   # bentuk ringan mobil dan siluet daerah
+node alat/jalur.mjs nama-map    # lantai yang bisa dipijak
 ```
 
 Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, tempat itu tidak bisa didatangi dari titik mulai.

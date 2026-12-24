@@ -1,4 +1,5 @@
-// Menghitung bagian map yang bisa dipijak dan dilewati, lalu menyimpannya ke maps/<nama>/jalur.json.
+// Menghitung bagian map yang bisa dipijak dan dilewati, lalu menyimpannya ke maps/<nama>/jalur/:
+// daftar.json (ukuran, daftar ubin, peta ketinggian untuk drone) dan satu berkas per ubin yang diambil waktu pemain mendekat.
 // Jalankan ulang tiap kali bentuk atau batas map berubah:
 //
 //   npm i --no-save @napi-rs/canvas
@@ -8,31 +9,18 @@
 // lalu ditelusuri dari titik mulai. Tempat yang tidak tersambung dari situ dianggap tidak bisa didatangi.
 import fs from 'node:fs';
 import path from 'node:path';
-import { registerHooks } from 'node:module';
-import { pathToFileURL, fileURLToPath } from 'node:url';
-import { createCanvas, loadImage, Canvas, DOMMatrix, Path2D, ImageData } from '@napi-rs/canvas';
+import zlib from 'node:zlib';
+import { pathToFileURL } from 'node:url';
+import { createCanvas } from '@napi-rs/canvas';
+import { AKAR } from './rumah.mjs';
 
-const AKAR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), nama = process.argv[2] || 'tult';
+const nama = process.argv[2] || 'tult';
 const PETAK = .2, NAIK = .35, TINGGI = 1.7, JARI = .28; // meter: ukuran petak, langkah naik, tinggi orang, jari-jari badan
 const LANGIT = 1;                                       // ukuran petak untuk drone
 
-// ---------- pengganti kecil untuk hal-hal yang biasanya disediakan browser
-registerHooks({ resolve(s, c, n) {
-  const u = s === 'three' ? 'lib/three.module.min.js' : s.startsWith('three/addons/') ? 'lib/addons/' + s.slice(13) : null;
-  if (u) return { url: pathToFileURL(path.join(AKAR, u)).href, format: 'module', shortCircuit: true };
-  const r = n(s, c); return r.url.startsWith('file:') && !r.url.includes('node_modules') ? { ...r, format: 'module' } : r;
-} });
-class Gambar { constructor() { this.L = {}; } addEventListener(t, f) { this.L[t] = f; } removeEventListener() {} set src(u) { loadImage(u.startsWith('file:') ? fileURLToPath(u) : u).then(i => { this.width = i.width; this.height = i.height; this.L.load?.call(this); }, e => this.L.error?.(e)); } }
-const G = globalThis, elemen = t => t === 'canvas' ? createCanvas(1, 1) : new Gambar(), unduh = G.fetch;
-Object.assign(G, { DOMMatrix, Path2D, ImageData, window: G, self: G, Image: Gambar, HTMLCanvasElement: Canvas, HTMLImageElement: Gambar, document: { createElement: elemen, createElementNS: (_, t) => elemen(t) } });
-G.ProgressEvent = class { constructor(t, o) { Object.assign(this, o); } };
-G.Request = class { constructor(u) { this.url = String(u); } };
-G.fetch = async (u, o) => { u = u.url || String(u); return u.startsWith('file:') ? new Response(fs.readFileSync(fileURLToPath(u))) : unduh(u, o); };
-G.createImageBitmap = async b => { const i = await loadImage(Buffer.from(await b.arrayBuffer())), c = createCanvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); return c; };
-
 const T = await import('three'), M = await import(pathToFileURL(path.join(AKAR, 'maps', nama, 'index.js')).href);
 const peringatan = console.warn; console.warn = () => {};
-const map = await M.muat({ scene: new T.Scene(), renderer: { shadowMap: {} }, cahaya: false }); console.warn = peringatan;
+const map = await M.muat({ scene: new T.Scene(), renderer: { shadowMap: {} }, cahaya: false, rinci: true }); console.warn = peringatan;
 map.akar.updateMatrixWorld(true);
 const J = M.jelajah, kotak = p => [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))];
 const dalam = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
@@ -76,7 +64,12 @@ for (let c = 0; c < W * H; c++) { const q = capai[c]; if (!q) { if (ujung[c]) A[
 // nilai berurutan yang sama diringkas: [nilai, banyak]
 const ringkas = a => { const o = []; for (let i = 0; i < a.length;) { let n = 1; while (n < 255 && a[i + n] === a[i]) n++; o.push(a[i], n); i += n; } return Buffer.from(o).toString('base64'); };
 const D = Uint8Array.from(puncak, v => Math.min(255, Math.ceil(v * 2)));
-fs.writeFileSync(path.join(AKAR, 'maps', nama, 'jalur.json'), JSON.stringify({ x: x0, z: z0, petak: PETAK, lebar: W, tinggi: H, bawah: ringkas(A), atas: ringkas(B), drone: { x: u0, z: w0, petak: LANGIT, lebar: DW, tinggi: DH, puncak: ringkas(D) } }));
+const UBIN = 256, folder = path.join(AKAR, 'maps', nama, 'jalur'), ada = []; let besar = 0; fs.rmSync(folder, { recursive: true, force: true }); fs.mkdirSync(folder);
+for (let J = 0; J * UBIN < H; J++) for (let I = 0; I * UBIN < W; I++) { // isi ubin: lantai bawah lalu lantai atas
+  const u = new Uint8Array(UBIN * UBIN * 2); let isi = 0; for (let j = 0; j < UBIN && J * UBIN + j < H; j++) for (let i = 0; i < UBIN && I * UBIN + i < W; i++) { const c = (J * UBIN + j) * W + I * UBIN + i, q = j * UBIN + i; u[q] = A[c]; u[UBIN * UBIN + q] = B[c]; if (A[c]) isi++; }
+  if (isi) { const z = zlib.deflateSync(u, { level: 9 }); fs.writeFileSync(path.join(folder, `${I}_${J}.bin`), z); ada.push(`${I}_${J}`); besar += z.length; } }
+fs.writeFileSync(path.join(folder, 'daftar.json'), JSON.stringify({ x: x0, z: z0, petak: PETAK, lebar: W, tinggi: H, ubin: UBIN, ada, drone: { x: u0, z: w0, petak: LANGIT, lebar: DW, tinggi: DH, puncak: ringkas(D) } }));
+console.log(`${ada.length} ubin, ${(besar / 1024).toFixed(0)} KB`);
 console.log(`${nama}: ${W} x ${H} petak, bisa dijelajahi ${(luas * PETAK * PETAK).toFixed(0)} m2, bertumpuk ${(lapis * PETAK * PETAK).toFixed(0)} m2`);
 for (const t of J.tempat) { const [i, j] = petak(...t.jalan), ok = capai[j * W + i]; console.log(ok ? 'ok   ' : 'BUNTU', t.nama, ok || ''); }
 if (process.argv[3]) { const c = createCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H); for (let k = 0; k < W * H; k++) { const v = A[k] > 1 ? (B[k] ? [255, 200, 0] : [60, 200 - Math.min(150, (A[k] - 14) * 3), 90 + Math.min(160, (A[k] - 14) * 3)]) : A[k] === 1 ? [255, 0, 0] : batas[k] ? [70, 70, 80] : [25, 25, 30]; im.data.set([...v, 255], k * 4); } g.putImageData(im, 0, 0); fs.writeFileSync(process.argv[3], c.toBuffer('image/png')); }

@@ -1,0 +1,35 @@
+// Daerah map yang dimuat saat dibutuhkan. Menambah daerah = satu berkas dan satu baris di DAERAH.
+//
+// Berkas daerah mengekspor:  bangun({ T, K, lantai, tanam, hp, jeda }) -> THREE.Group (koordinat denah)
+//   K       perkakas gedung (kit.js)          lantai(isi)  permukaan tanah dan kanstin, bahan sama dengan parkiran
+//   tanam   pohon dan semak yang sudah ada    jeda()       beri napas di antara langkah berat supaya layar tidak tersendat
+// Sesudah mengubah daerah: node alat/ringan.mjs tult (membuat siluetnya), lalu node alat/jalur.mjs tult.
+//
+// Dari jauh yang tampak hanya siluet: satu mesh kecil hasil alat/ringan.mjs. Bentuk lengkapnya diambil waktu kamera
+// mendekat dan dibuang lagi waktu sudah jauh.
+import { baca } from './jaring.js';
+export const DAERAH = [
+  { nama: 'timur', ambil: () => import('./timur.js') },
+];
+const DEKAT = 150, JAUH = 230;
+
+export async function buatDaerah({ T, akar, bekal, pasang, hp = false, rinci = false, siluet = true }) {
+  const grup = new T.Group(), jeda = () => new Promise(f => setTimeout(f, 0)), L = []; grup.name = 'daerah'; akar.add(grup);
+  const bangun = async d => { const M = await d.ambil(), g = await M.bangun({ T, hp, jeda, ...bekal }); g.name = d.nama; return g; };
+  if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); pasang(g); } return { grup, ikut() {}, siap: async () => {} }; }
+
+  const bahan = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }); bahan.name = 'siluet';
+  if (siluet) await Promise.all(DAERAH.map(async d => {
+    const S = await baca(T, new URL(`./siluet/${d.nama}.bin`, import.meta.url).href), g = new T.Group(); g.name = 'siluet-' + d.nama;
+    for (const m of S.mesh) { const q = new T.Mesh(m.g, bahan); q.name = 'siluet'; q.scale.setScalar(S.skala); q.position.set(...S.pusat); g.add(q); }
+    if (S.pohon.length && bekal.papan) g.add(bekal.papan(S.pohon)); grup.add(g); L.push({ d, S, g, isi: null, janji: null });
+  }));
+  const jarakKe = (q, x, z) => { const [a, b, c, e] = q.S.kotak; return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - e)); };
+  const muat = q => q.janji ||= bangun(q.d).then(g => { if (!q.janji) return; grup.add(g); q.isi = { g, lepas: pasang(g) }; q.g.visible = false; }).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.janji = null; q.gagal = performance.now(); });
+  const buang = q => { q.g.visible = true; q.isi.lepas(); q.isi.g.removeFromParent(); q.isi.g.traverse(m => { m.geometry?.dispose(); m.isInstancedMesh && m.dispose(); }); q.isi = q.janji = null; };
+  let hitung = 0;
+  // x, z di koordinat denah
+  const ikut = (x, z) => { if (hitung++ % 12) return; for (const q of L) { const d = jarakKe(q, x, z); if (d < DEKAT && !q.janji && !(performance.now() - q.gagal < 5000)) muat(q); else if (d > JAUH && q.isi) buang(q); } };
+  const siap = (x, z) => Promise.all(L.filter(q => jarakKe(q, x, z) < 60).map(muat));
+  return { grup, ikut, siap, get dimuat() { return L.filter(q => q.isi).map(q => q.d.nama); } };
+}

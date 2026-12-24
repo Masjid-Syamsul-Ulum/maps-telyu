@@ -394,5 +394,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   const bentuk = n => G.getObjectByName(n).geometry.clone();
   tanam('perdulingkar', bentuk('perdu'), SEMAK_LINGKAR.map(([x, z, w, h]) => [x, z, [w / .82, h, w / .82], , [.95, 1, .9], .03]));
   tanam('pohonlingkar', bentuk('pohonhalaman'), POHON_LINGKAR.map(([x, z, s]) => [x, z, s, , [.42, .4, .4], .02]));
+  // untuk daerah lain: bentuk yang sudah ada, ditanam di kelompoknya sendiri. daftar: [x, z, skala, putar, warna, y]
+  G.userData.tanam = (nama, jenis, daftar) => { const m = tanam(nama, bentuk(jenis), daftar); G.remove(m); return m; };
   return G;
 }

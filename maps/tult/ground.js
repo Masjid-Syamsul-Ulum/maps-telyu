@@ -1,7 +1,6 @@
 // Lahan parkir TULT: titik-titiknya dijiplak dari rekaman drone (meter; x kanan, z ke bawah peta, y atas)
 const a=(...p)=>pair(p,(x,y)=>[x/32-22,y/32-24]),b=(...p)=>pair(p,(x,y)=>[x/28-22,y/28-75]);
 function pair(p,f){const o=[];for(let i=0;i<p.length;i+=2)o.push(f(p[i],p[i+1]));return o}
-import { tanahTimur } from './timur.js';
 import{tanahAsrama}from'./asrama.js';
 import{tanahLingkar}from'./lingkar.js';
 export const ROWS={
@@ -234,13 +233,13 @@ const lapis=ambil(3),halus=baku(kabur(acak(mw*mh,31),mw,mh,1,false)),sedang=baku
 for(let i=0,p=0;i<mw*mh;i++,p+=4){dm[p]=jp(jarak[i]*255);dm[p+1]=jp(terang[i]*jejak[i]*noda[i]*(1+.028*halus[i]+.020*sedang[i]+.018*lebar[i])*4*255);dm[p+2]=jp(lapis[i]*255);dm[p+3]=jp(127.5+lebar[i]*38)}
 const tM=new T.DataTexture(dm,mw,mh,T.RGBAFormat);tM.magFilter=T.LinearFilter;tM.minFilter=T.LinearMipmapLinearFilter;tM.generateMipmaps=true;tM.anisotropy=Math.min(4,aniso);tM.needsUpdate=true;
 // ---------- kumpulan segitiga datar; lapisan kecil = paling atas, digambar lebih dulu supaya yang tertutup tidak ikut dihitung
-const DT=[];
+let DT=[];
 function datar(jenis,lp,pts,y=0,{a=0,o=[0,0],m=1,e,sd=0,lubang=[]}={}){const V2=q=>new T.Vector2(q[0],-q[1]);let P=pts.filter((q,i)=>{const r=pts[(i+1)%pts.length];return Math.hypot(q[0]-r[0],q[1]-r[1])>1e-4});if(T.ShapeUtils.isClockWise(P.map(V2)))P=[...P].reverse();const Hh=lubang.map(h=>T.ShapeUtils.isClockWise(h.map(V2))?h:[...h].reverse()),f=T.ShapeUtils.triangulateShape(P.map(V2),Hh.map(h=>h.map(V2))),all=[P,...Hh].flat(),c=Math.cos(a),s=Math.sin(a);
  DT.push({lp,f,v:all.map(([x,z])=>{const X=x-o[0],Z=z-o[1],E=e?e(x,z):[0,0];return[x,y,z,X*c+Z*s,(-X*s+Z*c)*m,jenis+sd/64,lp,a,m,E[0],E[1]]})})}
 // pita sepanjang garis: u melintang, v sepanjang; pola batako tetap memakai koordinat lajur
 function garis(jenis,lp,p,w,y=0,{pola,sd=0,bilas=1}={}){const v=[],f=[];let s=0;for(let i=0;i<p.length;i++){const A=p[Math.max(0,i-1)],C=p[Math.min(p.length-1,i+1)],L=Math.hypot(C[0]-A[0],C[1]-A[1])||1,t=[(C[0]-A[0])/L,(C[1]-A[1])/L],n=[-t[1],t[0]];if(i)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);for(const e of[-1,1]){const x=p[i][0]+n[0]*e*w/2,z=p[i][1]+n[1]*e*w/2;if(pola){const c=Math.cos(pola.a),q=Math.sin(pola.a),X=x-pola.o[0],Z=z-pola.o[1];v.push([x,y,z,X*c+Z*q,(-X*q+Z*c)*pola.m,jenis+sd/64,lp,pola.a,pola.m,e*w/2,w/2-.004])}else v.push([x,y,z,e*w/2,s,jenis+sd/64,lp,Math.atan2(n[1],n[0]),-1,e*bilas,s])}if(i){const o=i*2;f.push([o-2,o-1,o],[o-1,o+1,o])}}DT.push({lp,f,v})}
 // ---------- kanstin: satu badan menerus, balok dan sambungan dari shader
-const KT={p:[],n:[],u:[],k:[],i:[]};
+let KT={p:[],n:[],u:[],k:[],i:[]};
 function kanstin(p,closed,{h=.15,w=.17,jenis=0,y=0,sisi=0,bl=.62,sd=R()*60|0}={}){const P=closed?[...p,p[0]]:p,L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=L[L.length-1],nb=Math.max(1,Math.round(tot/bl/2))*2,q=KT;
  let ls=0;if(closed)for(let i=0;i<p.length;i++){const r=p[(i+1)%p.length];ls+=p[i][0]*r[1]-r[0]*p[i][1]}const sg=sisi||(ls>0?-1:1); // sg: arah sisi jalan pada normal kiri
  // penampang: kaki jalan miring, rusuk tumpul, muka atas, rusuk kebun, kaki kebun
@@ -301,7 +300,7 @@ panah(3.3,-16.4,0,1);panah(.8,.3,0,3);panah(19.2,-1.2,1.35,3,2);panah(21.8,-15.4
 const kotak=(x,z,w,h,r)=>{const c=Math.cos(r),s=Math.sin(r);return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q])=>[x+(p*c-q*s)/2,z+(p*s+q*c)/2])};
 for(const[x,z]of[[2.6,-63.5],[3.8,-55.9]]){datar(7,0,kotak(x,z,1,1,-.06),.136,{sd:3});datar(14,0,kotak(x,z,.78,.78,-.06),.142,{a:-.06,o:[x,z]})}
 datar(8,0,kotak(-26.6,-18.7,1.3,5.7,.05),.075,{sd:5});
-if(selatan){tanahAsrama({datar,garis,kanstin});tanahLingkar({datar,kanstin});tanahTimur({datar,kanstin})}
+if(selatan){tanahAsrama({datar,garis,kanstin});tanahLingkar({datar,kanstin})}
 // ---------- lampu galvanis: tapak beton, pelat baut, tiang segi delapan, lengan melengkung
 const LM={p:[],n:[],u:[],c:[],i:[]},m4=new T.Matrix4(),tr=(x,y,z,r=0)=>new T.Matrix4().makeRotationY(r).setPosition(x,y,z);
 function tambah(g,mx,c,uv=1,rata){if(rata){g=g.toNonIndexed();g.computeVertexNormals()}g.applyMatrix4(mx);const q=LM,o=q.p.length/3,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){q.p.push(P.getX(i),P.getY(i),P.getZ(i));q.n.push(N.getX(i),N.getY(i),N.getZ(i));q.u.push(U.getX(i)*(uv[0]||uv),U.getY(i)*(uv[1]||uv*4));q.c.push(...c)}if(g.index)for(const i of g.index.array)q.i.push(o+i);else for(let i=0;i<P.count;i++)q.i.push(o+i)}
@@ -327,10 +326,13 @@ const galv=(()=>{const w=256,h=256,[c,g]=cv(w,h),im=g.createImageData(w,h),q=(sd
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const X=x+a1[i]*2.6,Y=y+a2[i]*3.2;let b=1e9,v=0;for(const s of S){let dx=Math.abs(X-s[0]),dy=Math.abs(Y-s[1]);if(dx>w/2)dx=w-dx;if(dy>h/2)dy=h-dy;const d=dx*dx+dy*dy*.8;if(d<b){b=d;v=s[2]}}v=186*(1+v*.24*(1+.35*a4[i])+.040*a4[i]+.022*a3[i]);im.data[i*4]=v*.97;im.data[i*4+1]=v;im.data[i*4+2]=v*1.015;im.data[i*4+3]=255}g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;return t})();
 // ---------- bahan dan mesh
 const uni={tS:{value:tS},tM:{value:tM},uM:{value:new T.Vector4(X0,Z0,SX,SZ)},uG:{value:new T.Vector2(Math.floor(21.75/.35),3)}},F32=(a,n)=>new T.Float32BufferAttribute(a,n);
-{DT.sort((p,q)=>p.lp-q.lp);const pos=[],nor=[],s=[],t=[],ix=[];for(const d of DT){const o=pos.length/3;for(const v of d.v){pos.push(v[0],v[1]||TG[d.lp],v[2]);nor.push(0,1,0);s.push(v[3],v[4],v[5],v[6]);t.push(v[7],v[8],v[9],v[10])}for(const f of d.f)ix.push(o+f[0],o+f[1],o+f[2])}
+const BL=pasang(new T.MeshStandardMaterial({roughness:1,metalness:0,side:T.DoubleSide}),VERT_DEK,VERT_ISI,FRAG_DEK,FRAG_ISI,'#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',uni,'tultlahan'),BK=pasang(new T.MeshStandardMaterial({roughness:1,metalness:0}),KV_DEK,KV_ISI,KF_DEK,KF_ISI,NORMAL_KANSTIN,uni,'tultkanstin');
+const susun=H=>{{DT.sort((p,q)=>p.lp-q.lp);const pos=[],nor=[],s=[],t=[],ix=[];for(const d of DT){const o=pos.length/3;for(const v of d.v){pos.push(v[0],v[1]||TG[d.lp],v[2]);nor.push(0,1,0);s.push(v[3],v[4],v[5],v[6]);t.push(v[7],v[8],v[9],v[10])}for(const f of d.f)ix.push(o+f[0],o+f[1],o+f[2])}
  const g=new T.BufferGeometry();g.setAttribute('position',F32(pos,3));g.setAttribute('normal',F32(nor,3));g.setAttribute('aS',F32(s,4));g.setAttribute('aT',F32(t,4));g.setIndex(ix);
- const m=new T.Mesh(g,pasang(new T.MeshStandardMaterial({roughness:1,metalness:0,side:T.DoubleSide}),VERT_DEK,VERT_ISI,FRAG_DEK,FRAG_ISI,'#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',uni,'tultlahan'));m.name='lahan';m.receiveShadow=true;m.userData.tex=[tS,tM];G.add(m)}
-{const g=new T.BufferGeometry();g.setAttribute('position',F32(KT.p,3));g.setAttribute('normal',F32(KT.n,3));g.setAttribute('uv',F32(KT.u,2));g.setAttribute('aK',F32(KT.k,4));g.setIndex(KT.i);const m=new T.Mesh(g,pasang(new T.MeshStandardMaterial({roughness:1,metalness:0}),KV_DEK,KV_ISI,KF_DEK,KF_ISI,NORMAL_KANSTIN,uni,'tultkanstin'));m.name='kanstin';m.castShadow=m.receiveShadow=true;G.add(m)}
+ const m=new T.Mesh(g,BL);m.name='lahan';m.receiveShadow=true;m.userData.tex=[tS,tM];H.add(m)}
+if(KT.i.length){const g=new T.BufferGeometry();g.setAttribute('position',F32(KT.p,3));g.setAttribute('normal',F32(KT.n,3));g.setAttribute('uv',F32(KT.u,2));g.setAttribute('aK',F32(KT.k,4));g.setIndex(KT.i);const m=new T.Mesh(g,BK);m.name='kanstin';m.castShadow=m.receiveShadow=true;H.add(m)}return H};susun(G);
+// lantai daerah lain: bahan yang sama, jaring sendiri. isi({datar,garis,kanstin,smooth})
+G.userData.lantai=isi=>{const a=DT,b=KT;DT=[];KT={p:[],n:[],u:[],k:[],i:[]};try{isi({datar,garis,kanstin,smooth});return susun(new T.Group())}finally{DT=a;KT=b}};
 {const g=new T.BufferGeometry();g.setAttribute('position',F32(LM.p,3));g.setAttribute('normal',F32(LM.n,3));g.setAttribute('uv',F32(LM.u,2));g.setAttribute('color',F32(LM.c,3));g.setIndex(LM.i);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:galv,vertexColors:true,metalness:.35,roughness:.6,side:T.DoubleSide}));m.name='lampu';m.castShadow=m.receiveShadow=true;G.add(m)}
 return G}
 export const LAMPS=()=>{const D=-Math.PI/2+.1,U=Math.PI/2+.1;return[[[-7.2,-7.4],[D,U]],[[2.3,-8.5],[D,U]],[[11.7,-9.6],[D,U]],[[-7.1,9.75],[D,U]],[[1.85,8.75],[D,U]],[[9.9,7.9],[D,U]],[a(1197,968)[0],[0]],[[17.8,-9.3],[0]],[a(275,560)[0],[Math.PI]],[a(275,1066)[0],[Math.PI]],[b(424,1028)[0],[D,U]],[b(650,998)[0],[D,U]],[b(900,975)[0],[D,U]],[b(430,1450)[0],[D,U]],[b(705,1422)[0],[D,U]],[b(985,1392)[0],[D,U]],[b(255,1035)[0],[Math.PI]],[b(248,1470)[0],[Math.PI]],[b(1140,1330)[0],[0]],[b(1035,985)[0],[0]],[b(1285,1060)[0],[-.6]],[b(1165,890)[0],[2.6]]]};

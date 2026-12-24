@@ -183,9 +183,10 @@ material.clearcoat*=1.-min(1.,g_Kt*1.45);material.clearcoatRoughness=min(1.,mate
 #endif`); });
   };
   const eMn = { uMn: Mn, tTt: { value: tTm || null }, uTy: { value: 92 } };
-  for (const m of semua) { const bn = m.material.name; if (bn === 'daun') { if (m.geometry.attributes.aux) pasang(m, 'daun', ''); continue; } if (bn === 'mobil_bodi') { pasang(m, 'mobil', '#define MOBIL'); continue; } if (bn === 'mobil_kaca') { pasang(m, 'mobilkaca', '#define MOBIL'); continue; }
-    const j = JENIS(m.name); if (!j) continue;
-    if (j === 'tanah' || j === 'tanahlunak') pasang(m, 'tanah', '#define TANAHNYA ' + (j === 'tanah' ? 0 : 1)); else if (j === 'dinding') { if (m.name === 'asrama' && m.material !== (M.polos && M.polos.material)) pasang(m, j, '#define ASRAMA', { tTt: { value: tTa }, uTy: { value: 17.5 }, uMn: Mn }); else pasang(m, j, '#define MENARA', eMn); } else pasang(m, j, '', { uMn: Mn }); }
+  const kotori = m => { const bn = m.material.name; if (bn === 'daun') { if (m.geometry.attributes.aux) pasang(m, 'daun', ''); return; } if (bn === 'mobil_bodi') { pasang(m, 'mobil', '#define MOBIL'); return; } if (bn === 'mobil_kaca') { pasang(m, 'mobilkaca', '#define MOBIL'); return; }
+    const j = JENIS(m.name); if (!j) return;
+    if (j === 'tanah' || j === 'tanahlunak') pasang(m, 'tanah', '#define TANAHNYA ' + (j === 'tanah' ? 0 : 1)); else if (j === 'dinding') { if (m.name === 'asrama' && m.material !== (M.polos && M.polos.material)) pasang(m, j, '#define ASRAMA', { tTt: { value: tTa }, uTy: { value: 17.5 }, uMn: Mn }); else pasang(m, j, '#define MENARA', eMn); } else pasang(m, j, '', { uMn: Mn }); };
+  for (const m of semua) kotori(m);
 
   // ---------- daun kering, ranting dan kerikil: satu InstancedMesh, menipis menurut jarak
   let serak = null; if (daun && ruas.length) tik('daun', () => {
@@ -215,5 +216,5 @@ material.clearcoat*=1.-min(1.,g_Kt*1.45);material.clearcoatRoughness=min(1.,mate
       e.set((R() - .5) * .7, R() * 6.283, (R() - .5) * .6 + (R() < .07 ? 3.1 : 0), 'YXZ'); q.setFromEuler(e); po.set(x, y + (e.z > 1 ? s * .2 : 0), z); I.setMatrixAt(i, mx.compose(po, q, sk)); I.setColorAt(i, c); }
     I.name = 'serasah'; I.receiveShadow = true; I.castShadow = false; I.computeBoundingSphere(); (root || scene).add(I); if (!root) I.position.copy(asal).negate(); serak = I; I.userData.total = L.length; });
 
-  return { kuat: k => { uni.uNy.value = k; }, uniform: uni, serak, waktu, info: { waktu, bahan: [...sudah].map(([b, j]) => j).join(' '), pohon: pohon.length, ruas: ruas.length, daun: serak ? serak.count + '/' + serak.userData.total : 0 } };
+  return { tambah: g => g.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) kotori(m); }), kuat: k => { uni.uNy.value = k; }, uniform: uni, serak, waktu, info: { waktu, bahan: [...sudah].map(([b, j]) => j).join(' '), pohon: pohon.length, ruas: ruas.length, daun: serak ? serak.count + '/' + serak.userData.total : 0 } };
 }

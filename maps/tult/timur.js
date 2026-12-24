@@ -6,7 +6,11 @@ const PUTIH = '#e3e4e3', KACA = '#23292d';
 // gedung putih empat lantai (selesai dibangun), rumah beratap pelana, dan kos beratap limas
 const G1 = [[72.8, -2.6], [68.7, -20.2], [79.3, -22.8], [83.6, -5.9]], G2 = [[84.6, -5.7], [81, -21.4], [89.6, -23.4], [93, -8]], G3 = [[93.6, -8.7], [90.2, -24.3], [103.2, -27.4], [106.2, -12.3]];
 
-export function bangunanTimur(K) {
+export async function bangun({ T, K, lantai, hp }) {
+  const G = lantai(tanahTimur); G.add(...bangunanTimur(K).children, motorParkir(K, { T, hemat: hp })); return G;
+}
+
+function bangunanTimur(K) {
   const D = K.daerah('timur'), { R } = K;
   { // gedung putih: muka selatan berjendela tegak dan celah mendatar, lantai dasar sebagian terbuka
     const H = 14.2, tl = 3.45; D.dinding(G1, 0, H, [PUTIH, '#8b8e92', PUTIH, PUTIH]); D.bibir(G1, H - .7, H, .25, PUTIH); D.plat(G1, H - .55, '#3b3a3b');
@@ -43,7 +47,7 @@ export function bangunanTimur(K) {
 
 // deret motor di foto satelit: [x awal, x akhir, z, isi 0..1]; motor menghadap sumbu z
 const DERET = [[-18.5, -8.5, 43.6, .8], [-18.5, -8.5, 47, .7], [-29.5, -23, 51, .8], [-14, 4.6, 50.6, .8], [-30, 3.6, 54.4, .7], [-30, 3, 59.4, .75], [-30, 2.6, 61.8, .7], [-19, 2, 65.6, .8], [-30, -21, 65.6, .6], [-30, 1.4, 69.6, .7], [-16, .6, 73.8, .75], [-15, -3.4, 76.4, .6], [-46, -3, 84.4, .55], [-47, -4, 88.6, .6], [-46, -5, 92.6, .45]];
-export function motorParkir(K, { T, hemat = false }) {
+function motorParkir(K, { T, hemat = false }) {
   const { R, rnd } = K, p = [], c = [], ix = [], sudut = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
   const tri = (a, b, d, w) => { const o = p.length / 3; for (const v of [a, b, d]) { p.push(...v); c.push(...w); } ix.push(o, o + 1, o + 2); };
   const badan = (rusuk, w) => { // potongan melintang berurutan dari ekor ke depan: [z, yBawah, yAtas, setengahLebar]
@@ -61,7 +65,7 @@ export function motorParkir(K, { T, hemat = false }) {
 }
 
 // lantai: beton parkiran motor bersudut bulat, jalur paving di sekelilingnya, tanah kerikil di selatan, dan depan tiga gedung
-export function tanahTimur({ datar, kanstin }) {
+function tanahTimur({ datar, kanstin }) {
   const lot = [[-6.4, 40.8], [6.1, 41.2], [5.4, 47.6], [3.6, 56.8], [1.5, 70.3], [.4, 76.6], [-26, 77.4], [-29.4, 75.9], [-31, 73], [-31, 49], [-24.6, 48.8], [-24.6, 41]];
   datar(4, 2, [[-49, 79], [-33, 80.5], [-1, 81.5], [-4.2, 97.5], [-49, 97.5]], .0, { sd: 27 }); datar(0, 2, [[1, 73], [-.3, 81.4], [-30, 81.6], [-34.4, 79], [-36, 74.6], [-36, 48.4], [-30.6, 48.6], [-30.6, 73], [-26, 77]], .012, { sd: 9 });
   datar(7, 0, lot, .024, { e: () => [3, 3], sd: 1 }); kanstin([[-31.1, 49.2], [-31.1, 73], [-29.5, 76], [-26, 77.5], [-4.4, 77]], false, { jenis: 1, h: .12, w: .14, bl: 1.2, sisi: 1, sd: 21 });

@@ -1,8 +1,8 @@
 // Menjelajahi map dengan jalan kaki atau drone. Tidak tahu apa-apa soal map tertentu: semua datanya dari
-// maps/<nama>/jelajah.js (tempat, batas) dan maps/<nama>/jalur.json (hasil node alat/jalur.mjs <nama>).
+// maps/<nama>/jelajah.js (tempat, batas) dan maps/<nama>/jalur/ (hasil node alat/jalur.mjs <nama>).
 //
-//   const J = await buatJelajah({ T, kamera, kanvas, info: M.jelajah, alamat: './maps/tult/jalur.json' });
-//   J.pindah(M.jelajah.tempat[0]);
+//   const J = await buatJelajah({ T, kamera, kanvas, info: M.jelajah, alamat: './maps/tult/jalur/' });
+//   await J.pindah(M.jelajah.tempat[0]);
 //   J.langkah(dt);                    // tiap bingkai, sebelum menggambar
 const MATA = 1.62, NAIK = .5;
 export const LAJU = { jalan: 2.6, lari: 6.2, drone: 9, droneCepat: 24, tegak: 6 }; // meter per detik
@@ -11,21 +11,25 @@ const buka = (teks, n) => { const s = atob(teks), o = new Uint8Array(n); let k =
 const jepit = (v, a, b) => Math.min(b, Math.max(a, v)), RAD = Math.PI / 180;
 
 export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas = () => {}, saatTongkat = () => {} }) {
-  const r = await fetch(alamat); if (!r.ok) throw new Error('data jalur tidak ditemukan');
-  const D = await r.json(), F = D.drone, N = D.lebar * D.tinggi;
-  const bawah = buka(D.bawah, N), atas = buka(D.atas, N), puncak = buka(F.puncak, F.lebar * F.tinggi);
+  const r = await fetch(alamat + 'daftar.json'); if (!r.ok) throw new Error('data jalur tidak ditemukan');
+  const D = await r.json(), F = D.drone, U = D.ubin, puncak = buka(F.puncak, F.lebar * F.tinggi);
 
-  // ---------- lantai. nilai petak: 0 = tertutup, 1 = ujung map, selebihnya tinggi lantai
-  const petak = (x, z) => { const i = Math.floor((x - D.x) / D.petak), j = Math.floor((z - D.z) / D.petak); return i < 0 || j < 0 || i >= D.lebar || j >= D.tinggi ? -1 : j * D.lebar + i; };
+  // ---------- lantai, dipotong jadi ubin yang diambil waktu pemain mendekat. nilai petak: 0 = tertutup, 1 = ujung map, selebihnya tinggi lantai
+  const ubin = new Map(D.ada.map(k => [k, { d: null, janji: null }]));
+  const ambil = (k, u) => u.janji ||= fetch(alamat + k + '.bin').then(async r => { if (!r.ok) throw new Error(r.status); u.d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); }).catch(() => { setTimeout(() => { u.janji = null; }, 3000); });
+  const sekitar = (x, z, r) => { const o = [], s = D.petak * U; for (let j = Math.floor((z - r - D.z) / s); j <= Math.floor((z + r - D.z) / s); j++) for (let i = Math.floor((x - r - D.x) / s); i <= Math.floor((x + r - D.x) / s); i++) { const u = ubin.get(i + '_' + j); if (u) o.push(ambil(i + '_' + j, u)); } return Promise.all(o); };
+  const buangJauh = (x, z) => { const s = D.petak * U; for (const [k, u] of ubin) if (u.d) { const [i, j] = k.split('_'); if (Math.hypot(D.x + (+i + .5) * s - x, D.z + (+j + .5) * s - z) > 330) u.d = u.janji = null; } };
+  // isi petak: lapis 0 = lantai bawah, 1 = lantai atas
+  const isi = (x, z, lapis) => { const i = Math.floor((x - D.x) / D.petak), j = Math.floor((z - D.z) / D.petak); if (i < 0 || j < 0 || i >= D.lebar || j >= D.tinggi) return -1; const d = ubin.get(Math.floor(i / U) + '_' + Math.floor(j / U))?.d; return d ? d[lapis * U * U + j % U * U + i % U] : 0; };
   const tinggi = v => (v - 2) * .04 - .48;
   // tinggi lantai di (x, z) yang bisa dilangkahi dari ketinggian y, atau null
-  const lantai = (x, z, y) => { const c = petak(x, z); let h = null; if (c >= 0) for (const L of [bawah, atas]) if (L[c] > 1) { const t = tinggi(L[c]); if (Math.abs(t - y) <= NAIK && (h === null || Math.abs(t - y) < Math.abs(h - y))) h = t; } return h; };
-  const diUjung = (x, z) => { const c = petak(x, z); return c < 0 || bawah[c] === 1; };
+  const lantai = (x, z, y) => { let h = null; for (const L of [0, 1]) { const v = isi(x, z, L); if (v < 2) continue; const t = tinggi(v); if (Math.abs(t - y) <= NAIK && (h === null || Math.abs(t - y) < Math.abs(h - y))) h = t; } return h; };
+  const diUjung = (x, z) => { const v = isi(x, z, 0); return v < 0 || v === 1; };
   // tempat berpijak terdekat dari (x, z), dicari melingkar ke luar
   function pijakan(x, z, y) {
     for (let j = 0; j < 90; j += .2) for (let k = 0, n = Math.max(1, Math.ceil(j * 16)); k < n; k++) {
-      const a = k / n * 2 * Math.PI, X = x + Math.cos(a) * j, Z = z + Math.sin(a) * j, c = petak(X, Z); if (c < 0) continue;
-      if (atas[c] > 1 && tinggi(atas[c]) <= y) return [X, tinggi(atas[c]), Z]; if (bawah[c] > 1) return [X, tinggi(bawah[c]), Z];
+      const a = k / n * 2 * Math.PI, X = x + Math.cos(a) * j, Z = z + Math.sin(a) * j, b = isi(X, Z, 0), t = isi(X, Z, 1);
+      if (t > 1 && tinggi(t) <= y) return [X, tinggi(t), Z]; if (b > 1) return [X, tinggi(b), Z];
     }
     return [info.mulai[0][0], 0, info.mulai[0][1]];
   }
@@ -57,7 +61,9 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
   }
   const ada = (...k) => k.some(q => tekan.has(q)) ? 1 : 0;
 
+  let hitung = 0;
   function langkah(dt) {
+    if (++hitung % 20 === 0) { sekitar(S.x, S.z, 90); if (hitung % 600 === 0) buangJauh(S.x, S.z); }
     const putar = (ada('ArrowRight') - ada('ArrowLeft')) * 1.9 * dt; if (putar) S.arah += putar;
     let maju = ada('KeyW', 'ArrowUp') - ada('KeyS', 'ArrowDown') + sentuh.maju, kanan = ada('KeyD') - ada('KeyA') + sentuh.kanan; const m = Math.hypot(maju, kanan); if (m > 1) { maju /= m; kanan /= m; }
     const terbang = S.mode === 'drone', cepat = ada('ShiftLeft', 'ShiftRight') || Math.hypot(sentuh.maju, sentuh.kanan) > .96, laju = terbang ? (cepat ? LAJU.droneCepat : LAJU.drone) : cepat ? LAJU.lari : LAJU.jalan;
@@ -82,14 +88,15 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
   }
   const taruh = (x, y, z) => { S.x = x; S.y = S.tinggi = y; S.z = z; S.vx = S.vy = S.vz = 0; };
 
-  function pindah(t) {
+  async function pindah(t) {
+    const p = S.mode === 'drone' ? [t.drone[0], t.drone[2]] : t.jalan; await sekitar(p[0], p[1], 90);
     S.geser.set(0, 0, 0);
     if (S.mode === 'drone') { taruh(t.drone[0], t.drone[1], t.drone[2]); S.arah = t.arahDrone * RAD; S.tunduk = t.tunduk * RAD; }
     else { taruh(...pijakan(t.jalan[0], t.jalan[1], 1)); S.arah = t.arah * RAD; S.tunduk = 0; }
     pasangKamera();
   }
-  function ganti(mode) {
-    if (mode === S.mode) return; const dulu = kamera.position.clone(); S.mode = mode;
+  async function ganti(mode) {
+    if (mode === S.mode) return; if (mode === 'jalan') await sekitar(S.x, S.z, 90); const dulu = kamera.position.clone(); S.mode = mode;
     if (mode === 'drone') taruh(S.x, Math.min(info.tinggiDrone, Math.max(S.y + 6, dasarDrone(S.x, S.z) + 2)), S.z); else taruh(...pijakan(S.x, S.z, S.y));
     S.geser.set(0, 0, 0); pasangKamera(); dulu.sub(kamera.position); if (Math.hypot(dulu.x, dulu.z) < 25) S.geser.copy(dulu); pasangKamera();
   }
@@ -120,5 +127,5 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
   kanvas.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('blur', lepas);
 
-  return { langkah, pindah, ganti, lantai, keadaan: S, naik: v => { sentuh.naik = v; }, get mode() { return S.mode; } };
+  return { langkah, pindah, sekitar, ganti, lantai, keadaan: S, naik: v => { sentuh.naik = v; }, get mode() { return S.mode; } };
 }

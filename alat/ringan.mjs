@@ -1,0 +1,37 @@
+// Membuat berkas bentuk ringan dari bentuk lengkap:
+//   cars.bin            cars.glb yang dimampatkan (disusulkan sesudah map tampil)
+//   mobil-ringan.bin    mobil dengan titik yang dirapatkan, dipakai waktu map baru dibuka
+//   siluet/<daerah>.bin satu mesh per daerah untuk dilihat dari jauh
+// Jalankan ulang tiap kali cars.glb atau isi sebuah daerah berubah:  node alat/ringan.mjs tult
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { pathToFileURL } from 'node:url';
+import { AKAR } from './rumah.mjs';
+const nama = process.argv[2] || 'tult', F = path.join(AKAR, 'maps', nama), url = f => pathToFileURL(path.join(F, f)).href;
+const T = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { tulis } = await import(url('jaring.js')), { rapatkan } = await import(url('jarak.js'));
+const simpan = (f, B) => { const z = zlib.deflateSync(B, { level: 9 }); fs.mkdirSync(path.dirname(path.join(F, f)), { recursive: true }); fs.writeFileSync(path.join(F, f), z); console.log(f.padEnd(26), (z.length / 1024).toFixed(1), 'KB'); };
+const bulat = (d, J) => J.from(d, Math.round), indeks = a => a.length && a.reduce((m, v) => Math.max(m, v), 0) > 65535 ? Uint32Array.from(a) : Uint16Array.from(a);
+
+{ // mobil
+  const B = fs.readFileSync(path.join(F, 'cars.glb')); simpan('cars.bin', B); const g = await new GLTFLoader().parseAsync(B.buffer.slice(B.byteOffset, B.byteOffset + B.length), ''), L = []; let a = 0, b = 0;
+  g.scene.traverse(m => { if (!m.isMesh) return; const s = m.geometry, q = rapatkan(T, s, .12 * 8192); a += s.index.count / 3; b += q.index.count / 3; const at = {}; for (const [k, v] of Object.entries(q.attributes)) at[k] = k === 'position' ? { d: bulat(v.array, Int16Array), n: 3, normal: s.attributes.position.normalized } : { d: v.array, n: v.itemSize, normal: v.normalized }; L.push({ nama: m.name, atribut: at, indeks: indeks(q.index.array) }); });
+  simpan('mobil-ringan.bin', tulis(L)); console.log('segitiga mobil', a, '->', b); }
+
+console.warn = () => {}; const M = await import(url('index.js')), map = await M.muat({ scene: new T.Scene(), renderer: { shadowMap: {} }, cahaya: false, rinci: true });
+// warna rata-rata permukaan tanah per jenis (lihat ground.js), linear
+const LANTAI = { 0: [.17, .165, .16], 1: [.19, .175, .16], 2: [.16, .165, .11], 4: [.24, .18, .11], 5: [.10, .115, .045], 6: [.13, .13, .13], 7: [.23, .22, .20], 8: [.24, .22, .20], 9: [.27, .24, .21], 10: [.10, .20, .13] };
+map.akar.updateMatrixWorld(true); const balik = map.akar.matrixWorld.clone().invert();
+for (const d of map.benda.daerah.children) {
+  const p = [], c = [], n = [], ix = [], pohon = [], v = new T.Vector3(), w = new T.Vector3(), mx = new T.Matrix4(), mi = new T.Matrix4(), nm = new T.Matrix3(), kc = new T.Color(), lantai = { p: [], c: [], n: [], ix: [] };
+  d.traverse(m => { if (!m.isMesh) return; const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index;
+    for (let k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) {
+      mx.copy(balik).multiply(m.matrixWorld); if (m.isInstancedMesh) { m.getMatrixAt(k, mi); mx.multiply(mi); }
+      if (g.attributes.aux) { g.computeBoundingBox(); const b = g.boundingBox.clone().applyMatrix4(mx); if (b.max.y > 2) pohon.push([+((b.min.x + b.max.x) / 2).toFixed(1), +((b.min.z + b.max.z) / 2).toFixed(1), +((b.max.x - b.min.x) / 2.1).toFixed(2), +(b.max.y / 2).toFixed(2)]); continue; }
+      if (m.name === 'kanstin' || m.isInstancedMesh && (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).radius < 1.6) continue; // motor dan benda kecil tidak terlihat dari jarak siluet
+      m.isInstancedMesh && m.instanceColor ? m.getColorAt(k, kc) : kc.setRGB(1, 1, 1); nm.getNormalMatrix(mx); const S = m.name === 'lahan' ? g.attributes.aS : null, K = m.name === 'kacagedung' ? .8 : .93, q = S ? lantai : { p, c, n, ix }, o = q.p.length / 3;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mx); w.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); q.p.push(v.x, v.y, v.z); q.n.push(w.x, w.y, w.z); const t = S ? LANTAI[Math.floor(S.getZ(i))] || [.2, .19, .17] : [C.getX(i) * kc.r * K, C.getY(i) * kc.g * K, C.getZ(i) * kc.b * K]; q.c.push(...t); }
+      for (let i = 0; i < I.count; i++) q.ix.push(o + I.getX(i)); } });
+  const jadikan = q => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(q.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(q.c, 3)); g.setIndex(q.ix); return g; };
+  const L = [], ringan = rapatkan(T, jadikan({ p, c, n, ix }), .8), semua = [ringan, ...(lantai.p.length ? [jadikan(lantai)] : [])], kotak = new T.Box3(); for (const g of semua) { g.computeBoundingBox(); kotak.union(g.boundingBox); } const pusat = kotak.getCenter(new T.Vector3()).toArray().map(x => +x.toFixed(2)), skala = +(Math.max(...kotak.getSize(new T.Vector3()).toArray()) / 2 / 32000).toPrecision(6);
+  for (const g of semua) { const A = g.attributes; L.push({ nama: 'siluet', atribut: { position: { d: Int16Array.from(A.position.array, (x, i) => Math.round((x - pusat[i % 3]) / skala)), n: 3 }, normal: { d: Int8Array.from(A.normal.array, x => Math.round(x * 127)), n: 3, normal: true }, color: { d: Uint8Array.from(A.color.array, x => Math.min(255, Math.round(x * 255))), n: 3, normal: true } }, indeks: indeks(g.index.array) }); }
+  simpan(`siluet/${d.name}.bin`, tulis(L, { pusat, skala, kotak: [kotak.min.x, kotak.min.z, kotak.max.x, kotak.max.z].map(x => +x.toFixed(1)), pohon })); console.log('  segitiga', ix.length / 3 + lantai.ix.length / 3, '->', L.reduce((s, m) => s + m.indeks.length / 3, 0), 'pohon', pohon.length);
+}
+process.exit(0);

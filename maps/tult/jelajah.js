@@ -26,13 +26,14 @@ export const jelajah = {
 //   maks    abaikan segitiga yang seluruhnya di atas ketinggian ini
 //   drone   ikut menghalangi drone
 const kulit = (g, I) => { const u = g.attributes.uv, x = u.getX(I[0]) * 2048, y = u.getY(I[0]) * 1024; return (x > 512 && x < 1024 && y > 896) || (x > 1536 && y > 768 && y < 896); }; // batang, bukan daun
+const daerahnya = m => { for (let g = m.parent; g; g = g.parent) if (g.name === 'daerah') return true; return false; };
 export function padat(mesh) {
   const grup = mesh.parent.name, n = mesh.name;
   if (grup === 'tanah') return n === 'bendera' ? null : {};
   if (grup === 'detail') return {};
   if (grup === 'mobil') return /bayangan|kaca/.test(n) ? null : {};
   if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
-  if (grup === 'sekitar') return {};
+  if (daerahnya(mesh)) return n === 'siluet' || /tikar/.test(n) ? null : mesh.geometry.attributes.aux ? { saring: kulit, maks: .9 } : {};
   if (grup === 'tanaman') return /tikar|helaian/.test(n) ? null : /^perdu/.test(n) ? {} : { saring: kulit, maks: .9 };
   return null;
 }

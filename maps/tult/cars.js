@@ -1,6 +1,6 @@
 // Mobil-mobil lain di parkiran TULT. Bentuk rancangan sendiri (cars.glb dibuat oleh gen.py), tanpa merek dan tanpa tulisan.
 // Letak, arah, jenis, dan warna dibaca dari rekaman drone (penerbangan yang sama dengan mobil pemakai).
-// Pakai: const gltf=await new GLTFLoader().loadAsync('./tult/cars.glb'); W.add(cars(T,{aniso,gltf}));
+// Pakai: W.add(cars(T,{aniso,gltf})) dengan gltf dari cars.glb (bentuk lengkap) atau mobil-ringan.bin (lihat index.js).
 // PARKED: x,z pusat mobil di koordinat peta; angle = rotasi Y (hidung ke (sin a, cos a)); length,width meter. Petak mobil pemakai (11.85,4.6) dan petak di sebelahnya kosong.
 const D=Math.PI/180;
 // warna sRGB, logam, kasar, lapis bening
@@ -92,7 +92,9 @@ function bayanganSentuh(T,L){const W=64,H=128,d=new Uint8Array(W*H*4),sd=(x,y,a,
 
 export function cars(T,{aniso=4,gltf,env,daftar=PARKED}={}){
 const G=new T.Group(),pohon={value:1},M=bahanMobil(T,pohon),geo={},o=new T.Object3D();G.name='mobil';
-gltf.scene.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone(),p=g.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){q[i*3]=p.getX(i)/8192;q[i*3+1]=p.getY(i)/8192;q[i*3+2]=p.getZ(i)/8192}g.setAttribute('position',new T.BufferAttribute(q,3));g.computeBoundingSphere();g.computeBoundingBox();geo[m.name]=g});
+const siapkan=(gltf,geo)=>gltf.scene.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone(),p=g.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){q[i*3]=p.getX(i)/8192;q[i*3+1]=p.getY(i)/8192;q[i*3+2]=p.getZ(i)/8192}g.setAttribute('position',new T.BufferAttribute(q,3));g.computeBoundingSphere();g.computeBoundingBox();geo[m.name]=g});siapkan(gltf,geo);
+// bentuk lengkap yang datang belakangan: [[mesh terpasang, geometri baru], ...]
+G.userData.lengkapi=gltf=>{const b={},o=[];siapkan(gltf,b);for(const m of G.children){const g=b[m.name.slice(6)];if(!g||!m.isInstancedMesh)continue;for(const[k,a]of Object.entries(m.geometry.attributes))if(a.isInstancedBufferAttribute)g.setAttribute(k,a);o.push([m,g])}return o};
 for(const t of new Set(daftar.map(d=>d.type))){const L=daftar.filter(d=>d.type===t),n=L.length,A=[3,3,4,2].map(k=>new Float32Array(n*k));
  L.forEach((d,i)=>{const c=typeof d.warna==='string'?CAT[d.warna]:d.warna,a=d.atap?CAT[d.atap]:c;for(let k=0;k<3;k++){A[0][i*3+k]=c[k]**2.2;A[1][i*3+k]=c[3+k];A[2][i*4+k]=a[k]**2.2}A[2][i*4+3]=d.rel?1:0;A[3][i*2]=d.debu??.4;A[3][i*2+1]=d.kusam||0});
  for(const[nm,mt]of[[t,M.bodi],[t+'_kaca',M.kaca]]){const g=geo[nm];A.forEach((a,k)=>g.setAttribute('cat'+(k?k+1:''),new T.InstancedBufferAttribute(a,[3,3,4,2][k])));

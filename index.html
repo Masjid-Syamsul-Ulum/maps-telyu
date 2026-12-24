@@ -13,7 +13,7 @@ body{margin:0;height:100dvh;overflow:hidden;background:#59626f;color:#fff;font:5
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 header{position:fixed;inset:0 0 auto;padding:calc(12px + var(--a)) calc(16px + var(--r)) 40px calc(16px + var(--l));background:linear-gradient(#1d2430b3,#1d243000);pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h1{font-size:22px;line-height:1.15;font-weight:800;margin:0}
-#fps{font-size:13px;font-variant-numeric:tabular-nums}
+#fps{pointer-events:auto;cursor:pointer;font-size:13px;font-variant-numeric:tabular-nums}
 #alat{display:flex;gap:8px;pointer-events:auto}
 button{font:inherit;min-height:44px;padding:4px 16px;border:0;border-radius:6px;background:#fff;color:var(--tinta);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
@@ -74,31 +74,35 @@ try {
   let habis = 0, batasLalu = -1e9;
   const kabar = (teks, detik) => { el('kabar').textContent = teks; el('kabar').classList.add('tampil'); clearTimeout(habis); habis = setTimeout(() => el('kabar').classList.remove('tampil'), detik * 1000); };
   const J = await buatJelajah({
-    T, kamera, kanvas: renderer.domElement, info: M.jelajah, alamat: `./maps/${id}/jalur.json`,
+    T, kamera, kanvas: renderer.domElement, info: M.jelajah, alamat: `./maps/${id}/jalur/`,
     saatBatas() { const t = performance.now(); if (t - batasLalu > 4000) kabar('Map-nya baru sampai sini.', 2.5); batasLalu = t; },
     saatTongkat(t) { el('tongkat').hidden = !t; if (!t) return; el('tongkat').style.left = t.x + 'px'; el('tongkat').style.top = t.y + 'px'; el('tongkat').firstElementChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; },
   });
 
   const petunjuk = () => { const d = J.mode === 'drone'; return hp ? `Geser di kiri layar untuk ${d ? 'terbang' : 'jalan, dorong penuh untuk lari'}. Geser di kanan untuk menoleh.` : `W A S D untuk ${d ? 'terbang, E naik, Q turun, Shift lebih cepat' : 'jalan, Shift untuk lari'}. Klik layar untuk menoleh pakai mouse, Esc untuk melepas.`; };
   const ukur = () => { renderer.setSize(innerWidth, innerHeight, false); const tegak = innerWidth < innerHeight, d = J.mode === 'drone'; kamera.aspect = innerWidth / innerHeight; kamera.fov = d ? (tegak ? 66 : 50) : tegak ? 74 : 62; kamera.updateProjectionMatrix(); };
-  const pilih = mode => { J.ganti(mode); ukur(); for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode); el('terbang').hidden = !(hp && mode === 'drone'); el('kontrol').textContent = petunjuk(); };
+  const pilih = async mode => { await J.ganti(mode); ukur(); for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode); el('terbang').hidden = !(hp && mode === 'drone'); el('kontrol').textContent = petunjuk(); };
   const menu = buka => { el('menu').hidden = !buka; el('bukaMenu').setAttribute('aria-expanded', buka); };
-  for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => { b.blur(); if (b.dataset.mode === J.mode) return; pilih(b.dataset.mode); kabar(petunjuk(), 7); };
+  for (const b of document.querySelectorAll('[data-mode]')) b.onclick = async () => { b.blur(); if (b.dataset.mode === J.mode) return; await pilih(b.dataset.mode); kabar(petunjuk(), 7); };
   for (const b of document.querySelectorAll('[data-naik]')) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); J.naik(+b.dataset.naik); }; b.onpointerup = b.onpointercancel = () => J.naik(0); b.oncontextmenu = e => e.preventDefault(); }
   el('bukaMenu').onclick = () => { el('bukaMenu').blur(); menu(el('menu').hidden); };
   renderer.domElement.addEventListener('pointerdown', () => menu(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
-  for (const t of M.jelajah.tempat) { const b = document.createElement('button'); b.textContent = t.nama; b.onclick = () => { menu(false); J.pindah(t); }; el('tempat').append(b); }
+  // tunggu daerah di sekitar tujuan supaya tidak mendarat di map yang belum lengkap
+  let tujuan; const kunjungi = async t => { tujuan = t; const p = J.mode === 'drone' ? [t.drone[0], t.drone[2]] : t.jalan, tunda = setTimeout(() => kabar(`Memuat ${t.nama}…`, 20), 250); try { await map.siap(...p); if (tujuan === t) await J.pindah(t); } finally { clearTimeout(tunda); if (el('kabar').textContent.startsWith('Memuat')) el('kabar').classList.remove('tampil'); } };
+  for (const t of M.jelajah.tempat) { const b = document.createElement('button'); b.textContent = t.nama; b.onclick = () => { menu(false); return kunjungi(t); }; el('tempat').append(b); }
 
-  addEventListener('resize', ukur); pilih('jalan'); J.pindah(M.jelajah.tempat[0]);
+  addEventListener('resize', ukur); await pilih('jalan'); await J.pindah(M.jelajah.tempat[0]);
   el('pesan').remove(); el('alat').hidden = false; kabar(petunjuk(), 9);
 
+  // ketuk angka FPS untuk melihat beban gambarnya
+  let rinci = false; el('fps').onclick = () => { rinci = !rinci; };
   let n = 0, t = performance.now(), lalu = t, pelan = 0;
   renderer.setAnimationLoop(kini => {
     const dt = Math.min(.1, Math.max(0, kini - lalu) / 1000); lalu = kini;
     J.langkah(dt); map.ikut(kamera, dt); renderer.render(scene, kamera);
     n++; kini = performance.now(); if (kini - t < 1000) return;
-    const f = n * 1000 / (kini - t); el('fps').textContent = Math.round(f) + ' FPS'; n = 0; t = kini;
+    const f = n * 1000 / (kini - t); const b = renderer.info.render; el('fps').textContent = Math.round(f) + ' FPS' + (rinci ? ` · ${Math.round(b.triangles / 1000)} ribu segitiga · ${b.calls} gambar · ketajaman ${rasio.toFixed(2)}` : ''); n = 0; t = kini;
     // perangkat berat: turunkan ketajaman sedikit demi sedikit sampai lancar
     pelan = f < 34 && !document.hidden ? pelan + 1 : 0;
     if (pelan > 2 && rasio > 1) { rasio = Math.max(1, rasio - .25); renderer.setPixelRatio(rasio); ukur(); pelan = 0; }

@@ -85,23 +85,24 @@ export async function pakai(T, { scene, hp = false, dunia = null, cahaya = null,
  // ---------- semua mesh
  const hitung = {}, stat = { atlas: 0, titik: 0, tanah: 0, cadangan: 0 }, putih = new Map(); let blob = 0;
  const L = []; scene.traverse(m => { if (m.isMesh) L.push(m); });
- for (const m of L) { const bhn = [].concat(m.material), b = bhn[0], nm = m.name || b.name || '?', c = hitung[nm] = (hitung[nm] ?? -1) + 1, kunci = nm + (c ? '#' + c : '');
-  if (b.isMeshBasicMaterial) { if (nm === 'mobil_bayangan') { m.visible = false; blob++; } continue; }
-  if (nm === 'bayangsentuh') { m.visible = false; blob++; continue; }
+ const satu = (m, ulang) => { const bhn = [].concat(m.material), b = bhn[0], nm = m.name || b.name || '?', c = ulang ? 0 : hitung[nm] = (hitung[nm] ?? -1) + 1, kunci = nm + (c ? '#' + c : '');
+  if (b.isMeshBasicMaterial) { if (nm === 'mobil_bayangan') { m.visible = false; blob++; } return; }
+  if (nm === 'bayangsentuh') { m.visible = false; blob++; return; }
   const rec = J.mesh[kunci], g = m.geometry, cocok = rec && tandaCocok(g, rec.tanda), n = g.attributes.position.count;
   if (TANAH.test(nm) || nm === 'kanstin') m.receiveShadow = true; // cahaya.js update() mematikannya
-  if (TANAH.test(nm)) { tambal(b, 'tanah'); stat.tanah++; continue; }
-  if (nm === 'lahanjauh' || nm === 'jaring') continue;
+  if (TANAH.test(nm)) { tambal(b, 'tanah'); stat.tanah++; return; }
+  if (nm === 'lahanjauh' || nm === 'jaring') return;
   if (rec && !cocok) peringatan.push('bentuk berubah sejak dipanggang: ' + kunci); if (!rec) peringatan.push('belum dipanggang: ' + kunci);
   if (cocok && rec.cara === 'atlas') { beriAtlas(g, rec, kunci); tambal(b, 'atlas'); stat.atlas++; }
   else { const v = cocok && rec.cara === 'titik' ? u8(rec.nilai) : null, tn = cocok && rec.cara === 'tanah'; beriTitik(g, n, a => { for (let i = 0; i < n; i++) { a[i * 4] = v ? v[i] : 224; a[i * 4 + 1] = v ? 0 : tn ? 255 : 128; } });
    if (m.isInstancedMesh) { const jm = m.instanceMatrix.count, f = new Uint8Array(jm).fill(170); if (cocok && rec.buah && rec.nb <= jm) f.set(u8(rec.buah)); g.setAttribute('aPi', new T.InstancedBufferAttribute(f, 1, true)); }
-   tambal(b, 'titik'); stat[v ? 'titik' : tn ? 'tanah' : 'cadangan']++; } }
+   tambal(b, 'titik'); stat[v ? 'titik' : tn ? 'tanah' : 'cadangan']++; } };
+ for (const m of L) satu(m);
  if (cahaya?.kuat) cahaya.kuat.value = 0;
  // ---------- terang langit di satu titik lantai (0..1.3), koordinat peta; berguna untuk meredupkan benda yang bergerak
  const kisi = u8(J.kisi.d), KK = J.kisi;
  const terang = (x, z) => { const u = Math.min(KK.w - 1.001, Math.max(0, (x - KK.kotak[0]) / KK.kotak[2] * KK.w - .5)), v = Math.min(KK.h - 1.001, Math.max(0, (z - KK.kotak[1]) / KK.kotak[3] * KK.h - .5)), i = u | 0, j = v | 0, a = u - i, b = v - j, q = (I, J_) => buka(kisi[J_ * KK.w + I] / 255); return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
  const byte = (t, b) => t.image.width * t.image.height * b * (t.generateMipmaps ? 1.333 : 1), info = { ms: Math.round(performance.now() - t0), msHitung: Math.round(performance.now() - t1), stat, blobDimatikan: blob, teksturMB: +((byte(luas, 4) + byte(lot, 1) + byte(petak, 1) + byte(atlas, 1)) / 1e6).toFixed(1), peringatan };
  if (peringatan.length) console.warn('panggang:', peringatan.join('; '));
- return { info, kuat: U.pgKuat, terang, seragam: U, uji: v => { UJI.value = v ? 1 : 0; } };
+ return { info, segarkan: m => satu(m, true), tambah: g => g.traverse(m => { if (m.isMesh) satu(m); }), kuat: U.pgKuat, terang, seragam: U, uji: v => { UJI.value = v ? 1 : 0; } };
 }
