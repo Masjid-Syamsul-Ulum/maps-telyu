@@ -14,14 +14,15 @@ const geserGaris = (S, d) => S.map((c, i) => { const a = S[Math.max(0, i - 1)], 
 const SHELTER = [[-344, 392], [-338, 397.4], [-332, 402.8], [-326, 408.2]];
 const APART = [-452, 588]; // pusat podium apartemen
 
-export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
+export async function bangun({ T, K, lantai, tanam, hp, jeda, mobil: mobilParkir }) {
+  parkir = [];
   const g = lantai(tanah); await jeda(); { const a = geserGaris(KALI, 4), b = geserGaris(KALI, -4), L = []; for (let i = 0; i < KALI.length - 1; i++) L.push([a[i], a[i + 1], b[i + 1], b[i]]); g.add(K.air(L, -.03, '#3f4436')); }
   g.add(...gedung(K).children); await jeda(); g.add(...depan(K).children); await jeda(); g.add(...luar(K).children); await jeda();
   { const n = [-.572, .82], c = [(CTF[0][0] + CTF[3][0]) / 2, (CTF[0][1] + CTF[3][1]) / 2]; g.add(K.tulisan('Creating the Future', { w: 27, h: 2.6, x: c[0] + n[0] * .62 + 3.6, y: 12.9, z: c[1] + n[1] * .62 + 2.6, arah: Math.atan2(n[0], n[1]), warna: '#96525a', tebal: 700 })); }
   for (const [t, u, w] of [['Telkom', -1, 7], ['University', 1, 9.4]]) { const a = u * .19, r = 29; g.add(K.tulisan(t, { w, h: 1.7, x: TUGU[0] + Math.sin(a) * r, y: 2.3, z: TUGU[1] + Math.cos(a) * r - 1.4, arah: a, warna: '#e6e7e6', tebal: 700 })); }
   { const { R, rnd } = K, L = []; for (let k = 0; k < 6; k++) for (let i = 0; i < 26; i++) { const x = -345 + i * 1.62, z = 449 - i * 1.78 + 0, u = (k - 2.5) * 2.7; const X = x + u * .72, Z = z + u * .69; if (K.dalam(BATA, X, Z) && rnd() < .55) L.push([X, Z, R(-.1, .1) + (k % 2 ? 0 : PI) + .8]); }
     const S = JALAN.raya[0]; for (let i = 3; i < S.length - 3; i++) for (let k = 0; k < 14; k++) if (rnd() < .5) { const t = k / 14, a = S[i], b = S[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; L.push([a[0] + (b[0] - a[0]) * t + n[0] * 5.6, a[1] + (b[1] - a[1]) * t + n[1] * 5.6, Math.atan2(n[0], n[1]) + R(-.15, .15)]); } g.add(motorParkir(K, T, hp ? L.filter((_, i) => i % 2) : L)); }
-  g.add(...pohon(K, tanam)); return g;
+  g.add(...pohon(K, tanam)); if (mobilParkir) g.add(await mobilParkir(parkir)); return g;
 }
 
 function tanah({ datar, garis, kanstin, smooth }) {
@@ -60,8 +61,9 @@ function gedung(K) {
 }
 
 // gerbang depan, lapangan, gerbang tengah, tempat teduh motor, bundaran
-const WARNA = ['#dfe0df', '#c9ccce', '#1e2124', '#2a2e33', '#8d9296', '#7b2026', '#dfe0df', '#4a5057'];
-function mobil(D, x, z, r, w) { const c = Math.cos(r), s = Math.sin(r); D.kotak(x, z, 4.2, 1.7, .32, .86, r, w); D.kotak(x - c * .2, z - s * .2, 2.4, 1.5, .86, 1.44, r, '#1d2226'); D.kotak(x - c * .2, z - s * .2, 2, 1.4, 1.44, 1.5, r, w); for (const a of [-1.3, 1.3]) D.kotak(x + c * a, z + s * a, .62, 1.76, 0, .62, r, '#17181a', { atap: false }); }
+const JENIS = [['mpv', 'putih'], ['suv', 'hitam'], ['mpv', 'perak'], ['hatch', 'putih'], ['sedan', 'abu'], ['hatch', 'marun'], ['mpv', 'perakmuda'], ['suv', 'putih']];
+let parkir = []; // mobil parkir memakai bentuk yang sama dengan parkiran TULT; r = arah moncong dari +x ke +z
+function mobil(x, z, r) { const [type, warna] = JENIS[parkir.length * 5 % 8], a = Math.abs(Math.sin(x * 12.9 + z * 78.2)); parkir.push({ x, z, y: 0, angle: Math.atan2(Math.cos(r), Math.sin(r)), length: 4.3, width: 1.72, type, warna, debu: .15 + .6 * a }); }
 function depan(K) {
   const D = K.daerah('gerbangdepan'), { R, C } = K, PUTIH = '#e8e8e4';
   // atap gerbang depan: pelat putih lebar di atas tiang, tepinya terangkat
@@ -76,7 +78,7 @@ function depan(K) {
   for (const [x, z, w, d, r] of [[-348, 511, 8, 7, .7], [-349, 466, 6.4, 6, .7]]) { D.kotak(x, z, w - 1, d - 1, 0, 3, r, '#d4d3cc'); D.kotak(x, z, w, d, 3, 3.9, r, '#e4e3de', { bawah: true }); D.kotak(x, z, w + .06, d + .06, 3.1, 3.4, r, '#b0333a', { atap: false }); D.plat(D.sudut(x, z, w - .6, d - .6, r), 3.93, '#8d8f8c'); }
   D.kotak(-376, 528, 4.4, 3.4, 0, 3, .8, '#cdd6cc'); D.kotak(-376, 528, 5.6, 4.6, 3, 3.5, .8, '#5f9a58'); for (let i = 0; i < 8; i++) { const S = JALAN.masuk[0], t = (i + .5) / 8 * 4 + 1, k = t | 0, x = S[k][0] + (S[k + 1][0] - S[k][0]) * (t - k) - 3.6, z = S[k][1] + (S[k + 1][1] - S[k][1]) * (t - k) - 3; D.tabung(x, z, .04, 0, 4.6, '#c9cbcb', { n: 5, tutup: false }); D.balok([x, 4.4, z], [x + .5, 2.4, z - .5], .3, '#c02c33', { h: .05 }); D.balok([x + .1, 3.6, z - .1], [x + .55, 1.9, z - .55], .3, '#e9e9e6', { h: .04 }); }
   // mobil parkir
-  { let k = 0; for (const [x0, z0, dx, dz, n, r] of [[-326, 505, 2.2, 2.4, 12, -.72], [-331, 511, 2.2, 2.4, 9, -.72], [-383, 484, 1.8, -2.4, 6, .5], [-374, 500, 1.8, -2.4, 6, .5], [-519, 345.5, -2.7, 0, 8, PI / 2], [-519, 354.6, -2.7, 0, 9, PI / 2], [-232, 383, -2, 2.1, 6, .8]]) for (let i = 0; i < n; i++) if (R(0, 1) < .78) mobil(D, x0 + dx * i, z0 + dz * i, r + R(-.04, .04) + (R(0, 1) < .5 ? PI : 0), WARNA[k++ % 8]); for (const t of [.12, .3, .36, .55, .8]) { const S = JALAN.masuk[0], q = t * 7, i = q | 0, a = S[i], b = S[i + 1], f = q - i, r = Math.atan2(b[1] - a[1], b[0] - a[0]); mobil(D, a[0] + (b[0] - a[0]) * f - Math.sin(r) * 1.8, a[1] + (b[1] - a[1]) * f + Math.cos(r) * 1.8, r, WARNA[k++ % 8]); } }
+  { for (const [x0, z0, dx, dz, n, r] of [[-326, 505, 2.2, 2.4, 12, -.72], [-331, 511, 2.2, 2.4, 9, -.72], [-383, 484, 1.8, -2.4, 6, .5], [-374, 500, 1.8, -2.4, 6, .5], [-519, 345.5, -2.7, 0, 8, PI / 2], [-519, 354.6, -2.7, 0, 9, PI / 2], [-232, 383, -2, 2.1, 6, .8]]) for (let i = 0; i < n; i++) if (R(0, 1) < .78) mobil(x0 + dx * i, z0 + dz * i, r + R(-.04, .04) + (R(0, 1) < .5 ? PI : 0)); for (const t of [.12, .3, .36, .55, .8]) { const S = JALAN.masuk[0], q = t * 7, i = q | 0, a = S[i], b = S[i + 1], f = q - i, r = Math.atan2(b[1] - a[1], b[0] - a[0]); mobil(D, a[0] + (b[0] - a[0]) * f - Math.sin(r) * 1.8, a[1] + (b[1] - a[1]) * f + Math.cos(r) * 1.8, r); } }
   // tugu dua bilah: satu kelabu, satu cokelat, di atas alas merah putih
   { const [x, z] = TUGU; D.tabung(x, z, 1.5, 0, 1.1, '#b23a42', { n: 18 }); D.tabung(x, z, 1.35, 1.1, 2.2, '#e8e8e4', { n: 18 }); D.tabung(x, z, 2.6, 0, .35, '#8d8f90', { n: 22 }); const bil = (s, w, h) => { const n = 12, f = i => { const t = i / n; return [s * (.15 + 1.35 * Math.sin(PI * t) ** .8), 2.2 + t * h]; }; for (const e of [-.22, .22]) for (let i = 0; i < n; i++) { const [a, ya] = f(i), [b, yb] = f(i + 1); D.bidang('logam', [[x + s * .12, ya, z + e], [x + a, ya, z + e * .4], [x + b, yb, z + e * .4], [x + s * .12, yb, z + e]], [0, 0, e], C(w)); } for (let i = 0; i < n; i++) { const [a, ya] = f(i), [b, yb] = f(i + 1); D.bidang('logam', [[x + a, ya, z - .09], [x + a, ya, z + .09], [x + b, yb, z + .09], [x + b, yb, z - .09]], [s, 0, 0], C(w, .85)); D.bidang('logam', [[x + s * .12, ya, z - .22], [x + s * .12, ya, z + .22], [x + s * .12, yb, z + .22], [x + s * .12, yb, z - .22]], [-s, 0, 0], C(w, .7)); } }; bil(-1, '#84716a', 9.6); bil(1, '#aab1b6', 8.4); D.tabung(x, z, .5, 6.2, 7.2, '#cfd2d4', { n: 10 }); }
   // tembok nama kampus melengkung dan pagar keliling bundaran

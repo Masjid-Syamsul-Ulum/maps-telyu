@@ -19,6 +19,7 @@ import { baca, mekarkan } from './jaring.js';
 import { cars, PARKED } from './cars.js';
 import { cahaya as pasangCahaya } from './cahaya.js';
 import { MUTU, baku } from './grafis/mutu.js';
+import { kacaBerisi } from './grafis/kaca.js';
 import { pakai } from './panggang/pakai.js';
 import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
@@ -65,7 +66,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   await langkah('Memarkir mobil…');
   // bentuk ringan dulu supaya map cepat terbuka; bentuk lengkap (cars.bin = cars.glb yang dimampatkan) menyusul
   const alamat = f => new URL(f, import.meta.url).href;
-  const mobilLengkap = async () => new GLTFLoader().parseAsync((await mekarkan(await fetch(alamat('./cars.bin')))).buffer, '');
+  let janjiMobil; const mobilLengkap = () => janjiMobil ||= (async () => new GLTFLoader().parseAsync((await mekarkan(await fetch(alamat('./cars.bin')))).buffer, ''))().catch(e => { janjiMobil = null; throw e; });
   const mobilRingan = async () => { const s = new T.Group(); for (const m of (await baca(T, alamat('./mobil-ringan.bin'))).mesh) { const q = new T.Mesh(m.g); q.name = m.nama; s.add(q); } return { scene: s }; };
   pasang('mobil', cars(T, { aniso, gltf: await (rinci ? mobilLengkap() : mobilRingan()) }));
 
@@ -78,8 +79,8 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   await langkah('Menyiapkan daerah lain…');
   const W = await buatDaerah({
     T, akar, hp, rinci, siluet,
-    bekal: { gambar, K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
-    pasang: g => { panggang.tambah(g); kotor.tambah(g); if (L) g.traverse(m => { if (m.name === 'air') L.air.tambah(m); }); const lepas = D?.pasang(g); L?.segarkan(); return lepas; },
+    bekal: { gambar, mobil: async daftar => cars(T, { aniso, daftar, gltf: await mobilLengkap() }), K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
+    pasang: g => { panggang.tambah(g); kotor.tambah(g); if (L) g.traverse(m => { if (m.name === 'air') L.air.tambah(m); else if (m.name === 'kacagedung') kacaBerisi(m.material); }); const lepas = D?.pasang(g); L?.segarkan(); return lepas; },
   });
   benda.daerah = W.grup;
   L?.segarkan();
