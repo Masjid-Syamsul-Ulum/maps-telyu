@@ -1,4 +1,4 @@
-// Map parkiran TULT, Telkom University. Isinya cuma tempat dan benda-bendanya, tanpa kode game.
+// Map TULT dan kompleks asrama, Telkom University. Isinya cuma tempat dan benda-bendanya, tanpa kode game.
 //
 //   import { muat } from './maps/tult/index.js';
 //   const map = await muat({ scene, renderer });
@@ -19,8 +19,8 @@ import { nyata } from './nyata.js';
 
 export { jelajah, padat } from './jelajah.js';
 
-export const nama = 'Parkiran TULT';
-export const kredit = 'Denah: rekaman drone sendiri · Langit: Poly Haven, CC0';
+export const nama = 'TULT dan asrama';
+export const kredit = 'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: Poly Haven, CC0';
 
 // letak petak kosong itu di koordinat denah (koordinat yang dipakai semua modul di folder ini)
 const NOL = [11.85, 4.6];

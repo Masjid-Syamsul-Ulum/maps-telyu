@@ -8,7 +8,7 @@ Map yang sudah ada:
 
 | Folder | Isi |
 | --- | --- |
-| `maps/tult` | Parkiran TULT dan bangunan di sekitarnya |
+| `maps/tult` | Parkiran TULT, kompleks asrama (12 gedung), kantin, dan lapangan bola |
 
 ## Menjelajah
 
@@ -106,6 +106,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `plants.js` | Pohon, semak, rumput, jerami |
 | `detail.js` | Rak sepeda, sepeda, motor, rambu, kerucut, pembatas, pagar |
 | `cars.js`, `cars.glb` | 19 mobil parkir |
+| `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
 | `cahaya.js`, `langit.jpg` | Langit, matahari, kabut |
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
@@ -114,6 +115,18 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `index.js` | Menyusun semuanya |
 
 Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. Tampilannya sama dengan versi di Nyetir.
+
+## Yang sudah dan belum dicocokkan
+
+Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
+
+- Letak menara TULT, plaza, parkiran, pos jaga, gedung utilitas, dan jalan: cocok, selisihnya paling jauh sekitar 5 meter.
+- Kompleks asrama: disusun ulang menjadi 12 gedung sesuai peta.
+- Arah `+X` di map ini melenceng sekitar 2,5 derajat dari utara sebenarnya.
+
+Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.
+
+Peta terang di `panggang/luas.webp` disusun oleh `alat/terang.mjs`. Jalankan ulang kalau letak bangunan di `asrama.js` berubah.
 
 ## Menambah map baru
 
@@ -131,5 +144,6 @@ Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, temp
 ## Kredit
 
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
+- Letak dan ukuran kompleks asrama: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
 - Langit: motif awan dari "Kloofendal Overcast (Pure Sky)", Poly Haven, CC0.
 - Three.js r170, lisensi MIT (`lib/LICENSE-three.txt`).

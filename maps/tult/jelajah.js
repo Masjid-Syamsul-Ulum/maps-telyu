@@ -2,16 +2,19 @@
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
-  batas: [[-91, -108], [14, -108], [30, -72], [60, -45], [60, -27], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-17, 95], [-9, 67], [-43, 67], [-43, 22], [-91, 22]],
+  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [14, -108], [30, -72], [60, -45], [60, -27], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-17, 95], [-9, 67], [-43, 67], [-43, 74], [-141, 74], [-141, 27], [-216, 27]],
   mulai: [[0, 0]],
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
-  batasDrone: [[-100, -112], [76, -112], [76, 98], [-100, 98]],
+  batasDrone: [[-228, -220], [-40, -220], [76, -112], [76, 98], [-228, 98]],
   tinggiDrone: 125,
   // jalan = berdiri di sini; drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
     { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
     { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
     { nama: 'Asrama', jalan: [-69, -46], arah: 90, drone: [-12, 22, -6], arahDrone: 220, tunduk: -16 },
+    { nama: 'Asrama Park', jalan: [-119, -100], arah: 90, drone: [-150, 30, -60], arahDrone: 311, tunduk: -28 },
+    { nama: 'Kantin asrama', jalan: [-86, -131], arah: 306, drone: [-108, 27, -186], arahDrone: 41, tunduk: -28 },
+    { nama: 'Lapangan bola', jalan: [-102, 50], arah: 319, drone: [-64, 30, 92], arahDrone: 225, tunduk: -26 },
     { nama: 'Gerbang', jalan: [-45, 13], arah: 0, drone: [-62, 24, 32], arahDrone: 320, tunduk: -14 },
     { nama: 'Jalan selatan', jalan: [-3, 34], arah: 280, drone: [-8, 20, 80], arahDrone: 280, tunduk: -14 },
   ],
