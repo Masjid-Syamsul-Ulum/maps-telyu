@@ -59,7 +59,7 @@ void main() {
 	vec2 q = ( v - .5 ) * vec2( 1.0, .85 ); c *= uAtur.x * clamp( pow( .34 / max( texture2D( tMata, vec2( .5 ) ).r, .01 ), .65 ), .80, 2.5 ) * ( 1.0 - dot( q, q ) * .42 );
 	c = gfNada( c ); l = dot( c, vec3( .2126, .7152, .0722 ) );
 	c = mix( vec3( l ), c, uAtur.z ); c = mix( c, c * c * ( 3.0 - 2.0 * c ), uAtur.w ); // pekat, lalu kontras
-	c = mix( c * vec3( .955, .995, 1.05 ), c * vec3( 1.03, 1.005, .955 ), smoothstep( .05, .75, l ) ); // teduh agak dingin, terang agak hangat
+	c = mix( c * vec3( .985, .998, 1.02 ), c * vec3( 1.03, 1.005, .955 ), smoothstep( .05, .75, l ) ); // teduh agak dingin, terang agak hangat
 	c = mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0031308 ) ), vec3( 1.0 / 2.4 ) ) - .055, step( .0031308, c ) );
 	c += ( gradien( gl_FragCoord.xy + fract( uWaktu ) * 61.0 ) - .5 ) * ( .012 * ( 1.0 - l ) + .004 );
 	gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 ); }`, { ...U, a: { value: null }, tTeduh: { value: null }, tPendar: { value: null }, tBerkas: { value: null }, tMata: { value: mata.texture }, px: px(), uAtur: { value: new T.Vector4(1, .10, 1.06, .16) }, uBerkas: { value: 0 }, uWaktu: { value: 0 } }, { defines: { ...(mutu.teduh ? { TEDUH: mutu.teduh.toFixed(1) } : {}), ...(mutu.tajam ? { TAJAM: mutu.tajam.toFixed(2) } : {}) } });

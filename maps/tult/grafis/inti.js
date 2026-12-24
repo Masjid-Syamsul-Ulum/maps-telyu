@@ -8,7 +8,7 @@ export const KUNCI = [.393, .485, .781];     // arah cahaya matahari: 29 derajat
 export const PUSAT = [.443, .141, .885];            // piringan matahari di langit.jpg
 
 export const bersama = {
-  gfWaktu: { value: new Float32Array([0, 0, 0, 0]) },            // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w detail dekat
+  gfWaktu: { value: new Float32Array([0, 0, 0, 1]) },            // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w kekasaran dekat
   gfUdara: { value: new Float32Array([.00034, .00075, 1 / 30, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
 };
 
@@ -39,7 +39,7 @@ float gfPudar( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * 
 const KABUT_V = [
   ['fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;'],
   ['fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogArah = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;'],
-  ['fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;\n\tuniform vec4 gfWaktu;\n' + GLSL_LANGIT],
+  ['fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;\n\tuniform vec4 gfWaktu; uniform sampler2D gfDerau;\n' + GLSL_LANGIT],
 ];
 // udara dicampur sebelum nada warna, jadi hasilnya sama di layar langsung maupun lewat pengolahan akhir
 const UDARA = `
@@ -91,14 +91,33 @@ const LAMPU = `#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
 	#pragma unroll_loop_end
 #endif`;
 
+// ---------- kekasaran dekat: butir pasir, pori semen, dan gelombang halus di semua permukaan kasar yang dekat kamera.
+// Letaknya dihitung dari titik dunia, jadi tidak butuh gambar per benda. Memudar di 20 meter supaya tidak berkerlip.
+const RINCI = `
+#if defined( STANDARD ) && defined( USE_FOG ) && ! defined( GF_DAUN )
+	{ float gJ = length( vFogArah ), gK = exp( - gJ * .085 ) * smoothstep( .38, .62, roughnessFactor ) * gfWaktu.w; if ( gK > .02 ) {
+		vec3 gW = cameraPosition + vFogArah, gN = inverseTransformDirection( normal, viewMatrix ), gA = abs( gN ), gT, gB; vec2 gU;
+		if ( gA.y > max( gA.x, gA.z ) ) { gU = gW.xz; gT = vec3( 1.0, 0.0, 0.0 ); gB = vec3( 0.0, 0.0, 1.0 ); } else { gT = normalize( vec3( - gN.z, 0.0, gN.x ) + 1e-5 ); gU = vec2( dot( gW, gT ), gW.y ); gB = vec3( 0.0, 1.0, 0.0 ); }
+		vec4 gC = texture2D( gfDerau, gU * .93 ), gD = texture2D( gfDerau, vec2( gU.y, - gU.x ) * .213 + .37 ); vec2 gS = ( gC.xy - .5 ) * 1.15 + vec2( - gD.y + .5, gD.x - .5 ) * .75;
+		normal = normalize( normal - ( viewMatrix * vec4( gT * gS.x + gB * gS.y, 0.0 ) ).xyz * gK * .85 );
+		diffuseColor.rgb *= 1.0 + ( ( gC.z - .5 ) * .42 + ( gD.z - .5 ) * .34 ) * gK; roughnessFactor = clamp( roughnessFactor * ( 1.0 - ( gC.z - .5 ) * .35 * gK ), .05, 1.0 ); } }
+#endif`;
+// gambar derau berulang: R G kemiringan, B tinggi
+function derau(T, N = 512) {
+  let sd = 77; const q = () => { sd = (sd * 48271) % 2147483647; return sd / 2147483647; }, h = new Float32Array(N * N), halus = t => t * t * (3 - 2 * t);
+  for (const [f, a] of [[8, .9], [16, .7], [32, .6], [64, .55], [128, .5], [256, .42]]) { const g = new Float32Array(f * f).map(q); for (let y = 0, i = 0; y < N; y++) { const v = y / N * f, j = v | 0, t = halus(v - j), J = (j + 1) % f; for (let x = 0; x < N; x++, i++) { const u = x / N * f, k = u | 0, s = halus(u - k), K = (k + 1) % f, A = g[j * f + k], B = g[j * f + K], C = g[J * f + k], D = g[J * f + K]; h[i] += a * (A + (B - A) * s + (C - A + (A - B - C + D) * s) * t); } } }
+  let lo = 1e9, hi = -1e9; for (const v of h) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const d = new Uint8Array(N * N * 4); for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const k = 90 / (hi - lo) * 3.4, gx = h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N], gy = h[(y + 1) % N * N + x] - h[(y + N - 1) % N * N + x]; d[i * 4] = Math.max(0, Math.min(255, 127.5 + gx * k)); d[i * 4 + 1] = Math.max(0, Math.min(255, 127.5 + gy * k)); d[i * 4 + 2] = (h[i] - lo) / (hi - lo) * 255; d[i * 4 + 3] = 255; }
+  const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; t.clone = function () { return this; }; return t;
+}
+
 const ganti = (S, k, a, b) => { if (!S[k].includes(a)) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, () => b); };
 export function siapkan(T, gambarLangit) {
-  const S = T.ShaderChunk;
+  const S = T.ShaderChunk, gfDerau = { value: derau(T) };
   gambarLangit.clone = function () { return this; }; // satu gambar untuk semua bahan, jangan diunggah berulang
-  for (const l of Object.values(T.ShaderLib)) if (l.uniforms?.fogDensity) Object.assign(l.uniforms, bersama, { gfLangit: { value: gambarLangit } });
+  for (const l of Object.values(T.ShaderLib)) if (l.uniforms?.fogDensity) Object.assign(l.uniforms, bersama, { gfLangit: { value: gambarLangit }, gfDerau });
   if (S.__grafis) return; S.__grafis = true;
   for (const [k, a, b] of KABUT_V) ganti(S, k, a, b);
-  S.fog_fragment = ''; S.opaque_fragment += UDARA;
+  S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA;
   ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { return gfNada( color * toneMappingExposure ); }');
   ganti(S, 'shadowmap_pars_fragment', 'uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[');
   S.shadowmap_pars_fragment += BAYANG_PARS;
