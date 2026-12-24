@@ -20,11 +20,11 @@ export const GEDUNG = [
   [-177.5, -151, 0, 1],     // 6
 ];
 
-const TEPI = [[-22, 24], [-46, 30], [-46, 79], [-131, 79], [-131, 30], [-213, 30], [-213, -207], [-91, -208], [-24.5, -127], [-20, -97]];
+const TEPI = [[-22, 24], [-46, 30], [-46, 82], [-143, 82], [-143, 30], [-213, 30], [-213, -207], [-91, -208], [-24.5, -127], [-20, -97]];
 export const diKompleks = (x, z) => { let c = false; for (let i = 0, j = TEPI.length - 1; i < TEPI.length; j = i++) if ((TEPI[i][1] > z) !== (TEPI[j][1] > z) && x < (TEPI[j][0] - TEPI[i][0]) * (z - TEPI[i][1]) / (TEPI[j][1] - TEPI[i][1]) + TEPI[i][0]) c = !c; return c; };
 
 // Lapangan bola di timur jalan asrama
-const LAPANGAN = [-129.5, 32.4, -47.6, 77.8];
+const LAPANGAN = [-143, 32.4, -47.6, 81.8];
 
 // bangunan selain asrama: [x, z, lebar, panjang, putar]; panjang searah z sebelum diputar
 const Q = Math.PI / 4, KANTIN = [-58, -147.7, 23.8, 33.7, Q], MART = [-83.5, -185, 11.3, 39.8, Q], AULA = [-204.2, -22.5, 12.6, 58.9, 0], KOMPOS = [-190, -196.5, 13.8, 7.5, 0];
@@ -70,8 +70,7 @@ export function bangunanAsrama({ shed, box, face, polos, C }) {
   pelana(AULA, 4.2, 6, krem, 1, C('#cfc4b2')); miring(KOMPOS, 3.2, 3.8, putih, 1, C('#d8d5cd')); // Dormitory Hall dan TJ Mart; pengelolaan kompos
   pelana(TAMAN[0], 3.6, 3.6, putih, 1, C('#b3b3b0')); miring(TAMAN[1], 3.2, 3.6, putih, 1, C('#a9a9a6')); miring(TAMAN[2], 3.2, 3.6, putih, 1, C('#bdbcb8'));
   terbuka(KIOS[0], 2.8, 3.2, 1, C('#cdc2b0')); terbuka(KIOS[1], 2.8, 3.2, 2, C('#a9817c'));
-  // gawang lapangan bola
-  { const [x0, z0, x1, z1] = LAPANGAN, zt = (z0 + z1) / 2, cat = C('#dedfdc'); for (const x of [x0 + 3, x1 - 3]) { for (const e of [-3.66, 3.66]) box(polos, x, 0, zt + e, .12, 2.44, .12, 0, cat, 'b'); box(polos, x, 2.44, zt, .12, .12, 7.44, 0, cat, ''); } }
+  // gawang dan pagar lapangan bola: lihat tengah.js
   // bangku di sepanjang lorong
   for (const [x, z, r] of [[-101, -53, 0], [-116, -53, 0], [-134, -115, 0], [-151, -121, 0], [-168, -53, 0], [-103, -115, 0]]) box(polos, x, 0, z, 1.1, .42, .5, r, C('#a3282c'), 'b');
 }

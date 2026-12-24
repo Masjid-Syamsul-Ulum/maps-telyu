@@ -118,6 +118,8 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |
 | `daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
 | `plaza.js` | Daerah: plaza, tangga, mulut gedung TULT, parkiran kecil dan gedung utilitas di baratnya |
+| `tengah.js` | Daerah: lapangan bola, Bandung Techno Park, gedung bundar bertugu, kebun, dan kolam |
+| `kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |
 | `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
 | `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung |
@@ -135,7 +137,8 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 - Muka utara TULT: sebelumnya putih polos, sekarang kaca hijau dua belas lantai dengan tulisan nama kampus di atasnya, sesuai rekaman 31 Juli 2026. Lambang di mahkota sengaja dikosongkan.
 - Jalan lingkar utara TULT: digeser 11 meter mendekati menara, dan Jl. Sukapura ditambahkan.
 - Plaza TULT: dibentuk ulang dari footage drone, 7 x 5 petak berselang-seling batako dan grass-block. Panjangnya 3 meter lebih dari versi lama.
-- Kompleks asrama: disusun ulang menjadi 12 gedung sesuai peta.
+- Kompleks asrama: disusun ulang menjadi 12 gedung sesuai peta, lengkap dengan nomor gedungnya.
+- Kampus tengah: letak dari foto satelit, bentuk dari footage 23 Juli sampai 18 Agustus 2026. Letak tiap pohon dan muka gedung yang tertutup pohon masih perkiraan.
 - Arah `+X` di map ini melenceng sekitar 2,5 derajat dari utara sebenarnya.
 
 Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.

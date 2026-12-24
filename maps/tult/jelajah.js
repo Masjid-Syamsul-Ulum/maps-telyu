@@ -2,10 +2,10 @@
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
-  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-17, 95], [-18, 92], [-60, 92], [-60, 74], [-141, 74], [-141, 27], [-216, 27]],
+  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-18, 140], [-26, 172], [-36, 200], [-50, 220], [-96, 239], [-108, 250], [-114, 270], [-124, 268], [-136, 232], [-216, 228]],
   mulai: [[0, 0]],
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
-  batasDrone: [[-228, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [-228, 98]],
+  batasDrone: [[-235, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [20, 280], [-120, 330], [-235, 330]],
   tinggiDrone: 125,
   // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
@@ -16,7 +16,9 @@ export const jelajah = {
     { nama: 'Asrama', jalan: [-69, -46], arah: 90, drone: [-12, 22, -6], arahDrone: 220, tunduk: -16 },
     { nama: 'Asrama Park', jalan: [-119, -100], arah: 90, drone: [-150, 30, -60], arahDrone: 311, tunduk: -28 },
     { nama: 'Kantin asrama', jalan: [-86, -131], arah: 306, drone: [-108, 27, -186], arahDrone: 41, tunduk: -28 },
-    { nama: 'Lapangan bola', jalan: [-102, 50], arah: 319, drone: [-64, 30, 92], arahDrone: 225, tunduk: -26 },
+    { nama: 'Lapangan bola', jalan: [-108, 50], arah: 10, drone: [-150, 22, 75], arahDrone: 60, tunduk: -8 },
+    { nama: 'Techno Park', jalan: [-125, 214], arah: 20, drone: [-190, 42, 205], arahDrone: 55, tunduk: -20 },
+    { nama: 'Kolam', jalan: [-180, 137], arah: 135, drone: [-222, 26, 112], arahDrone: 125, tunduk: -8 },
     { nama: 'Gerbang', jalan: [-45, 13], arah: 0, drone: [-62, 24, 32], arahDrone: 320, tunduk: -14 },
     { nama: 'Jalan selatan', jalan: [-3, 34], arah: 280, drone: [-8, 20, 80], arahDrone: 280, tunduk: -14 },
   ],
@@ -26,6 +28,7 @@ export const jelajah = {
 //   saring  pilih segitiga tertentu saja
 //   maks    abaikan segitiga yang seluruhnya di atas ketinggian ini
 //   drone   ikut menghalangi drone
+//   benam   permukaan air: tidak bisa dipijak dari sisi mana pun
 const kulit = (g, I) => { const u = g.attributes.uv, x = u.getX(I[0]) * 2048, y = u.getY(I[0]) * 1024; return (x > 512 && x < 1024 && y > 896) || (x > 1536 && y > 768 && y < 896); }; // batang, bukan daun
 const daerahnya = m => { for (let g = m.parent; g; g = g.parent) if (g.name === 'daerah') return true; return false; };
 export function padat(mesh) {
@@ -34,7 +37,8 @@ export function padat(mesh) {
   if (grup === 'detail') return {};
   if (grup === 'mobil') return /bayangan|kaca/.test(n) ? null : {};
   if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
-  if (daerahnya(mesh)) return n === 'siluet' || /tikar/.test(n) ? null : mesh.geometry.attributes.aux ? { saring: kulit, maks: .9 } : {};
+  if (n === 'air') return { benam: true };
+  if (daerahnya(mesh)) return /^(siluet|tulisan)$|tikar/.test(n) ? null : mesh.geometry.attributes.aux ? { saring: kulit, maks: .9 } : {};
   if (grup === 'tanaman') return /tikar|helaian/.test(n) ? null : /^perdu/.test(n) ? {} : { saring: kulit, maks: .9 };
   return null;
 }

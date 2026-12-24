@@ -1,7 +1,9 @@
 // Vegetasi parkiran TULT. Satuan meter; X kanan, Z ke bawah peta, Y ke atas.
 // Semua tanaman memakai satu atlas yang digambar di sini (bukan foto) dan satu material.
 // hemat: true = untuk telepon, helai rumput pendek dikurangi (tajuk dan tikar jerami tetap)
-import { pohonAsrama, diKompleks } from './asrama.js';
+import { pohonAsrama, diKompleks as diAsrama } from './asrama.js';
+import { diKampus } from './kampus.js';
+const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
 import { SEMAK_LINGKAR, POHON_LINGKAR } from './lingkar.js';
 export function plants(T, { aniso = 8, hemat = false } = {}) {
   let seed = 7;
