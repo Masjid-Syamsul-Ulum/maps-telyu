@@ -17,19 +17,13 @@ import { cahaya as pasangCahaya } from './cahaya.js';
 import { pakai } from './panggang/pakai.js';
 import { nyata } from './nyata.js';
 
+export { jelajah, padat } from './jelajah.js';
+
 export const nama = 'Parkiran TULT';
 export const kredit = 'Denah: rekaman drone sendiri · Langit: Poly Haven, CC0';
 
 // letak petak kosong itu di koordinat denah (koordinat yang dipakai semua modul di folder ini)
 const NOL = [11.85, 4.6];
-
-// sudut pandang siap pakai: posisi kamera dan titik yang dilihat, relatif ke titik nol map
-export const pandangan = {
-  parkiran: { nama: 'Parkiran', dari: [30, 26, 20], ke: [-6, 0, -14] },
-  menara: { nama: 'Menara', dari: [-40, 14, 44], ke: [22, 30, -50] },
-  asrama: { nama: 'Asrama', dari: [4, 9, -2], ke: [-40, 6, -26] },
-  lantai: { nama: 'Dari bawah', dari: [3, 1.6, -4], ke: [-12, 1.2, -24] },
-};
 
 // opsi:
 //   hp       true = versi ringan untuk telepon (gambar lebih kecil, rumput dan daun lebih sedikit)

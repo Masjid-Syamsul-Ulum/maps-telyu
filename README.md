@@ -1,12 +1,25 @@
 # Maps Tel-U
 
-Map 3D kampus Telkom University untuk Three.js. Isinya cuma tempat dan benda-bendanya, tanpa kode game, jadi bisa dilihat langsung di browser atau dimuat dari proyek lain.
+Map 3D kampus Telkom University untuk Three.js. Bisa dijelajahi langsung di browser, atau dimuat dari proyek lain. Folder `maps/` isinya cuma tempat dan benda-bendanya, terpisah dari kode penjelajahannya.
+
+**Buka:** https://masjid-syamsul-ulum.github.io/maps-telyu/
 
 Map yang sudah ada:
 
 | Folder | Isi |
 | --- | --- |
 | `maps/tult` | Parkiran TULT dan bangunan di sekitarnya |
+
+## Menjelajah
+
+| | Komputer | Telepon |
+| --- | --- | --- |
+| Bergerak | `W` `A` `S` `D` atau panah atas dan bawah | Geser di kiri layar |
+| Menoleh | Klik layar lalu gerakkan mouse (`Esc` untuk melepas), atau panah kiri dan kanan | Geser di kanan layar |
+| Lebih cepat | `Shift` | Dorong penuh |
+| Naik dan turun (drone) | `E` dan `Q` | Tombol Naik dan Turun |
+
+Tombol **Jalan** dan **Drone** mengganti cara bergerak, **Tempat** memindahkanmu ke lokasi lain. Gerak dibatasi ke daerah yang map-nya sudah ada. Kecepatannya ada di `LAJU` di `jelajah.js`.
 
 ## Membuka di komputer sendiri
 
@@ -69,7 +82,7 @@ Perlu diingat:
 
 - Dengan `cahaya: true`, map ini mengubah tone mapping, bayangan, dan rumus kabut milik renderer dan Three.js, jadi berlaku juga untuk benda lain di halaman yang sama.
 - Bayangan matahari digambar sekali saja supaya ringan. Kalau ada benda yang kamu pindahkan atau sembunyikan, panggil `renderer.shadowMap.needsUpdate = true`.
-- `hambat` belum mencakup tembok, kanstin, dan pohon.
+- `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di `jalur.json`, dan dibaca oleh `jelajah.js` di folder utama.
 
 ## Satuan dan arah
 
@@ -96,13 +109,24 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `cahaya.js`, `langit.jpg` | Langit, matahari, kabut |
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
+| `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
+| `jalur.json` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs` |
 | `index.js` | Menyusun semuanya |
 
 Hampir semua bentuk dan gambarnya dibuat oleh kode. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. Tampilannya sama dengan versi di Nyetir.
 
 ## Menambah map baru
 
-Buat folder `maps/nama-map` dengan `index.js` yang mengekspor `nama`, `kredit`, `pandangan`, dan `muat()`. Map itu bisa dibuka di `?map=nama-map`.
+Buat folder `maps/nama-map` dengan `index.js` yang mengekspor `nama`, `kredit`, `muat()`, serta `jelajah` dan `padat` (contohnya `maps/tult/jelajah.js`). Map itu bisa dibuka di `?map=nama-map`.
+
+Setiap kali bentuk atau batas map berubah, hitung ulang lantai yang bisa dipijak:
+
+```bash
+npm i --no-save @napi-rs/canvas
+node alat/jalur.mjs nama-map
+```
+
+Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, tempat itu tidak bisa didatangi dari titik mulai.
 
 ## Kredit
 

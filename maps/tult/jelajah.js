@@ -1,0 +1,33 @@
+// Data untuk menjelajahi map TULT. Koordinat dunia: titik nol = petak parkir kosong, [x, z] dalam meter.
+// Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
+export const jelajah = {
+  // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
+  batas: [[-91, -108], [14, -108], [30, -72], [60, -45], [60, -27], [30, -19], [20, 8], [10, 30], [5, 60], [-6, 95], [-17, 95], [-9, 67], [-43, 67], [-43, 22], [-91, 22]],
+  mulai: [[0, 0]],
+  // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
+  batasDrone: [[-100, -112], [76, -112], [76, 98], [-100, 98]],
+  tinggiDrone: 125,
+  // jalan = berdiri di sini; drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
+  tempat: [
+    { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
+    { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
+    { nama: 'Asrama', jalan: [-69, -46], arah: 90, drone: [-12, 22, -6], arahDrone: 220, tunduk: -16 },
+    { nama: 'Gerbang', jalan: [-45, 13], arah: 0, drone: [-62, 24, 32], arahDrone: 320, tunduk: -14 },
+    { nama: 'Jalan selatan', jalan: [-3, 34], arah: 280, drone: [-8, 20, 80], arahDrone: 280, tunduk: -14 },
+  ],
+};
+
+// Mesh mana yang menghalangi jalan. null = bisa ditembus (rumput, daun gugur, benda jauh, bayangan).
+//   saring  pilih segitiga tertentu saja
+//   maks    abaikan segitiga yang seluruhnya di atas ketinggian ini
+//   drone   ikut menghalangi drone
+const kulit = (g, I) => { const u = g.attributes.uv, x = u.getX(I[0]) * 2048, y = u.getY(I[0]) * 1024; return (x > 512 && x < 1024 && y > 896) || (x > 1536 && y > 768 && y < 896); }; // batang, bukan daun
+export function padat(mesh) {
+  const grup = mesh.parent.name, n = mesh.name;
+  if (grup === 'tanah') return n === 'bendera' ? null : {};
+  if (grup === 'detail') return {};
+  if (grup === 'mobil') return /bayangan|kaca/.test(n) ? null : {};
+  if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
+  if (grup === 'tanaman') return /tikar|helaian/.test(n) ? null : n === 'perdu' ? {} : { saring: kulit, maks: .9 };
+  return null;
+}
