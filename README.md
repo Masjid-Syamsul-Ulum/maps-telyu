@@ -8,7 +8,7 @@ Map yang sudah ada:
 
 | Folder | Isi |
 | --- | --- |
-| `maps/tult` | Parkiran TULT, kompleks asrama (12 gedung), kantin, dan lapangan bola |
+| `maps/tult` | Hampir seluruh kampus: TULT dan parkirannya, asrama putra dan putri, Techno Park, Convention Hall, GKU, Rektorat dan danau, gedung FIT, gerbang depan, sampai bundaran Tel-U |
 
 ## Menjelajah
 
@@ -122,6 +122,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `aula.js` | Daerah: Convention Hall dan gedung kuliah putih di sekitarnya |
 | `gedung.js` | Bentuk gedung kampus yang dipakai beberapa daerah |
 | `danau.js` | Daerah: Gedung Bangkit (rektorat), jalan utama, dua danau, dan pelataran mural |
+| `selatan.js` | Daerah: gerbang depan, lapangan rumput, gedung FIT, bundaran, dan sekitarnya |
 | `gku.js` | Daerah: GKU, asrama putri, gelanggang olahraga, Gedung L, dan parkiran di bawah pohon |
 | `motor.js` | Motor parkir yang dipakai beberapa daerah |
 | `kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |

@@ -13,6 +13,7 @@ export const DAERAH = [
   { nama: 'aula', judul: 'Convention Hall', ambil: () => import('./aula.js') },
   { nama: 'gku', judul: 'GKU, asrama putri, dan parkir hutan', ambil: () => import('./gku.js') },
   { nama: 'danau', judul: 'Rektorat dan danau', ambil: () => import('./danau.js') },
+  { nama: 'selatan', judul: 'Gerbang depan, bundaran, dan gedung selatan', ambil: () => import('./selatan.js') },
   { nama: 'tengah', judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
   { nama: 'timur', judul: 'Timur TULT', ambil: () => import('./timur.js') },
 ];
