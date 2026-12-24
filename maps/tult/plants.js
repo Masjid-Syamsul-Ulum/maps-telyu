@@ -149,13 +149,14 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
         diffuseColor.rgb *= mix(vec3(1.), mix(mix(vec3(.88, .88, .82), vec3(1.28, 1.27, 1.1), smoothstep(-.18, .1, atasnya)), vec3(1.12, 1.12, .98), smoothstep(.08, .6, atasnya)) * 1.5, vDaun);`)
       // cakupan di sekitar ambang (bukan di atasnya saja), supaya tajuk yang jauh tidak menipis
       .replace('#include <alphatest_fragment>', `
+        { vec3 mk = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= mix(1., smoothstep(.09, .32, abs(dot(mk, normalize(vViewPosition)))), step(.5, vDaun)); } // lembar daun yang dilihat dari sampingnya tidak boleh jadi goresan
         #ifdef ALPHA_TO_COVERAGE
           diffuseColor.a = saturate((diffuseColor.a - alphaTest) / max(fwidth(diffuseColor.a), .001) + .5); if (diffuseColor.a < .06) discard;
         #else
           if (diffuseColor.a < alphaTest) discard;
         #endif`);
   };
-  mat.customProgramCacheKey = () => 'tult-daun4';
+  mat.customProgramCacheKey = () => 'tult-daun5';
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { jam.value = angin * (performance.now() / 1000 % 4000); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
 
