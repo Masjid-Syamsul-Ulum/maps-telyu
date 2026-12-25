@@ -173,7 +173,7 @@ export function jarak(T, { akar, hp = false, kali = 1, irit = null }) {
 
   // ---------- irit: susunan yang dicicil
   function susunIrit() {
-    const { geser: GESER, sudut: SUDUT, buah: BUAH, jauh: JAUHNYA } = irit, H = halang(akar, GESER * 1.35), Fr = new T.Frustum(), M4 = new T.Matrix4(), arah = new T.Vector3(), tegak = new T.Vector3(), kotak = new T.Box3(), siap = new Set(); let slot = null, tadi = '', pr = 0;
+    const { geser: GESER, sudut: SUDUT, buah: BUAH, jauh: JAUHNYA } = irit, H = halang(akar, GESER * 1.35), Fr = new T.Frustum(), M4 = new T.Matrix4(), arah = new T.Vector3(), tegak = new T.Vector3(), kotak = new T.Box3(), siap = new WeakSet(); /* lemah: daerah yang dibuang tidak ikut tertahan */ let slot = null, tadi = '', pr = 0;
     // kota dan pohon jauh: semua yang bentuk dan bahannya sama jadi satu gambar
     const satukan = () => { for (const m of akar.getObjectByName('daerah')?.children || []) if (/^siluet-/.test(m.name)) pasang(m); const K = new Map(); for (const m of gabung) { const k = m.name[0] === 'k' ? m.geometry.uuid : kunciBentuk(m); (K.get(k) || K.set(k, []).get(k)).push(m); } gabung.length = 0; for (const L of K.values()) { const [q, induk] = jadiSatu(L, akar); ulang(q, []); dorong.at(-1).induk = induk; } };
     // jaring diam: yang tertutup gedung dipindah ke lapis yang tidak dilihat kamera mana pun; bayangannya tetap (bayang.js tidak melihat lapis)

@@ -44,7 +44,7 @@ export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp
   const jarakKe = (q, x, z) => { const [a, b, c, e] = q.S.kotak; return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - e)); };
   // siluetnya tetap tampil sampai semua isinya siap digambar
   const muat = q => q.janji ||= bangun(q.d).then(g => (antre = antre.catch(() => {}).then(async () => { g.visible = false; grup.add(g); q.g.userData.baru = g; const p = await pasang(g); await siapkan?.(g); await C.napas(); q.isi = { g, lepas: p.lepas }; g.visible = true; q.g.visible = false; p.tampil(); }))).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.g.userData.baru?.removeFromParent(); q.janji = null; q.gagal = performance.now(); });
-  const buang = q => { q.g.visible = true; q.isi.lepas(); q.isi.g.removeFromParent(); q.isi.g.traverse(m => { m.geometry?.dispose(); m.isInstancedMesh && m.dispose(); }); q.isi = q.janji = null; };
+  const buang = q => { q.g.visible = true; q.isi.lepas(); q.isi.g.removeFromParent(); q.isi.g.traverse(m => { m.geometry?.dispose(); m.isInstancedMesh && m.dispose(); if (/^(tulisan|mobil_bayangan)$/.test(m.name)) m.material.map?.dispose(); /* dua gambar ini dibuat baru tiap daerahnya dimuat; bahan yang lain dipakai bersama, jadi tetap */ }); q.g.userData.baru = q.isi = q.janji = null; };
   let hitung = 0;
   // x, z di koordinat denah
   const ikut = (x, z) => { if (hitung++ % 12) return; for (const q of L) { const d = jarakKe(q, x, z); if (d < DEKAT && !q.janji && !(performance.now() - q.gagal < 5000)) muat(q); else if (d > JAUH && q.isi) buang(q); } };
