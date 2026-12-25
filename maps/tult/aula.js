@@ -10,7 +10,7 @@ const M = [-196.5, 288.7], d = [-.84, -.5426], p = [.5426, -.84], PJ = 86;
 const lebar = s => 31.4 * Math.sqrt(Math.max(.02, 1 - (Math.max(0, s) / 90) ** 2.3)), puncak = s => 19.5 - 9.5 * (Math.max(0, s) / PJ) ** 1.4;
 const di = (s, l) => [M[0] + d[0] * s + p[0] * l, M[1] + d[1] * s + p[1] * l];
 const lengkung = (s, u, y = 0) => { const [x, z] = di(s, u * lebar(s)); return [x, puncak(s) * (1 - Math.abs(u) ** 2.2) + y, z]; };
-const RUMPUT = [[-168, 282], [-146.4, 300.7], [-159.3, 319], [-188, 296]];
+const RUMPUT = [[-168, 282], [-146.4, 300.7], [-159.3, 319], [-183.2, 299.8], [-173.6, 285.9]]; // sudut baratnya dipotong mengikuti tepi jalan
 // gedung: denah dari foto satelit
 const FIK = [[[-303.6, 261.4], [-274, 283.6], [-286, 300], [-315, 278]], [[-268, 291], [-257, 300], [-267, 313.5], [-279, 303.5]], [[-255, 300], [-225, 320.5], [-236.5, 336], [-265, 315]]], STUDIO = [[-329, 251], [-309, 259], [-323, 285], [-342, 280]], FEB = [[-200, 338], [-165.7, 362], [-178.6, 379.5], [-213, 355.5]];
 
@@ -25,7 +25,7 @@ async function tanah({ datar, garis, kanstin, smooth, jeda }) {
   // halaman tenda dan jalan di depannya
   await jeda(); jalanDaerah('aula', { datar, garis, kanstin, smooth });
   await jeda(); datar(7, 3, [di(-2, 31), di(-9, 26), di(-10.5, 0), di(-9, -26), di(-2, -31), di(84, -14), di(84, 14)], .035, { e: () => [3, 3], sd: 1 });
-  await jeda(); datar(3, 2, [[-167.6, 279.4], [-143.6, 300.6], [-158.8, 321.8], [-191, 296]], .03, { sd: 1 }); datar(5, 1, RUMPUT, .045, { sd: 5 }); for (const g of luarJalan([[-167.6, 279.2], [-143.4, 300.6], [-158.8, 322], [-191.2, 296]], smooth, { tutup: true })) kanstin(g, false, { sisi: 1, sd: 23 });
+  await jeda(); datar(3, 2, [[-167.6, 279.4], [-143.6, 300.6], [-158.8, 321.8], [-184.8, 301], [-171.9, 282.5]], .03, { sd: 1 }); datar(5, 1, RUMPUT, .045, { sd: 5 }); for (const g of luarJalan([[-167.6, 279.2], [-143.4, 300.6], [-158.8, 322], [-191.2, 296]], smooth, { tutup: true })) kanstin(g, false, { sisi: 1, sd: 23 });
   await jeda(); datar(6, 3, [[-226, 336], [-206, 352], [-215, 366], [-232, 390], [-246, 384], [-246, 352], [-238, 342]], .025); for (const q of FIK) datar(7, 3, q.map(([x, z]) => [x + (x + 268) * .06, z + (z - 298) * .1]), .03, { e: () => [3, 3], sd: 1 });
 }
 

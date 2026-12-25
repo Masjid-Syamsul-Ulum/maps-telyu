@@ -25,7 +25,7 @@ async function tanah({ datar, garis, kanstin, smooth, jeda }) {
   await jeda(); alas(kot(-600, 160, -500, 240)); alas(kot(-600, 240, -406, 452)); alas([[-406, 240], [-344, 242], [-344, 267], [-406, 267]]); alas([[-406, 376.6], [-344, 376.6], [-344, 392], [-400, 392], [-406, 395]]);
   await jeda(); alas([[-406, 267], [-379, 267], u[2], u[1], u[0], u[11], u[10], u[9], [-380.5, 314.5], ...s.slice(10).reverse(), [-382, 376.6], [-406, 376.6]]); alas([[-344, 267], [-379, 267], ...u.slice(4, 9), [-364, 314.5], ...s.slice(1, 9), [-372, 376.6], [-344, 376.6]]);
   // halaman, jalan utama dua arah, dan bundaran
-  await jeda(); datar(6, 4, [...elips(-493, 236, 22, 26, 0, 180, 20), [-516, 232], [-470, 232]], .02); kanstin([...elips(-493, 236, 22.2, 26.2, 8, 76, 10)], false, { sisi: 1, sd: 41 }); kanstin(elips(-493, 236, 22.2, 26.2, 104, 172, 10), false, { sisi: 1, sd: 42 });
+  await jeda(); datar(6, 4, [...elips(-493, 236, 22, 26, 0, 180, 20), [-516, 232], [-470, 232]], .02); kanstin(elips(-493, 236, 22.2, 26.2, 29, 76, 8), false, { sisi: 1, sd: 41 }); kanstin(elips(-493, 236, 22.2, 26.2, 104, 151, 8), false, { sisi: 1, sd: 42 }); // terbuka di kedua ujung jalan keliling rektorat, supaya jalannya tersambung ke halaman
   await jeda(); jalanDaerah('danau', { datar, garis, kanstin, smooth });
   await jeda(); datar(6, 3, elips(...PUTAR, 11.9, 11.9, 0, 360, 36), .025); kanstin(elips(...PUTAR, 4.6, 4.6, 0, 345, 23), true, { sd: 45 }); datar(4, 1, kot(-490, 357, -487.6, 438), .13, { sd: 7 }); kanstin(kot(-490, 357, -487.6, 438), true, { sd: 46 });
   await jeda(); for (const [x, e] of [[-496.6, -1], [-481.4, 1]]) { garis(8, 2, [[x + e * 1.1, 354], [x + e * 1.1, 440]], 1.8, .1, { sd: 2 }); }
