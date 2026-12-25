@@ -35,8 +35,10 @@ async function isi(t, map) {
 export function bahan(T, { aniso = 8, max = 1024, derau }) {
   const n = Math.min(512, max), kecil = max > n ? perkecil(derau, max) : derau, tS = { value: susunan(T, n, aniso, kecil) }, bisa = typeof createImageBitmap === 'function' && typeof fetch === 'function';
   const siap = bisa ? isi(tS.value, '512').catch(e => console.warn('foto bahan gagal dimuat:', e.message)) : Promise.resolve();
-  let janji = null; const penuh = async () => { try { await siap; const t = susunan(T, max, aniso, derau); await isi(t, '1k'); const lama = tS.value; tS.value = t; lama.dispose(); } catch (e) { console.warn('foto bahan ukuran penuh gagal dimuat:', e.message); } };
+  let janji = null; const penuh = async () => { try { await siap; const t = susunan(T, max, tS.value.anisotropy, derau); await isi(t, '1k'); const lama = tS.value; tS.value = t; lama.dispose(); } catch (e) { console.warn('foto bahan ukuran penuh gagal dimuat:', e.message); } };
   const susulkan = () => janji ||= max > n && bisa ? penuh() : siap;
-  return { tS, siap, susulkan };
+  // ketajaman foto di bidang miring diganti tanpa mengunggah ulang gambarnya
+  const miring = (r, n) => { const t = tS.value, w = r.properties.get(t).__webglTexture, e = r.extensions.get('EXT_texture_filter_anisotropic'), g = r.getContext(); if (t.anisotropy === n) return; t.anisotropy = n; if (!w || !e) return; r.state.bindTexture(g.TEXTURE_2D_ARRAY, w); g.texParameterf(g.TEXTURE_2D_ARRAY, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(n, r.capabilities.getMaxAnisotropy())); };
+  return { tS, siap, susulkan, miring };
 }
 const perkecil = (d, n) => { const h = n / 2, o = new Uint8Array(h * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) for (let c = 0; c < 4; c++) { const p = (y * 2 * n + x * 2) * 4 + c; o[(y * h + x) * 4 + c] = (d[p] + d[p + 4] + d[p + n * 4] + d[p + n * 4 + 4]) / 4; } return o; };

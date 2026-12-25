@@ -4,13 +4,14 @@
 //   rumput    jumlah rumpun dan jarak tampaknya        cermin = pantulan air sungguhan        rinciDekat = kuatnya butir permukaan di dekat kamera
 //   gerak = ukuran peta bayangan benda bergerak (kendaraan pemain), dipakai hanya kalau muat() diberi bergerak: true
 //   jarak = pengali jarak detail pohon dan kendaraan
+//   miring = penajaman foto tanah yang dilihat miring (anisotropi). Tanah menutup separuh layar dan membaca banyak foto, jadi angka ini besar biayanya
 //   irit = cara hemat khusus HP lemah (jarak.js): geser (m) dan sudut (radian) sebelum susunan benda dihitung lagi, buah = paling banyak benda
 //   yang dihitung lagi tiap bingkai, jauh = batas kota dan pohon jauh (m), petak = segitiga paling sedikit di satu potong gedung;
 //   bayang = segitiga (cicil) dan panggilan (banyak) peta bayangan tiap bingkai, satu peta paling lama sekitar kali bingkai; selGerak = kehalusan (m) bayangan kendaraan pemain
 export const MUTU = {
-  ringan: { nama: 'Ringan', gerak: 512, bayang: [{ jari: 38, ukuran: 1024, geser: 9, rinci: 1 }, { jari: 230, ukuran: 1024, geser: 60, rinci: 3, maju: .2 }], pasca: false, rumput: 0, cermin: 0, rinciDekat: .6, jarak: .6, rasio: 1.5,
+  ringan: { nama: 'Ringan', gerak: 512, bayang: [{ jari: 38, ukuran: 1024, geser: 9, rinci: 1 }, { jari: 230, ukuran: 1024, geser: 60, rinci: 3, maju: .2 }], pasca: false, rumput: 0, cermin: 0, rinciDekat: .6, jarak: .6, rasio: 1.5, miring: 4,
     irit: { geser: 1.2, sudut: .075, buah: 900, jauh: 1700, petak: 7000, bayang: { cicil: 12e3, banyak: 9, kali: 14 }, selGerak: .07 } },
-  tinggi: { nama: 'Tinggi', gerak: 1024, bayang: [{ jari: 26, ukuran: 2048, geser: 5, rinci: 0 }, { jari: 105, ukuran: 2048, geser: 16, rinci: 1 }, { jari: 460, ukuran: 2048, geser: 70, rinci: 2 }], pasca: true, msaa: 4, teduh: 2, teduhIris: 2, teduhLangkah: 5, sentuh: false, tajam: .5, berkas: true, rumput: 17000, jauhRumput: 38, cermin: .5, jarak: 1.15, rasio: 1.5 },
-  ultra: { nama: 'Ultra', gerak: 2048, bayang: [{ jari: 24, ukuran: 4096, geser: 4, rinci: 0 }, { jari: 100, ukuran: 4096, geser: 12, rinci: 0 }, { jari: 480, ukuran: 4096, geser: 60, rinci: 1 }], pasca: true, msaa: 4, teduh: 1, teduhIris: 3, teduhLangkah: 7, sentuh: true, tajam: .6, berkas: true, rumput: 48000, jauhRumput: 60, cermin: 1, jarak: 1.9, rasio: 2 },
+  tinggi: { nama: 'Tinggi', gerak: 1024, bayang: [{ jari: 26, ukuran: 2048, geser: 5, rinci: 0 }, { jari: 105, ukuran: 2048, geser: 16, rinci: 1 }, { jari: 460, ukuran: 2048, geser: 70, rinci: 2 }], pasca: true, msaa: 4, teduh: 2, teduhIris: 2, teduhLangkah: 5, sentuh: false, tajam: .5, berkas: true, rumput: 17000, jauhRumput: 38, cermin: .5, jarak: 1.15, rasio: 1.5, miring: 8 },
+  ultra: { nama: 'Ultra', gerak: 2048, bayang: [{ jari: 24, ukuran: 4096, geser: 4, rinci: 0 }, { jari: 100, ukuran: 4096, geser: 12, rinci: 0 }, { jari: 480, ukuran: 4096, geser: 60, rinci: 1 }], pasca: true, msaa: 4, teduh: 1, teduhIris: 3, teduhLangkah: 7, sentuh: true, tajam: .6, berkas: true, rumput: 48000, jauhRumput: 60, cermin: 1, jarak: 1.9, rasio: 2, miring: 16 },
 };
 export const baku = hp => hp ? 'ringan' : 'tinggi';

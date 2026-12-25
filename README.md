@@ -21,7 +21,7 @@ Map yang sudah ada:
 
 Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Menu** memindahkanmu ke lokasi lain.
 
-Waktu pertama dibuka, situs bertanya dulu gambar mana yang mau dipakai: Ringan, Tinggi, atau Ultra. Map baru diunduh sesudah itu. Perangkatmu diuji kira-kira satu detik, lalu pilihan yang cocok diberi tanda; hasilnya tidak dikirim ke mana pun. Pilihannya disimpan di browser dan bisa diganti lewat **Ubah gambar** di Menu. Kalau tersendat, gambarnya diturunkan dengan pemberitahuan, dan kamu bisa menolaknya. `?mutu=ultra` di alamat melewati pertanyaan itu.
+Waktu pertama dibuka, situs bertanya dulu gambar mana yang mau dipakai: Ringan, Tinggi, atau Ultra. Map baru diunduh sesudah itu. Perangkatmu diuji kira-kira satu detik, lalu pilihan yang cocok diberi tanda; hasilnya tidak dikirim ke mana pun. Pilihannya disimpan di browser dan bisa diganti lewat **Ubah gambar** di Menu. Kalau tersendat, ketajamannya diturunkan sendiri sampai lancar. Kalau masih kurang, mutunya diturunkan dengan pemberitahuan, dan kamu bisa menolaknya. `?mutu=ultra` di alamat melewati pertanyaan itu.
 
 Gerak dibatasi ke daerah yang map-nya sudah ada. Kecepatannya ada di `LAJU` di `jelajah.js`.
 
@@ -128,7 +128,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `cahaya.js`, `langit/` | Langit, matahari, udara. Terang matahari dan langit diatur di `SKALA` |
 | `bahan.js`, `bahan/` | Foto paving, aspal, beton, rumput, tembok, dan atap, dalam ukuran 512 dan 1024 piksel |
 | `daunfoto.js`, `daun/` | Foto daun, ranting, dan kulit pohon |
-| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
+| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `lancar.js` (menurunkan gambar sampai dapat 60 bingkai per detik), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
 | `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
 | `nyata.js` | Debu, noda, lumut, daun kering |

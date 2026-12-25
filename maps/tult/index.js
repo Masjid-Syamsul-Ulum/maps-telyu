@@ -61,7 +61,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
 
   // urutan ini jangan diubah: data bayangan panggang mencocokkan mesh lewat nama dan urutannya
   await langkah('Menyusun parkiran…');
-  pasang('tanah', ground(T, { aniso, max: maks, selatan: true }));
+  pasang('tanah', ground(T, { aniso, miring: Math.min(aniso, Q.miring), max: maks, selatan: true }));
   pasang('detail', detail(T, { aniso, selatan: true }));
   await langkah('Menyusun gedung…'); const gambar = await janjiGambar;
   pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true, gambar }));
@@ -97,6 +97,8 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   // diambil sesudah gambar pertama tampil
   let menyusul = rinci, janjiSusul; const susulkan = () => janjiSusul ||= (async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } L?.segarkan(); } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } })();
 
+  const tanah = nama => { const q = benda.tanah.userData; q.bahan.miring(renderer, Math.min(aniso, MUTU[nama].miring)); q.hemat(nama === 'ringan'); }; // foto dan hitungan tanah menurut mutu yang sedang dipakai
+
   return {
     akar,                                       // THREE.Group berisi seluruh map
     bentukMobil: mobilLengkap,                  // bentuk lengkap mobil parkir, untuk cars() milik halaman: sekali diunduh, dipakai bersama
@@ -122,8 +124,8 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     // bergerak(objek, ya) dan sentuh(objek) = kendaraan yang berjalan, perlu muat({ bergerak: true })
     bayangan: L && { tambah: g => L.bayang.tambah(g), goyang: () => L.bayang.goyang(), kotor: () => L.segarkan(), bergerak: (o, ya = true) => L.gerak?.bergerak(o, ya), sentuh: (o, opsi) => L.gerak?.sentuh(o, opsi), biaya: () => ({ ...L.bayang.biaya(), gerak: L.gerak?.biaya().panggil || 0 }) },
     mutu,
-    olah: nama => L?.olah(MUTU[nama]) || false, // ganti pengolahan akhir ke tingkat mutu lain tanpa memuat ulang; bayangan dan rumput tetap
-    hemat: () => L?.hemat() || false,          // matikan pengolahan akhir; dipanggil halaman kalau perangkatnya keberatan
+    olah: nama => { tanah(nama); return L?.olah(MUTU[nama]) || false; }, // ganti pengolahan akhir ke tingkat mutu lain tanpa memuat ulang; bayangan dan rumput tetap
+    hemat: () => { tanah('ringan'); return L?.hemat() || false; },          // matikan pengolahan akhir; dipanggil halaman kalau perangkatnya keberatan
     siap: async (x, z, radius) => { C.buru(1); try { await W.siap(x - akar.position.x, z - akar.position.z, radius); } finally { C.buru(-1); } }, // tunggu daerah di sekitar titik ini selesai dimuat
     // selagi layar muat menutup, sesudah semua benda masuk ke adegan: shader disusun dan isinya diunggah, termasuk yang sedang tidak tampak. Yang sudah dilewati
     panaskan: async (objek = scene) => { C.buru(1); try { await benda.tanah.userData.bahan?.siap; if (!rinci) await susulkan(); await P?.siapkan(objek); } finally { C.buru(-1); } },

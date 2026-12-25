@@ -64,7 +64,7 @@ try {
   const id = new URLSearchParams(location.search).get('map') || 'tult';
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('nama map tidak dikenal');
   // kunjungan pertama: tanya dulu gambarnya, baru unduh three.js dan map. Map tanpa pilihan gambar langsung dibuka
-  const [Y, N] = await Promise.all(['layar', 'pilihan'].map(f => import(`./maps/${id}/grafis/${f}.js`))).catch(() => []), I = Y && N.ingatan('mutu'), tanya = o => Y.tanya({ ingat: I, contoh: './aset/mutu/', utuh: true, ...o });
+  const [Y, N, G] = await Promise.all(['layar', 'pilihan', 'lancar'].map(f => import(`./maps/${id}/grafis/${f}.js`))).catch(() => []), I = Y && N.ingatan('mutu'), tanya = o => Y.tanya({ ingat: I, contoh: './aset/mutu/', utuh: true, ...o });
   if (Y?.perlu(I)) { el('pesan').textContent = ''; await tanya({ judul: 'Maps Tel-U' }); } el('pesan').textContent = 'Memuat map…';
   const T = await import('three');
   const { buatJelajah } = await import('./jelajah.js');
@@ -74,11 +74,13 @@ try {
   const hp = matchMedia('(pointer:coarse)').matches;
   const mutu = I?.mutu || M.baku?.(hp), Q = M.MUTU?.[mutu];
   const renderer = new T.WebGLRenderer({ antialias: !Q?.pasca, powerPreference: 'high-performance' });
-  let rasio = Math.min(devicePixelRatio, Q?.rasio || (hp ? 1.5 : 2)); renderer.setPixelRatio(rasio);
   document.body.prepend(renderer.domElement);
   const scene = new T.Scene(), kamera = new T.PerspectiveCamera(60, 1, .15, 3200);
   const map = await M.muat({ scene, renderer, hp, mutu, tahap: t => { el('pesan').textContent = t; } });
   kamera.far = map.jauh;
+
+  // ---------- kelancaran: ketajaman, lalu mutunya, diturunkan sampai lancar dan dinaikkan lagi kalau longgar (maps/tult/grafis/lancar.js)
+  let pakai = mutu; const jaga = G?.penjaga({ mutu, kunci: I.tetap, hp, ingat: 'maps-tingkat' }), waktu = G?.pengukur(renderer.getContext(), jaga.kartu), tajam = () => Math.min(devicePixelRatio, M.MUTU?.[pakai]?.rasio || (hp ? 1.5 : 2)), skala = () => jaga?.kini.skala ?? 1;
 
   // berkas GLB untuk diedit di aplikasi lain; keterangannya ditulis oleh alat/glb.mjs
   fetch(`./maps/${id}/unduh/info.json`).then(r => r.ok ? r.json() : null).then(u => {
@@ -96,7 +98,7 @@ try {
   });
 
   const petunjuk = () => { const d = J.mode === 'drone'; return hp ? `Geser di kiri layar untuk ${d ? 'terbang' : 'jalan, dorong penuh untuk lari'}. Geser di kanan untuk menoleh.` : `W A S D untuk ${d ? 'terbang, E naik, Q turun, Shift lebih cepat' : 'jalan, Shift untuk lari'}. Klik layar untuk menoleh pakai mouse, Esc untuk melepas.`; };
-  const ukur = () => { renderer.setSize(innerWidth, innerHeight, false); const tegak = innerWidth < innerHeight, d = J.mode === 'drone'; kamera.aspect = innerWidth / innerHeight; kamera.fov = d ? (tegak ? 66 : 50) : tegak ? 74 : 62; kamera.updateProjectionMatrix(); };
+  const ukur = () => { const P = map.cahaya?.pasca; renderer.setPixelRatio(tajam() * (P ? 1 : skala())); if (P) P.skala = skala(); renderer.setSize(innerWidth, innerHeight, false); const tegak = innerWidth < innerHeight, d = J.mode === 'drone'; kamera.aspect = innerWidth / innerHeight; kamera.fov = d ? (tegak ? 66 : 50) : tegak ? 74 : 62; kamera.updateProjectionMatrix(); };
   const pilih = async mode => { await J.ganti(mode); ukur(); for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode); el('terbang').hidden = !(hp && mode === 'drone'); el('kontrol').textContent = petunjuk(); };
   const menu = buka => { el('menu').hidden = !buka; el('bukaMenu').setAttribute('aria-expanded', buka); };
   for (const b of document.querySelectorAll('[data-mode]')) b.onclick = async () => { b.blur(); if (b.dataset.mode === J.mode) return; await pilih(b.dataset.mode); kabar(petunjuk(), 7); };
@@ -113,7 +115,8 @@ try {
   const tulisMutu = () => { el('ubahMutu').lastElementChild.textContent = M.MUTU[I.mutu || mutu].nama; };
   if (I) { tulisMutu(); el('ubahMutu').onclick = async () => { diam = true; if (await tanya({ judul: 'Ubah gambar', ubah: true })) muatUlang(); else diam = false; }; } else el('mutu').hidden = true;
   // gambarnya diturunkan karena tersendat: orangnya diberi tahu, dan boleh menolak
-  const kabarTurun = () => { const [teks, tombol] = N.kabarTurun('ringan', mutu), b = document.createElement('button'); I.turunkan('ringan'); tulisMutu(); kabar(teks, 14); b.textContent = tombol; b.onclick = () => { el('kabar').classList.remove('tampil'); I.pilih(mutu); I.tetapkan(); tulisMutu(); map.olah?.(mutu) || muatUlang(); }; el('kabar').append(b); setTimeout(() => b.remove(), 14500); };
+  const kabarTurun = lama => { const [teks, tombol] = N.kabarTurun(pakai, lama), b = document.createElement('button'); tulisMutu(); kabar(teks, 14); b.textContent = tombol; b.onclick = () => { el('kabar').classList.remove('tampil'); I.pilih(lama); I.tetapkan(); tulisMutu(); if (jaga.pilih(lama, true)) pasang(); else muatUlang(); }; el('kabar').append(b); setTimeout(() => b.remove(), 14500); };
+  const urut = Object.keys(M.MUTU || {}), pasang = () => { const lama = pakai, baru = jaga.kini.mutu; if (baru !== lama) { pakai = baru; if (M.MUTU[baru].pasca) map.olah(baru); else map.hemat(); I.turunkan(baru); if (urut.indexOf(baru) < urut.indexOf(lama) && I.diturunkan) kabarTurun(lama); } ukur(); };
 
   addEventListener('resize', ukur); await pilih('jalan'); await J.pindah(M.jelajah.tempat[0]);
   try { const L = JSON.parse(sessionStorage.getItem('letak')); sessionStorage.removeItem('letak'); if (L?.[0] === id) { const [, m, x, y, z, a, t] = L; await map.siap(x, z); await pilih(m); const d = a * 180 / Math.PI, n = t * 180 / Math.PI; await J.pindah({ jalan: [x, z], tinggi: y, arah: d, drone: [x, y, z], arahDrone: d, tunduk: n }); } } catch { /* mulai dari tempat pertama */ }
@@ -123,17 +126,14 @@ try {
 
   // ketuk angka FPS untuk melihat beban gambarnya
   let rinci = false; el('fps').onclick = () => { rinci = !rinci; };
-  let n = 0, t = performance.now(), lalu = t, pelan = 0;
+  let n = 0, t = performance.now(), lalu = t;
   renderer.setAnimationLoop(kini => {
-    if (diam) { n = pelan = 0; t = lalu = kini; return; } // tertutup layar pilihan: map berhenti digambar
+    if (diam) { n = 0; t = lalu = kini; return; } // tertutup layar pilihan: map berhenti digambar
     const dt = Math.min(.1, Math.max(0, kini - lalu) / 1000); lalu = kini;
-    J.langkah(dt); map.ikut(kamera, dt); map.gambar ? map.gambar(scene, kamera) : renderer.render(scene, kamera);
+    if (jaga?.bingkai(dt)) pasang(); // tepat sebelum menggambar, jadi kanvasnya tidak pernah tampil kosong
+    J.langkah(dt); map.ikut(kamera, dt); waktu?.mulai(); map.gambar ? map.gambar(scene, kamera) : renderer.render(scene, kamera); waktu?.selesai();
     n++; kini = performance.now(); if (kini - t < 1000) return;
-    const f = n * 1000 / (kini - t); const b = renderer.info.render; el('fps').textContent = Math.round(f) + ' FPS' + (rinci ? ` · ${Math.round(b.triangles / 1000)} ribu segitiga · ${b.calls} gambar · ketajaman ${rasio.toFixed(2)}` : ''); n = 0; t = kini;
-    // perangkat berat: turunkan ketajaman sedikit demi sedikit sampai lancar
-    pelan = f < 34 && !document.hidden ? pelan + 1 : 0;
-    if (pelan > 2 && rasio > 1) { rasio = Math.max(1, rasio - .25); renderer.setPixelRatio(rasio); ukur(); pelan = 0; }
-    else if (pelan > 5 && !I?.tetap && map.hemat?.()) { if (I) kabarTurun(); pelan = 0; }
+    const f = n * 1000 / (kini - t); const b = renderer.info.render; el('fps').textContent = Math.round(f) + ' FPS' + (rinci ? ` · ${Math.round(b.triangles / 1000)} ribu segitiga · ${b.calls} gambar · ketajaman ${(tajam() * skala()).toFixed(2)}` : ''); n = 0; t = kini;
   });
 } catch (e) { console.error(e); el('pesan').textContent = 'Map gagal dimuat di perangkat ini: ' + e.message; }
 </script>
