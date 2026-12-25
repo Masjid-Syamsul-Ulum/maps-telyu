@@ -94,13 +94,16 @@ export function cars(T,{aniso=4,gltf,env,daftar=PARKED}={}){
 const G=new T.Group(),pohon={value:1},M=bahanMobil(T,pohon),geo={},o=new T.Object3D();G.name='mobil';
 const siapkan=(gltf,geo)=>gltf.scene.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone(),p=g.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){q[i*3]=p.getX(i)/8192;q[i*3+1]=p.getY(i)/8192;q[i*3+2]=p.getZ(i)/8192}g.setAttribute('position',new T.BufferAttribute(q,3));g.computeBoundingSphere();g.computeBoundingBox();geo[m.name]=g});siapkan(gltf,geo);
 // bentuk lengkap yang datang belakangan: [[mesh terpasang, geometri baru], ...]
-G.userData.lengkapi=gltf=>{const b={},o=[];siapkan(gltf,b);for(const m of G.children){const g=b[m.name.slice(6)];if(!g||!m.isInstancedMesh)continue;for(const[k,a]of Object.entries(m.geometry.attributes))if(a.isInstancedBufferAttribute)g.setAttribute(k,a);o.push([m,g])}return o};
+// Isi atribut warna dikembalikan dulu ke urutan asal, karena jarak.js mengurutkannya ulang menurut kamera; atributnya sendiri tetap yang terpasang, karena itu yang terus diisi jarak.js. Mesh tingkat jauh buatan jarak.js diurus D.ganti.
+const asal=[];G.userData.lengkapi=gltf=>{const b={},o=[];siapkan(gltf,b);for(const[m,nm,A]of asal){const g=b[nm];if(!g)continue;A.forEach((a,k)=>{const n='cat'+(k?k+1:''),t=m.geometry.attributes[n];t.array.set(a);g.setAttribute(n,t)});o.push([m,g])}return o};
+// tiap mesh punya larik warnanya sendiri: bodi dan kaca diurutkan terpisah, kalau lariknya sama warnanya saling tertukar
+const pasangCat=(g,A)=>A.forEach((a,k)=>g.setAttribute('cat'+(k?k+1:''),new T.InstancedBufferAttribute(a.slice(),[3,3,4,2][k])));
 for(const t of new Set(daftar.map(d=>d.type))){const L=daftar.filter(d=>d.type===t),n=L.length,A=[3,3,4,2].map(k=>new Float32Array(n*k));
  L.forEach((d,i)=>{const c=typeof d.warna==='string'?CAT[d.warna]:d.warna,a=d.atap?CAT[d.atap]:c;for(let k=0;k<3;k++){A[0][i*3+k]=c[k]**2.2;A[1][i*3+k]=c[3+k];A[2][i*4+k]=a[k]**2.2}A[2][i*4+3]=d.rel?1:0;A[3][i*2]=d.debu??.4;A[3][i*2+1]=d.kusam||0});
- for(const[nm,mt]of[[t,M.bodi],[t+'_kaca',M.kaca]]){const g=geo[nm];A.forEach((a,k)=>g.setAttribute('cat'+(k?k+1:''),new T.InstancedBufferAttribute(a,[3,3,4,2][k])));
+ for(const[nm,mt]of[[t,M.bodi],[t+'_kaca',M.kaca]]){const g=geo[nm];pasangCat(g,A);
   const I=new T.InstancedMesh(g,mt,n);L.forEach((d,i)=>{o.position.set(d.x,d.y||0,d.z);o.rotation.set(0,d.angle,0);o.scale.set(...(d.skala||[1,1,1]));o.updateMatrix();I.setMatrixAt(i,o.matrix)});
-  I.name='mobil_'+nm;I.castShadow=mt===M.bodi;I.receiveShadow=mt===M.bodi;I.computeBoundingSphere();G.add(I)}}
+  I.name='mobil_'+nm;I.castShadow=mt===M.bodi;I.receiveShadow=mt===M.bodi;I.computeBoundingSphere();G.add(I);asal.push([I,nm,A])}}
 G.add(bayanganSentuh(T,daftar));
 // pantulan lingkungan sendiri (misalnya hasil CubeCamera halaman) boleh dipasang belakangan
-G.userData.pasangEnv=(tex,kuat=1.3,pohonan=0)=>{for(const m of[M.bodi,M.kaca]){m.envMap=tex;m.envMapIntensity=kuat;m.needsUpdate=true}pohon.value=pohonan};if(env)G.userData.pasangEnv(env);
+G.userData.pasangEnv=(tex,kuat=1.3,pohonan=0)=>{for(const m of[M.bodi,M.kaca]){if(!m.envMap!==!tex)m.needsUpdate=true;m.envMap=tex;m.envMapIntensity=kuat}pohon.value=pohonan};if(env)G.userData.pasangEnv(env);
 return G}

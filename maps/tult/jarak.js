@@ -109,7 +109,7 @@ export function jarak(T, { akar, hp = false, kali = 1 }) {
     for (const [m, d, c, R] of tepi) m.visible = c.distanceTo(k.position) - R < d;
   }
   // bentuk baru untuk benda berulang yang sudah terpasang (mobil: bentuk lengkapnya datang belakangan)
-  const ganti = (m, bentuk) => { const q = dariNama.get(m); if (!q) return; const baru = bentuk[0].attributes; q.sb.forEach(([nm], i) => { if (baru[nm]) q.dari[i + 2] = baru[nm].array.slice(); }); q.L.forEach((t, j) => { const g = bentuk[j], lama = t.m.geometry; for (const [nm] of q.sb) g.setAttribute(nm, lama.attributes[nm]); t.m.geometry = g; }); p0.setScalar(1e9); };
+  const ganti = (m, bentuk) => { const q = dariNama.get(m); if (!q) return; const baru = bentuk[0].attributes; q.sb.forEach(([nm], i) => { if (baru[nm]) q.dari[i + 2] = baru[nm].array.slice(); }); q.L.forEach((t, j) => { const g = bentuk[j]; q.sb.forEach(([nm], i) => g.setAttribute(nm, t.isi[i + 2])); t.m.geometry = g; }); /* atribut yang terus diisi ikut(), bukan yang kebetulan menempel di bentuknya */ p0.setScalar(1e9); };
   // satu benda berulang dipindah (mobil parkir yang terdorong); false kalau bendanya tidak diatur di sini
   const v1 = new T.Vector3(), geser = (m, i, letak) => { const q = dariNama.get(m); if (!q) return false; letak.toArray(q.dari[0], i * 16); v1.setFromMatrixPosition(letak).applyMatrix4(m.matrixWorld).toArray(q.pusat, i * 5); q.pusat[i * 5 + 1] += .7; q.pusat[i * 5 + 3] = 3; p0.setScalar(1e9); return true; };
   return { ikut, pasang, ganti, geser, berulang: dorong, milik, batas: batasnya, info: () => ({ berulang: dorong.length, potongan: potong.length }) };
