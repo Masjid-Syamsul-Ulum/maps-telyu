@@ -8,7 +8,7 @@ const PUTIH = '#e3e4e3', KACA = '#23292d';
 const G1 = [[72.8, -2.6], [68.7, -20.2], [79.3, -22.8], [83.6, -5.9]], G2 = [[84.6, -5.7], [81, -21.4], [89.6, -23.4], [93, -8]], G3 = [[93.6, -8.7], [90.2, -24.3], [103.2, -27.4], [106.2, -12.3]];
 
 export async function bangun({ T, K, lantai, hp, jeda }) {
-  const G = await lantai(tanahTimur); await jeda(); G.add(...(await bangunanTimur(K)).children); await jeda(); G.add(motorParkir(K, T, await letakMotor(K, hp))); return G;
+  const G = await lantai(tanahTimur); await jeda(); G.add(...(await bangunanTimur(K)).children); await jeda(); G.add(motorParkir(K, T, await letakMotor(K))); return G;
 }
 
 async function bangunanTimur(K) {
@@ -48,8 +48,8 @@ async function bangunanTimur(K) {
 
 // deret motor di foto satelit: [x awal, x akhir, z, isi 0..1]; motor menghadap sumbu z
 const DERET = [[-18.5, -8.5, 43.6, .8], [-18.5, -8.5, 47, .7], [-29.5, -23, 51, .8], [-14, 4.6, 50.6, .8], [-30, 3.6, 54.4, .7], [-30, 3, 59.4, .75], [-30, 2.6, 61.8, .7], [-19, 2, 65.6, .8], [-30, -21, 65.6, .6], [-30, 1.4, 69.6, .7], [-16, .6, 73.8, .75], [-15, -3.4, 76.4, .6], [-46, -3, 84.4, .55], [-47, -4, 88.6, .6], [-46, -5, 92.6, .45]];
-async function letakMotor(K, hemat) {
-  const { R, rnd } = K, letak = deretMotor(K, DERET, { hemat });
+async function letakMotor(K) {
+  const { R, rnd } = K, letak = deretMotor(K, DERET);
   await K.jeda(); for (let i = 0; i < 24; i++) if (rnd() < .8) letak.push([-39.2 + R(-.4, .4), 53 + i * 1.02, Math.PI / 2 + R(-.12, .12)]);
   await K.jeda(); return letak;
 }

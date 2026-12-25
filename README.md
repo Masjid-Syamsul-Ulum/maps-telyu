@@ -80,7 +80,7 @@ Yang dikembalikan:
 | `akar` | `THREE.Group` berisi seluruh map |
 | `benda` | Grup per jenis: `tanah`, `detail`, `gedung`, `tanaman`, `mobil`, `daerah`. Sembunyikan dengan `map.benda.mobil.visible = false` |
 | `hambat` | Lingkaran penghalang benda kecil: `{ x, z, r }` |
-| `mobilParkir` | Kotak 19 mobil parkir: `{ x, z, sudut, panjang, lebar }` |
+| `mobilParkir` | Kotak 7 mobil parkir: `{ x, z, sudut, panjang, lebar }` |
 | `terang(x, z)` | Terang langit di satu titik lantai, untuk meredupkan benda yang lewat di bawah pohon |
 | `cahaya` | Matahari, langit, dan bayangan. `map.cahaya.segarkan()` menggambar ulang bayangan |
 | `ikut(camera, dt, benda)` | Panggil tiap bingkai. `benda` boleh kosong, atau letak kendaraan yang diikuti kamera: daun yang menghalanginya memudar |
@@ -122,7 +122,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `buildings.js` | Menara TULT, asrama, bangunan dan lahan di sekitarnya |
 | `plants.js` | Pohon, semak, rumput, jerami |
 | `detail.js` | Rak sepeda, sepeda, motor, rambu, kerucut, pembatas, pagar |
-| `cars.js`, `cars.glb` | 19 mobil parkir |
+| `cars.js`, `cars.glb` | 7 mobil parkir |
 | `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
 | `cahaya.js`, `langit/` | Langit, matahari, udara. Terang matahari dan langit diatur di `SKALA` |

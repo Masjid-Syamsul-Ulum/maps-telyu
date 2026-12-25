@@ -36,7 +36,7 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   function kumpulkan(J) {
     const d0 = diam, u0 = ulang; diam = new Map(); ulang = new Map(); daftarLama = false; Jkini = J; kerja = null; if (hemat) for (const t of L) if (t.kerja) { t.kerja = null; t.kotor = true; } const milik = J?.milik || new Set();
     for (const g of [akar, ...lain]) { if (!tampak(g)) continue; g.updateMatrixWorld(); g.traverseVisible(m => { if (!m.isMesh || !m.castShadow || milik.has(m) || diam.has(m) || satu(m.material).transparent) return; let q = d0.get(m); if (!q) { q = siapkan(m.isInstancedMesh ? new T.InstancedMesh(m.geometry, dalam(satu(m.material)), 0) : new T.Mesh(m.geometry, dalam(satu(m.material)))); q.matrixWorld = m.matrixWorld; } diam.set(m, q); }); }
-    for (const e of J?.berulang || []) { const m = e.L[0].m; if (!m.castShadow || !m.parent || !tampak(m.parent) || satu(m.material).transparent) continue; let q = u0.get(e); if (!q) { q = siapkan(new T.InstancedMesh(m.geometry, dalam(satu(m.material)), e.n)); q.instanceMatrix.setUsage(T.DynamicDrawUsage); q.matrixWorld = m.matrixWorld; } ulang.set(e, q); }
+    for (const e of J?.berulang || []) { const m = e.L[0].m; if (e.buang && J.tanpa || !m.castShadow || !m.parent || !tampak(m.parent) || satu(m.material).transparent) continue; let q = u0.get(e); if (!q) { q = siapkan(new T.InstancedMesh(m.geometry, dalam(satu(m.material)), e.n)); q.instanceMatrix.setUsage(T.DynamicDrawUsage); q.matrixWorld = m.matrixWorld; } ulang.set(e, q); }
     for (const [m, q] of d0) if (!diam.has(m)) q.removeFromParent(); for (const [e, q] of u0) if (!ulang.has(e)) { q.removeFromParent(); q.dispose(); }
   }
   const tegak = new WeakMap(), tinggi = g => { const P = g.attributes.position; let h = tegak.get(P); if (h === undefined) { let a = 1e9, b = -1e9; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < a) a = y; if (y > b) b = y; } tegak.set(P, h = b - a); } return h; }; // potongan satu jaring memakai titik yang sama, jadi cukup dihitung sekali
@@ -52,7 +52,7 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
       if (hemat && tinggi(g) * m.matrixWorld.getMaxScaleOnAxis() < px * .8) continue; // lebih rendah dari satu titik peta: bayangannya tidak kelihatan
       if (hemat && !m.isInstancedMesh && s > hemat.cicil) { const o = g.drawRange.start, u = o + s * 3, l = Math.ceil(hemat.cicil / 3) * 9; for (let w = o; w < u; w += l) antre.push({ q, s: Math.min(l, u - w) / 3, n: Math.min(l, u - w), o: w }); continue; } // jaring yang besar digambar sepotong-sepotong
       antre.push({ q, s, n: n ? n[Math.min(t.rinci, n.length - 1)][1] : null }); }
-    for (const [e, q] of ulang) antre.push({ q, e, i: 0 }); t.kerja = kerja = { t, B, antre, i: 0, jumlah, cicil: 0, sisa: J ? [1, .42, .17, .056][t.rinci] ?? 1 : 1 };
+    for (const [e, q] of ulang) antre.push({ q, e, i: 0 }); t.kerja = kerja = { t, B, antre, i: 0, jumlah, cicil: 0, sisa: J ? Math.min(J.penuh, [1, .42, .17, .056][t.rinci] ?? 1) : 1 };
   }
   // benda berulang: hanya buah yang bayangannya bisa masuk kotak, paling banyak sejatah segitiga; sisanya di bingkai berikut
   function isi(b, { t, B }, jatah) { const { q, e } = b, { n, pusat: P, L: Q, dari: [S] } = e, A = q.instanceMatrix.array; q.geometry = Q[Math.min(t.rinci, Q.length - 1)].m.geometry; const g = banyak(q.geometry); let k = 0, i = b.i;

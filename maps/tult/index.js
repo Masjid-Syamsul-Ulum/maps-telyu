@@ -48,7 +48,9 @@ const NOL = [11.85, 4.6];
 //   rinci    true = semua bentuk selalu lengkap (dipakai alat/), false = benda jauh memakai bentuk ringan
 //   tahap    fungsi(teks), dipanggil tiap ganti langkah
 // pembatas air merah yang dulu menutup jalan lingkar TULT dan jalan keluarnya: jalannya sekarang terbuka
-const DIBUANG = [{ denah: [[55.95, -29.3], [57.45, -29.55], [58.95, -20.1], [57.5, -19.85]], y0: -.4, y1: 1.3, nama: /^kecil/ }, { denah: [[2.2, 75.2], [-.5, 75.2], [-3.2, 95.7], [-1.2, 95.7]], y0: -.4, y1: 1.6, nama: /^kecil/ }];
+const DIBUANG = [{ denah: [[55.95, -29.3], [57.45, -29.55], [58.95, -20.1], [57.5, -19.85]], y0: -.4, y1: 1.3, nama: /^kecil/ }, { denah: [[2.2, 75.2], [-.5, 75.2], [-3.2, 95.7], [-1.2, 95.7]], y0: -.4, y1: 1.6, nama: /^kecil/ },
+  // dua kerucut dan satu tanaman di tengah aspal depan lobi TULT
+  ...[[28.2, -36.35, /^kecil/], [26.75, -33.6, /^kecil/], [21.2, -51.6, /^menjari3$/]].map(([x, z, nama]) => ({ denah: [[x - .4, z - .4], [x + .4, z - .4], [x + .4, z + .4], [x - .4, z + .4]], y0: -.2, y1: 1.2, nama }))];
 
 export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posisi = [0, 0], cahaya = true, rinci = false, siluet = true, bergerak = false, tahap = () => {} }) {
   const langkah = async teks => { tahap(teks); await new Promise(f => setTimeout(f, 30)); };
@@ -84,7 +86,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
   lubangi(T, akar, [...DIBUANG, ...LUBANG]); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
-  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
+  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, penuh: Q.daun, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
 
   pasang('basemen', basemen(T, { aniso: miring(Q), hp })); // sesudah jarak() dan gabung(): cahayanya sudah dihitung sendiri
 
@@ -130,6 +132,8 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     susun: (kamera, kasar = 1) => D?.ikut(kamera, kasar), // susunan benda menurut kamera lain, misalnya kamera pantulan; kasar > 1 = bentuk lebih ringan
     // satu benda berulang (mobil parkir) dipindah ke matriks letak; false kalau meshnya harus diubah sendiri lewat setMatrixAt
     geser: (m, i, letak) => { const ya = D?.geser(m, i, letak) || false; L?.bayang.goyang(); return ya; },
+    // sederhana(true) = lebih ringan untuk balapan: tanpa kendaraan parkir, daun gugur, dan rumput yang berdiri, dan daun pohonnya lebih cepat berkurang
+    sederhana: ya => { if (!D || D.tanpa === ya) return; D.sederhana(ya); L?.rumput?.matikan(ya); L?.segarkan(); },
     // bayangan benda milikmu. tambah(grup) = benda diam, mengembalikan pelepasnya; goyang() = benda kecil bergeser; kotor() = benda diam lain berubah
     // bergerak(objek, ya) dan sentuh(objek) = kendaraan yang berjalan, perlu muat({ bergerak: true })
     bayangan: L && { tambah: g => L.bayang.tambah(g), goyang: () => L.bayang.goyang(), kotor: () => L.segarkan(), bergerak: (o, ya = true) => L.gerak?.bergerak(o, ya), sentuh: (o, opsi) => L.gerak?.sentuh(o, opsi), biaya: () => ({ ...L.bayang.biaya(), gerak: L.gerak?.biaya().panggil || 0 }) },

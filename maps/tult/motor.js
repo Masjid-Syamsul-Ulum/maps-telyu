@@ -41,11 +41,12 @@ function bahan(T) {
 }
 let bersama = null; // satu bentuk untuk semua daerah; lariknya dipakai bersama supaya rapatkan() di jarak.js tidak menghitungnya lagi
 const salin = (T, g) => { const o = new T.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, new T.BufferAttribute(g.attributes[k].array, 3)); return o.setIndex(new T.BufferAttribute(g.index.array, 1)); };
-// letak = [[x, z, putar], …] di koordinat denah
+// letak = [[x, z, putar], …] di koordinat denah. Yang dipasang hanya seperlimanya, berkelompok tiga-tiga: ratusan motor membuat gambar berat. Acakannya tetap ditarik untuk semua, supaya isi daerah sesudahnya tidak berubah
+const TERPAKAI = i => i % 15 < 3;
 export function motorParkir(K, T, letak) {
-  const { rnd } = K, m = new T.InstancedMesh(salin(T, bersama ||= bentuk(T)), bahan(T), letak.length), o = new T.Object3D(), w = new T.Color();
-  letak.forEach(([x, z, r], i) => { o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, w.set(UNDI[rnd() * UNDI.length | 0])); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
+  const { rnd } = K, m = new T.InstancedMesh(salin(T, bersama ||= bentuk(T)), bahan(T), letak.filter((_, i) => TERPAKAI(i)).length), o = new T.Object3D(), w = new T.Color(); let n = 0;
+  letak.forEach(([x, z, r], i) => { w.set(UNDI[rnd() * UNDI.length | 0]); if (!TERPAKAI(i)) return; o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(n, o.matrix); m.setColorAt(n++, w); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
 }
 
 // deret motor: [x awal, x akhir, z, isi 0..1], motor menghadap sumbu z; tegak = true menukar x dan z
-export const deretMotor = (K, daftar, { hemat = false, tegak = false } = {}) => { const { R, rnd } = K, L = []; for (const [a, b, z, isi] of daftar) for (let x = a; x <= b; x += .78) if (rnd() < isi * (hemat ? .6 : 1)) { const u = x + R(-.08, .08), v = z + R(-.18, .18), r = (rnd() < .5 ? 0 : Math.PI) + R(-.12, .12); L.push(tegak ? [v, u, r + Math.PI / 2] : [u, v, r]); } return L; };
+export const deretMotor = (K, daftar, { tegak = false } = {}) => { const { R, rnd } = K, L = []; for (const [a, b, z, isi] of daftar) for (let x = a; x <= b; x += .78) if (rnd() < isi) { const u = x + R(-.08, .08), v = z + R(-.18, .18), r = (rnd() < .5 ? 0 : Math.PI) + R(-.12, .12); L.push(tegak ? [v, u, r + Math.PI / 2] : [u, v, r]); } return L; };

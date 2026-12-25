@@ -2,31 +2,19 @@
 // Letak, arah, jenis, dan warna dibaca dari rekaman drone (penerbangan yang sama dengan mobil pemakai).
 // Pakai: W.add(cars(T,{aniso,gltf})) dengan gltf dari cars.glb (bentuk lengkap) atau mobil-ringan.bin (lihat index.js).
 // PARKED: x,z pusat mobil di koordinat peta; angle = rotasi Y (hidung ke (sin a, cos a)); length,width meter. Petak mobil pemakai (11.85,4.6) dan petak di sebelahnya kosong.
+// Hanya sebagian mobil di rekaman yang dipasang, supaya gambarnya ringan.
 const D=Math.PI/180;
 // warna sRGB, logam, kasar, lapis bening
 export const CAT={putih:[.765,.77,.765,0,.38,1],hitam:[.050,.053,.060,0,.35,1],perak:[.665,.675,.69,.75,.36,1],perakmuda:[.76,.77,.785,.6,.36,1],abu:[.24,.25,.27,.6,.38,1],marun:[.30,.014,.045,.35,.36,1],toska:[.49,.74,.73,0,.55,.5]};
 // [tipe, x, z, arah derajat, warna, skala lebar, tinggi, panjang, {atap, rel, debu, kusam, y}]
 const DATA=[
-['mpv',-3.1,-11.2,-174,'hitam',1,.965,1,{rel:1,debu:.35}],
-['suv',1.2,-11.8,-174,'abu',.98,1.05,1.02,{debu:.5}],
-['hatch',6.6,-11.55,-174,'putih',1,1,1.01,{debu:.4}],
 ['mpv',9.08,-11.75,-174,'marun',.99,.965,.98,{debu:.45}],
 ['suv',8.87,-6.35,8,'hitam',1,1,1,{debu:.3}],
-['mpv',11.25,-22.75,6,'perak',1,.95,1.02,{debu:.5}],
 ['hatch',13.57,-22.83,6,'abu',1,1,1,{debu:.45}],
 ['mpv',11.2,-27.7,-173.5,'putih',1,.97,.99,{debu:.35}],
-['sedan',15.95,-28.35,-173.5,'abu',1.02,1.04,.955,{debu:.4}],
 ['suv',-5.3,-26.45,-173.5,'putih',.955,.965,.94,{debu:.5}],
-['suv',1.95,-26.95,-173.5,'hitam',1,1,1,{debu:.55}],
-['suv',12.12,-37.75,6.3,'hitam',1.04,1.10,1.10,{debu:.4}],
-['suv',-.73,-41.65,-173.6,'hitam',.98,1.03,1.02,{debu:.35}],
 ['sedan',1.73,-42.15,-173.6,'perakmuda',1,1,1,{debu:.45}],
-['hatch',4.07,-42.4,-173.6,'putih',.995,1.01,.975,{debu:.5}],
-['klasik',6.44,-42.55,-173.6,'toska',1.01,1,1,{debu:.7,kusam:1}],
-// tiga mobil di halaman tanah di belakang pagar
-['hatch',41.9,-10.2,-165,'putih',1.02,1.05,1.03,{atap:'hitam',debu:.9,y:-.14}],
-['mpv',44.4,-10.8,-165,'putih',1,.96,1,{debu:.9,y:-.14}],
-['hatch',46.8,-11.55,-169,'putih',1,1,1,{debu:.9,y:-.14}]];
+['klasik',6.44,-42.55,-173.6,'toska',1.01,1,1,{debu:.7,kusam:1}]];
 const UK={hatch:[3.90,1.69],suv:[4.32,1.79],mpv:[4.30,1.70],sedan:[4.43,1.71],klasik:[4.19,1.60]};
 export const PARKED=DATA.map(([type,x,z,a,warna,sx,sy,sz,o])=>({x,z,angle:+(a*D).toFixed(4),length:+(UK[type][0]*sz).toFixed(2),width:+(UK[type][1]*sx).toFixed(2),type,warna,skala:[sx,sy,sz],...o}));
 

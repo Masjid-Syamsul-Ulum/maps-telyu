@@ -31,7 +31,7 @@ const dalam = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i 
 export function lubangi(T, akar, prisma) {
   const hasil = {}, M = new T.Matrix4(), v = new T.Vector3();
   akar.traverse(m => { if (!m.isMesh) return; const P = prisma.filter(p => !p.nama || p.nama.test(m.name)); if (!P.length) return; let n = 0;
-    if (m.isInstancedMesh) { for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); v.setFromMatrixPosition(M); if (P.some(p => dalam(p.denah, v.x, v.z))) { M.makeScale(0, 0, 0).setPosition(v); m.setMatrixAt(i, M); n++; } } if (n) { m.instanceMatrix.needsUpdate = true; m.boundingSphere = m.boundingBox = null; } } // benda berulang dibuang seutuhnya
+    if (m.isInstancedMesh) { for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); v.setFromMatrixPosition(M); if (P.some(p => dalam(p.denah, v.x, v.z))) { v.y -= .7; M.makeScale(0, 0, 0).setPosition(v); m.setMatrixAt(i, M); n++; } } if (n) { m.instanceMatrix.needsUpdate = true; m.boundingSphere = m.boundingBox = null; } } // benda berulang dibuang seutuhnya; titik sisanya ditaruh di bawah tanah supaya tidak terbaca sebagai benda di peta tabrakan
     else if (m.matrix.equals(M.identity())) n = potong(T, m, P);
     if (n) hasil[m.name] = (hasil[m.name] || 0) + n; });
   return hasil;
