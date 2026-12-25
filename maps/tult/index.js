@@ -87,7 +87,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     T, akar, hp, rinci, siluet, C, siapkan: P && (g => jalan && P.siapkan(g)), // sebelum ikut() pertama peta bayangannya belum ada; panaskan() yang mengurusnya
     bekal: { gambar, mobil: async daftar => cars(T, { aniso, daftar, gltf: await mobilLengkap() }), K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
     // satu mesh sekali jalan, supaya bisa dicicil. tampil() dipanggil sesudah grupnya kelihatan
-    pasang: async g => { const M = [], lepas = []; g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh) M.push(m); }); for (const m of M) { await C.jeda(); panggang.tambah(m); kotor.tambah(m); if (L) { if (m.name === 'air') L.air.tambah(m); else if (m.name === 'kacagedung') kacaBerisi(m.material); } }
+    pasang: async g => { const M = [], lepas = []; g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh) M.push(m); }); for (const m of M) { await C.jeda(); panggang.tambah(m); kotor.tambah(m); if (L) { if (m.name === 'air') { L.air.tambah(m); lepas.push(() => L.air.lepas(m)); } else if (m.name === 'kacagedung') kacaBerisi(m.material); } }
       if (D) for (const m of M) { const G = D.cicil(m); let q; do { await C.jeda(); q = G.next(); } while (!q.done); lepas.push(q.value); }
       const pisah = GB?.pasang(g);
       return { tampil: () => L?.segarkan(), lepas: () => { pisah?.(); lepas.forEach(f => f()); L?.bayang.lupakan(); } }; },
