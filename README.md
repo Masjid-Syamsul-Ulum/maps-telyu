@@ -148,6 +148,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `simpang.js` | Persimpangan: memotong kanstin di mulut jalan, membulatkan sudutnya, dan menjaga pohon serta perabot tidak berdiri di badan jalan |
 | `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `barat.js` | Daerah: jalan barat kampus, dari ujung jalan asrama putri sampai jalan raya |
+| `sukapura.js` | Daerah: Jl. Sukapura di timur kampus, dengan rumah, warung, tiang listrik, dan kebunnya |
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
 | `rinci.js` | Rincian bangunan kecil: pintu, jendela, pintu gulung, teras, AC, meja, tong sampah. Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama masih perkiraan |
 | `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung |

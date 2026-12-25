@@ -6,6 +6,7 @@ export const WILAYAH = [
   [[-654, 56], [-499, 56], [-499, 162], [-600, 162], [-600, 452], [-640, 452], [-654, 402]],
   [[-600, 160], [-500, 160], [-500, 238], [-344, 242], [-344, 392], [-400, 392], [-440, 412], [-452, 452], [-600, 452]],
   [[-640, 400], [-452, 440], [-400, 390], [-262, 386], [-200, 398], [-150, 400], [-132, 366], [-128, 372], [-150, 420], [-200, 480], [-262, 580], [-300, 640], [-640, 640]],
+  [[49, 81], [69, 203], [83, 314], [100, 459], [102, 494], [115, 517], [122, 592], [118, 631], [79, 656], [29, 645], [-21, 627], [-101, 587], [-139, 572], [-214, 580], [-223, 521], [-131, 512], [-74, 534], [4, 572], [44, 587], [79, 596], [63, 606], [62, 594], [58, 535], [42, 501], [40, 462], [23, 322], [9, 212], [-10, 86]],
 ];
 const dalam = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 export const diKampus = (x, z) => WILAYAH.some(p => dalam(p, x, z));
@@ -29,6 +30,8 @@ export const JALAN = {
   timur: [[[-108, 284], [-117, 303], [-131, 328], [-147, 357]], 7.5],
   // sisi barat: dari ujung jalan asrama putri sampai jalan raya, menurut OpenStreetMap
   barat: [[[-500, 85.5], [-506, 84.6], [-511, 82], [-515, 78.2], [-519.5, 74.6], [-525, 72.6], [-531, 72], [-560, 72.6], [-622, 74.3], [-627, 74.9], [-631.4, 77], [-634.6, 80.6], [-636.6, 85.4], [-637, 91], [-636, 200], [-633, 300], [-630.6, 356], [-628.6, 372], [-625.4, 386], [-620, 398], [-612, 409], [-594, 428.4], [-582, 440.4], [-576.6, 447.4], [-573, 455]], 6.6],
+  // Jl. Sukapura di timur kampus, dari kebun TULT sampai jalan belakang, menurut OpenStreetMap
+  sukapura: [[[20.8, 74.2], [19.6, 83.6], [23.9, 111.6], [38.9, 207.6], [48.9, 283.6], [52.9, 317.6], [69.8, 441.6], [70.5, 460.6], [71.8, 486.6], [72.1, 497.6], [74.5, 506.6], [82.8, 518.6], [86.2, 525.6], [87.8, 534.6], [89.8, 547.6], [91.8, 592.6], [92, 610.6], [90.4, 618.6], [85.8, 624.2], [78.8, 626], [69.8, 624.1], [36.9, 615.6], [14.8, 609.6], [-8.2, 599.6], [-27.1, 590.6], [-43.1, 582.6], [-87.2, 560.6], [-97.2, 555.6], [-110.2, 548.6], [-122.2, 544.6], [-135.2, 542.2], [-151.2, 541], [-164.2, 542.6], [-218.2, 550.8], [-238.1, 553.9], [-250.1, 555.7], [-264.1, 557.8], [-276.1, 559.6]], 6.8],
   sambung: [[[-200, 229], [-196.5, 237], [-187, 244], [-174, 251.5], [-158, 263.5]], 6.4],
 };
 // Semua jalan yang saling bertemu, dipakai simpang.js untuk memotong kanstin di mulut jalan dan membulatkan sudutnya.
@@ -45,7 +48,7 @@ export const JARINGAN = [
   { nama: 'utama', daerah: 'danau', y: .024, pakai: p => p[1] > 262 }, { nama: 'gerbang', titik: [[-489, 352], [-489, 461]], lebar: 15.2, y: .024, daerah: 'danau' },
   { nama: 'putaran', titik: Array.from({ length: 33 }, (_, i) => [-489 + 6 * Math.sin(i / 16 * Math.PI), 343 - 6 * Math.cos(i / 16 * Math.PI)]), lebar: 12, y: .026, daerah: 'danau', sisi: [-1] },
   { nama: 'lapangan', titik: [[-495, 343], [-520, 349], [-560, 350], [-596, 351], [-631, 352]], lebar: 6.5, y: .016, daerah: 'selatan', polos: true },
-  { nama: 'barat', daerah: 'barat' }, { nama: 'raya', daerah: 'selatan', y: .0291 }, { nama: 'masuk', daerah: 'selatan', y: .0293, pakai: p => p[1] > 398 }, { nama: 'belakang', daerah: 'selatan', y: .0295 },
+  { nama: 'barat', daerah: 'barat' }, { nama: 'sukapura', daerah: 'sukapura', y: .0287, polos: true }, { nama: 'raya', daerah: 'selatan', y: .0291 }, { nama: 'masuk', daerah: 'selatan', y: .0293, pakai: p => p[1] > 398 }, { nama: 'belakang', daerah: 'selatan', y: .0295 },
   // mulut parkiran mobil di kedua sisi jalan masuk
   { nama: 'parkir1', titik: [[-368, 508], [-377, 501]], lebar: 6, y: .021, daerah: 'selatan', polos: true }, { nama: 'parkir2', titik: [[-352, 489], [-336, 500], [-327, 508]], lebar: 6, y: .021, daerah: 'selatan', polos: true },
 ];
