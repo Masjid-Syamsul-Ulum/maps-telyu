@@ -39,6 +39,7 @@ function tanah({ datar, garis, kanstin, smooth }) {
   // parkir motor batu bata di samping jalan masuk, parkir mobil, halaman FIT
   datar(3, 2, BATA, .04, { sd: 1 }); kanstin(BATA, true, { sd: 57 }); for (const p of PARKIR) { datar(6, 4, p, .02); kanstin(p, true, { sd: 58 }); } datar(6, 4, [[-378, 466], [-340, 454], [-334, 470], [-352, 492], [-368, 506]], .018);
   datar(7, 4, FIT.map(([x, z]) => [-392 + (x + 392) * 1.05, 456 + (z - 456) * 1.05]), .024, { e: () => [3, 3], sd: 1 }); datar(6, 4, [[-270, 378], [-228, 352], [-206, 366], [-226, 398], [-252, 398], [-262, 432], [-282, 462], [-296, 466], [-292, 430], [-274, 404]], .018);
+  { const P = Array.from({ length: 10 }, (_, i) => [-349.2 + Math.cos(i / 5 * PI) * 1.15, 476.7 + Math.sin(i / 5 * PI) * 1.15]); datar(4, 1, P, .06, { sd: 6 }); kanstin(P, true, { sd: 61 }); } // bak tanah untuk pohon di halaman FIT
   // bundaran: tanah kering berumput, lingkar taman di sekeliling tugu
   datar(4, 3, BUNDAR, .03, { sd: 9 }); kanstin(BUNDAR, true, { sd: 59 }); datar(5, 2, Array.from({ length: 24 }, (_, i) => [TUGU[0] + Math.cos(i / 12 * PI) * 12, TUGU[1] + Math.sin(i / 12 * PI) * 9]), .045, { sd: 16 }); for (let k = 0; k < 5; k++) { const c = k / 5 * 2 * PI + .3; datar(7, 1, [...Array.from({ length: 7 }, (_, i) => [TUGU[0] + Math.cos(c + i * .15) * 12, TUGU[1] + Math.sin(c + i * .15) * 9]), ...Array.from({ length: 7 }, (_, i) => [TUGU[0] + Math.cos(c + (6 - i) * .15) * 9, TUGU[1] + Math.sin(c + (6 - i) * .15) * 6.6])], .06, { sd: 1 }); }
 }

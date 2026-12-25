@@ -32,6 +32,7 @@ function tanah({ datar, garis, kanstin, smooth }) {
   datar(5, 6, [[-197, 46], [-193.6, 47], [-193.6, 101], [-191.6, 145.4], [-191.6, 224.4], [-197, 232]], 0, { sd: 16 });
   datar(5, 6, [[-143, 82], [-47, 82], [-47, 96], [-33, 98], [-14, 96], [-8, 140], [-14, 175], [-23, 204], [-36, 224], [-60, 236], [-84, 244], [-96, 256], [-104, 286], [-122, 290], [-128, 262], [-150, 240], [-197, 232], [-191.6, 224.4], [-174, 224.4], [-170, 214.4], [-158, 213.4], [-150, 209], [-153.6, 184], [-153.6, 172], [-139.4, 174.6], [-138.4, 166.8], [-154, 160], [-163, 153], [-169.8, 143.4], [-168, 140], [-143, 140]], 0, { sd: 16 });
   datar(4, 5, [[-168, 101], [-137, 82.6], [-137, 100], [-134, 126], [-104, 128], [-104, 136], [-122, 146], [-137, 160], [-156, 152], [-166, 141], [-190, 141], [-190, 104]], .012, { sd: 9 });
+  datar(5, 6, [[-48, 81], [0, 81], [0, 104], [-48, 104]], -.07, { sd: 16 }); // celah di sela parkiran motor dan jalan
   // lapangan bola
   datar(5, 4, [[-143, 33], [-48, 33], [-48, 81.6], [-143, 81.6]], .03, { sd: 13 });
   // jalan
@@ -107,7 +108,8 @@ function kebun(K) {
   // pematang kolam dari karung dan beton pucat
   for (const p of PEMATANG) for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 2.2)), r = Math.atan2(d - b, c - a); for (let k = 0; k < n; k++) { const t = (k + .5) / n; const lb = R(1, 1.35), tg = R(.16, .3), pt = r + R(-.05, .05), X = a + (c - a) * t, Z = b + (d - b) * t; if (K.hp) { D.kotak(X, Z, L / n + .06, lb, -.5, tg, pt, ['#b9b5a9', '#a8a294', '#c6c3b8'][k % 3]); continue; }
     // pasangan batu kali: alas semen dan batu yang besar, tinggi, dan warnanya berbeda-beda
-    D.kotak(X, Z, L / n + .5, 1.02, -.5, .1, r, '#8d897e'); for (let m = 0; m < 9; m++) { const h = j => { const v = Math.sin((k + 1) * 12.9 + m * 78.2 + i * 37.7 + j * 9.1 + a) * 43758.5; return v - Math.floor(v); }, u = ((m % 3) + .5) / 3 * L / n - L / n / 2 + (h(1) - .5) * .2, v = ((m / 3 | 0) - 1) * .37 + (h(2) - .5) * .12, cs = Math.cos(r), sn = Math.sin(r); const x = X + u * cs - v * sn, z = Z + u * sn + v * cs, q = .3 + .13 * h(3), y = .08 + .07 * h(4), w = ['#8a857a', '#98928a', '#77736a', '#8f8475', '#a19d92'][Math.floor(h(5) * 5)], sg = 7 + (m % 3); D.tabung(x, z, q, 0, y, w, { n: sg, r1: q * .88, tutup: false }); D.tabung(x, z, q * .88, y, y + .05, w, { n: sg, r1: q * .5 }); } } }
+    D.kotak(X, Z, L / n + .5, 1.16, -.5, .17, r, '#9a968b'); for (let m = 0; m < 12; m++) { const h = j => { const v = Math.sin((k + 1) * 12.9 + m * 78.2 + i * 37.7 + j * 9.1 + a) * 43758.5; return v - Math.floor(v); }, u = ((m % 4) + .5 + ((m / 4 | 0) % 2 ? .25 : -.1)) / 4 * L / n - L / n / 2 + (h(1) - .5) * .1, v = ((m / 4 | 0) - 1) * .36 + (h(2) - .5) * .06, cs = Math.cos(r), sn = Math.sin(r), y = .2 + .05 * h(4), w = ['#89847a', '#96908a', '#7a766e', '#8c8376', '#9c988e'][Math.floor(h(5) * 5)], B = Array.from({ length: 7 }, (_, j) => { const g = j / 7 * 2 * PI + (h(j + 20) - .5) * .5, q = .8 + .32 * h(j + 30), p = u + Math.cos(g) * .33 * q, o = v + Math.sin(g) * .185 * q; return [X + p * cs - o * sn, Z + p * sn + o * cs]; });
+      D.dinding(B, .08, y, w); D.plat(B, y, w); } } }
   // pagar putih di antara jalan dan kolam
   for (let z = 26; z < 230; z += 3.4) { D.kotak(-195.2, z, .14, .14, -.1, 1, 0, '#d9dad7'); if (z < 226) for (const y of [.5, .9]) D.balok([-195.2, y, z], [-195.2, y, z + 3.4], .06, '#d9dad7'); }
   // tempat minum air biru di pinggir lapangan (terlihat di rekaman 18 Agustus)
@@ -128,7 +130,7 @@ function pohon(K, tanam, hp) {
     tanam('peneduhtengah', 'peneduhjauh', [...W(besar, .78, 1.25, .2, .36), ...W(tepi, .7, 1.05, .22, .38), ...W(pagar, .6, .95, .22, .38), ...W([[-146, 95], [-162, 68], [-140, 129], [-129, 100]], .8, 1, .24, .34)]),
     tanam('pohontengah', 'pohonhalaman', [...W(jalur, .9, 1.35, .34, .52), ...W(lapangan, .95, 1.5, .32, .48), ...W(utara, 1, 1.35, .26, .36), ...W(bibit, .32, .52, .4, .6),
       // tepi parkiran motor dan jalan selatan: dulu gambar pohon pipih
-      ...W([[-14.3, 74.2], [-18.6, 75.4], [-25, 75.6], [-31, 76.6], [-20.9, 79], [-7.8, 105.7], [-31.4, 230.5], [-43.9, 236.4], [-38.3, 239.4], [-46, 250], [-58.7, 248.6]], .75, 1.25, .34, .5), ...W([[-20.9, 50.7], [-16.2, 51.9], [-33.4, 81], [-29.6, 88.4], [-14.3, 85.4], [-3, 82.6], [1.6, 87.6], [-35.4, 90], [-9.6, 88.8]], .3, .46, .4, .58)]),
+      ...W([[-14.3, 74.2], [-18.6, 75.4], [-25, 75.6], [-31, 76.6], [-20.9, 79], [-31.4, 230.5], [-43.9, 236.4], [-38.3, 239.4], [-46, 250], [-58.7, 248.6]], .75, 1.25, .34, .5), ...W([[-20.9, 50.7], [-16.2, 51.9], [-33.4, 81], [-29.6, 88.4], [-14.3, 85.4], [-3, 82.6], [1.6, 87.6], [-35.4, 90], [-9.6, 88.8]], .3, .46, .4, .58)]),
     tanam('perdutengah', 'perdu', [140, 158, 176, 196].map(a => { const p = lingkar(PT, 17.6, a, a, 1)[0]; return [...p, 1.1, 0, [.5, .56, .4], LANTAI + .6]; })),
   ];
 }
