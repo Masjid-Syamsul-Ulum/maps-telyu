@@ -109,12 +109,13 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     mobilParkir: PARKED.map(m => ({ x: m.x + akar.position.x, z: m.z + akar.position.z, sudut: m.angle, panjang: m.length, lebar: m.width })),
     terang: (x, z) => panggang.terang(x - akar.position.x, z - akar.position.z),
     // kendaraan = letak benda yang diikuti kamera, boleh dikosongkan: daun yang menghalanginya memudar
-    ikut: (kamera, dt = 0, kendaraan = null) => {
+    // tuju = [[x, z], ...] yang sebentar lagi didatangi, boleh dikosongkan: daerahnya dimuat lebih awal
+    ikut: (kamera, dt = 0, kendaraan = null, tuju = null) => {
       jalan = true;
       benda.tanaman.userData.ikut?.(kamera, kendaraan);
       L?.ikut(kamera, dt, D); D?.ikut(kamera);
       if (!menyusul) { menyusul = true; setTimeout(susulkan, 300); }
-      W.ikut(kamera.position.x - akar.position.x, kamera.position.z - akar.position.z);
+      W.ikut(kamera.position.x - akar.position.x, kamera.position.z - akar.position.z, tuju?.map(([x, z]) => [x - akar.position.x, z - akar.position.z]));
     },
     gambar: (adegan, kamera, opsi) => L ? L.gambar(adegan, kamera, opsi) : renderer.render(adegan, kamera), // opsi: kabur gerak dan latar lembut (grafis/lensa.js), boleh dikosongkan
     susun: (kamera, kasar = 1) => D?.ikut(kamera, kasar), // susunan benda menurut kamera lain, misalnya kamera pantulan; kasar > 1 = bentuk lebih ringan
