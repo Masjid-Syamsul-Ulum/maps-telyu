@@ -176,7 +176,7 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 
 Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.
 
-Bayangan lembut di tanah (`panggang/luas.webp` dan `panggang/lot.webp`) dihitung oleh `alat/langit.mjs`. Jalankan ulang kalau gedung atau pohon berpindah.
+Bayangan lembut di tanah (`panggang/luas.webp` dan `panggang/lot.webp`) dihitung oleh `alat/langit.mjs`. Jalankan ulang kalau gedung atau pohon berpindah: `npm i --no-save gl@9.0.0-rc.10 @napi-rs/canvas`, lalu `xvfb-run -a -s "-ac -screen 0 1280x1024x24" node alat/langit.mjs tult luas` (sekitar dua menit). Daerahnya diganti lewat `KOTAK` dan `PX`. Bayangan benda lainnya (`panggang.bin` dan `bangunan.webp`) belum punya alat pembuat di repo ini.
 
 ## Menambah map baru
 
