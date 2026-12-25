@@ -3,6 +3,7 @@
 export const WILAYAH = [
   [[-24, 95], [-13, 95], [-13, 150], [-22, 205], [-36, 232], [-60, 243], [-95, 262], [-104, 300], [-128, 372], [-150, 400], [-200, 404], [-345, 396], [-345, 240], [-206, 230], [-206, 22], [-46, 30], [-46, 95]],
   [[-206, 236], [-206, 12], [-213, -48], [-300, -48], [-320, -20], [-500, -20], [-500, 240], [-345, 244]],
+  [[-654, 56], [-499, 56], [-499, 162], [-600, 162], [-600, 452], [-640, 452], [-654, 402]],
   [[-600, 160], [-500, 160], [-500, 238], [-344, 242], [-344, 392], [-400, 392], [-440, 412], [-452, 452], [-600, 452]],
   [[-640, 400], [-452, 440], [-400, 390], [-262, 386], [-200, 398], [-150, 400], [-132, 366], [-128, 372], [-150, 420], [-200, 480], [-262, 580], [-300, 640], [-640, 640]],
 ];
@@ -26,6 +27,8 @@ export const JALAN = {
   // sambungan jalan belakang: dari ujung jalan selatan ke belakang gedung ekonomi, dan dari ujung jalan kolam ke depan Convention Hall
   // (letaknya dari OpenStreetMap, © kontributor OpenStreetMap, ODbL)
   timur: [[[-108, 284], [-117, 303], [-131, 328], [-147, 357]], 7.5],
+  // sisi barat: dari ujung jalan asrama putri sampai jalan raya, menurut OpenStreetMap
+  barat: [[[-500, 85.5], [-506, 84.6], [-511, 82], [-515, 78.2], [-519.5, 74.6], [-525, 72.6], [-531, 72], [-560, 72.6], [-622, 74.3], [-627, 74.9], [-631.4, 77], [-634.6, 80.6], [-636.6, 85.4], [-637, 91], [-636, 200], [-633, 300], [-630.6, 356], [-628.6, 372], [-625.4, 386], [-620, 398], [-612, 409], [-594, 428.4], [-582, 440.4], [-576.6, 447.4], [-573, 455]], 6.6],
   sambung: [[[-200, 229], [-196.5, 237], [-187, 244], [-174, 251.5], [-158, 263.5]], 6.4],
 };
 // Semua jalan yang saling bertemu, dipakai simpang.js untuk memotong kanstin di mulut jalan dan membulatkan sudutnya.
@@ -41,8 +44,8 @@ export const JARINGAN = [
   { nama: 'danaugku', titik: [[-462, 204], [-452, 192], [-446, 180], [-434, 174], [-410, 172]], lebar: 5.4, tanpa: true },
   { nama: 'utama', daerah: 'danau', y: .024, pakai: p => p[1] > 262 }, { nama: 'gerbang', titik: [[-489, 352], [-489, 461]], lebar: 15.2, y: .024, daerah: 'danau' },
   { nama: 'putaran', titik: Array.from({ length: 33 }, (_, i) => [-489 + 6 * Math.sin(i / 16 * Math.PI), 343 - 6 * Math.cos(i / 16 * Math.PI)]), lebar: 12, y: .026, daerah: 'danau', sisi: [-1] },
-  { nama: 'lapangan', titik: [[-495, 343], [-520, 349], [-560, 350], [-596, 350]], lebar: 6.5, y: .016, daerah: 'selatan', polos: true },
-  { nama: 'raya', daerah: 'selatan', y: .0291 }, { nama: 'masuk', daerah: 'selatan', y: .0293, pakai: p => p[1] > 398 }, { nama: 'belakang', daerah: 'selatan', y: .0295 },
+  { nama: 'lapangan', titik: [[-495, 343], [-520, 349], [-560, 350], [-596, 351], [-631, 352]], lebar: 6.5, y: .016, daerah: 'selatan', polos: true },
+  { nama: 'barat', daerah: 'barat' }, { nama: 'raya', daerah: 'selatan', y: .0291 }, { nama: 'masuk', daerah: 'selatan', y: .0293, pakai: p => p[1] > 398 }, { nama: 'belakang', daerah: 'selatan', y: .0295 },
   // mulut parkiran mobil di kedua sisi jalan masuk
   { nama: 'parkir1', titik: [[-368, 508], [-377, 501]], lebar: 6, y: .021, daerah: 'selatan', polos: true }, { nama: 'parkir2', titik: [[-352, 489], [-336, 500], [-327, 508]], lebar: 6, y: .021, daerah: 'selatan', polos: true },
 ];

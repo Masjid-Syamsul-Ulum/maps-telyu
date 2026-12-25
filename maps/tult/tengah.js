@@ -36,6 +36,9 @@ function tanah({ datar, garis, kanstin, smooth }) {
   datar(5, 6, [[-48, 81], [0, 81], [0, 104], [-48, 104]], -.07, { sd: 16 }); // celah di sela parkiran motor dan jalan
   // alas di sela daerah ini, GKU, dan Convention Hall, supaya tidak ada parit kosong di antaranya
   datar(5, 6, [[-207, 20.9], [-196, 20.9], [-196, 229], [-150, 238], [-122, 256], [-128, 264], [-207, 240]], -.01, { sd: 16 });
+  // alas tipis di tepi kolam dan kanal serta di sela lapangan, tempat potongan rumput di atas tidak bertemu
+  for (const g of [[[-138.2, 166.6], [-139, 174.8], [-153.4, 172.4], [-153.4, 184], [-149.6, 209], [-158, 213.7], [-169.6, 214.7], [-173.6, 224.6], [-192, 224.6]], [[-192.6, 101], [-192.6, 146]], [[-192, 101.9], [-180.4, 101.9]], [[-145, 81.8], [-46, 81.8]], [[-48, 78], [-31, 78]], [[1.6, 71], [-.2, 83]]]) garis(5, 6, g, g[0][1] === 78 ? 11 : g[0][1] === 71 ? 2.8 : 1.1, -.01, { sd: 16 });
+  datar(5, 6, [[-15, 101], [-9.6, 101], [-9.6, 116], [-15, 116]], -.01, { sd: 16 });
   // lapangan bola
   datar(5, 4, [[-143, 33], [-48, 33], [-48, 81.6], [-143, 81.6]], .03, { sd: 13 });
   // jalan

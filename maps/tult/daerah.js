@@ -16,6 +16,7 @@ export const DAERAH = [
   { nama: 'selatan', benih: -578487680, judul: 'Gerbang depan, bundaran, dan gedung selatan', ambil: () => import('./selatan.js') },
   { nama: 'tengah', benih: -505796825, judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
   { nama: 'timur', benih: -697033737, judul: 'Timur TULT', ambil: () => import('./timur.js') },
+  { nama: 'barat', benih: 1290467713, judul: 'Jalan barat kampus', ambil: () => import('./barat.js') },
 ];
 const DEKAT = 150, JAUH = 230;
 

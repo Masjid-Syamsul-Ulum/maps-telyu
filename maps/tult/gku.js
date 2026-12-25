@@ -34,7 +34,7 @@ function tanah({ datar, garis, kanstin, smooth }) {
   // jalan
   jalanDaerah('gku', { datar, garis, kanstin, smooth });
   // alas di sela daerah tetangga, dan bibir tanah di sekeliling kolam
-  alasBawah(kot(-506, 226.5, -205, 246)); alasBawah(kot(-216, -62, -204, 22)); for (const [q, p] of [[kot(-420, 198.6, -387, 227), AIR[1]], [kot(-365.4, 198.6, -338, 227), AIR[2]], [kot(-326.4, 198.6, -307, 227), AIR[3]]]) datar(5, 6, q.map(([x, z]) => [x + (x < (q[0][0] + q[1][0]) / 2 ? -1 : 1), z + (z < 210 ? -1 : 1)]), -.012, { sd: 16, lubang: [p] });
+  alasBawah(kot(-506, 226.5, -205, 246)); alasBawah(kot(-456, 167.6, -422, 169.7)); alasBawah(kot(-216, -62, -204, 22)); for (const [q, p] of [[kot(-420, 198.6, -387, 227), AIR[1]], [kot(-365.4, 198.6, -338, 227), AIR[2]], [kot(-326.4, 198.6, -307, 227), AIR[3]]]) datar(5, 6, q.map(([x, z]) => [x + (x < (q[0][0] + q[1][0]) / 2 ? -1 : 1), z + (z < 210 ? -1 : 1)]), -.012, { sd: 16, lubang: [p] });
   // parkiran di bawah pohon: aspal lorong, jalan lintas, dan pulau tanah
   datar(4, 5, kot(-274, 52, -207, 206), .008, { sd: 8 }); datar(4, 5, kot(-333, 60, -299, 166), .008, { sd: 8 });
   for (const [x, w, a, b] of LORONG) garis(6, 4, [[x, a - 3], [x, b]], w, .014); for (const [a, b, z, w] of LINTAS) garis(6, 4, [[a, z], [b, z]], w, .013); datar(7, 3, BETON, .024, { e: () => [3, 3], sd: 1 }); garis(6, 4, [[-213, 198], [-213, 214]], 7.5, .013);
