@@ -5,6 +5,7 @@
 // N.kuat(0..1) = kekuatan seluruh lapisan (0 = seperti semula).
 
 import { GLSL } from './bahan.js';
+import { SURYA } from './grafis/inti.js';
 function rng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---------- topeng ubin (dibuat sekali, dipakai bersama)
@@ -131,13 +132,55 @@ C=mix(C,vec3(.115,.130,.138),kc);K=mix(K,.07+.10*b.r,kc);L=mix(L,.82,kc);normal=
   // genteng dan atap: debu, alur air searah kemiringan, beda tiap gedung
   atap: `vec3 n=normalize(vNn);if(n.y<0.)n=-n;vec2 h=normalize(n.xz+vec2(1e-4,0.)),pf=vec2(dot(vNw.xz,vec2(-h.y,h.x)),dot(vNw.xz,h)/max(n.y,.25));vec4 a=texture2D(tNy,vNw.xz/17.9+.21),b=texture2D(tNy,vec2(pf.x/3.7,-pf.y/7.3));
 vec2 q=pf/2.6,qx=dFdx(q),qy=dFdy(q);vec4 t=ft(LAPIS,q,qx,qy),r=ft(LAPIS+1.,q,qx,qy);vec3 f=nb(t);C*=mix(vec3(dot(f,vec3(.333))),f,.45);normal=miring(normal,-vViewPosition,pf,lrF(r)*1.2);
-C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smoothstep(.55,.9,b.b);C=mix(C,vec3(.30,.255,.215)*(.8+.4*b.g),smoothstep(.45,.95,a.b*.35+b.r*.65)*.10);K=r.b;`,
+C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smoothstep(.55,.9,b.b);C=mix(C,vec3(.30,.255,.215)*(.8+.4*b.g),smoothstep(.45,.95,a.b*.35+b.r*.65)*.10);K=r.b;
+#ifdef ASBES
+{vec2 e=pf/vec2(.82,1.12);e.y+=.31;vec2 i=floor(e),g=e-i;float px=length(fwidth(pf)),u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*91.7),lj=fract(sin(i.x*7.13+floor(pf.y/40.)*3.1)*4375.5),d=1.-smoothstep(.05,.22,px);
+vec4 m=texture2D(tNy,vec2(pf.x/2.1,pf.y/9.7)+.13);float tua=smoothstep(.35,.95,a.r*.62+m.b*.40);
+vec3 s=mix(vec3(.51,.355,.345),vec3(.30,.182,.172),clamp(tua*.95-.08+(u-.5)*.20+(lj-.5)*.26,0.,1.));
+s*=1.+(.5-abs(fract(pf.x/.146)-.5)*2.)*.34*(1.-smoothstep(.03,.075,px))+cos(pf.x*15.325)*.17*(1.-smoothstep(.10,.26,px))+(fract(i.x*.618)-.5)*.16; // alur gelombang, lajur lembar
+s*=1.-.30*m.b*smoothstep(.45,.9,m.r);                                                          // alir hitam searah kemiringan
+float kr=max(step(.982-.05*tua,v),smoothstep(.62,.80,a.r*.45+b.r*.35+u*.22)*step(.30,u));       // lembar karat: sendiri-sendiri dan bergerombol
+s=mix(s,mix(vec3(.185,.085,.058),vec3(.27,.140,.100),b.r)*(.8+.4*v),kr*(.50+.38*smoothstep(.2,1.,g.y)));
+s*=1.-.38*(1.-smoothstep(.02,.05+px*.7,min(g.y,1.-g.y)*1.12))*mix(.45,1.,d);s*=1.-.16*(1.-smoothstep(.01,.03+px*.7,min(g.x,1.-g.x)*.82))*d; // sambungan lembar
+C=mix(C,s*clamp(nyL(C)/.37,.84,1.12),.94);K=mix(K,.9,.5);}
+#endif
+`,
   // kaca gedung: bekas air dan debu tipis di tepi bawah
   kaca: `float s=atan(vNw.z-uMn.y,vNw.x-uMn.x)*33.;vec4 a=texture2D(tNy,vec2(s/11.3,vNw.y/17.)),b=texture2D(tNy,vec2(s/3.1,vNw.y/4.3));float g=smoothstep(.45,.95,a.b*.5+b.b*.5);K+=.05*g+.05*smoothstep(.5,1.,a.r);C=mix(C,vec3(.30,.30,.28),.035*g+.03*b.r);L*=1.-.05*g;`,
   // granit dan beton cor tanpa tekstur sendiri: butiran dan noda dari foto
   cor: `vec3 n=normalize(vNn);vec2 pf=abs(n.y)>.7?vNw.xz:vec2(abs(n.x)>abs(n.z)?vNw.z:vNw.x,-vNw.y),q=pf/2.4,qx=dFdx(q),qy=dFdy(q),w=q*.21+.4;vec4 r=ft(12.,q,qx,qy),a=texture2D(tNy,vNw.xz/13.+vNw.y*.1);vec3 f=nb(ft(11.,q,qx,qy)),m=nb(ft(11.,w,qx*.21,qy*.21));C*=mix(vec3(1.),f*mix(1.,m.g,.6),.75)*(.90+.20*a.r);C=mix(C,C*vec3(.74,.70,.62),smoothstep(.55,.9,a.r*.6+a.g*.4)*.5);normal=miring(normal,-vViewPosition,pf,lrF(r)*1.4);K=clamp(K*.4+r.b*.55,0.,1.);`,
   // rumput dan lahan jauh: ulangan tekstur dipecah
-  lahan: `vec4 a=texture2D(tNy,mat2(.77,-.64,.64,.77)*vNw.xz/67.),b=texture2D(tNy,vNw.xz/19.3+.4);vec2 q=vNw.xz/2.5,qx=dFdx(q),qy=dFdy(q),w=q*mat2(.8,.6,-.6,.8)*.31;vec4 t=ft(7.,q,qx,qy);C*=mix(vec3(1.),nb(t)*mix(vec3(1.),nb(ft(7.,w,dFdx(w),dFdy(w))),.6),.85);vec4 c=texture2D(tNy,vNw.xz/6.7+.1);C*=(1.+(a.r-.5)*.36+(b.r-.5)*.34)*(.72+.56*mix(c.r,c.g,.35));C=mix(C,C*vec3(1.22,1.03,.74),smoothstep(.55,.9,a.r*.5+b.r*.5)*.45);`,
+  lahan: `vec4 a=texture2D(tNy,mat2(.77,-.64,.64,.77)*vNw.xz/67.),b=texture2D(tNy,vNw.xz/19.3+.4);vec2 q=vNw.xz/2.5,qx=dFdx(q),qy=dFdy(q),w=q*mat2(.8,.6,-.6,.8)*.31;vec4 t=ft(7.,q,qx,qy);C*=mix(vec3(1.),nb(t)*mix(vec3(1.),nb(ft(7.,w,dFdx(w),dFdy(w))),.6),.85);vec4 c=texture2D(tNy,vNw.xz/6.7+.1);C*=(1.+(a.r-.5)*.36+(b.r-.5)*.34)*(.72+.56*mix(c.r,c.g,.35));C=mix(C,C*vec3(1.22,1.03,.74),smoothstep(.55,.9,a.r*.5+b.r*.5)*.45);
+#ifdef BERCAK
+{vec2 p=vNw.xz,su=normalize(vec2(SURYAXZ));float px=length(fwidth(p)),al=texture2D(map,vMapUv).a,vg,sw=0.,n1=texture2D(tNy,mat2(.93,.37,-.37,.93)*p/168.+.23).r,hj=smoothstep(-.12,.16,(C.g-C.r)/max(C.g,.01));
+#ifdef JAUH
+sw=1.-smoothstep(.54,.68,al);vg=(1.-sw)*(1.-smoothstep(.80,.90,al));
+#else
+vg=smoothstep(.62,.80,al);
+#endif
+float hij=smoothstep(.38,.68,hj*.32+n1*.42+a.r*.20+b.r*.12),gd=smoothstep(.70,.80,b.r*.46+c.r*.26+(1.-n1)*.28)*(1.-.5*hij);
+// jalan setapak terinjak: garis berkelok, terputus-putus
+float ks=dot(p,vec2(.031,.052))+1.5*sin(p.y*.029+.7)+1.1*sin(p.x*.037+p.y*.011+2.),fs=abs(fract(ks/3.1416)-.5)*3.1416,ds=fs/max(length(vec2(dFdx(ks),dFdy(ks)))/max(px,1e-4)*1.41,.02);
+float js=(1.-smoothstep(.28,.62+px*.6,ds+(c.r-.5)*.35))*smoothstep(.42,.55,a.r)*min(1.,.8/max(px,.01));
+float tb=max(gd,js*.85);
+vec3 muda=mix(vec3(.056,.087,.015),vec3(.106,.134,.022),b.r),kering=mix(vec3(.132,.109,.044),vec3(.205,.170,.078),c.r),tnh=mix(vec3(.175,.117,.073),vec3(.285,.200,.128),c.r),s=mix(kering,muda,hij);
+s*=1.-.22*smoothstep(0.,.5,gd)*(1.-smoothstep(.5,1.,gd));s=mix(s,tnh,tb); // kaki rumput menaungi tepi tanah terbuka
+// rumpun 3,6 m sampai 0,7 m: tinggi dari topeng, dibaca lagi ke arah matahari untuk sisi terang dan teduh pendek
+{mat2 m=mat2(.71,-.70,.70,.71);vec2 q=m*p/13.7,e=m*su/13.7;float h=texture2D(tNy,q).r,t=mix(.70,.50,hij)+.35*tb,w=.05+px*.10,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.38).r)*3.4,-1.,1.),z=smoothstep(t-w,t+w,texture2D(tNy,q+e*.85).r)*(1.-k),f=1.-smoothstep(.7,2.2,px);
+s*=1.-.36*z*f;s=mix(s,mix(mix(kering,vec3(.28,.235,.125),.4),muda*vec3(.74,.84,.68),smoothstep(.15,.5,hij))*(1.+.42*l*f),k*.80*mix(.55,1.,f));}
+{vec2 q=p/4.7+.37,e=su/4.7;float h=texture2D(tNy,q).r,t=mix(.66,.55,hij)+.3*tb,w=.06+px*.3,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.16).r)*3.,-1.,1.),f=1.-smoothstep(.18,.6,px);s*=1.+f*(k*(.10+.40*l)-.10*(1.-k));}
+s*=mix(vec3(1.),nb(t),.8)*(.80+.40*c.g);
+C=mix(C,s*clamp(nyL(C)/.13,.72,1.25),vg*.88);
+#ifdef JAUH
+// sawah: tiap petak umurnya sendiri. Lantai kampung (bukan jalan dan atap yang dilukis) gelap di sela rumah
+if(sw>.01){vec2 m=vec2(p.x*.996+p.y*.087,p.y*.996-p.x*.087),r=m/vec2(58.,44.),i=floor(r),g=abs(fract(r)-.5)*vec2(58.,44.);float u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*57.3),t=min(29.-g.x,22.-g.y);if(v>.45){t=min(t,14.5-abs(fract(m.x/29.)-.5)*29.);v=fract(v*7.7+floor(m.x/29.)*.37);}
+vec3 w=mix(vec3(.030,.056,.012),vec3(.052,.078,.017),v);w=mix(w,vec3(.098,.110,.032),smoothstep(.70,.80,u));w=mix(w,vec3(.125,.096,.060),step(.97,u));w*=1.-.35*smoothstep(2.6,1.4,t);w=mix(w,mix(vec3(.075,.090,.028),vec3(.20,.165,.105),smoothstep(.45,.75,a.r*.6+n1*.4)),smoothstep(.75+px*.5,.35,t)*min(1.,1.1/max(px,.5))); // pematang pucat, kakinya gelap
+C=mix(C,w*(.90+.22*b.r+.12*(c.r-.5)),sw*.92);}
+{float kp=smoothstep(.84,.90,al)*(1.-smoothstep(.94,.985,al));C=mix(C,mix(vec3(.060,.072,.028),vec3(.17,.135,.10),smoothstep(.45,.75,b.r*.5+c.r*.5)),kp*.8);}
+#endif
+}
+#endif
+`,
   // daun: warna tiap gumpal beda, sedikit yang coklat, debu di daun rendah
   daun: `if(vDaun>.5){vec3 q=vNw;vec4 a=texture2D(tNy,vec2(q.x+q.y*.43,q.z-q.y*.37)/7.9),b=texture2D(tNy,vec2(q.x-q.y*.71,q.z+q.y*.52)/2.3+.3);float l=nyL(C);
 C*=1.+(a.r-.5)*.30+(b.r-.5)*.24;C=mix(C,C*vec3(1.18,1.05,.66),smoothstep(.55,.95,a.r*.6+b.r*.4)*.42);C=mix(C,C*vec3(.86,.97,1.02),smoothstep(.55,.2,a.r)*.6);
@@ -157,7 +200,7 @@ float t=(l.y-.90)/sqrt(max(.12,1.-n.y*n.y));if(abs(vNl.z)>.62*length(vNl.xz)){fl
 d=clamp(d*am,0.,.5)*uNy;C=mix(C,vec3(.36,.325,.265),d*1.2);diffuseColor.a=mix(diffuseColor.a,1.,d*.8);K+=d*.45;g_L=1.;`,
 };
 const JENIS = nama => /^(lahan|asphalt|road|herring|block|red|conc|walk|plaza|paint|yellow|green)$/.test(nama) ? 'tanah' : /^(soil|lawn)$/.test(nama) ? 'tanahlunak' : /^(kanstin|curb)$/.test(nama) ? 'kanstin' : /^(lampu|lamp|head)$/.test(nama) ? 'tiang'
-  : /^(putih|gelang|polos|kisi|asrama|aneka)$/.test(nama) ? 'dinding' : /^(atapasrama|genteng|seng)$/.test(nama) ? 'atap' : /^(kaca|pita)$/.test(nama) ? 'kaca' : /^(lahandekat|dataran|rumput|atapkebun)$/.test(nama) ? 'lahan' : /^(granit|hias)$/.test(nama) ? 'cor' : /^(kecildekat|keciljauh|skuter)$/.test(nama) ? 'kecil' : null;
+  : /^(putih|gelang|polos|kisi|asrama|aneka)$/.test(nama) ? 'dinding' : /^(atapasrama|genteng|seng)$/.test(nama) ? 'atap' : /^(kaca|pita)$/.test(nama) ? 'kaca' : /^(lahandekat|lahanjauh|dataran|rumput|atapkebun)$/.test(nama) ? 'lahan' : /^(granit|hias)$/.test(nama) ? 'cor' : /^(kecildekat|keciljauh|skuter)$/.test(nama) ? 'kecil' : null;
 
 export function nyata(T, { scene, root, hp = false, aniso = 8, kuat = 1, daun = true, maks } = {}) {
   const waktu = {}, tik = (n, f) => { const t = performance.now(), r = f(); waktu[n] = Math.round(performance.now() - t); return r; };
@@ -202,7 +245,7 @@ export function nyata(T, { scene, root, hp = false, aniso = 8, kuat = 1, daun = 
     const b = m.material; if (sudah.has(b)) return; sudah.set(b, jn); const isi = ISI[jn], kunci = 'ny1' + jn + def0 + (hp ? 'h' : ''), lok = /MOBIL|ASRAMA/.test(def0);
     rantai(T, b, kunci, s => { let def = def0; Object.assign(s.uniforms, uni, extra); if (jn === 'tanah' && /flat varying vec2 vK;/.test(s.fragmentShader)) def += '\n#define LAHAN'; if (jn === 'kanstin' && /varying vec4 vP;/.test(s.fragmentShader)) def += '\n#define BALOK';
       s.vertexShader = `varying vec3 vNw;varying vec3 vNn;uniform vec3 uAs;${lok ? 'varying vec3 vNl;varying vec3 vNm;' : ''}\n` + akhir(s.vertexShader, VERT + (lok ? 'vNl=objectNormal;vNm=transformed;' : ''));
-      s.fragmentShader = `${def}\n${hp ? '#define HP\n' : ''}${FR}${/ft\(/.test(isi) ? FOTO : ''}${lok ? 'varying vec3 vNl;varying vec3 vNm;' : ''}uniform sampler2D tPt;uniform vec4 uPt;uniform vec2 uMn;uniform sampler2D tTt;uniform float uTy;\n` + sisip(s.fragmentShader, '#include <lights_physical_fragment>', `float g_Kt=0.,g_L=0.;{vec3 C=diffuseColor.rgb;float K=roughnessFactor,L=metalnessFactor;{${isi.replace(/vNl/g, 'vNl').replace(/DINGIN/g, jn === 'dinding' ? (m.name === 'gelang' ? '.20' : m.name === 'asrama' ? '.22' : '.26') : '0.')}}
+      s.fragmentShader = `${def}\n${hp ? '#define HP\n' : ''}${FR}${/ft\(/.test(isi) ? FOTO : ''}${lok ? 'varying vec3 vNl;varying vec3 vNm;' : ''}uniform sampler2D tPt;uniform vec4 uPt;uniform vec2 uMn;uniform sampler2D tTt;uniform float uTy;\n` + sisip(s.fragmentShader, '#include <lights_physical_fragment>', `float g_Kt=0.,g_L=0.;{vec3 C=diffuseColor.rgb;float K=roughnessFactor,L=metalnessFactor;{${isi.replace(/vNl/g, 'vNl').replace('SURYAXZ', SURYA[0] + ',' + SURYA[2]).replace(/DINGIN/g, jn === 'dinding' ? (m.name === 'gelang' ? '.20' : m.name === 'asrama' ? '.22' : '.26') : '0.')}}
 if(g_L>.5){diffuseColor.rgb=C;roughnessFactor=K;metalnessFactor=L;}else{diffuseColor.rgb=mix(diffuseColor.rgb,max(C,vec3(0.)),uNy);roughnessFactor=mix(roughnessFactor,clamp(K,.03,1.),uNy);metalnessFactor=mix(metalnessFactor,L,uNy);}}
 #include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
@@ -211,8 +254,8 @@ material.clearcoat*=1.-min(1.,g_Kt*1.45);material.clearcoatRoughness=min(1.,mate
   };
   const eMn = { uMn: Mn, tTt: { value: tTm || null }, uTy: { value: 92 } };
   const kotori = m => { const bn = m.material.name; if (bn === 'daun') { if (m.geometry.attributes.aux) pasang(m, 'daun', ''); return; } if (bn === 'mobil_bodi') { pasang(m, 'mobil', '#define MOBIL'); return; } if (bn === 'mobil_kaca') { pasang(m, 'mobilkaca', '#define MOBIL'); return; }
-    const j = JENIS(m.name); if (!j) return;
-    if (j === 'tanah' || j === 'tanahlunak') pasang(m, 'tanah', '#define TANAHNYA ' + (j === 'tanah' ? 0 : 1)); else if (j === 'dinding') { if (m.name === 'asrama' && m.material !== (M.polos && M.polos.material)) pasang(m, j, '#define ASRAMA', { tTt: { value: tTa }, uTy: { value: 17.5 }, uMn: Mn }); else pasang(m, j, '#define MENARA' + (m.name === 'aneka' ? '\n#define ANEKA' : ''), eMn); } else pasang(m, j, j === 'atap' ? '#define LAPIS ' + (m.name === 'seng' ? '17.' : '19.') : '', { uMn: Mn }); };
+    const j = JENIS(m.name); if (!j || hp && m.name === 'lahanjauh') return;
+    if (j === 'tanah' || j === 'tanahlunak') pasang(m, 'tanah', '#define TANAHNYA ' + (j === 'tanah' ? 0 : 1)); else if (j === 'dinding') { if (m.name === 'asrama' && m.material !== (M.polos && M.polos.material)) pasang(m, j, '#define ASRAMA', { tTt: { value: tTa }, uTy: { value: 17.5 }, uMn: Mn }); else pasang(m, j, '#define MENARA' + (m.name === 'aneka' ? '\n#define ANEKA' : ''), eMn); } else pasang(m, j, j === 'atap' ? '#define LAPIS ' + (m.name === 'seng' ? '17.' : '19.') + (m.name === 'atapasrama' && !hp ? '\n#define ASBES' : '') : !hp && /^lahan(dekat|jauh)$/.test(m.name) ? '#define BERCAK' + (m.name === 'lahanjauh' ? '\n#define JAUH' : '') : '', { uMn: Mn }); };
   for (const m of semua) kotori(m);
 
   // ---------- daun kering, ranting dan kerikil: satu InstancedMesh, menipis menurut jarak

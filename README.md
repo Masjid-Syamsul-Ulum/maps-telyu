@@ -155,7 +155,7 @@ Semua bentuknya dibuat oleh kode. Gambar di `gambar/` diolah dari footage drone,
 
 ## Warna dan cahaya
 
-Warnanya mengikuti rekaman di kampus aslinya pada hari kemarau yang berkabut tipis: langit krem pucat, jalan abu hangat sampai ke tempat teduh, hijau zaitun yang berdebu, cat yang memudar, dan kejauhan yang larut di udara. Yang diatur sumbernya, bukan lapisan warna di atas gambar: terang matahari dan langit di `SKALA` (`cahaya.js`), warna udara di `gfHambur` dan lengkung nadanya di `gfNada` (`grafis/inti.js`), warna lantai di `ground.js`, dan cat gedung di `pudar` (`sekitar.js`).
+Warnanya mengikuti rekaman di kampus aslinya pada hari kemarau yang berkabut tipis: langit abu sejuk yang memutih ke arah matahari, jalan abu hangat sampai ke tempat teduh, hijau zaitun yang berdebu, cat yang memudar, dan kejauhan yang pelan-pelan larut di udara. Yang diatur sumbernya, bukan lapisan warna di atas gambar: terang matahari dan langit di `SKALA` (`cahaya.js`), warna udara di `gfHambur` dan lengkung nadanya di `gfNada` (`grafis/inti.js`), warna lantai di `ground.js`, dan cat gedung di `pudar` (`sekitar.js`).
 
 ## Yang sudah dan belum dicocokkan
 

@@ -120,13 +120,13 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
   C=mix(js,so,tp*.8)*f*max(.34,.86-.36*smoothstep(3.,9.,sd)-.035*max(0.,sd-9.))*mix(vec3(1.),vec3(1.,1.05,.76),smoothstep(6.,9.,sd));float hj=smoothstep(.10,.55,n*.9*min(1.,sd/8.)+sd/32.-.35);if(hj>.01){vec4 q=ft(7.,P/2.1,dX/2.1,dY/2.1);C=mix(C,vec3(.120,.128,.046)*nb(q),hj*.75);}C=mix(C,vec3(dot(C,vec3(.34)))*vec3(1.14,1.,.82),.25*jh);C=mix(C,vec3(.090,.066,.042)*f,smoothstep(.56,.74,e.a*.55+d.a*.45)*.65);C=mix(vec3(dot(C,vec3(.34))),C,.84)*vec3(.77,.765,.74);}
  else{C=mix(vec3(.098,.112,.040),vec3(.185,.178,.078),smoothstep(-.3,.5,n))*f;
   if(sd==13.){vec2 q=(vW-vec2(-80.,60.))/vec2(30.,15.);float gs=exp(-dot(q,q))*.95+bh(mat2(.8,.6,-.6,.8)*vW/11.)*.34+bh(vW/3.7+7.)*.26+bh(vW/1.3)*.14+gm*.22-.52;tk=smoothstep(.02,.80,gs)*.8;C=mix(C*vec3(1.10,1.16,.92),vec3(.270,.215,.118)*f,tk);C*=.86+.30*bh(vW/19.+3.);}
-  else{tk=smoothstep(.22,.95,n+sd/16.-.45)*.8;C=mix(C,vec3(.235,.182,.112)*f,tk);}C*=1.+.28*smoothstep(8.,14.,sd);C*=vec3(.70,.76,.54);
-  if(sd>14.){vec2 q=vW+vec2(9.,4.);float a1=bh(q/7.3)*.6+bh(q/2.7+3.)*.27+bh(q/.9)*.13,lh=step(21.,vW.y)*step(vW.x,-43.),tn=smoothstep(.47-.05*lh,.60+.10*lh,a1-.13*smoothstep(-34.,-29.,vW.x)+.05-.13*lh+gm*.10*lh+.12*(e.a-.5));vec4 u=ft(5.,P/2.3,dX/2.3,dY/2.3);vec3 tt=mix(vec3(.140,.112,.076),vec3(.205,.172,.122),bh(q/1.7+9.))*mix(vec3(1.),nb(u),.8);tk=tn;C=mix(C*mix(vec3(.58,.72,.50),vec3(1.0,1.02,.70),bh(q/3.9+20.)),tt,tn*.80)*mix(vec3(1.),vec3(.66,.68,.50),smoothstep(-34.,-29.,vW.x));} // halaman asrama: rumput tipis dan tanah cokelat berselang-seling
+  else{tk=smoothstep(.22,.95,n+sd/16.-.45)*.8;C=mix(C,vec3(.235,.182,.112)*f,tk);}C*=1.+.28*smoothstep(8.,14.,sd);C*=sd==13.?vec3(.70,.76,.54):vec3(.84,.91,.62);
+  if(sd>14.){vec2 q=vW+vec2(9.,4.);float a1=bh(q/7.3)*.6+bh(q/2.7+3.)*.27+bh(q/.9)*.13,lh=step(21.,vW.y)*step(vW.x,-43.),tn=smoothstep(.47-.05*lh,.60+.10*lh,a1-.13*smoothstep(-34.,-29.,vW.x)+.05-.13*lh+gm*.10*lh+.12*(e.a-.5));vec4 u=ft(5.,P/2.3,dX/2.3,dY/2.3);vec3 tt=mix(vec3(.140,.112,.076),vec3(.205,.172,.122),bh(q/1.7+9.))*mix(vec3(1.),nb(u),.8);tk=tn;C=mix(C*mix(vec3(.58,.72,.50),vec3(1.0,1.02,.70),bh(q/3.9+20.)),tt*1.10,tn*.92)*mix(vec3(1.),vec3(.66,.68,.50),smoothstep(-34.,-29.,vW.x));} // halaman asrama: rumput tipis dan tanah cokelat berselang-seling
  }
- if(K==5&&sd>14.)C*=mix(vec3(.80,.80,.62),vec3(.98,.80,.62),tk);
+ if(K==5&&sd>14.)C*=mix(vec3(.92,.96,.58),vec3(.96,.83,.62),tk);
  if(K==5)C=mix(vec3(dot(C,vec3(.3,.6,.1))),C,.80-.06*tk);
  if(K==5)C=mix(C,dot(C,vec3(.3,.6,.1))*vec3(1.04,1.07,.52),.45*(1.-.75*tk))*(.88+.42*(e.a-.5)+.30*(d.a-.5)); // cokelatnya diredam supaya tidak jingga di sinar sore
- rg=r.b*1.05;ao=mix(1.,r.a,dkt);
+ rg=r.b*1.05;ao=mix(1.,r.a,dkt*(K==5?.6:1.));
 }else{
  if(K==6){acakf(9.,P/1.9,dX/1.9,dY/1.9,k8*1.3,t,r);vec3 f=nb(t);f=mix(vec3(dot(f,vec3(.33))),f,.45);C=vec3(.112,.101,.086)*(1.+.45*sd)*f*(.66+.68*d.a)*(.80+.40*e.a);nr=lr(r)*1.5;rg=r.b*.98;ao=mix(1.,r.a,dkt);}
  else if(K==10){t=ft(13.,P/3.1+.13*sin(P.yx*.9),dX/3.1,dY/3.1);r=ft(14.,P/3.1+.13*sin(P.yx*.9),dX/3.1,dY/3.1);vec3 f=nb(t);float ch=smoothstep(1.5,3.2,f.r)*smoothstep(.62,.76,d.a+.30*(e.a-.5));f=mix(f,vec3(dot(f,vec3(.3,.6,.1))),.45);C=mix(vec3(.142,.200,.106),vec3(.188,.246,.134),e.a)*mix(clamp(f,.3,1.7),vec3(1.),.60)*(.84+.32*d.a);C=mix(C,vec3(.30,.285,.24)*(.5+.5*min(f.g,1.6)),ch*.55);nr=lr(r)*1.3+lr(e)*.12;rg=mix(.66,.92,ch);}

@@ -19,7 +19,7 @@ for (const mutu of process.argv[2] ? [process.argv[2]] : ['ringan', 'tinggi', 'u
     await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('menu').click()); } // berhenti dulu, supaya ketajamannya tidak diturunkan di komputer yang lambat
   else await p.waitForFunction('!document.getElementById("pesan")');
   // berkas besar (langit dan mobil lengkap) menyusul beberapa detik sesudah gambar pertama
-  for (let n = terpakai.size, diam = 0; diam < 25;) { await p.waitForTimeout(1000); if (terpakai.size === n) diam++; else { n = terpakai.size; diam = 0; } }
+  for (let n = terpakai.size, diam = 0; diam < 45;) { await p.waitForTimeout(1000); if (terpakai.size === n) diam++; else { n = terpakai.size; diam = 0; } }
   await p.addStyleTag({ content: 'body>:not(canvas){display:none!important}' }); await p.waitForTimeout(1500);
   if (GAME) await p.evaluate(async () => { const k = UJI.dunia.kam; k.zoom = 1.5; k.setViewOffset(480, 270, 12, 24, 480, 270); k.updateProjectionMatrix(); /* didekatkan supaya bedanya terlihat di gambar kecil */ for (let i = 0; i < 4; i++) { UJI.dunia.gambar(0); await new Promise(requestAnimationFrame); } });
   const png = (await p.screenshot({ timeout: 0 })).toString('base64');

@@ -9,7 +9,7 @@ export const PUSAT = [.393, .485, .781];     // piringan matahari di gambar lang
 
 export const bersama = {
   gfWaktu: { value: new Float32Array([0, 0, 0, 1]) },            // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w kekasaran dekat
-  gfUdara: { value: new Float32Array([.00046, .00115, 1 / 38, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
+  gfUdara: { value: new Float32Array([.00022, .00042, 1 / 38, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
 };
 
 // bayangan benda bergerak (gerak.js); hanya masuk ke shader kalau siapkan() diberi gerak: true
@@ -36,19 +36,19 @@ uniform sampler2D gfLangit; uniform vec4 gfUdara;
 const vec3 gfPusat = vec3( ${PUSAT.map(v => v.toFixed(3))} );
 vec3 gfBukaLangit( vec3 c ) { vec3 b = .03 - .59 * c, a = 2.51 - 2.43 * min( c, vec3( .955 ) ); return ( - b + sqrt( b * b + .56 * a * c ) ) / ( 2.0 * a ) / .62; }
 float gfSinar( vec3 d ) { return max( dot( d, gfPusat ), 0.0 ); }
-// cahaya yang dihamburkan debu dan uap kemarau: krem pucat di cakrawala, abu netral ke atas, memutih ke arah matahari
-vec3 gfHambur( vec3 d ) { float s = gfSinar( d ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) );
-	return mix( vec3( .98, .895, .765 ), vec3( .895, .85, .775 ), smoothstep( .02, .55, d.y ) ) * ( .83 + .28 * m * m ) + vec3( 1.0, .95, .86 ) * ( .30 * pow( s, 5.0 ) + .55 * pow( s, 22.0 ) ); }
+// cahaya yang dihamburkan debu dan uap kemarau: abu sejuk kalau membelakangi matahari, krem lalu putih ke arahnya. Tepat di cakrawala lebih redup, karena di situ udaranya paling tebal
+vec3 gfHambur( vec3 d ) { float s = gfSinar( d ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) ), k = smoothstep( - .01, .09, d.y );
+	return mix( mix( vec3( .43, .475, .535 ), vec3( .61, .645, .69 ), k ), mix( vec3( .98, .895, .765 ), vec3( .895, .85, .775 ), smoothstep( .02, .55, d.y ) ) * mix( .80, 1.10, k ), m * m ) + vec3( 1.0, .95, .86 ) * ( .30 * pow( s, 5.0 ) + .55 * pow( s, 22.0 ) ); }
 // langit terlihat menembus lapisan itu: makin dekat cakrawala makin tertutup, awannya tinggal samar
 vec3 gfLangitKemarau( vec3 d, vec3 c ) { float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ) * vec3( 1.02, 1.0, .97 ), c, mix( .12, .30, smoothstep( .15, .75, d.y ) ) ) * ( .98 / max( .55 + .45 * l, .5 ) );
-	float t = .66 * ( 1.0 - exp( - max( d.y, 0.0 ) * 3.2 ) ); return mix( gfHambur( d ), c, t ); }
+	float t = .66 * ( 1.0 - exp( - max( d.y, 0.0 ) * 3.2 ) ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) ); c *= mix( mix( .80, 1.0, m * m ), 1.0, d.y * d.y ); return mix( gfHambur( d ), c, t ); }
 vec3 gfAmbilLangit( vec3 d, float halus ) { return gfLangitKemarau( d, gfBukaLangit( textureLod( gfLangit, vec2( atan( d.z, d.x ) * .15915494 + .5, asin( clamp( d.y, -1.0, 1.0 ) ) * .31830989 + .5 ), halus ).rgb ) ); }
-// warna udara di satu arah = langit tepat di cakrawala arah itu, sedikit lebih redup karena sebagian udaranya teduh
-vec3 gfWarnaUdara( vec3 d ) { return gfHambur( normalize( vec3( d.x, max( d.y, .015 ), d.z ) ) ) * vec3( .755, .785, .865 ); }
-// bagian cahaya yang hilang di udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
-float gfPudar( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * j, r = exp( - clamp( ( y0 - gfUdara.w ) * k, -1.0, 40.0 ) ) * ( abs( t ) > 1e-3 ? ( 1.0 - exp( - clamp( t, -40.0, 40.0 ) ) ) / t : 1.0 );
+// warna udara di satu arah: yang tebal sama dengan langit tepat di cakrawala arah itu, yang tipis lebih redup karena cahayanya belum dipantulkan berulang
+vec3 gfWarnaUdara( vec3 d, float t ) { return gfHambur( normalize( vec3( d.x, 0.0, d.z ) ) ) * mix( .64, 1.0, smoothstep( .1, 2.2, t ) ); }
+// tebal udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
+float gfTebal( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * j, r = exp( - clamp( ( y0 - gfUdara.w ) * k, -1.0, 40.0 ) ) * ( abs( t ) > 1e-3 ? ( 1.0 - exp( - clamp( t, -40.0, 40.0 ) ) ) / t : 1.0 );
 	j *= j / ( j + 45.0 ); // udara di dekat kamera tetap bening
-	return 1.0 - exp( - j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) ); }`; // kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
+	float q = max( j - 420.0, 0.0 ) * .001; return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + 1.3 * q * q; }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
 
 const KABUT_V = [
   ['fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;'],
@@ -59,7 +59,7 @@ const KABUT_V = [
 const UDARA = `
 if ( ! ( gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0 ) ) gl_FragColor.rgb = vec3( 0.0 ); // segitiga tanpa arah menghasilkan bukan-angka, dan satu titiknya cukup untuk merusak pendar dan pantulan
 #ifdef USE_FOG
-	{ float gfJ = length( vFogArah ); vec3 gfD = vFogArah / max( gfJ, 1e-4 ); gl_FragColor.rgb = mix( gl_FragColor.rgb, gfWarnaUdara( gfD ), gfPudar( gfD, gfJ, cameraPosition.y ) );
+	{ float gfJ = length( vFogArah ); vec3 gfD = vFogArah / max( gfJ, 1e-4 ); float gfT = gfTebal( gfD, gfJ, cameraPosition.y ); gl_FragColor.rgb = mix( gfWarnaUdara( gfD, gfT ), gl_FragColor.rgb, exp( - gfT * vec3( .88, 1.0, 1.16 ) ) ); // biru lebih cepat terhambur
 	if ( gfWaktu.z > .5 ) gl_FragColor.rgb = diffuseColor.rgb; }
 #endif`;
 
@@ -81,11 +81,14 @@ const BAYANG_PARS = `
 			+ w2.y * ( w0.x * GF_A( o0.x, o2.y ) + w1.x * GF_A( o1.x, o2.y ) + w2.x * GF_A( o2.x, o2.y ) ) ) / 144.0; }
 	float gfTepi( vec3 c ) { vec2 e = abs( c.xy - .5 ) * 2.0; return max( max( e.x, e.y ), step( 1.0, c.z ) + step( c.z, 0.0 ) ); }
 	float gfBayang() {
-		float s = 1.0, w = 1.0, e; vec3 c;
+		float s = 1.0, w = 1.0, e, lebar = 1.0; vec3 c;
+		#ifdef USE_FOG
+		lebar += 2.0 * smoothstep( 35.0, 130.0, length( vFogArah ) ); // dari jauh tepinya melebar: mataharinya terselubung debu, dan sela daun tidak lagi jadi bintik
+		#endif
 		#pragma unroll_loop_start
 		for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
 			c = vDirectionalShadowCoord[ i ].xyz; e = gfTepi( c );
-			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcf( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias - GF_MUNDUR ), directionalLightShadows[ i ].shadowMapSize.x / directionalLightShadows[ i ].shadowRadius ) ); w *= 1.0 - e; }
+			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcf( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias - GF_MUNDUR - ( lebar - 1.0 ) * .0002 ), directionalLightShadows[ i ].shadowMapSize.x / ( directionalLightShadows[ i ].shadowRadius * lebar ) ) ); w *= 1.0 - e; }
 		}
 		#pragma unroll_loop_end
 		return s; }
