@@ -1,6 +1,7 @@
 // Kampus tengah: lapangan bola, dua gedung beratap rumput (Bandung Techno Park), gedung bundar bertugu dengan taman bertangga,
 // kebun, kandang rusa, dan kolam. Letak dari foto satelit, bentuk dan warna dari rekaman drone.
 // Yang masih perkiraan: letak tiap pohon, isi muka gedung yang tertutup pohon, dan tinggi tepat tugu.
+import { asramaKecil } from './rinci.js';
 import { GEDUNG } from './asrama.js';
 import { JALAN } from './kampus.js';
 const NOMOR = [12, 10, 11, 9, 3, 8, 2, 5, 7, 1, 4, 6], PI = Math.PI;
@@ -64,7 +65,7 @@ function techno(K) {
     for (const k of [.3, .75]) { const z = p[0][1] + (p[2][1] - p[0][1]) * k; D.kotak(-44, z, 4.4, 4.6, 4.5, 7.4, 0, '#c1c2be'); for (const e of [-1, 1]) D.tabung(-46.6 + (e + 1) * .1, z + e * 3.4, .62, 4.5, 6.2, n > 6 ? '#c9ccce' : '#a6372f', { n: 10 }); }
   }
   { const p = D.sudut(-46, 153.5, 6.4, 10, 0); D.limas(p, 8.8, .5, '#d6d8d8', { b: 'seng', lebih: .1 }); for (const q of D.geser(p, -.4)) D.tabung(...q, .1, 4.5, 8.8, '#6d7173', { n: 6, tutup: false }); }
-  return D.jadi();
+  return asramaKecil(D, K, 'kios');
 }
 
 // gedung bundar: cincin beratap panel putih miring keluar, kaca di bawahnya, tugu lonjong dari tengah
@@ -122,7 +123,9 @@ function pohon(K, tanam, hp) {
   const bibit = []; for (let x = -190; x < -134; x += 6.8) for (let z = 50; z < 140; z += 6.6) { const X = x + R(-.7, .7), Z = z + R(-.7, .7); if (!air(X, Z) && X > -178 + (Z > 101 ? -20 : 0) && !(X > -143 && Z < 84) && Math.hypot(X + 146, Z - 95) > 7 && Math.hypot(X + 126, Z - 92) > 8) bibit.push([X, Z]); }
   return [
     tanam('peneduhtengah', 'peneduhjauh', [...W(besar, .78, 1.25, .2, .36), ...W(tepi, .7, 1.05, .22, .38), ...W(pagar, .6, .95, .22, .38), ...W([[-146, 95], [-162, 68], [-140, 129], [-129, 100]], .8, 1, .24, .34)]),
-    tanam('pohontengah', 'pohonhalaman', [...W(jalur, .9, 1.35, .34, .52), ...W(lapangan, .95, 1.5, .32, .48), ...W(utara, 1, 1.35, .26, .36), ...W(bibit, .32, .52, .4, .6)]),
+    tanam('pohontengah', 'pohonhalaman', [...W(jalur, .9, 1.35, .34, .52), ...W(lapangan, .95, 1.5, .32, .48), ...W(utara, 1, 1.35, .26, .36), ...W(bibit, .32, .52, .4, .6),
+      // tepi parkiran motor dan jalan selatan: dulu gambar pohon pipih
+      ...W([[-14.3, 74.2], [-18.6, 75.4], [-25, 75.6], [-31, 76.6], [-20.9, 79], [-7.8, 105.7], [-31.4, 230.5], [-43.9, 236.4], [-38.3, 239.4], [-46, 250], [-58.7, 248.6]], .75, 1.25, .34, .5), ...W([[-20.9, 50.7], [-16.2, 51.9], [-33.4, 81], [-29.6, 88.4], [-14.3, 85.4], [-3, 82.6], [1.6, 87.6], [-35.4, 90], [-9.6, 88.8]], .3, .46, .4, .58)]),
     tanam('perdutengah', 'perdu', [140, 158, 176, 196].map(a => { const p = lingkar(PT, 17.6, a, a, 1)[0]; return [...p, 1.1, 0, [.5, .56, .4], LANTAI + .6]; })),
   ];
 }

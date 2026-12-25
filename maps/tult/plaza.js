@@ -1,6 +1,7 @@
 // Plaza dan tangga depan TULT, lalu parkiran kecil dan gedung utilitas di sisi baratnya.
 // Plaza dicocokkan dengan rekaman drone (Juli sampai November 2026) dan foto satelit: 7 x 5 petak yang berselang-seling
 // batako tulang ikan dan grass-block, dibatasi pita beton kemerahan. Koordinat denah: x utara, z timur, meter.
+import { asramaKecil } from './rinci.js';
 const PUTIH = '#e6e6e2', MERAH = '#a01f26';
 // kisi petak: u ke utara (0 = tepi petak di sisi tangga), v ke timur
 export const KISI = { a: .125, o: [2.2, -72] };
@@ -112,13 +113,14 @@ function gedungUtilitas(K) {
   // tembok rendah, hidran merah, dan rambu dilarang masuk di mulut jalan lingkar
   D.kotak(13.6, -96.6, 3.4, .14, 0, .5, -.05, '#d8d7d1'); for (const [x, z] of [[19.6, -99.6]]) { D.tabung(x, z, .12, 0, .75, '#b3201f', { n: 8 }); D.kotak(x, z, .5, .16, .42, .56, 0, '#b3201f'); }
   { const [x, z] = [21.4, -100.2]; D.tabung(x, z, .035, 0, 2.3, '#6f2024', { n: 6 }); const q = (w, r, e) => [x + e, 2.05 + Math.sin(w) * r, z + Math.cos(w) * r]; for (let i = 0; i < 16; i++) { const A = i / 16 * 2 * Math.PI, B = (i + 1) / 16 * 2 * Math.PI; for (const e of [.05, -.05]) D.bidang('hias', [[x + e, 2.05, z], q(A, .32, e), q(B, .32, e)], [e, 0, 0], K.C('#c01d22')); } for (const e of [.07, -.07]) D.bidang('hias', [[x + e, 1.98, z - .22], [x + e, 1.98, z + .22], [x + e, 2.12, z + .22], [x + e, 2.12, z - .22]], [e, 0, 0], K.C('#efefec')); }
-  return D.jadi();
+  return asramaKecil(D, K, 'asrama');
 }
 
 function pohon(tanam) {
   return [
     tanam('ketapangbarat', 'ketapang4', [[-7.8, -83.6, 1.35, 1], [-3.6, -83.9, 1.3, 2.2], [.4, -84.2, 1.4, .4], [7.2, -86.4, 1.35, 3]].map(([x, z, s, r]) => [x, z, s, r, [.95, .97, .9], .08])),
     tanam('ketapangbaratbesar', 'ketapang3', [[-14.3, -81.6, 1.05, .7, [.62, .68, .6], .08]]),
+    tanam('pohonlingkarbarat', 'pohonhalaman', [[-20.2, -111.6, .5], [-10.8, -110.9, .45], [7.6, -114, .48], [56.4, -129.6, .75], [58, -133.6, .85], [56, -142.6, .95], [47, -120.2, .32], [60, -119.4, .3], [72.4, -121, .3], [86, -121.6, .36], [98, -120.8, .32], [113, -98.6, .55], [119, -95, .7], [119, -84.6, .7], [122, -72.6, .75]].map(([x, z, s], i) => [x, z, s, i * 1.7, [.42 + .05 * (i % 4), .44 + .03 * (i % 3), .34], 0])),
     tanam('menjaribarat', 'menjari3', [[15.6, -78.2, 1.5, .4], [4.5, -71.2, 1.55, 1.8], [8.2, -53.4, 1.5, 2.6]].map(([x, z, s, r]) => [x, z, s, r, [1, 1, .95], .08])),
   ];
 }

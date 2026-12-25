@@ -3,7 +3,16 @@
 //   akar.add(kota(T, { gambar, guna, papan, hp }));     guna(x, z) = peta guna lahan di buildings.js
 import { kumpulan, bahanSekitar, ragamAtap } from './sekitar.js';
 import { diKampus } from './kampus.js';
-const PUSAT = [-25, -30], PI = Math.PI;
+const PUSAT = [-25, -30], PI = Math.PI, SEL = 62;
+// kampung sampai 440 m dari kampus: petak 62 m yang seluruhnya lahan kampung diisi blok rumah berjajar di gang, seperti aslinya.
+// buildings.js memakai fungsi yang sama supaya rumah lepasnya tidak ditaruh di petak itu. Tidak dipakai di telepon.
+const simpanPetak = new Map();
+export function blokPadat(x, z, guna) {
+  const i = Math.floor(x / SEL), j = Math.floor(z / SEL), k = i + '_' + j; if (simpanPetak.has(k)) return simpanPetak.get(k);
+  const X = (i + .5) * SEL, Z = (j + .5) * SEL, r = Math.hypot(X - PUSAT[0], Z - PUSAT[1]); let ya = r < 440 && !(X > -200 && X < 170 && Z > -180 && Z < 130), n = 0;
+  if (ya) for (const a of [-30, 0, 30]) for (const b of [-30, 0, 30]) { if (diKampus(X + a, Z + b) || guna.jalan?.(X + a, Z + b, 4)) ya = false; if (guna(X + a, Z + b) === 2) n++; }
+  ya &&= n >= 7; simpanPetak.set(k, ya); return ya;
+}
 export function kota(T, { gambar, guna, papan, hp = false }) {
   const G = new T.Group(); G.name = 'kota'; let sd = 90210; const q = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * q();
   const kisi = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }, halus = t => t * t * (3 - 2 * t), derau = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = halus(x - i), v = halus(z - j); return (kisi(i, j) * (1 - u) + kisi(i + 1, j) * u) * (1 - v) + (kisi(i, j + 1) * (1 - u) + kisi(i + 1, j + 1) * u) * v; };
@@ -18,7 +27,9 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
       S[Math.floor((Math.atan2(z, x) / (2 * PI) + 1) % 1 * jur)][q() * B.length | 0].push([X, Z, Math.round(derau(X / 600, Z / 600) * 6) * .35 + (q() < .5 ? 0 : PI)]); if (q() < (hp ? .8 : .45)) pohon.push([X + R(-L, L) / 2, Z + R(-L, L) / 2, R(1.8, 3.2), R(2.6, 4.2)]); // papannya setinggi 2 satuan, jadi pohon kampung 5-8 m: satu sampai satu setengah rumah
       if (!hp && r < 1700) for (let i = r < 900 ? 2 : 1; i--;) pohon.push([X + R(-L, L) / 2, Z + R(-L, L) / 2, R(1.2, 2.3), R(1.6, 2.8)]); }
     const o = new T.Object3D(); for (const s of S) s.forEach((D, k) => { if (!D.length) return; const m = new T.InstancedMesh(B[k], bahan, D.length); D.forEach(([x, z, a], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = nama; m.castShadow = m.receiveShadow = false; m.computeBoundingSphere(); G.add(m); }); };
-  isi(62, DEKAT, 450, hp ? 900 : 1250, 14, 'kotadekat'); isi(124, JAUH, hp ? 900 : 1250, hp ? 2000 : 2900, 14, 'kotajauh');
+  if (!hp) { const S = DEKAT.map(() => []); for (let i = -9; i < 9; i++) for (let j = -9; j < 9; j++) { const X = (i + .5) * SEL, Z = (j + .5) * SEL; if (!blokPadat(X, Z, guna)) continue; const u = kisi(i, j); S[u * 3 | 0].push([X, Z, u * 6 % 1 < .5 ? 0 : PI]); for (let k = 0; k < 7; k++) pohon.push([X + (kisi(i + k * 3.1, j) - .5) * SEL, Z + (kisi(i, j + k * 2.7) - .5) * SEL, 1.3 + 1.7 * kisi(k, i + j), 2 + 1.9 * kisi(k + 9, i - j)]); }
+    const o = new T.Object3D(); S.forEach((D, k) => { if (!D.length) return; const m = new T.InstancedMesh(DEKAT[k], bahan, D.length); D.forEach(([x, z, a], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = 'kotadekat'; m.castShadow = m.receiveShadow = false; m.computeBoundingSphere(); G.add(m); }); }
+  isi(62, hp ? DEKAT.slice(0, 2) : DEKAT, 450, hp ? 900 : 1250, 14, 'kotadekat'); isi(124, hp ? JAUH.slice(0, 1) : JAUH, hp ? 900 : 1250, hp ? 1700 : 2900, 14, 'kotajauh');
   // semak bergerombol di ladang dan tegalan dekat kampus: tajuk pohon kecil yang batangnya terbenam
   const semak = []; for (let i = 0; i < 40000 && semak.length < (hp ? 260 : 900); i++) { const a = R(0, 2 * PI), r = Math.sqrt(R(90 * 90, 620 * 620)), x = PUSAT[0] + Math.cos(a) * r, z = PUSAT[1] + Math.sin(a) * r, g = guna(x, z); if (g !== 0 && g !== 3 && g !== 5 || derau(x / 38, z / 38) < .52 || diKampus(x, z) || x > -190 && x < 46 && z > -170 && z < 240 || guna.jalan?.(x, z, 3)) continue; const h = R(1.3, 4.6); semak.push([x, z, h * R(1.1, 1.6), h, -h * R(.38, .5)]); }
   if (papan) { const p = papan(pohon); if (!hp) p.traverse(m => { if (m.instanceColor) { const a = m.instanceColor.array; for (let i = 0; i < a.length; i += 3) { const k = 1.05 + .55 * kisi(i, 7), h = kisi(i, 13); a[i] *= k * (.92 + .22 * h); a[i + 1] *= k * 1.04; a[i + 2] *= k * (1.12 - .2 * h); } } }); G.add(p); G.add(papan(semak)); } return G;

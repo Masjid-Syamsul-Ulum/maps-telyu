@@ -147,6 +147,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |
 | `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
+| `rinci.js` | Rincian bangunan kecil: pintu, jendela, pintu gulung, teras, AC, meja, tong sampah. Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama masih perkiraan |
 | `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung |
 | `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
 | `index.js` | Menyusun semuanya |

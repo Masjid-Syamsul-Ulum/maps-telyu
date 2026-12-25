@@ -12,16 +12,18 @@ import { kumpulan, bahanSekitar, pudar } from './sekitar.js';
 export function kit(T, { aniso = 8, hp = false, gambar } = {}) {
   // rumah dan ruko pengisi: K.rumah(benih).rumah({...}), lalu K.jadiRumah(kumpulan)
   const rumah = benih => kumpulan(T, benih), jadiRumah = q => { const m = new T.Mesh(q.geo(), bahanSekitar(T, gambar)); m.name = 'sekitar'; m.castShadow = m.receiveShadow = true; return m; };
+  // cat merah kampus itu marun kusam (sama dengan gedung asrama); merah terang jadi merah muda begitu kena matahari
+  const merahTua = c => { const [r, g, b] = c, s = r > 0 ? (r - Math.max(g, b)) / r : 0, t = Math.min(1, Math.max(0, (s - .5) / .25)), e = g > b * 1.9 ? 0 : t * t * (3 - 2 * t), k = 1 + (Math.min(1, .125 / Math.max(r, .01)) - 1) * e; return [r * k, g * k * (1 - .3 * e), b * k * (1 - .22 * e)]; };
   let seed = 4711; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const R = (a, b) => a + (b - a) * rnd(), PI = Math.PI, cc = new T.Color(), simpan = {}, C = (h, k = 1) => { const q = Array.isArray(h) ? h : simpan[h] ||= pudar(cc.set(h).toArray()); return k === 1 ? q : q.map(v => v * k); };
+  const R = (a, b) => a + (b - a) * rnd(), PI = Math.PI, cc = new T.Color(), simpan = {}, C = (h, k = 1) => { const q = Array.isArray(h) ? h : simpan[h] ||= merahTua(pudar(cc.set(h).toArray())); return k === 1 ? q : q.map(v => v * k); };
   const kanvas = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); f(g, w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
   const bintik = (g, w, h, n, a, r0, r1) => { for (let i = 0; i < n; i++) { g.fillStyle = rnd() < .5 ? `rgba(70,68,64,${R(a / 3, a)})` : `rgba(255,255,255,${R(a / 3, a)})`; const x = rnd() * w, y = rnd() * h, r = R(r0, r1); for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { g.beginPath(); g.ellipse(x + dx, y + dy, r, r * R(.5, 1), 0, 0, 7); g.fill(); } } };
   // tembok cat: hampir polos, sedikit noda turun
   const tTembok = kanvas(256, 256, (g, w, h) => { g.fillStyle = '#f0f0ee'; g.fillRect(0, 0, w, h); bintik(g, w, h, 160, .035, 8, 44); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(86,82,74,${R(.015, .06)})`; g.fillRect(rnd() * w, rnd() * h, R(1, 4), R(20, 110)); } });
   // genteng: 1 ubin = 2,4 x 2,4 m, delapan baris
-  const tGenteng = kanvas(256, 256, (g, w, h) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) { const v = 214 + R(-26, 26) | 0; g.fillStyle = `rgb(${v},${v - 4},${v - 8})`; g.fillRect(i * 25.6, j * 32, 26, 32); }  bintik(g, w, h, 90, .10, 4, 30); });
+  const tGenteng = kanvas(256, 256, (g, w, h) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) { const v = 214 + R(-26, 26) | 0; g.fillStyle = `rgb(${v},${v - 4},${v - 8})`; g.fillRect(i * 25.6, j * 32, 26, 32); }  bintik(g, w, h, 90, .05, 4, 30); });
   // seng gelombang: 1 ubin = 2 x 2 m
-  const tSeng = kanvas(128, 128, (g, w, h) => { g.fillStyle = '#dededc'; g.fillRect(0, 0, w, h);  bintik(g, w, h, 60, .13, 3, 22); });
+  const tSeng = kanvas(128, 128, (g, w, h) => { g.fillStyle = '#dededc'; g.fillRect(0, 0, w, h);  bintik(g, w, h, 60, .035, 3, 22); });
   // granit abu: 1 ubin tekstur = 1,2 x 1,2 m, empat pelat 60 cm
   const tGranit = kanvas(256, 256, (g, w, h) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const v = 226 + R(-9, 9) | 0; g.fillStyle = `rgb(${v},${v},${v - 2})`; g.fillRect(i * 128, j * 128, 128, 128); } bintik(g, w, h, 90, .06, 6, 34); for (let i = 0; i < 1500; i++) { g.fillStyle = rnd() < .5 ? 'rgba(60,60,62,.10)' : 'rgba(255,255,255,.14)'; g.fillRect(rnd() * w, rnd() * h, 1.6, 1.6); } g.fillStyle = 'rgba(66,64,60,.55)'; for (const q of [0, 128]) { g.fillRect(q, 0, 1.6, h); g.fillRect(0, q, w, 1.6); } });
   // rumput kering dan hijau (warna datang dari titik), bilah mendatar, kain tenda
