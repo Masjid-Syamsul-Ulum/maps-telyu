@@ -1,7 +1,7 @@
 // Motor matik parkir. Satu bentuk digambar berulang; bentuk jauhnya diturunkan otomatis oleh jarak.js.
 // Badannya disusun dari penampang lonjong berurutan, dan sengaja tanpa merek dan pelat nomor.
 function bentuk(T) {
-  const p = [], n = [], c = [], ix = [], CAT = [1, 1, 1], HITAM = [.022, .022, .024], KULIT = [.03, .029, .028], ABU = [.16, .165, .17], KROM = [.52, .53, .54], MERAH = [.55, .02, .015], LAMPU = [.86, .88, .86], SEIN = [.75, .25, .03];
+  const p = [], n = [], c = [], ix = [], CAT = [1, 1, 1], HITAM = [.034, .034, .035], KULIT = [.03, .029, .028], ABU = [.16, .165, .17], KROM = [.52, .53, .54], MERAH = [.55, .02, .015], LAMPU = [.62, .64, .63], SEIN = [.75, .25, .03];
   const titik = (v, m, w) => { p.push(...v); n.push(...m); c.push(...w); return p.length / 3 - 1; }, sat = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
   // penampang: [z, y, setengah lebar, setengah tinggi, lancip atas]; superelips supaya sisinya agak datar
   const badan = (R, w, { s = 12, pangkat = 2.6 } = {}) => { const A = R.map(([z, y, a, b, l = 1], i) => { const q = R[Math.max(0, i - 1)], r = R[Math.min(R.length - 1, i + 1)], dz = r[0] - q[0] || .01, da = (r[2] - q[2]) / dz, db = (r[3] - q[3]) / dz, dy = (r[1] - q[1]) / dz; return Array.from({ length: s }, (_, k) => { const t = k / s * 2 * Math.PI, C = Math.cos(t), S = Math.sin(t), e = 2 / pangkat, X = Math.sign(C) * Math.abs(C) ** e, Y = Math.sign(S) * Math.abs(S) ** e, m = Y > 0 ? 1 + (l - 1) * Y : 1, N = sat([Math.sign(C) * Math.abs(C) ** (2 - e) / a, Math.sign(S) * Math.abs(S) ** (2 - e) / b, 0]); return titik([X * a * m, y + Y * b, z], sat([N[0], N[1], -(N[0] * da * X + N[1] * (db * Y + dy))]), w); }); });
@@ -26,10 +26,23 @@ function bentuk(T) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
 }
 const WARNA = [['#0d0e10', 9], ['#16181b', 5], ['#b3b6b8', 4], ['#5f1d22', 4], ['#5a5f64', 3], ['#1b2940', 2], ['#32455f', 1], ['#bebfbb', 2], ['#4b1418', 1], ['#1f3b34', 1]], UNDI = WARNA.flatMap(([w, k]) => Array(k).fill(w));
+// warna tiap motor hanya untuk bagian yang dicat (warna titiknya putih); ban, jok, velg, krom, dan lampu tetap warnanya sendiri. Cat mengilap, karet dan jok kusam
+function bahan(T) {
+  const b = new T.MeshStandardMaterial({ vertexColors: true, roughness: .30, metalness: .05, envMapIntensity: 1.25 });
+  b.onBeforeCompile = s => {
+    s.vertexShader = 'varying float vCat;\n' + s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+	vCat = step( .99, color.g );
+	#ifdef USE_INSTANCING_COLOR
+	if ( vCat < .5 ) vColor.rgb = color.rgb;
+	#endif`);
+    s.fragmentShader = 'varying float vCat;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( mix( .78, .32, smoothstep( .1, .4, vColor.g ) ), roughnessFactor, vCat );');
+  };
+  b.customProgramCacheKey = () => 'motor'; return b;
+}
 let bersama = null; // satu geometri untuk semua daerah
 // letak = [[x, z, putar], …] di koordinat denah
 export function motorParkir(K, T, letak) {
-  const { rnd } = K, m = new T.InstancedMesh((bersama ||= bentuk(T)).clone(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .05, envMapIntensity: 1.25 }), letak.length), o = new T.Object3D(), w = new T.Color();
+  const { rnd } = K, m = new T.InstancedMesh((bersama ||= bentuk(T)).clone(), bahan(T), letak.length), o = new T.Object3D(), w = new T.Color();
   letak.forEach(([x, z, r], i) => { o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, w.set(UNDI[rnd() * UNDI.length | 0])); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
 }
 

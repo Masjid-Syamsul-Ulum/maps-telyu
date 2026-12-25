@@ -4,7 +4,7 @@
 // PARKED: x,z pusat mobil di koordinat peta; angle = rotasi Y (hidung ke (sin a, cos a)); length,width meter. Petak mobil pemakai (11.85,4.6) dan petak di sebelahnya kosong.
 const D=Math.PI/180;
 // warna sRGB, logam, kasar, lapis bening
-export const CAT={putih:[.765,.77,.765,0,.38,1],hitam:[.020,.023,.030,0,.35,1],perak:[.66,.675,.70,.75,.36,1],perakmuda:[.76,.77,.785,.6,.36,1],abu:[.24,.25,.27,.6,.38,1],marun:[.36,.025,.06,.35,.36,1],toska:[.49,.74,.73,0,.55,.5]};
+export const CAT={putih:[.765,.77,.765,0,.38,1],hitam:[.050,.053,.060,0,.35,1],perak:[.665,.675,.69,.75,.36,1],perakmuda:[.76,.77,.785,.6,.36,1],abu:[.24,.25,.27,.6,.38,1],marun:[.30,.014,.045,.35,.36,1],toska:[.49,.74,.73,0,.55,.5]};
 // [tipe, x, z, arah derajat, warna, skala lebar, tinggi, panjang, {atap, rel, debu, kusam, y}]
 const DATA=[
 ['mpv',-3.1,-11.2,-174,'hitam',1,.965,1,{rel:1,debu:.35}],
@@ -30,6 +30,8 @@ const DATA=[
 const UK={hatch:[3.90,1.69],suv:[4.32,1.79],mpv:[4.30,1.70],sedan:[4.43,1.71],klasik:[4.19,1.60]};
 export const PARKED=DATA.map(([type,x,z,a,warna,sx,sy,sz,o])=>({x,z,angle:+(a*D).toFixed(4),length:+(UK[type][0]*sz).toFixed(2),width:+(UK[type][1]*sx).toFixed(2),type,warna,skala:[sx,sy,sz],...o}));
 
+// tulisan pelat: huruf 5 x 7 titik yang dilembutkan, nomor diawali 0 supaya tidak pernah sama dengan pelat sungguhan. Isi: D 0nnn TLU
+const HURUF=['01110 10001 10011 10101 11001 10001 01110','00100 01100 00100 00100 00100 00100 01110','01110 10001 00001 00110 01000 10000 11111','11110 00001 00001 01110 00001 00001 11110','00010 00110 01010 10010 11111 00010 00010','11111 10000 11110 00001 00001 10001 01110','00110 01000 10000 11110 10001 10001 01110','11111 00001 00010 00100 01000 01000 01000','01110 10001 10001 01110 10001 10001 01110','01110 10001 10001 01111 00001 00010 01100','11110 10001 10001 10001 10001 10001 11110','11111 00100 00100 00100 00100 00100 00100','10000 10000 10000 10000 10000 10000 11111','10001 10001 10001 10001 10001 10001 01110'].map(h=>{const b=h.split(' ').reverse().map(v=>parseInt([...v].reverse().join(''),2));return[b[0]|b[1]<<5|b[2]<<10|b[3]<<15,b[4]|b[5]<<5|b[6]<<10]});
 function bahanMobil(T,pohon){
 const vk=`attribute vec4 _warna;attribute vec4 _sifat;attribute vec3 cat;attribute vec3 cat2;attribute vec4 cat3;attribute vec2 cat4;
 varying vec4 vW;varying vec4 vS;varying vec4 vL;varying vec3 vK;
@@ -39,13 +41,30 @@ varying vec4 vW;varying vec4 vS;varying vec4 vL;varying vec3 vK;
 if(a>.6){vW=vec4(a>.9?cat:cat3.rgb,1.);vS.xyz=vec3(cat2.y,cat2.x,cat2.z);}else if(a>.4){float d=length((modelViewMatrix*instanceMatrix*vec4(position,1.)).xyz),k=clamp(4.6*projectionMatrix[1][1]/d,0.,1.);vW=mix(vec4(cat,1.),vec4(max(vW.rgb,cat*.16),0.),k)/*celah pintu: bayangan, bukan garis hitam*/;vS.xyz=mix(vec3(cat2.y,cat2.x,cat2.z),vS.xyz,k);}
 else{vW.a=0.;if(a>.2&&cat3.w<.5)transformed=vec3(0.,.6,0.);}
 #endif
-vL=vec4(position,normal.y);vK=vec3(cat4,instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);}`,
+vL=vec4(position,normal.y);vK=vec3(cat4.x,mod(cat4.y,2.),floor(cat4.y*.5)*.25-100.);/*benih tetap per mobil: kotorannya tidak berganti waktu mobilnya terdorong*/
+if(_warna.r>.4&&_warna.g<.1){vW.rgb*=.36;vK.x-=.16;}/*mika merah*/
+#ifdef BODI
+if(a<.1){if(abs(_sifat.x-.859)<.004){vW.rgb=vec3(.070,.068,.064);vK.y=-1.;}/*karet ban: abu gelap, bukan hitam mati*/else if(a>.04){vK.y=2.+_sifat.y;vS=vec4(.42,_sifat.z,0.,_sifat.w);}/*pelat: vK.y=2+u, vS.y=v*/}
+#else
+if(_warna.r>.7){vW.a*=.55;vK.x=-.25;}/*mika lampu depan bening*/if(_warna.a>.8){vW.a=.95;vS.y*=.75;}/*kaca samping dan belakang gelap*/
+#endif
+}`,
 fk=`varying vec4 vW;varying vec4 vS;varying vec4 vL;varying vec3 vK;uniform float uPohon;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
-float garisPohon(vec3 r,float am){float a=atan(r.z,r.x),h=.17+.06*sin(a*3.+.6)+.03*sin(a*7.+2.);float k=smoothstep(h+.11,h-.11,r.y)*smoothstep(-.08,.04,r.y)*.62;
-vec2 q=r.xz/(max(r.y,.0)+.35);float t=smoothstep(.50,.62,ns(q*2.1+7.)*.62+ns(q*6.3)*.25+ns(q*17.)*.13)*smoothstep(.05,.2,r.y)*smoothstep(1.,.80,r.y)*am;return 1.-uPohon*max(k,t);}
-`,ao=`{float ao=vS.w;reflectedLight.indirectDiffuse*=ao;
+// pohon dan bangunan di sekeliling parkiran, yang tidak ada di gambar langit: x untuk dasar cat yang kabur, y untuk lapis bening dan kaca yang tajam. Tanahnya juga lebih gelap, karena yang dekat adalah teduh mobil itu sendiri
+vec2 garisPohon(vec3 r,float am){float a=atan(r.z,r.x),h=.17+.06*sin(a*3.+.6)+.03*sin(a*7.+2.),n=ns(vec2(a*11.,r.y*14.));vec2 k=smoothstep(vec2(h+.11,h+.07+n*.05),vec2(h-.11,h-.05+n*.05),vec2(r.y))*mix(.88,.72,smoothstep(.03,-.12,r.y));
+vec2 q=r.xz/(max(r.y,.0)+.35);vec2 t=smoothstep(vec2(.36,.47),vec2(.78,.60),vec2(ns(q*1.2+7.)*.7+ns(q*2.7)*.3))*smoothstep(.05,.2,r.y)*smoothstep(1.,.80,r.y)*am;return 1.-uPohon*max(k,t);}
+`,fp=`const uvec2 HF[14]=uvec2[14](${HURUF.map(h=>`uvec2(${h[0]}u,${h[1]}u)`).join()});
+float ttk(ivec2 p,uvec2 h){if(p.x<0||p.x>4||p.y<0||p.y>6)return 0.;uint b=p.y<4?h.x>>uint(p.y*5+p.x):h.y>>uint((p.y-4)*5+p.x);return float(b&1u);}
+vec3 pelat(vec2 q,float id){float n=floor(id*4.+.5),x=q.x*10.8-.4,y=(q.y-.13)/.74*7.-.5,c=floor(x),tl=step(.45,fract(n*.618));int k=int(c),g=k==0?10:k==2?0:k==3||k==4||k==5?int(mod(floor(n*(k==3?.37:k==4?1.3:2.9)+7.),10.)):k==7?11:k==8?12:k==9?13:-1;
+float w=max(fwidth(x)*6.4,fwidth(y)),a=0.;if(g>=0&&w<3.){vec2 p=vec2((x-c)*6.4-1.2,y),i=floor(p),f=p-i;ivec2 e=ivec2(i);uvec2 h=HF[g];float m=mix(mix(ttk(e,h),ttk(e+ivec2(1,0),h),f.x),mix(ttk(e+ivec2(0,1),h),ttk(e+ivec2(1),h),f.x),f.y),l=clamp(w*.6,.12,.5);a=smoothstep(.45-l,.45+l,m);}
+float j=smoothstep(.8,2.2,w);a=mix(a,.30,j*smoothstep(-.35,.15,y)*smoothstep(6.35,5.85,y)*smoothstep(-.3,.1,x)*smoothstep(10.3,9.9,x));/*huruf yang lebih kecil dari piksel: satu nada rata sampai ke bingkainya, bukan petak per huruf*/return mix(mix(vec3(.022),vec3(.23),tl),mix(vec3(.34),vec3(.03),tl),a);}
+`,ao=`{float ao=vS.w;
+#ifdef USE_CLEARCOAT
+if(vK.y<-.5)totalEmissiveRadiance+=reflectedLight.indirectDiffuse*.40+reflectedLight.directDiffuse*.6;/*cahaya panggang di ban hampir nol, padahal sisi luarnya kena pantulan paving dan matahari*/
+#endif
+reflectedLight.indirectDiffuse*=ao;
 #ifdef USE_CLEARCOAT
 clearcoatSpecularIndirect*=mix(ao,1.,.25);
 #endif
@@ -54,31 +73,31 @@ reflectedLight.indirectSpecular*=computeSpecularOcclusion(saturate(dot(geometryN
 #endif
 }`,cermin=`#include <lights_fragment_maps>
 #if defined(USE_ENVMAP)&&defined(RE_IndirectSpecular)
-{float gp=garisPohon(inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),AMP);radiance*=gp;
+{vec2 gp=garisPohon(inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),AMP);radiance*=gp.LAPIS;
 #ifdef USE_CLEARCOAT
-clearcoatRadiance*=gp;
+clearcoatRadiance*=gp.y;
 #endif
 }
 #endif`;
 const bodi=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.4,metalness:0,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide});bodi.name='mobil_bodi';
 bodi.onBeforeCompile=s=>{s.uniforms.uPohon=pohon;s.vertexShader='#define BODI\n'+vk+s.vertexShader.replace('#include <begin_vertex>',vi);
- s.fragmentShader=fk+s.fragmentShader
+ s.fragmentShader=fk+fp+s.fragmentShader
  .replace('#include <color_fragment>',`bool dalam=!gl_FrontFacing&&abs(dot(normalize(vNormal),normalize(vViewPosition)))>.16;
-float tb=ns(vL.zy*5.+vK.z)*.6+ns(vL.zy*17.+vK.z)*.4,db=vK.x*(smoothstep(.56,.12,vL.y+tb*.22-.08)*.42+.035*tb+.03*smoothstep(.6,1.,vL.w));db*=mix(.55,1.,vW.a);
-float ks=0.;if(vK.y>.5&&vW.a>.5){vec2 q=vL.xz;float e=ns(q*2.3)*.6+ns(q*7.)*.3+ns(q*23.)*.1;ks=smoothstep(.55,.92,vL.w)*(smoothstep(.50,.98,vL.z+(e-.5)*.7)+smoothstep(-1.30,-1.62,vL.z+(e-.5)*.4))*(.80+.35*e);ks=min(ks,.96);}
-diffuseColor.rgb=vW.rgb*mix(1.,mix(.62,1.08,abs(dot(normalize(vNormal),normalize(vViewPosition)))),vS.y*vW.a);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.205,.20)*(.75+.5*ns(vL.xz*3.1)),ks);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.165,.135,.098),db);if(dalam)diffuseColor.rgb=vec3(.012);`)
+float tb=ns(vL.zy*5.+vK.z)*.6+ns(vL.zy*17.+vK.z)*.4,db=max(vK.x,0.)*(smoothstep(.56,.12,vL.y+tb*.22-.08)*.42+.035*tb+.03*smoothstep(.6,1.,vL.w));db*=mix(.55,1.,vW.a);
+float ks=0.;bool pl=vK.y>1.9;if(vK.y>.5&&vW.a>.5){vec2 q=vL.xz;float e=ns(q*2.3)*.6+ns(q*7.)*.3+ns(q*23.)*.1;ks=smoothstep(.55,.92,vL.w)*(smoothstep(.50,.98,vL.z+(e-.5)*.7)+smoothstep(-1.30,-1.62,vL.z+(e-.5)*.4))*(.80+.35*e);ks=min(ks,.96);}
+diffuseColor.rgb=vW.rgb*mix(1.,mix(.62,1.08,abs(dot(normalize(vNormal),normalize(vViewPosition)))),vS.y*vW.a);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.205,.20)*(.75+.5*ns(vL.xz*3.1)),ks);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.165,.135,.098),db);if(pl)diffuseColor.rgb=pelat(vec2(vK.y-2.,vS.y),vK.z);if(dalam)diffuseColor.rgb=vec3(.012);`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=dalam?1.:mix(mix(vS.x,.85,ks),.9,db);')
- .replace('#include <metalnessmap_fragment>','float metalnessFactor=dalam?0.:vS.y*(1.-ks)*(1.-db);')
+ .replace('#include <metalnessmap_fragment>','float metalnessFactor=dalam||pl?0.:vS.y*(1.-ks)*(1.-db);')
  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=dalam?0.:vS.z*(1.-ks)*(1.-db*.8);material.clearcoatF0=vec3(.06);if(vW.a>.5){material.specularColor=mix(vec3(.012),diffuseColor.rgb,metalnessFactor);material.specularF90=mix(.25,1.,metalnessFactor);}')
- .replace('#include <lights_fragment_maps>',cermin.replace('AMP','mix(1.05,.30,smoothstep(.02,.30,diffuseColor.g))').replace('clearcoatRadiance*=gp','clearcoatRadiance*=gp*mix(.45,1.,smoothstep(.02,.25,diffuseColor.g))')).replace('#include <aomap_fragment>',ao)};
+ .replace('#include <lights_fragment_maps>',cermin.replace('LAPIS','x').replace('AMP','mix(.60,.30,smoothstep(.02,.30,diffuseColor.g))')).replace('#include <aomap_fragment>',ao)};
 // kaca: pantulan langit menaikkan kepekatan, supaya kaca gelap tetap memantul
-const kaca=new T.MeshStandardMaterial({color:0xffffff,roughness:.03,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});kaca.name='mobil_kaca';
+const kaca=new T.MeshStandardMaterial({color:0xffffff,roughness:.03,metalness:0,transparent:true,depthWrite:false});/*satu muka: kaca seberang yang digambar belakangan menutup kilap kaca di depannya*/kaca.name='mobil_kaca';
 kaca.onBeforeCompile=s=>{s.uniforms.uPohon=pohon;s.vertexShader=vk+s.vertexShader.replace('#include <begin_vertex>',vi);
  s.fragmentShader=fk+s.fragmentShader
- .replace('#include <color_fragment>','diffuseColor=vW;float dk=vK.x*.10*(.4+ns(vL.zy*4.+vK.z)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.27,.22),dk);diffuseColor.a=mix(diffuseColor.a,1.,dk*.6);')
+ .replace('#include <color_fragment>','diffuseColor=vW;float dk=max(vK.x,0.)*.10*(.4+ns(vL.zy*4.+vK.z)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.27,.22),dk);diffuseColor.a=mix(diffuseColor.a,1.,dk*.6);')
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=vS.x+dk*.25;')
- .replace('#include <lights_fragment_maps>',cermin.replace('AMP','.55'))
- .replace('#include <opaque_fragment>',`if(gl_FrontFacing){vec3 rk=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);totalSpecular*=vS.y*10.*vec3(.93,1.03,1.01)*mix(.50,1.45,smoothstep(.22,.78,ns(rk.xz*2.3+vK.z*3.)*.8+ns(rk.xz*6.+vK.z)*.2));totalSpecular/=1.+totalSpecular*.45;float sp=clamp(max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b)),0.,1.),a2=1.-(1.-diffuseColor.a)*(1.-sp);outgoingLight=(totalDiffuse*diffuseColor.a+totalSpecular)/max(a2,.001);diffuseColor.a=a2;}else outgoingLight=totalDiffuse;
+ .replace('#include <lights_fragment_maps>',cermin.replace('LAPIS','y').replace('AMP','.88'))
+ .replace('#include <opaque_fragment>',`if(gl_FrontFacing){vec3 rk=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);totalSpecular*=min(vS.y*10.,3.)*vec3(.93,1.03,1.01)*mix(.80,1.20,smoothstep(.22,.78,ns(rk.xz*2.3+vK.z*3.)*.8+ns(rk.xz*6.+vK.z)*.2));totalSpecular/=1.+totalSpecular*.45;float sp=clamp(max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b)),0.,1.),a2=1.-(1.-diffuseColor.a)*(1.-sp);outgoingLight=(totalDiffuse*diffuseColor.a+totalSpecular)/max(a2,.001);diffuseColor.a=a2;}else outgoingLight=totalDiffuse;
 #include <opaque_fragment>`)};
 return{bodi,kaca}}
 
@@ -92,14 +111,17 @@ function bayanganSentuh(T,L){const W=64,H=128,d=new Uint8Array(W*H*4),sd=(x,y,a,
 
 export function cars(T,{aniso=4,gltf,env,daftar=PARKED}={}){
 const G=new T.Group(),pohon={value:1},M=bahanMobil(T,pohon),geo={},o=new T.Object3D();G.name='mobil';
-const siapkan=(gltf,geo)=>gltf.scene.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone(),p=g.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){q[i*3]=p.getX(i)/8192;q[i*3+1]=p.getY(i)/8192;q[i*3+2]=p.getZ(i)/8192}g.setAttribute('position',new T.BufferAttribute(q,3));g.computeBoundingSphere();g.computeBoundingBox();geo[m.name]=g});siapkan(gltf,geo);
+// pelat dikenali dari warnanya; letak di dalam pelat (u,v) dititipkan di sifat y,z, dan _warna.a kecil jadi tandanya
+const tandaiPelat=g=>{const P=g.attributes.position,W=g.attributes._warna,S=g.attributes._sifat,L=[[],[]];for(let i=0;i<P.count;i++)if(Math.abs(W.getX(i)-28/255)<.002&&Math.abs(W.getZ(i)-29/255)<.002&&Math.abs(S.getX(i)-128/255)<.002&&Math.abs(P.getX(i))>.19&&Math.abs(P.getX(i))<.21)L[P.getZ(i)>0?1:0].push(i);
+ if(!L[0].length&&!L[1].length)return;const salin=a=>{const u=new Uint8Array(a.count*4);for(let i=0;i<a.count;i++){u[i*4]=a.getX(i)*255+.5;u[i*4+1]=a.getY(i)*255+.5;u[i*4+2]=a.getZ(i)*255+.5;u[i*4+3]=a.getW(i)*255+.5}return new T.BufferAttribute(u,4,true)},w=salin(W),q=salin(S);L.forEach((l,k)=>{const y=l.map(i=>P.getY(i)),a=Math.min(...y),b=Math.max(...y);for(const i of l){w.setW(i,.07);q.setY(i,P.getX(i)>0===!!k?1:0);q.setZ(i,(P.getY(i)-a)/(b-a))}});g.setAttribute('_warna',w);g.setAttribute('_sifat',q)};
+const siapkan=(gltf,geo)=>gltf.scene.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone(),p=g.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){q[i*3]=p.getX(i)/8192;q[i*3+1]=p.getY(i)/8192;q[i*3+2]=p.getZ(i)/8192}g.setAttribute('position',new T.BufferAttribute(q,3));g.computeBoundingSphere();g.computeBoundingBox();tandaiPelat(g);geo[m.name]=g});siapkan(gltf,geo);
 // bentuk lengkap yang datang belakangan: [[mesh terpasang, geometri baru], ...]
 // Isi atribut warna dikembalikan dulu ke urutan asal, karena jarak.js mengurutkannya ulang menurut kamera; atributnya sendiri tetap yang terpasang, karena itu yang terus diisi jarak.js. Mesh tingkat jauh buatan jarak.js diurus D.ganti.
 const asal=[];G.userData.lengkapi=gltf=>{const b={},o=[];siapkan(gltf,b);for(const[m,nm,A]of asal){const g=b[nm];if(!g)continue;A.forEach((a,k)=>{const n='cat'+(k?k+1:''),t=m.geometry.attributes[n];t.array.set(a);g.setAttribute(n,t)});o.push([m,g])}return o};
 // tiap mesh punya larik warnanya sendiri: bodi dan kaca diurutkan terpisah, kalau lariknya sama warnanya saling tertukar
 const pasangCat=(g,A)=>A.forEach((a,k)=>g.setAttribute('cat'+(k?k+1:''),new T.InstancedBufferAttribute(a.slice(),[3,3,4,2][k])));
 for(const t of new Set(daftar.map(d=>d.type))){const L=daftar.filter(d=>d.type===t),n=L.length,A=[3,3,4,2].map(k=>new Float32Array(n*k));
- L.forEach((d,i)=>{const c=typeof d.warna==='string'?CAT[d.warna]:d.warna,a=d.atap?CAT[d.atap]:c;for(let k=0;k<3;k++){A[0][i*3+k]=c[k]**2.2;A[1][i*3+k]=c[3+k];A[2][i*4+k]=a[k]**2.2}A[2][i*4+3]=d.rel?1:0;A[3][i*2]=d.debu??.4;A[3][i*2+1]=d.kusam||0});
+ L.forEach((d,i)=>{const c=typeof d.warna==='string'?CAT[d.warna]:d.warna,a=d.atap?CAT[d.atap]:c;for(let k=0;k<3;k++){A[0][i*3+k]=c[k]**2.2;A[1][i*3+k]=c[3+k];A[2][i*4+k]=a[k]**2.2}A[2][i*4+3]=d.rel?1:0;A[3][i*2]=(d.debu??.4)*.45-(c[0]+c[1]+c[2]<.9?.36:.30)/*nyata.js menambah debu bawaan .26; cat gelap memperlihatkan debu jauh lebih terang daripada fotonya*/;A[3][i*2+1]=(d.kusam?1:0)+2*Math.round((d.x*.37+d.z*.71+100)*4)});
  for(const[nm,mt]of[[t,M.bodi],[t+'_kaca',M.kaca]]){const g=geo[nm];pasangCat(g,A);
   const I=new T.InstancedMesh(g,mt,n);L.forEach((d,i)=>{o.position.set(d.x,d.y||0,d.z);o.rotation.set(0,d.angle,0);o.scale.set(...(d.skala||[1,1,1]));o.updateMatrix();I.setMatrixAt(i,o.matrix)});
   I.name='mobil_'+nm;I.castShadow=mt===M.bodi;I.receiveShadow=mt===M.bodi;I.computeBoundingSphere();G.add(I);asal.push([I,nm,A])}}

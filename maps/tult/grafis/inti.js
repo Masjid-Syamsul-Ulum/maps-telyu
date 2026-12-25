@@ -55,16 +55,36 @@ const KABUT_V = [
   ['fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogArah = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;'],
   ['fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;\n\tuniform vec4 gfWaktu; uniform sampler2D gfDerau;\n' + GLSL_LANGIT],
 ];
+// segitiga yang lebih tipis dari satu piksel: dengan tepi halus (MSAA) warnanya dihitung di tengah piksel, yang bisa jatuh jauh di luar segitiganya. Nilai titiknya lalu terbawa keluar batas
+// (warna minus, arah permukaan yang salah) dan muncul sebagai garis putus-putus menyala di nat bodi mobil. centroid = selalu dihitung di dalam segitiga
+const DI_DALAM = [['color_pars_vertex', /varying vec/g], ['color_pars_fragment', /varying vec/g], ['normal_pars_vertex', 'varying vec3 vNormal'], ['normal_pars_fragment', 'varying vec3 vNormal']];
+// lipatan bodi yang lebih kecil dari piksel (nat panel, tepi kaca): kilapnya melebar ke segala arah, padahal separuhnya terhalang bibir di seberangnya. Bidang yang mulus tidak berubah
+const LIPATAN = `
+#ifdef STANDARD
+	float gfBatas = 5.0;
+#endif
+#if defined( STANDARD ) && ( defined( GF_MULUS ) || defined( USE_CLEARCOAT ) )
+	{ float gfQ = smoothstep( .15, .6, geometryRoughness ); gfBatas = mix( 5.0, 1.4, gfQ ); gfQ = 1.0 - .6 * gfQ; reflectedLight.directSpecular *= gfQ; reflectedLight.indirectSpecular *= gfQ;
+	#ifdef USE_CLEARCOAT
+		clearcoatSpecularDirect *= gfQ; clearcoatSpecularIndirect *= gfQ;
+	#endif
+	}
+#endif`;
 // udara dicampur sebelum nada warna, jadi hasilnya sama di layar langsung maupun lewat pengolahan akhir
 const UDARA = `
 if ( ! ( gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0 ) ) gl_FragColor.rgb = vec3( 0.0 ); // segitiga tanpa arah menghasilkan bukan-angka, dan satu titiknya cukup untuk merusak pendar dan pantulan
+gl_FragColor.rgb = max( gl_FragColor.rgb, vec3( 0.0 ) ); 
+#ifndef STANDARD
+	float gfBatas = 5.0;
+#endif
+	gl_FragColor.rgb *= min( 1.0, gfBatas / max( max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ), 1e-4 ) ); // 5 sudah putih penuh; lebih dari itu satu contoh MSAA saja cukup untuk memutihkan seluruh pikselnya. Di lipatan mobil batasnya 1,4 (terang, belum putih): segitiganya cuma mengisi sebagian piksel
 #ifdef USE_FOG
 	{ float gfJ = length( vFogArah ); vec3 gfD = vFogArah / max( gfJ, 1e-4 ); float gfT = gfTebal( gfD, gfJ, cameraPosition.y ); gl_FragColor.rgb = mix( gfWarnaUdara( gfD, gfT ), gl_FragColor.rgb, exp( - gfT * vec3( .88, 1.0, 1.16 ) ) ); // biru lebih cepat terhambur
 	if ( gfWaktu.z > .5 ) gl_FragColor.rgb = diffuseColor.rgb; }
 #endif`;
 
 // ---------- bayangan bertingkat: beberapa peta dengan luas berbeda, dipilih yang paling tajam yang memuat titiknya.
-// Tiap ambilan sudah disaring 2 x 2 oleh kartu grafis (sampler2DShadow), jadi 9 ambilan memberi tepi yang lembut.
+// Tiap ambilan sudah disaring 2 x 2 oleh kartu grafis (sampler2DShadow), jadi 9 ambilan memberi tepi yang lembut. gfPcf untuk peta kendaraan (gerak.js), gfPcfLebar untuk peta bertingkat.
 const BAYANG_PARS = `
 #ifdef GF_DAUN // tajuk menerima matahari sampai sekitar 45 cm ke dalam: gumpalnya tetap terbaca, sela rantingnya gelap
 	#define GF_MUNDUR .00065
@@ -79,7 +99,13 @@ const BAYANG_PARS = `
 		return ( w0.y * ( w0.x * GF_A( o0.x, o0.y ) + w1.x * GF_A( o1.x, o0.y ) + w2.x * GF_A( o2.x, o0.y ) )
 			+ w1.y * ( w0.x * GF_A( o0.x, o1.y ) + w1.x * GF_A( o1.x, o1.y ) + w2.x * GF_A( o2.x, o1.y ) )
 			+ w2.y * ( w0.x * GF_A( o0.x, o2.y ) + w1.x * GF_A( o1.x, o2.y ) + w2.x * GF_A( o2.x, o2.y ) ) ) / 144.0; }
-	float gfTepi( vec3 c ) { vec2 e = abs( c.xy - .5 ) * 2.0; return max( max( e.x, e.y ), step( 1.0, c.z ) + step( c.z, 0.0 ) ); }
+	// tepi yang dilebarkan r titik peta. Rumus di atas cuma bersambung kalau jaraknya tepat satu titik; dilebarkan, bayangan daun di bodi mobil pecah jadi kotak-kotak.
+		// Di sini 9 ambilannya ikut bergeser bersama titiknya, dan kisinya dimiringkan (1 banding 3) supaya tepi yang lurus tetap luntur rata. Lebarnya sama
+		float gfPcfLebar( sampler2DShadow m, vec3 c, vec2 r ) {
+			vec2 a = vec2( .9487, .3162 ) * 1.7 * r, b = vec2( - .3162, .9487 ) * 1.7 * r;
+			#define GF_B( G ) texture( m, vec3( c.xy + ( G ), c.z ) )
+			return texture( m, c ) * .34 + ( GF_B( a ) + GF_B( - a ) + GF_B( b ) + GF_B( - b ) ) * .1215 + ( GF_B( a + b ) + GF_B( a - b ) + GF_B( b - a ) + GF_B( - a - b ) ) * .0435; }
+		float gfTepi( vec3 c ) { vec2 e = abs( c.xy - .5 ) * 2.0; return max( max( e.x, e.y ), step( 1.0, c.z ) + step( c.z, 0.0 ) ); }
 	float gfBayang() {
 		float s = 1.0, w = 1.0, e, lebar = 1.0; vec3 c;
 		#ifdef USE_FOG
@@ -88,7 +114,7 @@ const BAYANG_PARS = `
 		#pragma unroll_loop_start
 		for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
 			c = vDirectionalShadowCoord[ i ].xyz; e = gfTepi( c );
-			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcf( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias - GF_MUNDUR - ( lebar - 1.0 ) * .0002 ), directionalLightShadows[ i ].shadowMapSize.x / ( directionalLightShadows[ i ].shadowRadius * lebar ) ) ); w *= 1.0 - e; }
+			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcfLebar( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias - GF_MUNDUR - ( lebar - 1.0 ) * .0002 ), directionalLightShadows[ i ].shadowRadius * lebar / directionalLightShadows[ i ].shadowMapSize ) ); w *= 1.0 - e; }
 		}
 		#pragma unroll_loop_end
 		return s; }
@@ -136,7 +162,8 @@ export function siapkan(T, gambarLangit, { gerak = 0 } = {}) {
   for (const l of Object.values(T.ShaderLib)) if (l.uniforms?.fogDensity) Object.assign(l.uniforms, bersama, { gfLangit: { value: gambarLangit }, gfDerau });
   if (S.__grafis) return; S.__grafis = true;
   for (const [k, a, b] of KABUT_V) ganti(S, k, a, b);
-  S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA;
+  S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA; S.lights_fragment_end += LIPATAN;
+  for (const [k, a] of DI_DALAM) { if (S[k].search(a) < 0) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, v => 'centroid ' + v); }
   ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { vec3 c = color * toneMappingExposure; return gfNada( c * ( 1.0 + .42 * exp( -9.0 * dot( c, vec3( .2126, .7152, .0722 ) ) ) ) ); } // tanpa pasca tidak ada mata: teduh diangkat sedikit di sini');
   ganti(S, 'shadowmap_pars_fragment', 'uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[');
   S.shadowmap_pars_fragment += BAYANG_PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
