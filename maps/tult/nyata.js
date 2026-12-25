@@ -159,7 +159,7 @@ sw=1.-smoothstep(.54,.68,al);vg=(1.-sw)*(1.-smoothstep(.80,.90,al));
 #else
 vg=smoothstep(.62,.80,al);
 #endif
-float hij=smoothstep(.38,.68,hj*.32+n1*.42+a.r*.20+b.r*.12),gd=smoothstep(.70,.80,b.r*.46+c.r*.26+(1.-n1)*.28)*(1.-.5*hij);
+float hij=smoothstep(.26,.82,hj*.32+n1*.42+a.r*.20+b.r*.12),gd=smoothstep(.70,.80,b.r*.46+c.r*.26+(1.-n1)*.28)*(1.-.5*hij);
 // jalan setapak terinjak: garis berkelok, terputus-putus
 float ks=dot(p,vec2(.031,.052))+1.5*sin(p.y*.029+.7)+1.1*sin(p.x*.037+p.y*.011+2.),fs=abs(fract(ks/3.1416)-.5)*3.1416,ds=fs/max(length(vec2(dFdx(ks),dFdy(ks)))/max(px,1e-4)*1.41,.02);
 float js=(1.-smoothstep(.28,.62+px*.6,ds+(c.r-.5)*.35))*smoothstep(.42,.55,a.r)*min(1.,.8/max(px,.01));
@@ -171,7 +171,7 @@ s*=1.-.22*smoothstep(0.,.5,gd)*(1.-smoothstep(.5,1.,gd));s=mix(s,tnh,tb); // kak
 s*=1.-.36*z*f;s=mix(s,mix(mix(kering,vec3(.28,.235,.125),.4),muda*vec3(.74,.84,.68),smoothstep(.15,.5,hij))*(1.+.42*l*f),k*.80*mix(.55,1.,f));}
 {vec2 q=p/4.7+.37,e=su/4.7;float h=texture2D(tNy,q).r,t=mix(.66,.55,hij)+.3*tb,w=.06+px*.3,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.16).r)*3.,-1.,1.),f=1.-smoothstep(.18,.6,px);s*=1.+f*(k*(.10+.40*l)-.10*(1.-k));}
 s*=mix(vec3(1.),nb(t),.8)*(.80+.40*c.g);
-C=mix(C,s*clamp(nyL(C)/.13,.72,1.25),vg*.88);
+C=mix(C,s*clamp(nyL(C)/.13,.72,1.25),vg*.74);
 #ifdef JAUH
 // sawah: tiap petak umurnya sendiri. Lantai kampung (bukan jalan dan atap yang dilukis) gelap di sela rumah
 if(sw>.01){vec2 m=vec2(p.x*.996+p.y*.087,p.y*.996-p.x*.087),r=m/vec2(58.,44.),i=floor(r),g=abs(fract(r)-.5)*vec2(58.,44.);float u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*57.3),t=min(29.-g.x,22.-g.y);if(v>.45){t=min(t,14.5-abs(fract(m.x/29.)-.5)*29.);v=fract(v*7.7+floor(m.x/29.)*.37);}
