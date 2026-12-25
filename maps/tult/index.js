@@ -24,6 +24,7 @@ import { pakai } from './panggang/pakai.js';
 import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { kota } from './kota.js';
+import { lubangi } from './lubang.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 import { cicil, panas } from './grafis/panas.js';
 import { gabung } from './gabung.js';
@@ -45,6 +46,9 @@ const NOL = [11.85, 4.6];
 //   bergerak true = benda milikmu yang berjalan (kendaraan) punya bayangan sendiri lewat map.bayangan.bergerak()
 //   rinci    true = semua bentuk selalu lengkap (dipakai alat/), false = benda jauh memakai bentuk ringan
 //   tahap    fungsi(teks), dipanggil tiap ganti langkah
+// pembatas air merah yang dulu menutup jalan lingkar TULT dan jalan keluarnya: jalannya sekarang terbuka
+const DIBUANG = [{ denah: [[55.95, -29.3], [57.45, -29.55], [58.95, -20.1], [57.5, -19.85]], y0: -.4, y1: 1.3, nama: /^kecil/ }, { denah: [[2.2, 75.2], [-.5, 75.2], [-3.2, 95.7], [-1.2, 95.7]], y0: -.4, y1: 1.6, nama: /^kecil/ }];
+
 export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posisi = [0, 0], cahaya = true, rinci = false, siluet = true, bergerak = false, tahap = () => {} }) {
   const langkah = async teks => { tahap(teks); await new Promise(f => setTimeout(f, 30)); };
   const aniso = hp ? 4 : 16, Q = MUTU[mutu] || MUTU[baku(hp)], hemat = hp || !Q.pasca, maks = hemat ? 512 : 1024, miring = q => Math.min(aniso, q.miring / (hp ? 2 : 1)); // titik layar HP jauh lebih rapat
@@ -78,6 +82,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   await langkah('Mengatur cahaya…');
   const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
+  lubangi(T, akar, DIBUANG); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
   const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
 
   // daerah lain: siluetnya langsung ada, isinya dimuat waktu kamera mendekat

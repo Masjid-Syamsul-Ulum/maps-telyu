@@ -39,7 +39,7 @@ async function bangunanTimur(K) {
     const q = D.sudut(-33.4, 29.4, 10, 6, .04); D.dinding(q, 0, 2.9, '#dcdcd6'); D.limas(q, 2.9, 1.9, '#7a4638', { lebih: .6 }); D.deret(D.mukaKe(q, 0), 3, 1.3, 1, 1.1, { kaca: KACA }); for (const x of [-30.6, -28.6]) { D.kotak(x, 33.4, 1.4, 1.4, 2.9, 3.9, 0, '#8d8a85'); D.tabung(x, 33.4, .62, 3.9, 5.2, '#a4452f'); } }
   await K.jeda(); { // pos kedua di mulut jalan selatan: badan merah, jendela lebar, atap limas putih
     const p = D.sudut(-1.2, 77.8, 2.6, 2.4, .12); D.dinding(p, 0, 1.15, '#a3242c'); D.dinding(D.geser(p, -.08), 1.15, 2.4, '#d9dad8'); for (let i = 0; i < 4; i++) D.deret(D.mukaKe(D.geser(p, -.08), i), 1, 1.7, 1.25, .95, { kaca: KACA }); D.limas(p, 2.4, 1, '#d5d6d3', { b: 'seng', lebih: .5 });
-    for (const [x, z, r] of [[1.9, 76, .3], [-4.2, 80.6, 0], [-6.4, 80.9, .1], [-10.2, 81.2, -.1], [1.4, 82.4, 1.3]]) { D.kotak(x, z, 1.25, .42, -.1, .5, r, '#c2371f'); D.kotak(x, z, 1.1, .26, .5, .82, r, '#c2371f'); } }
+    for (const [x, z, r] of [[-2.6, 80.4, .1], [-4.2, 80.6, 0], [-6.4, 80.9, .1], [-10.2, 81.2, -.1], [-3.6, 83.2, 1.3]]) { D.kotak(x, z, 1.25, .42, -.1, .5, r, '#c2371f'); D.kotak(x, z, 1.1, .26, .5, .82, r, '#c2371f'); } }
   // lampu sorot kecil dan kerucut jalan di parkiran motor
   await K.jeda(); D.tabung(-14.2, 47.2, .05, -.2, 4.6, '#3a3c3e', { n: 6 }); D.kotak(-14.2, 47.2, .9, .3, 4.5, 4.8, 0, '#26282a', { bawah: true });
   await K.jeda(); for (let i = 0; i < 7; i++) D.tabung(-17 + i * 1.7, 48 + (i % 2) * .5, .17, 0, .62, '#c8431f', { n: 6, r1: .03 });

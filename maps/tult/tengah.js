@@ -44,6 +44,8 @@ async function tanah({ datar, garis, kanstin, smooth, jeda }) {
   // jalan
   await jeda(); jalanDaerah('tengah', { datar, garis, kanstin, smooth }); const tepi = d => S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * d, p[1] + (b[0] - a[0]) / l * d]; });
   await jeda(); for (const g of luarJalan(tepi(w / 2 + .85), smooth, { sela: 1, kecuali: ['selatan'] })) garis(8, 2, g, 1.5, .11, { sd: 2 });
+  // tepi barat jalan keluar TULT (aspalnya di ground.js), bersambung ke kanstin jalan selatan
+  await jeda(); kanstin(smooth([[-7.77, 100.2], [-7.05, 97], [-5.5, 92.5], [-3, 86.5], [-.9, 81.2], [.5, 77.6], [1.4, 73.8], [2.5, 68.5]], false), false, { sisi: 1, sd: 33 });
   await jeda(); garis(8, 2, [[-196.1, 22], [-196.1, 229]], 1.4, .11, { sd: 2 });
   // halaman gedung beratap rumput: pelat keliling, jalan masuk dari jalan selatan, dan taman bergaris di selatannya
   await jeda(); datar(7, 3, [[-80, 93.6], [-36.6, 93.6], [-36.6, 169], [-80, 169]], .03, { e: () => [3, 3], sd: 1 }); datar(6, 3, [[-36.6, 139], [-9.6, 139], [-10.6, 147], [-36.6, 147]], .032);
@@ -136,7 +138,7 @@ async function pohon(K, tanam, hp) {
     tanam('peneduhtengah', 'peneduhjauh', [...W(besar, .78, 1.25, .2, .36), ...W(tepi, .7, 1.05, .22, .38), ...W(pagar, .6, .95, .22, .38), ...W([[-146, 95], [-162, 68], [-140, 129], [-129, 100]], .8, 1, .24, .34)]),
     tanam('pohontengah', 'pohonhalaman', [...W(jalur, .9, 1.35, .34, .52), ...W(lapangan, .95, 1.5, .32, .48), ...W(utara, 1, 1.35, .26, .36), ...W(bibit, .32, .52, .4, .6),
       // tepi parkiran motor dan jalan selatan: dulu gambar pohon pipih
-      ...W([[-14.3, 74.2], [-18.6, 75.4], [-25, 75.6], [-31, 76.6], [-20.9, 79], [-31.4, 230.5], [-43.9, 236.4], [-38.3, 239.4], [-46, 250], [-58.7, 248.6]], .75, 1.25, .34, .5), ...W([[-20.9, 50.7], [-16.2, 51.9], [-33.4, 81], [-29.6, 88.4], [-14.3, 85.4], [-3, 82.6], [1.6, 87.6], [-35.4, 90], [-9.6, 88.8]], .3, .46, .4, .58), ...(hp ? [] : W([[-72, 250], [-64, 262], [-78, 264], [-88, 274], [-70, 280], [-92, 288], [-80, 296], [-58, 274]], 1.0, 1.7, .3, .46))]),
+      ...W([[-14.3, 74.2], [-18.6, 75.4], [-25, 75.6], [-31, 76.6], [-20.9, 79], [-31.4, 230.5], [-43.9, 236.4], [-38.3, 239.4], [-46, 250], [-58.7, 248.6]], .75, 1.25, .34, .5), ...W([[-20.9, 50.7], [-16.2, 51.9], [-33.4, 81], [-29.6, 88.4], [-14.3, 85.4], [-4.6, 82.6], [-7.6, 86.2], [-35.4, 90], [-9.6, 88.8]], .3, .46, .4, .58), ...(hp ? [] : W([[-72, 250], [-64, 262], [-78, 264], [-88, 274], [-70, 280], [-92, 288], [-80, 296], [-58, 274]], 1.0, 1.7, .3, .46))]),
     tanam('perdutengah', 'perdu', [140, 158, 176, 196].map(a => { const p = lingkar(PT, 17.6, a, a, 1)[0]; return [...p, 1.1, 0, [.5, .56, .4], LANTAI + .6]; })),
   ];
 }

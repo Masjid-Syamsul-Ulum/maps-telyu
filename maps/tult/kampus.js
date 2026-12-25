@@ -12,7 +12,7 @@ const dalam = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i 
 export const diKampus = (x, z) => WILAYAH.some(p => dalam(p, x, z));
 // sumbu jalan yang dipakai lebih dari satu daerah: [titik, lebar]
 export const JALAN = {
-  selatan: [[[-4.6, 100], [-10, 140], [-16.3, 175], [-24.8, 204], [-37.4, 224], [-60, 235], [-84, 242], [-96, 254], [-103, 272], [-109, 287]], 8.5],
+  selatan: [[[-3.5, 100], [-5.9, 116], [-10, 140], [-16.3, 175], [-24.8, 204], [-37.4, 224], [-60, 235], [-84, 242], [-96, 254], [-103, 272], [-109, 287]], 8.5],
   // jalan di depan Convention Hall sampai gedung ekonomi, dan cabang ke pintu timur
   aula: [[[[-107, 279], [-124, 273.5], [-143, 265.5], [-158, 263.5], [-170, 272], [-186, 295], [-203, 321], [-216, 337], [-231, 350], [-243, 364], [-262, 392]], 8], [[[-204, 322], [-184, 331], [-160, 347], [-140, 358], [-126, 368]], 7]],
   // jalan di depan asrama putri, dan jalan dari tepi kolam ke depan GKU
