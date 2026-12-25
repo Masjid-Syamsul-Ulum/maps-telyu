@@ -197,7 +197,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   tempel(lain, kolomRimbun(6.5, .34, 2.4), 1, 0, 37.8);
   const pisang = pelepah('pisang', 11, 1.75, .28, .8, .5, 1.25), palem = pelepah('palem', 15, 1.9, .36, 1.5, .1, 1.15), hanjuang = perduUngu(1.5, 6);
   for (const [x, z, s] of [[22.7, 33.5, 1.4], [31.5, 36, 1.4], [33.2, 38, 1.2], [-61, 27, 2.1], [-63, 28.2, 1.9], [-60.4, 29, 1.7], [-63.8, 26.4, 1.6]]) tempel(lain, pisang, x, 0, z, s, R(0, 6), x < 0 ? [.2, .2, .15] : [.42, .40, .32]);
-  for (const [x, z, s] of [[5.8, 38.6, 1.1], [3.2, 41.5, 1.25], [-1, 40, 1], [7.4, 42, .95]]) tempel(lain, palem, x, 0, z, s, R(0, 6), [.25, .22, .37]);
+  for (const [x, z, s] of [[5.8, 38.6, 1.1], [3.2, 41.5, 1.25], [-1, 40, 1], [7.4, 42, [.85, 2.15, .85]]]) tempel(lain, palem, x, 0, z, s, R(0, 6), [.25, .22, .37]);
   for (const [x, z, s] of [[-18.4, 24.6, 1.25], [-1.6, 24, 1.3], [-18.6, 26.7, 1.3], [-18.3, 28.4, 1.4], [-12.6, 32.1, .8], [-7.2, 31.7, .8], [-16.5, 31.9, .8], [-20.8, 30, 1.3], [-17, 29.6, 1.1], [-10.3, 29.4, .62], [-11.3, 29.1, .74]]) tempel(lain, hanjuang, x, 0, z, s, R(0, 6));
   tempel(lain, manggaan(), 3.9, 0, 26, 1, 0, [.5, .5, .5]);
   // anakan pohon berdaun panjang di ujung pulau kiri, dan tanaman berduri berbunga merah di pulau dekat mobil
@@ -215,7 +215,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   for (const [x, z, s] of [[27.5, -17, .9], [27.2, -15.4, 1.05], [26.8, -13.8, 1.12], [26.55, -12.2, 1.0], [26.3, -10.4, 1.1], [26.1, -8.8, .85]]) tempel(lain, ungu, x, .1, z, s, R(0, 6), [.95, .95, 1]);
   // runcing (agave) di median, palem kecil di ujung pulau, tanaman berduri berbunga merah di pulau dekat mobil
   const agave = semak('runcing', 5, .62, .03, [1, 1, 1], .7), kecil = pelepah('palem', 9, .85, .16, .35, .3, 1.2, .03);
-  tempel(lain, agave, 16.75, .1, -55.7, 1.2, 0); tempel(lain, agave, 23.6, .1, -44.9, 1.3, 1); tempel(lain, kecil, 10.9, .1, -44.2, 1.2, 0); tempel(lain, kecil, 23.2, .1, -39.4, 1.1, 2);
+  tempel(lain, agave, 16.75, .1, -55.7, 1.2, 0); tempel(lain, agave, 23.6, .1, -44.9, .65, 1); tempel(lain, kecil, 10.9, .1, -44.2, 1.2, 0); tempel(lain, kecil, 23.2, .1, -39.4, 1.1, 2);
   jaring('lain', lain, true);
 
   // ---------- rumput kering di pulau: tikar jerami rebah + helai pendek keriting + daun gugur
