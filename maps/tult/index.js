@@ -47,7 +47,7 @@ const NOL = [11.85, 4.6];
 //   tahap    fungsi(teks), dipanggil tiap ganti langkah
 export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posisi = [0, 0], cahaya = true, rinci = false, siluet = true, bergerak = false, tahap = () => {} }) {
   const langkah = async teks => { tahap(teks); await new Promise(f => setTimeout(f, 30)); };
-  const aniso = hp ? 4 : 16, Q = MUTU[mutu] || MUTU[baku(hp)], hemat = hp || !Q.pasca, maks = hemat ? 512 : 1024;
+  const aniso = hp ? 4 : 16, Q = MUTU[mutu] || MUTU[baku(hp)], hemat = hp || !Q.pasca, maks = hemat ? 512 : 1024, miring = q => Math.min(aniso, q.miring / (hp ? 2 : 1)); // titik layar HP jauh lebih rapat
 
   await langkah('Menyiapkan langit…');
   const janjiGambar = muatGambar(T, { aniso }); janjiGambar.catch(() => {});
@@ -61,7 +61,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
 
   // urutan ini jangan diubah: data bayangan panggang mencocokkan mesh lewat nama dan urutannya
   await langkah('Menyusun parkiran…');
-  pasang('tanah', ground(T, { aniso, miring: Math.min(aniso, Q.miring), max: maks, selatan: true }));
+  pasang('tanah', ground(T, { aniso, miring: miring(Q), max: maks, selatan: true }));
   pasang('detail', detail(T, { aniso, selatan: true }));
   await langkah('Menyusun gedung…'); const gambar = await janjiGambar;
   pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true, gambar }));
@@ -97,7 +97,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   // diambil sesudah gambar pertama tampil
   let menyusul = rinci, janjiSusul; const susulkan = () => janjiSusul ||= (async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } L?.segarkan(); } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } })();
 
-  const tanah = nama => { const q = benda.tanah.userData; q.bahan.miring(renderer, Math.min(aniso, MUTU[nama].miring)); q.hemat(nama === 'ringan'); }; // foto dan hitungan tanah menurut mutu yang sedang dipakai
+  const tanah = nama => { const q = benda.tanah.userData; q.bahan.miring(renderer, miring(MUTU[nama])); q.hemat(nama === 'ringan'); }; // foto dan hitungan tanah menurut mutu yang sedang dipakai
 
   return {
     akar,                                       // THREE.Group berisi seluruh map
