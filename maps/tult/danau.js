@@ -3,6 +3,7 @@
 // Yang masih perkiraan: susunan bidang warna mural, letak tiap pohon, dan muka dua gedung bergenteng di barat (tertutup pohon).
 import { rinci } from './rinci.js';
 import { JALAN } from './kampus.js';
+import { jalanDaerah, diJalan } from './simpang.js';
 const PI = Math.PI, elips = (cx, cz, a, b, t0, t1, n) => Array.from({ length: n + 1 }, (_, i) => { const t = (t0 + (t1 - t0) * i / n) * PI / 180; return [cx + a * Math.cos(t), cz + b * Math.sin(t)]; }); // 0 = utara, 90 = timur
 const kot = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 const UTARA = [[-398, 281], [-394, 273.5], [-387, 269], [-379, 267], [-370, 268], [-363.5, 273.5], [-361, 281], [-362, 289], [-365, 296.5], [-380.5, 296.5], [-390, 294.5], [-396, 289]], SELATAN = [[-380.5, 314.5], [-364, 314.5], [-357, 321], [-350.8, 331], [-349, 342], [-350.6, 354], [-355, 364], [-362.4, 372], [-372, 376.4], [-382, 376.4], [-392, 372.4], [-400, 364.6], [-404.6, 354], [-405.4, 342], [-402.4, 331], [-396, 322], [-388, 316.4]];
@@ -25,9 +26,9 @@ function tanah({ datar, garis, kanstin, smooth }) {
   alas([[-406, 267], [-379, 267], u[2], u[1], u[0], u[11], u[10], u[9], [-380.5, 314.5], ...s.slice(10).reverse(), [-382, 376.6], [-406, 376.6]]); alas([[-344, 267], [-379, 267], ...u.slice(4, 9), [-364, 314.5], ...s.slice(1, 9), [-372, 376.6], [-344, 376.6]]);
   // halaman, jalan utama dua arah, dan bundaran
   datar(6, 4, [...elips(-493, 236, 22, 26, 0, 180, 20), [-516, 232], [-470, 232]], .02); kanstin([...elips(-493, 236, 22.2, 26.2, 8, 76, 10)], false, { sisi: 1, sd: 41 }); kanstin(elips(-493, 236, 22.2, 26.2, 104, 172, 10), false, { sisi: 1, sd: 42 });
-  const [q, w] = JALAN.utama, S = smooth(q, false); garis(6, 3, S, w, .024); const ujung = S.filter(p => p[1] > 262 && p[1] < 331); for (const e of [-1, 1]) kanstin(ujung.map(p => [p[0] + e * w / 2, p[1]]), false, { sisi: e, sd: 43 + e });
-  datar(6, 3, elips(...PUTAR, 12, 12, 0, 360, 36), .026); kanstin(elips(...PUTAR, 4.6, 4.6, 0, 345, 23), true, { sd: 45 }); datar(6, 3, kot(-496.6, 350, -481.4, 452), .024); datar(4, 1, kot(-490, 357, -487.6, 438), .13, { sd: 7 }); kanstin(kot(-490, 357, -487.6, 438), true, { sd: 46 });
-  for (const [x, e] of [[-496.6, -1], [-481.4, 1]]) { kanstin([[x, 353], [x, 440]], false, { sisi: e, sd: 47 + e }); garis(8, 2, [[x + e * 1.1, 354], [x + e * 1.1, 440]], 1.8, .1, { sd: 2 }); }
+  jalanDaerah('danau', { datar, garis, kanstin, smooth });
+  datar(6, 3, elips(...PUTAR, 11.9, 11.9, 0, 360, 36), .025); kanstin(elips(...PUTAR, 4.6, 4.6, 0, 345, 23), true, { sd: 45 }); datar(4, 1, kot(-490, 357, -487.6, 438), .13, { sd: 7 }); kanstin(kot(-490, 357, -487.6, 438), true, { sd: 46 });
+  for (const [x, e] of [[-496.6, -1], [-481.4, 1]]) { garis(8, 2, [[x + e * 1.1, 354], [x + e * 1.1, 440]], 1.8, .1, { sd: 2 }); }
   // jalan keliling rektorat dan sambungannya ke GKU
   garis(6, 4, elips(-493, 214, 33, 24, -14, -166, 24), 5.4, .018); garis(6, 4, [[-461, 206], [-458, 220], [-462, 236], [-474, 246]], 5.4, .018); garis(6, 4, [[-525, 206], [-528, 220], [-524, 236], [-512, 246]], 5.4, .018); garis(6, 4, [[-462, 204], [-452, 192], [-446, 180], [-434, 174], [-410, 172]], 5.4, .016);
   datar(7, 3, BADAN.map(([x, z]) => [-493 + (x + 493) * 1.05, 215 + (z - 215) * 1.12]), .034, { e: () => [3, 3], sd: 1 });
@@ -113,7 +114,7 @@ function jalan(K) {
 
 function pohon(K, tanam) {
   const { R, tebar, keGaris, dalam } = K, dekat = (p, x, z, d) => dalam(p, x, z) || keGaris([...p, p[0]], x, z) < d;
-  const no = (x, z) => Math.hypot((x + 493) / 36, (z - 216) / 27) < 1 || Math.hypot((x + 493) / 25, (z - 236) / 29) < 1 || dekat(UTARA, x, z, 4.6) || dekat(SELATAN, x, z, 4.8) || dekat(GELADAK, x, z, 5) || Math.hypot(x - MURAL[0], z - MURAL[1]) < RM + 3 || keGaris(JALAN.utama[0], x, z) < 7 || Math.hypot(x - PUTAR[0], z - PUTAR[1]) < 14 || x > -500 && x < -478 && z > 343 || GENTENG.some(p => dekat(p, x, z, 3)) || Math.hypot(x + 445, z - 335) < 8 || dekat(kot(-468, 354, -456.6, 364), x, z, 3) || keGaris([[-462, 204], [-452, 192], [-446, 180], [-434, 174], [-410, 172]], x, z) < 4.5 || keGaris([[-411, 309], [-428, 318], [-452, 344], [-478, 345]], x, z) < 2.4 || x > -368 && x < -346 && Math.abs(z - 305) < 3.5 || x > -500 && z < 242;
+  const no = (x, z) => diJalan(x, z, 1.8) || Math.hypot((x + 493) / 36, (z - 216) / 27) < 1 || Math.hypot((x + 493) / 25, (z - 236) / 29) < 1 || dekat(UTARA, x, z, 4.6) || dekat(SELATAN, x, z, 4.8) || dekat(GELADAK, x, z, 5) || Math.hypot(x - MURAL[0], z - MURAL[1]) < RM + 3 || keGaris(JALAN.utama[0], x, z) < 7 || Math.hypot(x - PUTAR[0], z - PUTAR[1]) < 14 || x > -500 && x < -478 && z > 343 || GENTENG.some(p => dekat(p, x, z, 3)) || Math.hypot(x + 445, z - 335) < 8 || dekat(kot(-468, 354, -456.6, 364), x, z, 3) || keGaris([[-462, 204], [-452, 192], [-446, 180], [-434, 174], [-410, 172]], x, z) < 4.5 || keGaris([[-411, 309], [-428, 318], [-452, 344], [-478, 345]], x, z) < 2.4 || x > -368 && x < -346 && Math.abs(z - 305) < 3.5 || x > -500 && z < 242;
   const gerbang = ([x, z]) => !(x > -510 && x < -474 && z > 430); // tajuknya menembus tiang gerbang
   const hijau = (a, b) => { const k = R(a, b); return [k * R(.92, 1.15), k, k * R(.7, .92)]; }, W = (L, a, b, c, d) => L.map(([x, z]) => [x, z, R(a, b), R(0, 6.28), hijau(c, d), 0]);
   const hutan = tebar([[-560, 170], [-500, 170], [-500, 240], [-344, 244], [-344, 390], [-400, 390], [-438, 410], [-448, 446], [-505, 446], [-508, 380], [-560, 378]], 8, no), tepi = [...elips(-377, 345, 34.6, 37.2, -40, 210, 22), ...elips(-380, 282, 25, 21, -210, 10, 14)].filter(([x, z]) => !(x > -382 && x < -346 && z > 293 && z < 318) && Math.hypot(x - MURAL[0], z - MURAL[1]) > RM + 4), median = []; for (let z = 360; z < 437; z += 6.4) median.push([-488.8, z]);

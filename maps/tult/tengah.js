@@ -4,6 +4,7 @@
 import { rinci, asramaKecil } from './rinci.js';
 import { GEDUNG } from './asrama.js';
 import { JALAN } from './kampus.js';
+import { jalanDaerah, luarJalan, diJalan } from './simpang.js';
 const NOMOR = [12, 10, 11, 9, 3, 8, 2, 5, 7, 1, 4, 6], PI = Math.PI;
 const BTP1 = [[-77.6, 96.2], [-49.4, 96], [-49.4, 136.2], [-77.6, 136.4]], BTP2 = [[-77.6, 145.3], [-49.4, 145.3], [-49.4, 165.8], [-77.6, 165.8]];
 // gedung bundar: bulat telur; t = 0 ke utara, seperempat putaran ke timur
@@ -26,19 +27,21 @@ export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
 const hurufBundar = () => { const p = LUAR(PI * .62), a = Math.atan2(p[0] - PB[0], p[1] - PB[1]); return { x: p[0] + Math.sin(a) * .55, y: LANTAI + 5.1, z: p[1] + Math.cos(a) * .55, arah: a }; };
 
 function tanah({ datar, garis, kanstin, smooth }) {
-  const S = smooth(JALAN.selatan[0], false), [lk, wk] = JALAN.kolam, w = JALAN.selatan[1];
+  const S = smooth(JALAN.selatan[0], false), w = JALAN.selatan[1];
   // alas rumput seluruh daerah, dipotong di sekitar air
   datar(5, 6, [[-197, 21.9], [-143, 21.9], [-143, 140], [-168, 140], [-170, 143.4], [-191.6, 145.4], [-191.6, 101], [-181, 101.4], [-181, 99], [-184.6, 90], [-184, 72], [-181.5, 62], [-180.6, 47], [-191.6, 47], [-197, 46]], 0, { sd: 16 });
   datar(5, 6, [[-197, 46], [-193.6, 47], [-193.6, 101], [-191.6, 145.4], [-191.6, 224.4], [-197, 232]], 0, { sd: 16 });
   datar(5, 6, [[-143, 82], [-47, 82], [-47, 96], [-33, 98], [-14, 96], [-8, 140], [-14, 175], [-23, 204], [-36, 224], [-60, 236], [-84, 244], [-96, 256], [-104, 286], [-122, 290], [-128, 262], [-150, 240], [-197, 232], [-191.6, 224.4], [-174, 224.4], [-170, 214.4], [-158, 213.4], [-150, 209], [-153.6, 184], [-153.6, 172], [-139.4, 174.6], [-138.4, 166.8], [-154, 160], [-163, 153], [-169.8, 143.4], [-168, 140], [-143, 140]], 0, { sd: 16 });
   datar(4, 5, [[-168, 101], [-137, 82.6], [-137, 100], [-134, 126], [-104, 128], [-104, 136], [-122, 146], [-137, 160], [-156, 152], [-166, 141], [-190, 141], [-190, 104]], .012, { sd: 9 });
   datar(5, 6, [[-48, 81], [0, 81], [0, 104], [-48, 104]], -.07, { sd: 16 }); // celah di sela parkiran motor dan jalan
+  // alas di sela daerah ini, GKU, dan Convention Hall, supaya tidak ada parit kosong di antaranya
+  datar(5, 6, [[-207, 20.9], [-196, 20.9], [-196, 229], [-150, 238], [-122, 256], [-128, 264], [-207, 240]], -.01, { sd: 16 });
   // lapangan bola
   datar(5, 4, [[-143, 33], [-48, 33], [-48, 81.6], [-143, 81.6]], .03, { sd: 13 });
   // jalan
-  garis(6, 3, S, w, .02); const tepi = d => S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * d, p[1] + (b[0] - a[0]) / l * d]; });
-  kanstin(tepi(w / 2), false, { sisi: -1, sd: 9 }); kanstin(tepi(-w / 2), false, { sisi: 1, sd: 10 }); garis(8, 2, tepi(w / 2 + .85), 1.5, .11, { sd: 2 });
-  garis(6, 3, lk, wk, .02); for (const e of [-1, 1]) kanstin(lk.map(p => [p[0] + e * wk / 2, p[1]]), false, { sisi: e, sd: 11 + e }); garis(8, 2, [[-196.1, 21], [-196.1, 232]], 1.4, .11, { sd: 2 });
+  jalanDaerah('tengah', { datar, garis, kanstin, smooth }); const tepi = d => S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * d, p[1] + (b[0] - a[0]) / l * d]; });
+  for (const g of luarJalan(tepi(w / 2 + .85), smooth, { sela: 1, kecuali: ['selatan'] })) garis(8, 2, g, 1.5, .11, { sd: 2 });
+  garis(8, 2, [[-196.1, 22], [-196.1, 229]], 1.4, .11, { sd: 2 });
   // halaman gedung beratap rumput: pelat keliling, jalan masuk dari jalan selatan, dan taman bergaris di selatannya
   datar(7, 3, [[-80, 93.6], [-36.6, 93.6], [-36.6, 169], [-80, 169]], .03, { e: () => [3, 3], sd: 1 }); datar(6, 3, [[-36.6, 139], [-9.6, 139], [-10.6, 147], [-36.6, 147]], .032);
   for (let i = 0; i < 11; i++) garis(7, 2, [[-83, 125.4 + i * 3.6], [-92 - i % 3 * 2.4, 123.4 + i * 3.6]], .75, .05, { sd: 1 });
@@ -118,12 +121,12 @@ function kebun(K) {
 }
 
 function pohon(K, tanam, hp) {
-  const { R, tebar, keGaris, dalam } = K, S = JALAN.selatan[0], jalan = (x, z) => keGaris(S, x, z) < 6.4 || Math.abs(x + 200) < 4.6, taman = (x, z) => Math.hypot(x - PT[0], z - PT[1]) < 25 || dalam(lingkar(PT, 46, 56, 122, 10).concat([PT]), x, z), gedung = (x, z) => x > -82 && x < -35 && z > 91 && z < 170, air = (x, z) => dalam(KOLAM, x, z) || dalam(KANAL, x, z) || PEMATANG.some(p => keGaris(p, x, z) < 2), no = (x, z) => jalan(x, z) || taman(x, z) || gedung(x, z) || air(x, z) || x > -37 && z > 137 && z < 149;
+  const { R, tebar, keGaris, dalam } = K, S = JALAN.selatan[0], jalan = (x, z) => keGaris(S, x, z) < 6.4 || Math.abs(x + 200) < 4.6 || diJalan(x, z, 1.8), taman = (x, z) => Math.hypot(x - PT[0], z - PT[1]) < 25 || dalam(lingkar(PT, 46, 56, 122, 10).concat([PT]), x, z), gedung = (x, z) => x > -82 && x < -35 && z > 91 && z < 170, air = (x, z) => dalam(KOLAM, x, z) || dalam(KANAL, x, z) || PEMATANG.some(p => keGaris(p, x, z) < 2), no = (x, z) => jalan(x, z) || taman(x, z) || gedung(x, z) || air(x, z) || x > -37 && z > 137 && z < 149;
   const hijau = (a = .3, b = .52) => { const k = R(a, b); return [k * R(.92, 1.12), k, k * R(.8, 1)]; }, W = (L, a, b, c, d) => L.map(([x, z]) => [x, z, R(a, b), R(0, 6.28), hijau(c, d), 0]);
   // hutan kampus: rapat di timur dan selatan gedung bundar
   const rimba = [[[-140, 176], [-148, 214], [-160, 236], [-196, 234], [-190, 226], [-172, 226], [-150, 212], [-132, 240], [-128, 262], [-120, 288], [-108, 262], [-94, 240], [-60, 228], [-38, 216], [-24, 196], [-16, 172], [-34, 170], [-82, 172], [-86, 160], [-96, 166], [-126, 162]]], besar = rimba.flatMap(p => tebar(p, 7.6, no));
   const tepi = tebar([[-37, 92], [-15, 98], [-9, 137], [-13, 170], [-35, 170], [-35, 136]], 8.6, no), utara = tebar([[-80, 83.5], [-49, 83.5], [-49, 92], [-80, 92]], 4.6), pagar = [...tebar([[-97, 109], [-81, 109], [-81, 122], [-99, 126]], 7, no), ...tebar([[-168, 118], [-104, 130], [-122, 148], [-138, 158], [-154, 156], [-166, 140], [-178, 138]], 8.4, no).filter(() => R(0, 1) < .55)];
-  const jalur = []; for (let z = 28; z < 230; z += 6.2) for (const x of [-205.4, -197.6]) if (R(0, 1) < .85) jalur.push([x + R(-.5, .5), z + R(-1.4, 1.4)]);
+  const jalur = []; for (let z = 28; z < 230; z += 6.2) for (const x of [-205.4, -196.2]) if (R(0, 1) < .85) { const p = [x + R(-.3, .3), z + R(-1.4, 1.4)]; if (!diJalan(...p, .5)) jalur.push(p); }
   const lapangan = []; for (let x = -141; x < -52; x += 6.4) if (R(0, 1) < .8) lapangan.push([x + R(-1, 1), 31 + R(-.8, .8)]);
   const bibit = []; for (let x = -190; x < -134; x += 6.8) for (let z = 50; z < 140; z += 6.6) { const X = x + R(-.7, .7), Z = z + R(-.7, .7); if (!air(X, Z) && X > -178 + (Z > 101 ? -20 : 0) && !(X > -143 && Z < 84) && Math.hypot(X + 146, Z - 95) > 7 && Math.hypot(X + 126, Z - 92) > 8) bibit.push([X, Z]); }
   return [

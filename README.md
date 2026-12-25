@@ -145,6 +145,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `gku.js` | Daerah: GKU, asrama putri, gelanggang olahraga, Gedung L, dan parkiran di bawah pohon |
 | `motor.js` | Motor parkir yang dipakai beberapa daerah |
 | `kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |
+| `simpang.js` | Persimpangan: memotong kanstin di mulut jalan, membulatkan sudutnya, dan menjaga pohon serta perabot tidak berdiri di badan jalan |
 | `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
 | `rinci.js` | Rincian bangunan kecil: pintu, jendela, pintu gulung, teras, AC, meja, tong sampah. Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama masih perkiraan |

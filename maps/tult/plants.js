@@ -3,6 +3,7 @@
 // hemat: true = untuk telepon, helai rumput pendek dikurangi (tajuk dan tikar jerami tetap)
 import { pohonAsrama, diKompleks as diAsrama } from './asrama.js';
 import { diKampus } from './kampus.js';
+import { diJalan } from './simpang.js';
 const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
 import { bahanDaun, siapkan } from './daunfoto.js';
 import { SEMAK_LINGKAR, POHON_LINGKAR } from './lingkar.js';
@@ -185,7 +186,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   const latar = [[59.4, 59.5, 1.25], [51, 61, .7], [34.3, 70, 1.05], [91, 26, .85], [90, 15, .9]]; for (let i = 0; i < 24; i++) { const a = R(1.2, 3), d = R(84, 130); latar.push([cos(a) * d - 8, sin(a) * d + 6, R(.85, 1.35)]); }
   for (let i = 0; i < 6; i++) latar.push([R(-80, -72), -64 + i * 13 + R(-3, 3), R(.6, .85)]);
   tanam('peneduh', gumpal({ H: 9, Rm: 5.4, kaki: 2.8, reg: 'halus', n: hemat ? 345 : 620, besar: hemat ? 1.6 : 1.2, lobus: 21, pipih: .62, rb: .2, sel: .8, pekat: .45, sebar: .68, rl: [.24, .48], cabang: 15, acakan: 4378 }), jauh.map(([x, z, s, c]) => [x, z, s, , c, 0]));
-  tanam('peneduhjauh', gumpal({ H: 9, Rm: 5.4, kaki: 2.8, reg: 'halus', n: hemat ? 200 : 380, besar: hemat ? 2.1 : 1.5, lobus: 14, pipih: .62, rb: .2, sel: .8, pekat: .45, sebar: .68, rl: [.28, .52], cabang: 9, acakan: 2002 }), latar.filter(q => !((q[0] < -88 || q[1] > 24) && diKompleks(q[0], q[1]))).map(q => { const k = R(.8, 1.5); return [...q, , [.36 * k * R(.9, 1.1), .36 * k, .36 * k], 0]; }).concat(PA.besar.map(([x, z, s, c, r]) => [x, z, s, r, c, 0])));
+  tanam('peneduhjauh', gumpal({ H: 9, Rm: 5.4, kaki: 2.8, reg: 'halus', n: hemat ? 200 : 380, besar: hemat ? 2.1 : 1.5, lobus: 14, pipih: .62, rb: .2, sel: .8, pekat: .45, sebar: .68, rl: [.28, .52], cabang: 9, acakan: 2002 }), latar.filter(q => !((q[0] < -88 || q[1] > 24) && diKompleks(q[0], q[1])) && !diJalan(q[0], q[1], .8)).map(q => { const k = R(.8, 1.5); return [...q, , [.36 * k * R(.9, 1.1), .36 * k, .36 * k], 0]; }).concat(PA.besar.map(([x, z, s, c, r]) => [x, z, s, r, c, 0])));
   // pohon besar berdaun halus yang jarang: cabang kelabu terlihat di sela daun
   tanam('jarang', gumpal({ H: 11, Rm: 6.4, kaki: 4, reg: 'halus', n: 480, besar: 1.05, lobus: 16, pipih: .62, rb: .17, kulit: 'kulit2', sel: .9, pekat: .3, dasar: .35, sebar: .66, rl: [.32, .48], isian: [.3, .98] }), [[-42.6, 26.6, 1.1, , [.6, .53, .6], 0], [-37.4, 25.4, .95, , [.58, .51, .6], 0], [-57.4, 22.3, .55, , [.46, .43, .42], 0], [-52.8, 22.3, .46, , [.5, .46, .5], 0], [-73, 24, .8, , [.47, .39, .38], 0], [-41, 33, .9, , [.52, .45, .48], 0]]);
 
