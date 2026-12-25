@@ -1,6 +1,7 @@
 // Convention Hall dan gedung di sekitarnya: tenda besar berusuk rangka baja, halaman grass-block di depannya,
 // gedung putih beratap lengkung bertepi biru, dan jalan yang melewatinya. Letak dan ukuran dari foto satelit,
 // bentuk dari rekaman drone 17 Agustus, 23 dan 30 Juli 2026. Muka gedung yang tertutup pohon masih perkiraan.
+import { rinci } from './rinci.js';
 import { JALAN } from './kampus.js';
 import { gedungPutih, atapLengkung } from './gedung.js';
 // tenda: titik tengah muka depan, arah ke belakang (d), arah ke kiri (p)
@@ -62,6 +63,7 @@ function gedung(K) {
   gedungPutih(D, K, FEB, { atap: 'miring', tinggi: -1.6, tanam: '#8e3f38' }); { const f = D.mukaKe(FEB, 0); for (const u of [f.L - 9, f.L - 6.6]) f.kotak(u, u + 1.4, 3, 12, .5, '#8a3a34'); const g = D.mukaKe(FEB, 3); for (const u of [6, 9]) g.kotak(u, u + 1.4, 3, 12, .5, '#8a3a34'); }
   // jembatan penghubung beratap ke gedung ekonomi
   D.kotak(-219, 338, 5, 19, 3.2, 3.6, .72, '#c9c6bc', { bawah: true }); for (const e of [-8, -3, 3, 8]) for (const s of [-2, 2]) D.kotak(-219 + Math.cos(.72) * s - Math.sin(.72) * e, 338 + Math.sin(.72) * s + Math.cos(.72) * e, .22, .22, 0, 3.2, .72, '#d9d8d2', { atap: false });
+  { const A = rinci(D, K); for (const j of JALAN.aula) A.sepanjang(...j); }
   return D.jadi();
 }
 

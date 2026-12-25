@@ -1,7 +1,7 @@
 // Kampus tengah: lapangan bola, dua gedung beratap rumput (Bandung Techno Park), gedung bundar bertugu dengan taman bertangga,
 // kebun, kandang rusa, dan kolam. Letak dari foto satelit, bentuk dan warna dari rekaman drone.
 // Yang masih perkiraan: letak tiap pohon, isi muka gedung yang tertutup pohon, dan tinggi tepat tugu.
-import { asramaKecil } from './rinci.js';
+import { rinci, asramaKecil } from './rinci.js';
 import { GEDUNG } from './asrama.js';
 import { JALAN } from './kampus.js';
 const NOMOR = [12, 10, 11, 9, 3, 8, 2, 5, 7, 1, 4, 6], PI = Math.PI;
@@ -57,7 +57,7 @@ function techno(K) {
       const g = D.mukaKe(dalam, i), q = Math.round(g.L / 3.6); for (let k = 0; k < q; k++) { const a = g.L * (k + .1) / q, b = g.L * (k + .9) / q; g(a, b, k % 3 ? .9 : .05, 2.7, '#20262a', { b: 'kaca' }); g(a, b, 1.75, 1.8, '#c9cac8', { maju: .06 }); }
       for (let k = 0; k <= m; k += 2) { const [x, z] = f.titik(Math.min(L - .4, Math.max(.4, L * k / m)), -.45); D.tabung(x, z, .17, -.2, 3.3, '#8a3a34', { n: 8, tutup: false }); } }
     // rumput: petak bergelombang dengan warna yang berubah-ubah
-    const [a, , c] = p, x0 = a[0] + .5, x1 = c[0] - .5, z0 = Math.min(a[1], p[1][1]) + .5, z1 = c[1] - .5, nx = 7, nz = n + 2, t = (i, j) => i && j && i < nx && j < nz ? .35 + .28 * Math.sin(i * 2.1 + j * 1.3) : .1, W = (i, j) => { const k = .5 + .5 * Math.sin(i * 1.7 + Math.cos(j * .9 + p[0][1]) * 2.2), q = C('#8f8050'), e = C('#9a6a3c'), h = C('#75793f'); return q.map((v, m) => (v * (1 - k) + (j % 3 ? e : h)[m] * k)); };
+    const [a, , c] = p, x0 = a[0] + .5, x1 = c[0] - .5, z0 = Math.min(a[1], p[1][1]) + .5, z1 = c[1] - .5, nx = 7, nz = n + 2, t = (i, j) => i && j && i < nx && j < nz ? .35 + .28 * Math.sin(i * 2.1 + j * 1.3) : .1, W = (i, j) => { const k = .5 + .5 * Math.sin(i * 1.7 + Math.cos(j * .9 + p[0][1]) * 2.2), q = C('#827a50'), e = C('#86704a'), h = C('#6f7443'); return q.map((v, m) => (v * (1 - k) + (j % 3 ? e : h)[m] * k)); };
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([u, v]) => [x0 + (x1 - x0) * u / nx, H - .35 + t(u, v), z0 + (z1 - z0) * v / nz]); D.bidang('atapkebun', P, [0, 1, 0], W(i, j), { uv: P.map(q => [q[0] / 9, q[2] / 9]) }); }
     D.bibir(D.geser(p, -.02), H - .4, H, .3, '#c4c6c4');
     // sayap utara yang lebih rendah: dak beton, kotak mesin, dan tandon
@@ -65,6 +65,7 @@ function techno(K) {
     for (const k of [.3, .75]) { const z = p[0][1] + (p[2][1] - p[0][1]) * k; D.kotak(-44, z, 4.4, 4.6, 4.5, 7.4, 0, '#c1c2be'); for (const e of [-1, 1]) D.tabung(-46.6 + (e + 1) * .1, z + e * 3.4, .62, 4.5, 6.2, n > 6 ? '#c9ccce' : '#a6372f', { n: 10 }); }
   }
   { const p = D.sudut(-46, 153.5, 6.4, 10, 0); D.limas(p, 8.8, .5, '#d6d8d8', { b: 'seng', lebih: .1 }); for (const q of D.geser(p, -.4)) D.tabung(...q, .1, 4.5, 8.8, '#6d7173', { n: 6, tutup: false }); }
+  { const A = rinci(D, K); A.sepanjang(...JALAN.selatan); A.sepanjang(...JALAN.kolam, { hindar: (x, z) => K.dalam(KOLAM, x, z) }); }
   return asramaKecil(D, K, 'kios');
 }
 
@@ -104,7 +105,9 @@ function kebun(K) {
   // pondok: [x, z, lebar, panjang, tinggi, puncak, warna, bahan, putar]
   for (const [x, z, w, d, h, t, c, b, r] of [[-125, 87, 4.4, 6.4, 2.6, .5, '#e3e4e2', 'seng', 0], [-126.4, 96, 6, 7.4, 2.7, 2, '#b5673f', 'genteng', 0], [-118.8, 115, 3.6, 4.4, 2, 1, '#a88672', 'genteng', 0], [-106.4, 141.6, 5.4, 9.4, 2.7, 1.7, '#7d3a34', 'genteng', -.4], [-137.8, 157.6, 5, 5, 2.6, 2.2, '#b5673f', 'genteng', .5], [-151, 188, 5.6, 5, 2.8, 1.4, '#b9bab6', 'seng', 0], [-43, 53, 9.6, 5, 2.7, .7, '#8a4a40', 'seng', 0]]) { const p = D.sudut(x, z, w, d, r); D.limas(p, h, t, c, { b, lebih: .5 }); for (const q of D.geser(p, -.15)) D.kotak(...q, .16, .16, -.3, h, r, '#8f7a62', { atap: false }); if (h > 2.5 && b === 'genteng') D.dinding(D.geser(p, -.2), 0, .9, '#a99c8a', { lewat: [0] }); }
   // pematang kolam dari karung dan beton pucat
-  for (const p of PEMATANG) for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 2.2)), r = Math.atan2(d - b, c - a); for (let k = 0; k < n; k++) { const t = (k + .5) / n; D.kotak(a + (c - a) * t, b + (d - b) * t, L / n + .06, R(1, 1.35), -.5, R(.16, .3), r + R(-.05, .05), ['#b9b5a9', '#a8a294', '#c6c3b8'][k % 3]); } }
+  for (const p of PEMATANG) for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 2.2)), r = Math.atan2(d - b, c - a); for (let k = 0; k < n; k++) { const t = (k + .5) / n; const lb = R(1, 1.35), tg = R(.16, .3), pt = r + R(-.05, .05), X = a + (c - a) * t, Z = b + (d - b) * t; if (K.hp) { D.kotak(X, Z, L / n + .06, lb, -.5, tg, pt, ['#b9b5a9', '#a8a294', '#c6c3b8'][k % 3]); continue; }
+    // pasangan batu kali: alas semen dan batu yang besar, tinggi, dan warnanya berbeda-beda
+    D.kotak(X, Z, L / n + .5, 1.02, -.5, .1, r, '#8d897e'); for (let m = 0; m < 9; m++) { const h = j => { const v = Math.sin((k + 1) * 12.9 + m * 78.2 + i * 37.7 + j * 9.1 + a) * 43758.5; return v - Math.floor(v); }, u = ((m % 3) + .5) / 3 * L / n - L / n / 2 + (h(1) - .5) * .2, v = ((m / 3 | 0) - 1) * .37 + (h(2) - .5) * .12, cs = Math.cos(r), sn = Math.sin(r); const x = X + u * cs - v * sn, z = Z + u * sn + v * cs, q = .3 + .13 * h(3), y = .08 + .07 * h(4), w = ['#8a857a', '#98928a', '#77736a', '#8f8475', '#a19d92'][Math.floor(h(5) * 5)], sg = 7 + (m % 3); D.tabung(x, z, q, 0, y, w, { n: sg, r1: q * .88, tutup: false }); D.tabung(x, z, q * .88, y, y + .05, w, { n: sg, r1: q * .5 }); } } }
   // pagar putih di antara jalan dan kolam
   for (let z = 26; z < 230; z += 3.4) { D.kotak(-195.2, z, .14, .14, -.1, 1, 0, '#d9dad7'); if (z < 226) for (const y of [.5, .9]) D.balok([-195.2, y, z], [-195.2, y, z + 3.4], .06, '#d9dad7'); }
   // tempat minum air biru di pinggir lapangan (terlihat di rekaman 18 Agustus)

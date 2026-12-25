@@ -44,7 +44,7 @@ function tanah({ datar, garis, kanstin, smooth }) {
 }
 
 function gedung(K) {
-  const D = K.daerah('gedungselatan'), { C } = K, ABU = '#a6abae', HIJAU = '#5f8157', TL = 3.9, H = 5 * TL;
+  const D = K.daerah('gedungselatan'), { C } = K, ABU = '#a6abae', HIJAU = '#4a5c45', TL = 3.9, H = 5 * TL;
   // FIT: pita kaca menerus di antara panel kelabu, garis merah, lis hijau di atap
   D.dinding(FIT, 0, H, ABU); D.plat(FIT, H, '#8a8d8d'); for (let i = 0; i < FIT.length; i++) { const f = D.mukaKe(FIT, i), L = f.L, lengkung = i < 5 || i > 10, polos = i === 9 || i === 8; for (let j = 0; j < 5; j++) { if (polos && j < 4) continue; f(lengkung ? 0 : .8, lengkung ? L : L - .8, j * TL + 1, j * TL + 2.9, '#1f262b', { b: 'kaca' }); if (j) f.kotak(0, L, j * TL + .72, j * TL + .9, .12, '#a83a3e'); for (let u = 1.6; u < L - .5; u += 1.6) f(u - .04, u + .04, j * TL + 1, j * TL + 2.9, '#8e9599', { maju: .06 }); } for (let u = 0; u < L; u += 2.4) f(u, u + .04, 0, H, '#8b9094', { maju: .035 }); f.kotak(-.03, L + .03, H, H + 1.3, .14, i > 6 && i < 11 || i === 5 ? HIJAU : '#b9bdbf', { mulai: -.12 }); }
   { const f = D.mukaKe(FIT, 5); f(f.L - 9, f.L - 3, 3, H - 2, HIJAU, { maju: .08 }); const g = D.mukaKe(FIT, 8); g(4, 6.2, H - 5, H - .4, HIJAU, { maju: .05 }); }
@@ -100,6 +100,7 @@ function depan(K) {
     // kerai kain, meja dagangan, rak, dan tiang bambu di mulut kios
     const v = i * 11 % 6, W = ['#8d3c38', '#4f6d82', '#b0924c', '#5f7a56', '#9b958a', '#7c4d3d'][v], f = D.muka([x - 1.7, 557], [x + 1.7, 557], 0, -1); if (v === 4) { f(.25, 3.15, .05, 2.15, '#8f9597', { b: 'bilah', maju: .2 }); } else { f.kotak(.3, 3.1, 0, .92, .5, W, { mulai: .15 }); f.kotak(.25, 3.15, .92, .98, .6, '#b9b2a3', { mulai: .12 }); if (!K.hp) for (let j = 0; j < 2; j++) { f(.4, 3, 1.3 + j * .4, 1.33 + j * .4, '#8d8476', { maju: .25 }); for (let k = 0; k < 9; k++) f(.45 + k * .28, .65 + k * .28, 1.33 + j * .4, 1.5 + j * .4 + .1 * ((k * 5 + i) % 3) / 2, ['#8b3a34', '#c2a24e', '#4d6d86', '#d9d4c8', '#5c7a50'][(k * 3 + i + j) % 5], { maju: .26 }); } }
     D.bidang('seng', [[x - 1.75, h - .2, 558.5], [x + 1.75, h - .2, 558.5], [x + 1.75, h - .62, 559.9], [x - 1.75, h - .62, 559.9]], [0, 1, 0], C(W)); for (const e of [-1.6, 1.6]) D.tabung(x + e, 559.7, .035, 0, h - .58, '#7d6a4e', { n: 5, tutup: false }); if (i % 4 === 1) A2.meja(x, 561, 0); else if (i % 4 === 3) A2.barang(x + .8, 559.2, 0, 4); if (i % 9 === 2) A2.tong(x - 1.7, 560.4, 0); }
+  A2.sepanjang(...JALAN.masuk); A2.sepanjang(...JALAN.belakang, { geser: -.4 }); if (!K.hp) { for (const [x, z, r] of [[-351, 482, .8], [-358, 476, .8], [-392, 512, -.7]]) A2.bangku(x, z, r); A2.tong(-354, 479, .8); for (const [x, z] of [[-346, 461.5], [-360, 466], [-343, 465]]) A2.pot(x, z); }
   return D.jadi();
 }
 

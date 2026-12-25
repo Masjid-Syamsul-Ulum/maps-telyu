@@ -18,6 +18,10 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
     Object.assign(s.uniforms, u);
     // aux: x = 0 batang atau jerami, 1 daun; y = goyang
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; varying float vDaun; varying float vPudar; uniform float jam; uniform vec3 pKam; uniform vec3 pMobil;')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+        #if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
+        if ( aux.x < .5 && position.y > .5 ) vColor.xyz = color.xyz * mix( instanceColor, vec3( dot( instanceColor, vec3( .3, .6, .1 ) ) ), .85 ); // warna tajuk tidak ikut mewarnai batang
+        #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vDaun = min(aux.x, 1.);
         #ifdef USE_INSTANCING

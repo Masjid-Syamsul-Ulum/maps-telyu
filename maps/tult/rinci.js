@@ -1,6 +1,7 @@
 // Rincian bangunan kecil: pintu, jendela, pintu gulung, talang, AC, teras, meja, tong sampah.
 // Ditempelkan di atas kotak bangunan yang sudah ada, memakai alat kit.js, jadi bentuk aslinya tidak berubah.
 // Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama belum terekam kamera: masih perkiraan.
+import { JALAN } from './kampus.js';
 import { KANTIN, MART, AULA, KOMPOS, TAMAN, KIOS } from './asrama.js';
 const acak = (...a) => { let s = 0; a.forEach((v, i) => { s += Math.round(v * 100) * (12.9898 + 65.13 * i); }); s = Math.sin(s) * 43758.5453; return s - Math.floor(s); };
 export function rinci(D0, K) {
@@ -39,6 +40,12 @@ export function rinci(D0, K) {
   // lampu tempel, kotak meteran, keran: benda kecil di dinding
   A.kecil = (f, h) => { if (hp) return; f.kotak(1.1, 1.45, 1.5, 1.95, .14, '#6d7274'); f(1.15, 1.4, 1.68, 1.9, '#c9cfd1', { maju: .15 }); if (!hp) f(1.25, 1.29, 1.95, h - .3, '#b9b7b0', { maju: .04 }); f.kotak(f.L * .22 - .12, f.L * .22 + .12, h - .62, h - .5, .22, '#e6e3d6'); };
   A.nama = (f, teks, { u = f.L / 2, y, h = .7, w = teks.length * h * .72, warna = '#e8e6df', latar = '#8e2f36', maju = .16 } = {}) => { const [x, z] = f.titik(u, maju); f.kotak(u - w / 2 - .12, u + w / 2 + .12, y - h / 2 - .1, y + h / 2 + .1, .08, latar, { mulai: maju - .09 }); if (hp) return; G.push(K.tulisan(teks, { w, h, x, y, z, arah: Math.atan2(f.N[0], f.N[2]), warna })); const m = G[G.length - 1]; m.position.x += f.N[0] * .02; m.position.z += f.N[2] * .02; };
+  // lampu jalan, rambu, tempat tanaman, dan perabot yang berbaris di sepanjang jalan (tidak dipasang di Ringan)
+  A.lampu = (x, z, r, h = 6.2) => { const c = Math.cos(r), s = Math.sin(r); D.tabung(x, z, .16, -.1, .5, '#8f9290', { n: 8 }); D.tabung(x, z, .065, .5, h, '#a3a7a7', { n: 7, r1: .045, tutup: false }); D.balok([x, h - .05, z], [x + c * 1.5, h + .28, z + s * 1.5], .055, '#a3a7a7'); D.kotak(x + c * 1.7, z + s * 1.7, .62, .2, h + .24, h + .34, r, '#d3d5d2', { bawah: true }); };
+  A.rambu = (x, z, r, w = '#2c5a8c') => { D.tabung(x, z, .032, 0, 2.5, '#8b8f90', { n: 6, tutup: false }); D.kotak(x, z, .05, .5, 1.95, 2.45, r, w, { bawah: true }); D.kotak(x, z, .058, .4, 2.16, 2.24, r, '#e4e4de'); };
+  A.pot = (x, z, w = '#a9a59a') => { D.tabung(x, z, .3, 0, .48, w, { n: 10, r1: .4, tutup: false }); D.tabung(x, z, .36, .42, .43, '#4b3a2b', { n: 10 }); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = .12 + .2 * acak(x, i); D.balok([x, .43, z], [x + Math.cos(a) * q * 1.7, .75 + .35 * acak(z, i), z + Math.sin(a) * q * 1.7], .13, ['#4e5f34', '#5f6b38', '#40542f'][i % 3], { h: .025 }); } };
+  A.sepanjang = (garis, lebar, { jarak = 26, geser = 1.3, mulai = 9, hindar = () => false } = {}) => { if (hp) return; let s = 0, n = 0, t = mulai; const semua = Object.values(JALAN).flatMap(j => typeof j[1] === 'number' ? [j] : j).filter(j => j[0] !== garis); for (let i = 0; i < garis.length - 1; i++) { const [a, b] = [garis[i], garis[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], N = [-u[1], u[0]]; for (; t < s + L; t += jarak / 2, n++) { const q = t - s, e = n % 4 < 2 ? 1 : -1, d = lebar / 2 + geser, p = (m, o = 0) => [a[0] + u[0] * (q + o) + N[0] * m * e, a[1] + u[1] * (q + o) + N[1] * m * e], [x, z] = p(d); if (hindar(x, z) || semua.some(([g, w]) => K.keGaris(g, x, z) < w / 2 + 1)) continue; const kd = Math.atan2(-N[1] * e, -N[0] * e);
+    if (n % 2 === 0) A.lampu(x, z, kd); else if (n % 8 === 1) { A.bangku(...p(d + .5), kd + Math.PI / 2 + Math.PI); A.tong(...p(d + .4, 2), Math.atan2(u[1], u[0])); } else if (n % 8 === 3) A.rambu(x, z, Math.atan2(u[1], u[0]), n % 16 === 3 ? '#2c5a8c' : '#a8363a'); else if (n % 8 === 5) { D.kotak(...p(d), .55, .4, 0, 1.15, Math.atan2(u[1], u[0]), '#8b9591'); D.kotak(...p(d), .62, .46, 1.15, 1.21, Math.atan2(u[1], u[0]), '#747c79'); } else { const [X, Z] = p(d); D.tabung(X, Z, .11, 0, .62, '#9c2f2c', { n: 8 }); D.tabung(X, Z, .07, .62, .74, '#9c2f2c', { n: 8 }); D.balok([X - .2, .45, Z], [X + .2, .45, Z], .1, '#8b2a28'); } } s += L; } };
   A.D = D; A.jadi = () => { const g = D0.jadi(); for (const m of G) g.add(m); return g; }; return A;
 }
 
