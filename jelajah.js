@@ -23,7 +23,7 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
   const isi = (x, z, lapis) => { const i = Math.floor((x - D.x) / D.petak), j = Math.floor((z - D.z) / D.petak); if (i < 0 || j < 0 || i >= D.lebar || j >= D.tinggi) return -1; const d = ubin.get(Math.floor(i / U) + '_' + Math.floor(j / U))?.d; return d ? d[lapis * U * U + j % U * U + i % U] : 0; };
   const tinggi = v => (v - 2) * .04 - .48;
   // tinggi lantai di (x, z) yang bisa dilangkahi dari ketinggian y, atau null
-  const lantai = (x, z, y) => { let h = null; for (const L of [0, 1]) { const v = isi(x, z, L); if (v < 2) continue; const t = tinggi(v); if (Math.abs(t - y) <= NAIK && (h === null || Math.abs(t - y) < Math.abs(h - y))) h = t; } return h; };
+  const lantai = (x, z, y) => { const g = info.bawahTanah?.(x, z, y); if (g !== undefined) return g !== null && Math.abs(g - y) <= NAIK ? g : null; let h = null; for (const L of [0, 1]) { const v = isi(x, z, L); if (v < 2) continue; const t = tinggi(v); if (Math.abs(t - y) <= NAIK && (h === null || Math.abs(t - y) < Math.abs(h - y))) h = t; } return h; };
   const diUjung = (x, z) => { const v = isi(x, z, 0); return v < 0 || v === 1; };
   // tempat berpijak terdekat dari (x, z), dicari melingkar ke luar
   function pijakan(x, z, y) {

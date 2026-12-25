@@ -132,6 +132,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
 | `nyata.js` | Debu, noda, lumut, daun kering |
+| `basemen.js` | Basemen TULT: denahnya dipakai bersama oleh gambar dan jalan kaki (`bawahTanah` di `jelajah.js`) |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
 | `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |

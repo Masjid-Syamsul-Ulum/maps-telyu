@@ -25,6 +25,7 @@ import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { kota } from './kota.js';
 import { lubangi } from './lubang.js';
+import { basemen, LUBANG } from './basemen.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 import { cicil, panas } from './grafis/panas.js';
 import { gabung } from './gabung.js';
@@ -82,8 +83,10 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   await langkah('Mengatur cahaya…');
   const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
-  lubangi(T, akar, DIBUANG); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
+  lubangi(T, akar, [...DIBUANG, ...LUBANG]); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
   const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
+
+  pasang('basemen', basemen(T, { aniso: miring(Q), hp })); // sesudah jarak() dan gabung(): cahayanya sudah dihitung sendiri
 
   // daerah lain: siluetnya langsung ada, isinya dimuat waktu kamera mendekat
   await langkah('Menyiapkan daerah lain…');
@@ -118,6 +121,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     ikut: (kamera, dt = 0, kendaraan = null, tuju = null) => {
       jalan = true;
       benda.tanaman.userData.ikut?.(kamera, kendaraan);
+      { const p = kamera.position; benda.basemen.userData.ikut(p.x - akar.position.x, p.y, p.z - akar.position.z); }
       L?.ikut(kamera, dt, D); D?.ikut(kamera);
       if (!menyusul) { menyusul = true; setTimeout(susulkan, 300); }
       W.ikut(kamera.position.x - akar.position.x, kamera.position.z - akar.position.z, tuju?.map(([x, z]) => [x - akar.position.x, z - akar.position.z]));

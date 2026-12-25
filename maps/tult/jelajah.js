@@ -1,9 +1,13 @@
 // Data untuk menjelajahi map TULT. Koordinat dunia: titik nol = petak parkir kosong, [x, z] dalam meter.
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
+import { bawah } from './basemen.js';
+const JARI = .28, KELILING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * JARI, Math.sin(i * Math.PI / 4) * JARI]);
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
   batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [6, 48], [34, 56], [30, 74], [31, 77], [50, 200], [64, 310], [82, 455], [83, 490], [96, 514], [103, 587], [100, 624], [67, 644], [19, 633], [-29, 616], [-109, 577], [-176, 560], [-262, 574], [-300, 584], [-326, 604], [-346, 594], [-394, 548], [-450, 498], [-482, 472], [-530, 451], [-592, 448], [-638, 396], [-662, 392], [-662, 56], [-512, 56], [-510, -22], [-300, -22], [-216, -14]],
   mulai: [[0, 0]],
+  // lantai di bawah tanah tidak muat di data jalur (jalur/ hanya sampai -0,48 m), jadi dibaca langsung dari denah basemennya. undefined = pakai data jalur, null = tertutup
+  bawahTanah: (x, z, y) => { if (y > -.3) return undefined; const X = x + 11.85, Z = z + 4.6, h = bawah(X, Z); return h === undefined || h === null || KELILING.some(([a, b]) => bawah(X + a, Z + b) === null) ? h === undefined ? undefined : null : h; },
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
   batasDrone: [[-235, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [20, 280], [-90, 420], [-370, 470], [-600, 470], [-600, 150], [-530, 150], [-530, -50], [-235, -50]],
   tinggiDrone: 125,
@@ -12,6 +16,7 @@ export const jelajah = {
     { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
     { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
     { nama: 'Tangga TULT', jalan: [9.4, -67.4], tinggi: 7, arah: 200, drone: [-26, 9, -50], arahDrone: 38, tunduk: 4 },
+    { nama: 'Basemen TULT', jalan: [50.2, -29], arah: 265, drone: [40.9, 12, -13.7], arahDrone: 298, tunduk: -27 },
     { nama: 'Belakang TULT', jalan: [79.5, -62], arah: 180, drone: [124, 62, -66], arahDrone: 184, tunduk: -4 },
     { nama: 'Asrama', jalan: [-69, -46], arah: 90, drone: [-12, 22, -6], arahDrone: 220, tunduk: -16 },
     { nama: 'Asrama Park', jalan: [-119, -100], arah: 90, drone: [-150, 30, -60], arahDrone: 311, tunduk: -28 },
@@ -47,6 +52,7 @@ const daerahnya = m => { for (let g = m.parent; g; g = g.parent) if (g.name === 
 export function padat(mesh) {
   const grup = mesh.parent.name, n = mesh.name;
   if (grup === 'tanah') return n === 'bendera' ? null : {};
+  if (grup === 'basemen') return /^basemen(luar|dalam)$/.test(n) ? {} : null;
   if (grup === 'detail') return {};
   if (grup === 'mobil') return /bayangan|kaca/.test(n) ? null : {};
   if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
