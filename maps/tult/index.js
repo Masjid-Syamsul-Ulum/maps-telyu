@@ -25,6 +25,8 @@ import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { kota } from './kota.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
+import { cicil, panas } from './grafis/panas.js';
+import { gabung } from './gabung.js';
 
 export { jelajah, padat } from './jelajah.js';
 export { MUTU, baku } from './grafis/mutu.js';
@@ -76,22 +78,28 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   await langkah('Mengatur cahaya…');
   const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
-  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak });
+  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
 
   // daerah lain: siluetnya langsung ada, isinya dimuat waktu kamera mendekat
   await langkah('Menyiapkan daerah lain…');
+  const C = cicil(), P = L && !rinci ? panas(T, { renderer, scene, L, C }) : null; C.buru(1);
   const W = await buatDaerah({
-    T, akar, hp, rinci, siluet,
+    T, akar, hp, rinci, siluet, C, siapkan: P && (g => jalan && P.siapkan(g)), // sebelum ikut() pertama peta bayangannya belum ada; panaskan() yang mengurusnya
     bekal: { gambar, mobil: async daftar => cars(T, { aniso, daftar, gltf: await mobilLengkap() }), K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
-    pasang: g => { panggang.tambah(g); kotor.tambah(g); if (L) g.traverse(m => { if (m.name === 'air') L.air.tambah(m); else if (m.name === 'kacagedung') kacaBerisi(m.material); }); const lepas = D?.pasang(g); L?.segarkan(); return () => { lepas?.(); L?.bayang.lupakan(); }; },
+    // satu mesh sekali jalan, supaya bisa dicicil. tampil() dipanggil sesudah grupnya kelihatan
+    pasang: async g => { const M = [], lepas = []; g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh) M.push(m); }); for (const m of M) { await C.jeda(); panggang.tambah(m); kotor.tambah(m); if (L) { if (m.name === 'air') L.air.tambah(m); else if (m.name === 'kacagedung') kacaBerisi(m.material); } }
+      if (D) for (const m of M) { const G = D.cicil(m); let q; do { await C.jeda(); q = G.next(); } while (!q.done); lepas.push(q.value); }
+      const pisah = GB?.pasang(g);
+      return { tampil: () => L?.segarkan(), lepas: () => { pisah?.(); lepas.forEach(f => f()); L?.bayang.lupakan(); } }; },
   });
-  benda.daerah = W.grup;
+  let jalan = false; benda.daerah = W.grup; if (!Q.irit) GB?.berulang(); C.buru(-1); // mode irit menggabung kota dan pohon jauhnya sendiri (jarak.js)
   L?.segarkan();
   // diambil sesudah gambar pertama tampil
-  let menyusul = rinci; const susulkan = async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } L?.segarkan(); } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } };
+  let menyusul = rinci, janjiSusul; const susulkan = () => janjiSusul ||= (async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } L?.segarkan(); } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } })();
 
   return {
     akar,                                       // THREE.Group berisi seluruh map
+    bentukMobil: mobilLengkap,                  // bentuk lengkap mobil parkir, untuk cars() milik halaman: sekali diunduh, dipakai bersama
     benda,                                      // { tanah, detail, gedung, tanaman, mobil, daerah }, masing-masing Group
     cahaya: L,                                  // null kalau cahaya: false
     jauh: 3200,                                 // camera.far yang disarankan
@@ -100,6 +108,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     terang: (x, z) => panggang.terang(x - akar.position.x, z - akar.position.z),
     // kendaraan = letak benda yang diikuti kamera, boleh dikosongkan: daun yang menghalanginya memudar
     ikut: (kamera, dt = 0, kendaraan = null) => {
+      jalan = true;
       benda.tanaman.userData.ikut?.(kamera, kendaraan);
       L?.ikut(kamera, dt, D); D?.ikut(kamera);
       if (!menyusul) { menyusul = true; setTimeout(susulkan, 300); }
@@ -115,6 +124,8 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     mutu,
     olah: nama => L?.olah(MUTU[nama]) || false, // ganti pengolahan akhir ke tingkat mutu lain tanpa memuat ulang; bayangan dan rumput tetap
     hemat: () => L?.hemat() || false,          // matikan pengolahan akhir; dipanggil halaman kalau perangkatnya keberatan
-    siap: (x, z) => W.siap(x - akar.position.x, z - akar.position.z), // tunggu daerah di sekitar titik ini selesai dimuat,
+    siap: async (x, z, radius) => { C.buru(1); try { await W.siap(x - akar.position.x, z - akar.position.z, radius); } finally { C.buru(-1); } }, // tunggu daerah di sekitar titik ini selesai dimuat
+    // selagi layar muat menutup, sesudah semua benda masuk ke adegan: shader disusun dan isinya diunggah, termasuk yang sedang tidak tampak. Yang sudah dilewati
+    panaskan: async (objek = scene) => { C.buru(1); try { await benda.tanah.userData.bahan?.siap; if (!rinci) await susulkan(); await P?.siapkan(objek); } finally { C.buru(-1); } },
   };
 }

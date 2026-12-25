@@ -92,6 +92,14 @@ const BAYANG_PARS = `
 	#define GF_MUNDUR 0.0
 #endif
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+	#ifdef GF_HEMAT
+	float gfPcf( sampler2DShadow m, vec3 c, float n ) {
+		vec2 uv = c.xy * n + .5, b = floor( uv ), f = uv - b, w0 = 3.0 - 2.0 * f, w1 = 1.0 + 2.0 * f; b -= .5; vec2 a = ( b + ( 2.0 - f ) / w0 - 1.0 ) / n, d = ( b + f / w1 + 1.0 ) / n;
+		return ( w0.y * ( w0.x * texture( m, vec3( a, c.z ) ) + w1.x * texture( m, vec3( d.x, a.y, c.z ) ) ) + w1.y * ( w0.x * texture( m, vec3( a.x, d.y, c.z ) ) + w1.x * texture( m, vec3( d, c.z ) ) ) ) / 16.0; }
+	float gfPcfLebar( sampler2DShadow m, vec3 c, vec2 r ) {
+		vec2 a = vec2( .9487, .3162 ) * 1.8 * r, b = vec2( - .3162, .9487 ) * 1.8 * r;
+		return texture( m, c ) * .32 + ( texture( m, vec3( c.xy + a, c.z ) ) + texture( m, vec3( c.xy - a, c.z ) ) + texture( m, vec3( c.xy + b, c.z ) ) + texture( m, vec3( c.xy - b, c.z ) ) ) * .17; }
+	#else
 	float gfPcf( sampler2DShadow m, vec3 c, float n ) {
 		vec2 uv = c.xy * n + .5, b = floor( uv ), f = uv - b; b = ( b - .5 ) / n; float p = 1.0 / n;
 		vec2 w0 = 4.0 - 3.0 * f, w1 = vec2( 7.0 ), w2 = 1.0 + 3.0 * f, o0 = ( 3.0 - 2.0 * f ) / w0 - 2.0, o1 = ( 3.0 + f ) / w1, o2 = f / w2 + 2.0;
@@ -105,6 +113,7 @@ const BAYANG_PARS = `
 			vec2 a = vec2( .9487, .3162 ) * 1.7 * r, b = vec2( - .3162, .9487 ) * 1.7 * r;
 			#define GF_B( G ) texture( m, vec3( c.xy + ( G ), c.z ) )
 			return texture( m, c ) * .34 + ( GF_B( a ) + GF_B( - a ) + GF_B( b ) + GF_B( - b ) ) * .1215 + ( GF_B( a + b ) + GF_B( a - b ) + GF_B( b - a ) + GF_B( - a - b ) ) * .0435; }
+	#endif
 		float gfTepi( vec3 c ) { vec2 e = abs( c.xy - .5 ) * 2.0; return max( max( e.x, e.y ), step( 1.0, c.z ) + step( c.z, 0.0 ) ); }
 	float gfBayang() {
 		float s = 1.0, w = 1.0, e, lebar = 1.0; vec3 c;
@@ -155,7 +164,7 @@ function derau(T, N = 512) {
 }
 
 const ganti = (S, k, a, b) => { if (!S[k].includes(a)) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, () => b); };
-export function siapkan(T, gambarLangit, { gerak = 0 } = {}) {
+export function siapkan(T, gambarLangit, { gerak = 0, hemat = false } = {}) {
   const S = T.ShaderChunk, gfDerau = { value: derau(T) };
   gambarLangit.clone = function () { return this; }; // satu gambar untuk semua bahan, jangan diunggah berulang
   if (gerak) { const t = new T.DepthTexture(gerak, gerak, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.minFilter = t.magFilter = T.LinearFilter; t.clone = function () { return this; }; bersama.gfGerakPeta = { value: t }; bersama.gfGerakM = { value: new Float32Array(16) }; }
@@ -164,9 +173,11 @@ export function siapkan(T, gambarLangit, { gerak = 0 } = {}) {
   for (const [k, a, b] of KABUT_V) ganti(S, k, a, b);
   S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA; S.lights_fragment_end += LIPATAN;
   for (const [k, a] of DI_DALAM) { if (S[k].search(a) < 0) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, v => 'centroid ' + v); }
-  ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { vec3 c = color * toneMappingExposure; return gfNada( c * ( 1.0 + .42 * exp( -9.0 * dot( c, vec3( .2126, .7152, .0722 ) ) ) ) ); } // tanpa pasca tidak ada mata: teduh diangkat sedikit di sini');
+  ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) { vec3 s = max( color, vec3( 0.0 ) ); return mix( pow( ( s + .055 ) / 1.055, vec3( 2.4 ) ), s / 12.92, vec3( lessThanEqual( s, vec3( .04045 ) ) ) ); } /* pajanan negatif = kebalikan sRGB, jadi keluarannya linear (senada, cahaya.js) */ vec3 c = color * toneMappingExposure; return gfNada( c * ( 1.0 + .42 * exp( -9.0 * dot( c, vec3( .2126, .7152, .0722 ) ) ) ) ); } // tanpa pasca tidak ada mata: teduh diangkat sedikit di sini');
   ganti(S, 'shadowmap_pars_fragment', 'uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[');
-  S.shadowmap_pars_fragment += BAYANG_PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
+  // HP lemah: 5 dan 4 ambilan, bukan 9. Lebar tepinya hampir sama
+  const PARS = hemat ? '\n#define GF_HEMAT' + BAYANG_PARS : BAYANG_PARS;
+  S.shadowmap_pars_fragment += PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
   const L = S.lights_fragment_begin, i = L.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), j = L.indexOf('#pragma unroll_loop_end', i), k = L.indexOf('#endif', j) + 6;
   if (i < 0 || j < 0) throw new Error('grafis: versi Three.js tidak cocok (lampu)');
   S.lights_fragment_begin = L.slice(0, i) + (gerak ? LAMPU.replace('gfBayang() : 1.0;', `gfBayang() : 1.0;

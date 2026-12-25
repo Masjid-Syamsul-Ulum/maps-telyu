@@ -21,13 +21,14 @@ export const DAERAH = [
 ];
 const DEKAT = 150, JAUH = 230;
 
-export async function buatDaerah({ T, akar, bekal, pasang, hp = false, rinci = false, siluet = true }) {
-  const grup = new T.Group(), jeda = () => new Promise(f => setTimeout(f, 0)), L = []; grup.name = 'daerah'; akar.add(grup);
+// C = cicil() dari grafis/panas.js: jeda() cuma berhenti kalau jatah waktu potongannya habis. siapkan(grup) menyusun shader dan mengunggah isinya selagi masih tersembunyi.
+export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp = false, rinci = false, siluet = true }) {
+  const grup = new T.Group(), jeda = C.jeda, L = []; grup.name = 'daerah'; akar.add(grup); bekal.K.jeda = jeda; const lantai = isi => bekal.lantai(isi, jeda);
   // angka acaknya dipakai bersama, jadi daerah dibangun bergiliran dan masing-masing mulai dari benihnya sendiri:
   // letak pohonnya selalu sama dengan siluet dan peta jalurnya, tidak peduli daerah mana yang didatangi dulu
   let antre = Promise.resolve();
-  const bangun = async d => { const M = await d.ambil(), g = await (antre = antre.catch(() => {}).then(() => { bekal.K.benih(d.benih); return M.bangun({ T, hp, jeda, ...bekal }); })); g.name = d.nama; return g; };
-  if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); pasang(g); } return { grup, ikut() {}, siap: async () => {} }; }
+  const bangun = async d => { const M = await d.ambil(), g = await (antre = antre.catch(() => {}).then(async () => { await C.napas(); bekal.K.benih(d.benih); return M.bangun({ T, hp, jeda, ...bekal, lantai }); })); g.name = d.nama; return g; };
+  if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); await pasang(g); } return { grup, ikut() {}, siap: async () => {} }; }
 
   const bahan = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }); bahan.name = 'siluet';
   // noda, genteng, dan rumput samar supaya bentuk sederhana dari jauh tidak tampak seperti plastik
@@ -41,11 +42,13 @@ export async function buatDaerah({ T, akar, bekal, pasang, hp = false, rinci = f
     if (S.pohon.length && bekal.papan) { const q = bekal.papan(S.pohon); g.add(q); bekal.catat?.(q); } grup.add(g); L.push({ d, S, g, isi: null, janji: null });
   }));
   const jarakKe = (q, x, z) => { const [a, b, c, e] = q.S.kotak; return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - e)); };
-  const muat = q => q.janji ||= bangun(q.d).then(g => { if (!q.janji) return; grup.add(g); q.isi = { g, lepas: pasang(g) }; q.g.visible = false; }).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.janji = null; q.gagal = performance.now(); });
+  // siluetnya tetap tampil sampai semua isinya siap digambar
+  const muat = q => q.janji ||= bangun(q.d).then(g => (antre = antre.catch(() => {}).then(async () => { g.visible = false; grup.add(g); q.g.userData.baru = g; const p = await pasang(g); await siapkan?.(g); await C.napas(); q.isi = { g, lepas: p.lepas }; g.visible = true; q.g.visible = false; p.tampil(); }))).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.g.userData.baru?.removeFromParent(); q.janji = null; q.gagal = performance.now(); });
   const buang = q => { q.g.visible = true; q.isi.lepas(); q.isi.g.removeFromParent(); q.isi.g.traverse(m => { m.geometry?.dispose(); m.isInstancedMesh && m.dispose(); }); q.isi = q.janji = null; };
   let hitung = 0;
   // x, z di koordinat denah
   const ikut = (x, z) => { if (hitung++ % 12) return; for (const q of L) { const d = jarakKe(q, x, z); if (d < DEKAT && !q.janji && !(performance.now() - q.gagal < 5000)) muat(q); else if (d > JAUH && q.isi) buang(q); } };
-  const siap = (x, z) => Promise.all(L.filter(q => jarakKe(q, x, z) < 60).map(muat));
+  // radius 60 m = yang pasti terlihat dekat; DEKAT = semua yang toh akan dimuat ikut() begitu mulai jalan
+  const siap = (x, z, radius = 60) => Promise.all(L.map(q => [jarakKe(q, x, z), q]).filter(([d]) => d < radius).sort((a, b) => a[0] - b[0]).map(([, q]) => muat(q))); // yang terdekat dulu
   return { grup, ikut, siap, get dimuat() { return L.filter(q => q.isi).map(q => q.d.nama); } };
 }

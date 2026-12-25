@@ -39,10 +39,11 @@ function bahan(T) {
   };
   b.customProgramCacheKey = () => 'motor'; return b;
 }
-let bersama = null; // satu geometri untuk semua daerah
+let bersama = null; // satu bentuk untuk semua daerah; lariknya dipakai bersama supaya rapatkan() di jarak.js tidak menghitungnya lagi
+const salin = (T, g) => { const o = new T.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, new T.BufferAttribute(g.attributes[k].array, 3)); return o.setIndex(new T.BufferAttribute(g.index.array, 1)); };
 // letak = [[x, z, putar], …] di koordinat denah
 export function motorParkir(K, T, letak) {
-  const { rnd } = K, m = new T.InstancedMesh((bersama ||= bentuk(T)).clone(), bahan(T), letak.length), o = new T.Object3D(), w = new T.Color();
+  const { rnd } = K, m = new T.InstancedMesh(salin(T, bersama ||= bentuk(T)), bahan(T), letak.length), o = new T.Object3D(), w = new T.Color();
   letak.forEach(([x, z, r], i) => { o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, w.set(UNDI[rnd() * UNDI.length | 0])); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
 }
 

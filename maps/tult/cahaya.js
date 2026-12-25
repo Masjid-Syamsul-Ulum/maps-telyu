@@ -30,7 +30,7 @@ export function langit(x, y, z, o = [0, 0, 0]) {
 export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = false, gerak = false }) {
   const muatLangit = f => new T.TextureLoader().loadAsync(new URL('./langit/' + f, import.meta.url).href), sky = await muatLangit('awan-2k.webp');
   sky.colorSpace = T.SRGBColorSpace; sky.wrapS = T.RepeatWrapping; sky.minFilter = T.LinearMipmapLinearFilter; sky.generateMipmaps = true;
-  siapkan(T, sky, { gerak: gerak ? mutu.gerak || 1024 : 0 }); bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 1;
+  siapkan(T, sky, { gerak: gerak ? mutu.gerak || 1024 : 0, hemat: !!mutu.irit }); bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 1;
   scene.fog = new T.FogExp2(0xffffff, .0004); // angkanya tidak dipakai, cuma menyalakan udara di shader (inti.js)
 
   // ---------- kubah langit: fotonya diberi rentang terang penuh dan piringan matahari
@@ -52,8 +52,8 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   const pm = new T.PMREMGenerator(r), ruang = new T.Scene(); ruang.add(kubah(true)); const env = pm.fromScene(ruang, 0, 1, 100).texture; pm.dispose();
   scene.environment = env; scene.environmentIntensity = SKALA.langit;
 
-  const B = bayang(T, { renderer: r, akar, arah: KUNCI, tingkat: mutu.bayang }); B.pasang(scene, 0xfff7ec, SKALA.matahari);
-  const Gr = gerak ? pasangGerak(T, { renderer: r, arah: KUNCI, dalam: B.dalam, ukuran: mutu.gerak || 1024 }) : null;
+  const B = bayang(T, { renderer: r, akar, arah: KUNCI, tingkat: mutu.bayang, hemat: mutu.irit?.bayang }); B.pasang(scene, 0xfff7ec, SKALA.matahari);
+  const Gr = gerak ? pasangGerak(T, { renderer: r, arah: KUNCI, dalam: B.dalam, ukuran: mutu.gerak || 1024, sel: mutu.irit?.selGerak }) : null;
   const bisa = r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'), buat = q => q?.pasca && bisa ? pasca(T, { renderer: r, mutu: q }) : null; let P = buat(mutu);
 
   const G = mutu.rumput ? rumput(T, { renderer: r, scene, akar, jumlah: mutu.rumput, jauh: mutu.jauhRumput, sembunyi: [langitnya] }) : null;
@@ -68,5 +68,8 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
     const tuju = 1.3 - lgt * (.14 + .16 * brt + (P ? .12 : .24) * halus(12, 45, cam.position.y)); pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2)); awal = false; r.toneMappingExposure = pj; return pj;
   }
   const gambar = (adegan, kamera, opsi) => P ? P.gambar(adegan, kamera, pj, bersama.gfWaktu.value[0], opsi) : (r.setRenderTarget(null), r.render(adegan, kamera));
-  return { matahari: B.lampu[0], ikut, gambar, segarkan() { B.segarkan(); G?.segarkan(); }, rumput: G, air: A, sky, env, langit: langitnya, get pasca() { return P; }, hemat() { if (!P) return false; P.buang(); P = null; A.matikan(); return true; }, olah(q) { P?.buang(); P = buat(q); return !!P; } /* pengolahan akhir diganti ke tingkat mutu lain */, bayang: B, gerak: Gr, jauh: 3200, buang() { B.buang(); Gr?.buang(); P?.buang(); G?.buang(); A.buang(); } };
+  // gambar tambahan (pantulan, spion) ke target rt. Tanpa pasca, bahan di layar memakai nada warna dan sRGB sedangkan target biasa linear, jadi tiap shader
+  // harus disusun dua kali. Di sini targetnya memakai shader layar yang sama, dan nada warnanya dilewati: hasilnya tetap linear
+  const senada = (rt, f) => { if (P) return f(); const pajan = r.toneMappingExposure, w = rt.texture.colorSpace, nada = r.toneMapping; rt.isXRRenderTarget = true; rt.texture.colorSpace = r.outputColorSpace; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = -1; try { f(); } finally { rt.isXRRenderTarget = false; rt.texture.colorSpace = w; r.toneMapping = nada; r.toneMappingExposure = pajan; } };
+  return { matahari: B.lampu[0], senada, ikut, gambar, segarkan() { B.segarkan(); G?.segarkan(); }, rumput: G, air: A, sky, env, langit: langitnya, get pasca() { return P; }, hemat() { if (!P) return false; P.buang(); P = null; A.matikan(); return true; }, olah(q) { P?.buang(); P = buat(q); return !!P; } /* pengolahan akhir diganti ke tingkat mutu lain */, bayang: B, gerak: Gr, jauh: 3200, buang() { B.buang(); Gr?.buang(); P?.buang(); G?.buang(); A.buang(); } };
 }

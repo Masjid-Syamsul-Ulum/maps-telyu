@@ -6,7 +6,12 @@
 // Bagian benda dengan userData.tanpaBayangan dan yang tembus pandang dilewati. Benda yang lebih dari JAUH meter dari benda pertama tidak ikut.
 import { bersama } from './inti.js';
 const JAUH = 30, DALAM = 90;
-export function gerak(T, { renderer: r, arah, dalam, ukuran = 1024 }) {
+// bentuk kasar untuk peta bayangan di HP lemah: titik disatukan per kotak selebar sel meter, segitiga yang gepeng atau kembar dibuang
+const kasar = new WeakMap(), kasarkan = (T, g, sel) => { let o = kasar.get(g); if (o) return o; const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, K = new Map(), pos = [], ada = new Set(), ix = [], ke = new Int32Array(P.count).fill(-1);
+  const satu = v => { if (ke[v] >= 0) return ke[v]; const x = P.getX(v), y = P.getY(v), z = P.getZ(v), k = Math.round(x / sel) + ',' + Math.round(y / sel) + ',' + Math.round(z / sel); let q = K.get(k); if (!q) K.set(k, q = [pos.length, 0, 0, 0, 0]), pos.push(q); q[1] += x; q[2] += y; q[3] += z; q[4]++; return ke[v] = q[0]; };
+  for (let i = 0; i < n; i += 3) { const [a, b, c] = [0, 1, 2].map(k => satu(I ? I.getX(i + k) : i + k)); if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((u, w) => u - w).join(); if (ada.has(k)) continue; ada.add(k); ix.push(a, b, c); }
+  o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos.flatMap(q => [q[1] / q[4], q[2] / q[4], q[3] / q[4]]), 3)); o.setIndex(ix); kasar.set(g, o); return o; };
+export function gerak(T, { renderer: r, arah, dalam, ukuran = 1024, sel = 0 }) {
   const dt = bersama.gfGerakPeta.value, rt = new T.WebGLRenderTarget(ukuran, ukuran, { format: T.RedFormat, type: T.UnsignedByteType, depthTexture: dt, generateMipmaps: false }), M = bersama.gfGerakM.value, S = new T.Scene(), k = new T.OrthographicCamera(-1, 1, 1, -1, 0, DALAM); S.matrixWorldAutoUpdate = false;
   const D = new T.Vector3(...arah).normalize(), kiri = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), D).normalize(), atas = new T.Vector3().crossVectors(D, kiri), GESER = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), m4 = new T.Matrix4(), v = new T.Vector3(), semua = new T.Box3(), satu = new T.Box3(), hidup = new Map(), pertama = new T.Vector3(), st = { panggil: 0 };
   let tanda = NaN, sisi = 0; k.up.copy(atas);
@@ -15,7 +20,7 @@ export function gerak(T, { renderer: r, arah, dalam, ukuran = 1024 }) {
   function bergerak(o, ya = true) {
     const lama = hidup.get(o); if (!ya) { lama?.wakil.forEach(q => q.removeFromParent()); hidup.delete(o); tanda = NaN; if (!hidup.size) M[15] = 0; return; } if (lama) return;
     const kotak = kotakSendiri(o), wakil = []; o.traverse(m => { if (!m.isMesh) return; for (const b of [].concat(m.material)) if (b.isMeshStandardMaterial && !('GF_MULUS' in b.defines)) { b.defines.GF_MULUS = ''; b.needsUpdate = true; } // butir permukaan menempel di dunia, jadi jangan dipakai di benda yang berjalan
-      const b = [].concat(m.material)[0]; if (b.transparent || m.userData.tanpaBayangan || m.name === 'gelapsentuh') return; const q = new T.Mesh(m.geometry, dalam(b)); q.matrixAutoUpdate = q.matrixWorldAutoUpdate = q.frustumCulled = false; q.matrixWorld = m.matrixWorld; q.userData.m = m; S.add(q); wakil.push(q); });
+      const b = [].concat(m.material)[0]; if (b.transparent || m.userData.tanpaBayangan || m.name === 'gelapsentuh') return; const q = new T.Mesh(sel && !b.alphaTest ? kasarkan(T, m.geometry, sel) : m.geometry, dalam(b)); q.matrixAutoUpdate = q.matrixWorldAutoUpdate = q.frustumCulled = false; q.matrixWorld = m.matrixWorld; q.userData.m = m; S.add(q); wakil.push(q); });
     hidup.set(o, { kotak, wakil }); tanda = NaN;
   }
   function ikut() {

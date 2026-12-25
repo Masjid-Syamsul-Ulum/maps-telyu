@@ -117,6 +117,8 @@ try {
 
   addEventListener('resize', ukur); await pilih('jalan'); await J.pindah(M.jelajah.tempat[0]);
   try { const L = JSON.parse(sessionStorage.getItem('letak')); sessionStorage.removeItem('letak'); if (L?.[0] === id) { const [, m, x, y, z, a, t] = L; await map.siap(x, z); await pilih(m); const d = a * 180 / Math.PI, n = t * 180 / Math.PI; await J.pindah({ jalan: [x, z], tinggi: y, arah: d, drone: [x, y, z], arahDrone: d, tunduk: n }); } } catch { /* mulai dari tempat pertama */ }
+  // bahan gambarnya disiapkan selagi pesan muat masih tampil, supaya tidak tersendat waktu mulai jalan
+  map.ikut(kamera, 0); if (map.panaskan) await Promise.race([map.panaskan(), new Promise(f => setTimeout(f, 60000))]);
   el('pesan').remove(); el('alat').hidden = false; kabar(petunjuk(), 9);
 
   // ketuk angka FPS untuk melihat beban gambarnya

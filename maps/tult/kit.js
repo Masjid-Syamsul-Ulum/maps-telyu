@@ -5,7 +5,7 @@
 //   const D = K.daerah('timur');            // pengumpul geometri
 //   D.gedung(titik, y0, y1, warna);         // dinding keliling; titik = [[x, z], …] denah, arah putar bebas
 //   D.muka(A, B, y0, luar) -> f(u0, u1, v0, v1, warna, { bahan, maju })   // kotak di muka dinding, meter dari A
-//   scene.add(D.jadi());
+//   scene.add(await D.jadi());
 //
 // Semua warna diberi sebagai '#rrggbb'. Tekstur dilukis di sini, tidak ada piksel rekaman.
 import { kumpulan, bahanSekitar, pudar } from './sekitar.js';
@@ -80,7 +80,7 @@ export function kit(T, { aniso = 8, hp = false, gambar } = {}) {
     const balok = (a, e, t, w, { b = 'tembok', h = t } = {}) => { const d = sat(kur(e, a)), s = sat(sil(d, Math.abs(d[1]) > .97 ? [1, 0, 0] : [0, 1, 0])), u = sil(s, d), k = (p, i, j) => [0, 1, 2].map(n => p[n] + s[n] * i * t / 2 + u[n] * j * h / 2), c = C(w); for (const [i, j, x, y, n] of [[-1, 1, 1, 1, u], [-1, -1, 1, -1, u.map(v => -v)], [1, -1, 1, 1, s], [-1, -1, -1, 1, s.map(v => -v)]]) bidang(b, [k(a, i, j), k(a, x, y), k(e, x, y), k(e, i, j)], n, c); };
     // pagar panel beton menyusuri garis
     const pagar = (p, h, w, tiang, { jarak = 3.6, t = .1 } = {}) => { for (let i = 0; i < p.length - 1; i++) { const a = p[i], e = p[i + 1], L = Math.hypot(e[0] - a[0], e[1] - a[1]), n = Math.max(1, Math.round(L / jarak)), r = Math.atan2(e[1] - a[1], e[0] - a[0]); for (let k = 0; k < n; k++) { const f = q => [a[0] + (e[0] - a[0]) * q, a[1] + (e[1] - a[1]) * q], c = f((k + .5) / n), d = f(k / n); kotak(...c, L / n, t, -.3, h, r, C(w, R(.92, 1.06))); if (tiang) kotak(...d, .2, .2, -.3, h + .14, r, tiang); } } };
-    const jadi = () => { const G = new T.Group(); G.name = nama; for (const b in B) { const q = B[b], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(q.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(q.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(q.c, 3)); g.setIndex(q.i); g.computeBoundingSphere(); const m = new T.Mesh(g, BAHAN[b][1]); m.name = BAHAN[b][0]; m.castShadow = b !== 'hias' && b !== 'kaca'; m.receiveShadow = true; G.add(m); } return G; };
+    const jadi = async () => { const G = new T.Group(); G.name = nama; for (const b in B) { await K.jeda(); const q = B[b], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(q.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(q.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(q.c, 3)); g.setIndex(q.i); g.computeBoundingSphere(); const m = new T.Mesh(g, BAHAN[b][1]); m.name = BAHAN[b][0]; m.castShadow = b !== 'hias' && b !== 'kaca'; m.receiveShadow = true; G.add(m); } return G; };
     return { bidang, plat, dinding, gedung, bibir, geser, muka, mukaKe, deret, sudut, kotak, limas, tabung, balok, pagar, jadi };
   };
   // permukaan air: warna, tinggi y; pemain tidak bisa berjalan di atasnya (lihat padat di jelajah.js)
@@ -95,9 +95,11 @@ export function kit(T, { aniso = 8, hp = false, gambar } = {}) {
     const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: t, alphaTest: latar ? 0 : .45, roughness: .55 })); m.position.set(x, y, z); m.rotation.y = arah; m.name = 'tulisan'; return m; };
   // titik-titik tanam di dalam poligon: jarak rata-rata s, hindar(x, z) = true kalau tidak boleh
   const dalam = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-  const tebar = (p, s, hindar = () => false, acak = .42) => { const o = [], x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), z0 = Math.min(...p.map(q => q[1])), z1 = Math.max(...p.map(q => q[1])); let b = 0; for (let z = z0 + s / 2; z < z1; z += s * .87, b ^= 1) for (let x = x0 + s * (b ? .25 : .75); x < x1; x += s) { const X = x + R(-acak, acak) * s, Z = z + R(-acak, acak) * s; if (dalam(p, X, Z) && !hindar(X, Z)) o.push([X, Z]); } return o; };
+  function* baris(p, s, hindar = () => false, acak = .42) { const o = [], x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), z0 = Math.min(...p.map(q => q[1])), z1 = Math.max(...p.map(q => q[1])); let b = 0; for (let z = z0 + s / 2; z < z1; z += s * .87, b ^= 1, yield) for (let x = x0 + s * (b ? .25 : .75); x < x1; x += s) { const X = x + R(-acak, acak) * s, Z = z + R(-acak, acak) * s; if (dalam(p, X, Z) && !hindar(X, Z)) o.push([X, Z]); } return o; }
+  // tebarAlon = sama persis, tetapi memberi jeda tiap baris; untuk hamparan yang luas
+  const tebar = (...a) => { const G = baris(...a); let q; do q = G.next(); while (!q.done); return q.value; }, tebarAlon = async (...a) => { const G = baris(...a); let q; do { await K.jeda(); q = G.next(); } while (!q.done); return q.value; };
   // jarak titik ke garis patah
   const keGaris = (p, x, z) => { let m = 1e9; for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], l = (c - a) ** 2 + (d - b) ** 2, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); m = Math.min(m, Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t)); } return m; };
   const benih = b => { const s = seed; if (b !== undefined) seed = b; return s; };
-  return { benih, daerah, rumah, jadiRumah, C, R, rnd, BAHAN, hp, air, tulisan, dalam, tebar, keGaris };
+  const K = { jeda() {}, benih, daerah, rumah, jadiRumah, C, R, rnd, BAHAN, hp, air, tulisan, dalam, tebar, tebarAlon, keGaris }; return K; // jeda() diisi daerah.js: beri napas kalau jatah waktu potongannya habis
 }

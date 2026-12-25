@@ -128,7 +128,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `cahaya.js`, `langit/` | Langit, matahari, udara. Terang matahari dan langit diatur di `SKALA` |
 | `bahan.js`, `bahan/` | Foto paving, aspal, beton, rumput, tembok, dan atap, dalam ukuran 512 dan 1024 piksel |
 | `daunfoto.js`, `daun/` | Foto daun, ranting, dan kulit pohon |
-| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
+| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
 | `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
 | `kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
 | `nyata.js` | Debu, noda, lumut, daun kering |
@@ -152,6 +152,8 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
 | `rinci.js` | Rincian bangunan kecil: pintu, jendela, pintu gulung, teras, AC, meja, tong sampah. Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama masih perkiraan |
 | `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung |
+| `halang.js` | Mutu Ringan: benda yang seluruhnya di balik gedung tidak digambar |
+| `gabung.js` | Menggabung benda kecil yang diam per petak, supaya lebih sedikit panggilan gambar |
 | `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
 | `index.js` | Menyusun semuanya |
 

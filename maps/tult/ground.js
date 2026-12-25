@@ -162,7 +162,13 @@ if(K<=2||K==6||K==7||K==8){float lb=bh(vW/11.)*.6+bh(vW/3.1+9.)*.4;C*=.86+.28*lb
 if(K!=4&&K!=5&&K!=13){{float r2=K<=1||K==6?mix(1.,rl,.55):rl;C*=r2;if(K<=2||K==6)rg=max(rg-.12*smoothstep(.97,.62,rl),.78);}float kt=smoothstep(.34,.10,dk);C=mix(C,vec3(.115,.082,.052)*.7,kt*.42);ao*=mix(1.,.66,smoothstep(.30,.06,dk));}
 else if(K!=13)ao*=mix(1.,.80,smoothstep(.26,.05,dk));
 {float ld=K==2?(sd>4.5?.12:sd<2.5?.26:.52):K==3?.34:K==1?.045:K==0||K==6?.012:K==4?.36:K==8?.06:0.;
- if(ld>0.){float jl=1.-smoothstep(.010,.030,px);if(K!=4&&K!=5)ld=ld*(.35+1.3*mc.a)+1.25*smoothstep(.34,.08,dk)*(K==0||K==6?.35:1.);if(jl>0.&&ld>.004){vec2 n2=nr;vec4 q=daun(vW,.118,ld,px,n2);C=C*(1.-q.a*jl)+q.rgb*jl;q=daun(mat2(.82,-.57,.57,.82)*vW+3.3,.165,ld*.9,px,n2);C=C*(1.-q.a*jl)+q.rgb*jl;nr=mix(nr,n2,jl);}
+ if(ld>0.){float jl=1.-smoothstep(.010,.030,px);if(K!=4&&K!=5)ld=ld*(.35+1.3*mc.a)+1.25*smoothstep(.34,.08,dk)*(K==0||K==6?.35:1.);if(jl>0.&&ld>.004){vec2 n2=nr;
+#ifdef HEMAT
+vec4 q=daun(vW,.135,min(1.,ld*1.7),px,n2); // satu lapis daun gugur, lebih rapat
+#else
+vec4 q=daun(vW,.118,ld,px,n2);C=C*(1.-q.a*jl)+q.rgb*jl;q=daun(mat2(.82,-.57,.57,.82)*vW+3.3,.165,ld*.9,px,n2);
+#endif
+C=C*(1.-q.a*jl)+q.rgb*jl;nr=mix(nr,n2,jl);}
  C=mix(C,vec3(.36,.25,.13),min(.12,ld*.10)*(1.-jl));}}
 C*=1.12;nr*=1.-.85*smoothstep(.03,.08,min(length(dX),length(dY))); // dari udara kemiringan foto cuma jadi kotak-kotak berulang
 }diffuseColor.rgb=C;`;
@@ -342,8 +348,8 @@ const susun=H=>{{DT.sort((p,q)=>p.lp-q.lp);const pos=[],nor=[],s=[],t=[],ix=[];f
  const g=new T.BufferGeometry();g.setAttribute('position',F32(pos,3));g.setAttribute('normal',F32(nor,3));g.setAttribute('aS',F32(s,4));g.setAttribute('aT',F32(t,4));g.setIndex(ix);
  const m=new T.Mesh(g,BL);m.name='lahan';m.receiveShadow=true;m.userData.tex=[tM];H.add(m)}
 if(KT.i.length){const g=new T.BufferGeometry();g.setAttribute('position',F32(KT.p,3));g.setAttribute('normal',F32(KT.n,3));g.setAttribute('uv',F32(KT.u,2));g.setAttribute('aK',F32(KT.k,4));g.setIndex(KT.i);const m=new T.Mesh(g,BK);m.name='kanstin';m.castShadow=m.receiveShadow=true;H.add(m)}return H};susun(G);
-// lantai daerah lain: bahan yang sama, jaring sendiri. isi({datar,garis,kanstin,smooth})
-G.userData.lantai=isi=>{const a=DT,b=KT;DT=[];KT={p:[],n:[],u:[],k:[],i:[]};try{isi({datar,garis,kanstin,smooth});return susun(new T.Group())}finally{DT=a;KT=b}};
+// lantai daerah lain: bahan yang sama, jaring sendiri. isi({datar,garis,kanstin,smooth,jeda}) boleh dicicil; dipanggil satu per satu
+G.userData.lantai=async(isi,jeda=()=>{})=>{const a=DT,b=KT;DT=[];KT={p:[],n:[],u:[],k:[],i:[]};try{await isi({datar,garis,kanstin,smooth,jeda});await jeda();return susun(new T.Group())}finally{DT=a;KT=b}};
 {const g=new T.BufferGeometry();g.setAttribute('position',F32(LM.p,3));g.setAttribute('normal',F32(LM.n,3));g.setAttribute('uv',F32(LM.u,2));g.setAttribute('color',F32(LM.c,3));g.setIndex(LM.i);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:galv,vertexColors:true,metalness:.35,roughness:.6,side:T.DoubleSide}));m.name='lampu';m.castShadow=m.receiveShadow=true;G.add(m)}
 return G}
 export const LAMPS=()=>{const D=-Math.PI/2+.1,U=Math.PI/2+.1;return[[[-7.2,-7.4],[D,U]],[[2.3,-8.5],[D,U]],[[11.7,-9.6],[D,U]],[[-7.1,9.75],[D,U]],[[1.85,8.75],[D,U]],[[9.9,7.9],[D,U]],[a(1197,968)[0],[0]],[[17.8,-9.3],[0]],[a(275,560)[0],[Math.PI]],[a(275,1066)[0],[Math.PI]],[b(424,1028)[0],[D,U]],[b(650,998)[0],[D,U]],[b(900,975)[0],[D,U]],[b(430,1450)[0],[D,U]],[b(705,1422)[0],[D,U]],[b(985,1392)[0],[D,U]],[b(255,1035)[0],[Math.PI]],[b(248,1470)[0],[Math.PI]],[b(1140,1330)[0],[0]],[b(1035,985)[0],[0]],[b(1285,1060)[0],[-.6]],[b(1165,890)[0],[2.6]]]};

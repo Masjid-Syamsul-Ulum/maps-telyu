@@ -29,9 +29,12 @@ function topeng(T, hp, aniso) {
 }
 
 // ---------- rantai onBeforeCompile dan kunci program
+// Kuncinya nomor isi shader sesudah semua sisipan dijalankan, jadi bahan yang shadernya sama persis berbagi satu program (dulu tiap bahan menyusun sendiri)
+const ISIAN = new Map(), nomor = isi => { let n = ISIAN.get(isi); if (!n) ISIAN.set(isi, n = ISIAN.size + 1); return n; };
 function rantai(T, m, kunci, f) {
-  const l = m.onBeforeCompile, k0 = m.customProgramCacheKey, baku = k0 === T.Material.prototype.customProgramCacheKey, ks = baku ? (l === T.Material.prototype.onBeforeCompile ? '' : l.toString()) : null;
-  m.onBeforeCompile = function (s, r) { l && l.call(m, s, r); f(s); }; m.customProgramCacheKey = () => (ks ?? k0.call(m) + m.uuid) + '|' + kunci; m.needsUpdate = true;
+  const l = m.onBeforeCompile, P = T.ShaderLib.physical; let k = null;
+  const jalan = function (s, r) { l && l.call(m, s, r); f(s); };
+  m.onBeforeCompile = jalan; m.customProgramCacheKey = () => { if (!k) { const s = { uniforms: {}, defines: {}, vertexShader: P.vertexShader, fragmentShader: P.fragmentShader }; jalan(s); k = `ny${nomor(s.vertexShader + '\n//\n' + s.fragmentShader)}|${kunci}`; } return k; }; m.needsUpdate = true;
 }
 const sisip = (s, cari, ganti) => { if (!s.includes(cari)) console.warn('nyata: penanda shader hilang ' + cari); return s.replace(cari, () => ganti); };
 const akhir = (v, isi) => { const i = v.lastIndexOf('}'); return v.slice(0, i) + isi + '\n}'; };
