@@ -7,9 +7,9 @@
 const LAPIS = 31, POTONG = 4, POTONG_MUAT = 45, KB = 350e3, KB_MUAT = 12e6;
 
 export function cicil() {
-  let sejak = performance.now(), buru = 0;
-  const tunggu = () => new Promise(f => { const maju = () => { clearTimeout(t); sejak = performance.now(); f(); }, t = setTimeout(maju, buru ? 0 : 150); if (!buru) requestAnimationFrame(maju); });
-  return { jeda: () => performance.now() - sejak < (buru ? POTONG_MUAT : POTONG) ? undefined : tunggu(), napas: tunggu, buru(n) { buru += n; }, get terburu() { return buru > 0; } };
+  let sejak = performance.now(), buru = 0, jatah = POTONG, layar = 0; // di perangkat yang satu bingkainya lama, 4 ms cuma beberapa persen waktu dan daerahnya telat jadi: jatahnya 14% dari panjang bingkai, paling banyak 11 ms
+  const tunggu = () => new Promise(f => { const maju = () => { clearTimeout(t); sejak = performance.now(); const d = sejak - layar; layar = sejak; if (d < 400) jatah += (Math.min(11, Math.max(POTONG, d * .14)) - jatah) * .2; f(); }, t = setTimeout(maju, buru ? 0 : 150); if (!buru) requestAnimationFrame(maju); });
+  return { jeda: () => performance.now() - sejak < (buru ? POTONG_MUAT : jatah) ? undefined : tunggu(), napas: tunggu, buru(n) { buru += n; }, get terburu() { return buru > 0; } };
 }
 
 export function panas(T, { renderer: r, scene, L, C }) {

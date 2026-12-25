@@ -25,7 +25,7 @@ import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { kota } from './kota.js';
 import { lubangi } from './lubang.js';
-import { LUBANG } from './basemen.js'; import { basemen, muatCahaya, pembatasBasemen } from './basemen-gambar.js';
+import { LUBANG, luarTampak, tepiRamp } from './basemen.js'; import { basemen, muatCahaya, pembatasBasemen } from './basemen-gambar.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 import { cicil, panas } from './grafis/panas.js';
 import { gabung } from './gabung.js';
@@ -110,6 +110,12 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
 
   const tanah = nama => { const q = benda.tanah.userData; q.bahan.miring(renderer, miring(MUTU[nama])); q.hemat(nama === 'ringan'); }; // foto dan hitungan tanah menurut mutu yang sedang dipakai
 
+  // kamera di dalam basemen dan mulut rampnya tidak masuk pandangan: seisi kampus di atasnya tidak ikut digambar. Peta bayangan, jarak detail, dan daerah yang dimuat jalan terus, jadi waktu naik lagi semuanya sudah siap
+  const pandang = new T.Frustum(), layarM = new T.Matrix4(), titik = tepiRamp.map(q => new T.Vector3(...q)), satuTitik = new T.Vector3();
+  function diBawah(k) { const p = k.position, a = akar.position; if (p.y - a.y > 0 || k.parent && k.parent !== adeganUtama) return []; if (luarTampak(p.x - a.x, p.y - a.y, p.z - a.z)) { k.updateMatrixWorld(); pandang.setFromProjectionMatrix(layarM.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); if (!pandang.planes.some((q, i) => i < 4 && titik.every(v => q.distanceToPoint(satuTitik.copy(v).add(a)) < 0))) return []; }
+    return [...akar.children.filter(o => !/^(basemen|pembatas|mobillatihan)$/.test(o.name)), L?.langit, L?.rumput?.mesh].filter(o => o?.visible); }
+  const adeganUtama = scene;
+
   return {
     akar,                                       // THREE.Group berisi seluruh map
     bentukMobil: mobilLengkap,                  // bentuk lengkap mobil parkir, untuk cars() milik halaman: sekali diunduh, dipakai bersama
@@ -118,6 +124,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     jauh: 3200,                                 // camera.far yang disarankan
     hambat: benda.detail.userData.hambat.map(([x, z, r]) => ({ x: x + akar.position.x, z: z + akar.position.z, r })),
     mobilParkir: PARKED.map(m => ({ x: m.x + akar.position.x, z: m.z + akar.position.z, sudut: m.angle, panjang: m.length, lebar: m.width })),
+    get depan() { return W.depan; },            // berapa detik ke depan rutenya perlu diberikan ke ikut(tuju); bertambah kalau perangkatnya lambat memuat
     kenaBasemen: (m, o) => benda.basemen.userData.kena(m, o), // bahan benda yang bisa lewat basemen (mobil): di sana cahayanya dari lampu basemen. Dipanggil sebelum pertama digambar; { dalam: true } untuk isi kabin
     terang: (x, z) => panggang.terang(x - akar.position.x, z - akar.position.z),
     // kendaraan = letak benda yang diikuti kamera, boleh dikosongkan: daun yang menghalanginya memudar
@@ -130,7 +137,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
       if (!menyusul) { menyusul = true; setTimeout(susulkan, 300); }
       W.ikut(kamera.position.x - akar.position.x, kamera.position.z - akar.position.z, tuju?.map(([x, z]) => [x - akar.position.x, z - akar.position.z]));
     },
-    gambar: (adegan, kamera, opsi) => L ? L.gambar(adegan, kamera, opsi) : renderer.render(adegan, kamera), // opsi: kabur gerak dan latar lembut (grafis/lensa.js), boleh dikosongkan
+    gambar: (adegan, kamera, opsi) => { const t = diBawah(kamera); for (const o of t) o.visible = false; try { return L ? L.gambar(adegan, kamera, opsi) : renderer.render(adegan, kamera); } finally { for (const o of t) o.visible = true; } }, // opsi: kabur gerak dan latar lembut (grafis/lensa.js), boleh dikosongkan
     susun: (kamera, kasar = 1) => D?.ikut(kamera, kasar), // susunan benda menurut kamera lain, misalnya kamera pantulan; kasar > 1 = bentuk lebih ringan
     // satu benda berulang (mobil parkir) dipindah ke matriks letak; false kalau meshnya harus diubah sendiri lewat setMatrixAt
     geser: (m, i, letak) => { const ya = D?.geser(m, i, letak) || false; L?.bayang.goyang(); return ya; },

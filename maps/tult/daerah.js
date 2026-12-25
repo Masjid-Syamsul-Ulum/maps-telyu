@@ -19,7 +19,7 @@ export const DAERAH = [
   { nama: 'barat', benih: 1290467713, judul: 'Jalan barat kampus', ambil: () => import('./barat.js') },
   { nama: 'sukapura', benih: 1733902145, judul: 'Jl. Sukapura', ambil: () => import('./sukapura.js') },
 ];
-const DEKAT = 150, JAUH = 230, DEPAN = 9;  // meter, meter, detik
+const DEKAT = 150, JAUH = 230, DEPAN = 9, PALING_AWAL = 28;  // meter, meter, detik, detik
 
 // C = cicil() dari grafis/panas.js: jeda() cuma berhenti kalau jatah waktu potongannya habis. siapkan(grup) menyusun shader dan mengunggah isinya selagi masih tersembunyi.
 export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp = false, rinci = false, siluet = true }) {
@@ -28,7 +28,7 @@ export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp
   // letak pohonnya selalu sama dengan siluet dan peta jalurnya, tidak peduli daerah mana yang didatangi dulu
   let antre = Promise.resolve();
   const bangun = async d => { const M = await d.ambil(), g = await (antre = antre.catch(() => {}).then(async () => { await C.napas(); bekal.K.benih(d.benih); return M.bangun({ T, hp, jeda, ...bekal, lantai }); })); g.name = d.nama; return g; };
-  if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); await pasang(g); } return { grup, ikut() {}, siap: async () => {} }; }
+  if (rinci) { for (const d of DAERAH) { const g = await bangun(d); grup.add(g); await pasang(g); } return { grup, depan: DEPAN, ikut() {}, siap: async () => {} }; }
 
   const bahan = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }); bahan.name = 'siluet';
   // noda, genteng, dan rumput samar supaya bentuk sederhana dari jauh tidak tampak seperti plastik
@@ -42,18 +42,19 @@ export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp
     if (S.pohon.length && bekal.papan) { const q = bekal.papan(S.pohon); g.add(q); bekal.catat?.(q); } grup.add(g); L.push({ d, S, g, isi: null, janji: null });
   }));
   const jarakKe = (q, x, z) => { const [a, b, c, e] = q.S.kotak; return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - e)); };
-  // siluetnya tetap tampil sampai semua isinya siap digambar
-  const muat = q => q.janji ||= bangun(q.d).then(g => (antre = antre.catch(() => {}).then(async () => { g.visible = false; grup.add(g); q.g.userData.baru = g; const p = await pasang(g); await siapkan?.(g); await C.napas(); q.isi = { g, lepas: p.lepas }; g.visible = true; q.g.visible = false; p.tampil(); }))).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.g.userData.baru?.removeFromParent(); q.janji = null; q.gagal = performance.now(); });
+  // siluetnya tetap tampil sampai semua isinya siap digambar. lama = detik yang paling lama dipakai satu daerah, dari diminta sampai tampil: di perangkat lambat daerah berikutnya diminta lebih awal
+  let lama = 0; const awalnya = () => Math.min(PALING_AWAL, Math.max(DEPAN, lama * 1.5 + 4));
+  const muat = q => q.janji ||= (q.sejak = performance.now(), bangun(q.d)).then(g => (antre = antre.catch(() => {}).then(async () => { g.visible = false; grup.add(g); q.g.userData.baru = g; const p = await pasang(g); await siapkan?.(g); await C.napas(); q.isi = { g, lepas: p.lepas }; g.visible = true; q.g.visible = false; p.tampil(); if (!C.terburu) lama = Math.max(lama, (performance.now() - q.sejak) / 1000); }))).catch(e => { console.warn('daerah gagal dimuat:', q.d.nama, e); q.g.userData.baru?.removeFromParent(); q.janji = null; q.gagal = performance.now(); });
   const buang = q => { q.g.visible = true; q.isi.lepas(); q.isi.g.removeFromParent(); q.isi.g.traverse(m => { m.geometry?.dispose(); m.isInstancedMesh && m.dispose(); if (/^(tulisan|mobil_bayangan)$/.test(m.name)) m.material.map?.dispose(); /* dua gambar ini dibuat baru tiap daerahnya dimuat; bahan yang lain dipakai bersama, jadi tetap */ }); q.g.userData.baru = q.isi = q.janji = null; };
-  // x, z di koordinat denah. Yang dilihat bukan cuma letak kamera, juga letaknya DEPAN detik lagi kalau lajunya tetap: naik mobil, daerah di depan mulai dimuat lebih awal
+  // x, z di koordinat denah. Yang dilihat bukan cuma letak kamera, juga letaknya beberapa detik lagi (awalnya()) kalau lajunya tetap: naik mobil, daerah di depan mulai dimuat lebih awal
   let hitung = 0, lalu = null; const laju = [0, 0];
   const ikut = (x, z, tuju = null) => { // tuju = [[x, z], ...] yang sebentar lagi didatangi, kalau rutenya sudah diketahui
     if (hitung++ % 12) return; const w = performance.now(), dt = lalu && (w - lalu[2]) / 1000; if (dt > .02) { const a = (x - lalu[0]) / dt, c = (z - lalu[1]) / dt, k = Math.min(1, dt * 2), wajar = Math.hypot(a, c) < 60 && dt < 2; laju[0] = wajar ? laju[0] + (a - laju[0]) * k : 0; laju[1] = wajar ? laju[1] + (c - laju[1]) * k : 0; } if (!lalu || dt > .02) lalu = [x, z, w];
-    const jauh = Math.hypot(...laju) * DEPAN, k = jauh > 40 ? Math.min(1, 220 / jauh) * DEPAN : 0, T = tuju || (k ? [.5, 1].map(f => [x + laju[0] * k * f, z + laju[1] * k * f]) : []), ingin = [];
+    const D = awalnya(), jauh = Math.hypot(...laju) * D, k = jauh > 40 ? Math.min(1, 220 * D / DEPAN / jauh) * D : 0, T = tuju || (k ? [.5, 1].map(f => [x + laju[0] * k * f, z + laju[1] * k * f]) : []), ingin = [];
     for (const q of L) { let d = jarakKe(q, x, z); for (const t of T) d = Math.min(d, jarakKe(q, ...t) + 60); if (d < DEKAT) { if (!q.janji && !(w - q.gagal < 5000)) ingin.push([d, q]); } else if (d > JAUH && q.isi) buang(q); }
     if (ingin.length) ingin.sort((a, b) => a[0] - b[0]).forEach(([, q]) => muat(q)); // yang terdekat dulu
   };
   // radius 60 m = yang pasti terlihat dekat; DEKAT = semua yang toh akan dimuat ikut() begitu mulai jalan
   const siap = (x, z, radius = 60) => Promise.all(L.map(q => [jarakKe(q, x, z), q]).filter(([d]) => d < radius).sort((a, b) => a[0] - b[0]).map(([, q]) => muat(q))); // yang terdekat dulu
-  return { grup, ikut, siap, get dimuat() { return L.filter(q => q.isi).map(q => q.d.nama); } };
+  return { grup, ikut, siap, get depan() { return awalnya(); }, get dimuat() { return L.filter(q => q.isi).map(q => q.d.nama); } };
 }

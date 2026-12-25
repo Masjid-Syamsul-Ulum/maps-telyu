@@ -41,5 +41,11 @@ export const LAMPU = [...Array.from({ length: BAGI }, (_, i) => { const a = i * 
 
 // ---------- lubang di tanah dan di kaki menara, dipotong sesudah cahaya panggang dipasang (lubang.js)
 const persegi = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]].map(v => keDenah(...v));
+// dari titik (x, y, z) di dalam basemen, apakah dunia luar bisa kelihatan lewat ramp? Garis pandangnya harus lewat mulut dalam ramp (q = 21,5) lalu mulut luarnya (q = 34), dan tidak terhalang inti lift.
+// Ragu berarti ya. Yang masuk ke kiri dan kanan mulut dalam itu juga diberikan (tepi), supaya bisa dicocokkan dengan arah kamera
+const Q1 = 21.5, Q2 = 34, P1 = LUAR[0] - .5, P2 = LUAR[1] + .5;
+export const tepiRamp = [[P1, Q1], [P2, Q1]].flatMap(q => { const [x, z] = keDenah(...q); return [[x, -DALAM, z], [x, PLAFON + .4, z]]; });
+export function luarTampak(x, y, z) { const [p, q] = keSetempat(x, z); if (y > PLAFON || jari(p, q) > TEPI || q > Q1 - 1.5) return true; const s = (Q2 - q) / (Q1 - q); if (p + (P2 - p) * s < P1 || p + (P1 - p) * s > P2) return false;
+  const halang = a => { const u = a - p, v = Q1 - q, t = Math.min(1, Math.max(0, (-p * u + (PUSAT - q) * v) / (u * u + v * v))); return jari(p + u * t, q + v * t) < INTI - .3; }; return !(halang(P1) && halang(P2)); }
 export const LUBANG = [{ denah: persegi(LUAR[0] + .04, LUAR[1] - .04, 20.5, ATAS), y0: -1.5, y1: 4.72, nama: /^(lahan|lahandekat|lahanjauh|pita|polos|gelang|aneka|kanstin|perdu)/ }, { denah: persegi(1, 12.9, 36, 42), y0: -1, y1: 3, nama: /^perdu/ }, { denah: Array.from({ length: 32 }, (_, i) => keDenah(...kutub(TEPI + .3, i * PI2 / 32))), y0: -1.5, y1: -.2, nama: /^lahan(jauh|dekat)$/ }];
 
