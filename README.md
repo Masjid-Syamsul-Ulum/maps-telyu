@@ -121,7 +121,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `ground.js` | Aspal, paving, garis parkir, kanstin, lampu jalan |
 | `buildings.js` | Menara TULT, asrama, bangunan dan lahan di sekitarnya |
 | `plants.js` | Pohon, semak, rumput, jerami |
-| `detail.js` | Rak sepeda, sepeda, motor, rambu, kerucut, pembatas, pagar |
+| `detail.js` | Rak sepeda, sepeda, motor, rambu, kerucut, pagar |
 | `cars.js`, `cars.glb` | 7 mobil parkir |
 | `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
 | `asrama.js` | Kompleks asrama: letak 12 gedung, kantin, Asrama Park, lapangan bola |
@@ -133,6 +133,8 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
 | `nyata.js` | Debu, noda, lumut, daun kering |
 | `basemen.js` | Basemen TULT: denahnya dipakai bersama oleh gambar dan jalan kaki (`bawahTanah` di `jelajah.js`) |
+| `basemen-gambar.js`, `basemen-bahan.js`, `basemen-peta.js` | Bentuk basemen, bahannya, dan susunan peta cahayanya. Cahaya lampunya dihitung `node alat/basemen.mjs` ke `panggang/basemen.webp` |
+| `pembatasair.js` | Pembatas jalan plastik merah putih di mulut basemen |
 | `panggang/` | Bayangan lembut yang sudah dihitung |
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
 | `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |

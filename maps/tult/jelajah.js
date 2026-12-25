@@ -53,7 +53,7 @@ export function padat(mesh) {
   const grup = mesh.parent.name, n = mesh.name;
   if (grup === 'tanah') return n === 'bendera' ? null : {};
   if (grup === 'basemen') return /^basemen(luar|dalam)$/.test(n) ? {} : null;
-  if (grup === 'detail') return {};
+  if (grup === 'detail' || grup === 'pembatas') return {};
   if (grup === 'mobil') return /bayangan|kaca/.test(n) ? null : {};
   if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
   if (n === 'air') return { benam: true };

@@ -25,7 +25,7 @@ import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
 import { kota } from './kota.js';
 import { lubangi } from './lubang.js';
-import { basemen, LUBANG } from './basemen.js';
+import { LUBANG } from './basemen.js'; import { basemen, muatCahaya, pembatasBasemen } from './basemen-gambar.js';
 import { jarak, rapatkan, MOBIL } from './jarak.js';
 import { cicil, panas } from './grafis/panas.js';
 import { gabung } from './gabung.js';
@@ -58,6 +58,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
 
   await langkah('Menyiapkan langit…');
   const janjiGambar = muatGambar(T, { aniso }); janjiGambar.catch(() => {});
+  const cahayaBasemen = muatCahaya(T); cahayaBasemen.catch(() => {});
   const akar = new T.Group(), benda = {};
   const L = cahaya ? await pasangCahaya(T, { scene, renderer, akar, mutu: Q, hp, gerak: bergerak }) : null;
 
@@ -88,7 +89,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   lubangi(T, akar, [...DIBUANG, ...LUBANG]); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
   const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, penuh: Q.daun, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
 
-  pasang('basemen', basemen(T, { aniso: miring(Q), hp })); // sesudah jarak() dan gabung(): cahayanya sudah dihitung sendiri
+  pasang('basemen', basemen(T, { aniso: miring(Q), hp, tS: benda.tanah.userData.bahan.tS, cahaya: await cahayaBasemen })); { const g = new T.Group(), m = pembatasBasemen(T, miring(Q)); g.add(m); pasang('pembatas', g); benda.basemen.userData.nol.set(akar.position.x, akar.position.z); benda.basemen.userData.kena(m.material); } // sesudah jarak() dan gabung(): cahayanya sudah dihitung sendiri
 
   // daerah lain: siluetnya langsung ada, isinya dimuat waktu kamera mendekat
   await langkah('Menyiapkan daerah lain…');
@@ -117,6 +118,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     jauh: 3200,                                 // camera.far yang disarankan
     hambat: benda.detail.userData.hambat.map(([x, z, r]) => ({ x: x + akar.position.x, z: z + akar.position.z, r })),
     mobilParkir: PARKED.map(m => ({ x: m.x + akar.position.x, z: m.z + akar.position.z, sudut: m.angle, panjang: m.length, lebar: m.width })),
+    kenaBasemen: (m, o) => benda.basemen.userData.kena(m, o), // bahan benda yang bisa lewat basemen (mobil): di sana cahayanya dari lampu basemen. Dipanggil sebelum pertama digambar; { dalam: true } untuk isi kabin
     terang: (x, z) => panggang.terang(x - akar.position.x, z - akar.position.z),
     // kendaraan = letak benda yang diikuti kamera, boleh dikosongkan: daun yang menghalanginya memudar
     // tuju = [[x, z], ...] yang sebentar lagi didatangi, boleh dikosongkan: daerahnya dimuat lebih awal
