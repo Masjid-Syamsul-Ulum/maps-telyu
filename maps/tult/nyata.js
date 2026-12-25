@@ -47,6 +47,15 @@ float nyL(vec3 c){return dot(c,vec3(.3,.59,.11));}
 const FOTO = `uniform highp sampler2DArray tS;${GLSL}
 vec2 lrF(vec4 t){return(t.rg*2.-1.)*1.2;}
 vec3 miring(vec3 N,vec3 V,vec2 p,vec2 g){vec3 a=dFdx(V),b=dFdy(V);vec2 u=dFdx(p),v=dFdy(p);vec3 q=cross(b,N),w=cross(N,a),t=q*u.x+w*v.x,s=q*u.y+w*v.y;float m=max(dot(t,t),dot(s,s));return m>0.?normalize(N-(t*g.x+s*g.y)*inversesqrt(m)):N;}
+#ifndef HP
+// seng gelombang: alur tiap 14,6 cm, lembar selebar 82 cm dengan sambungan dan warna sendiri. p.x melintang alur; larut sebelum lebih kecil dari satu piksel
+void seng(inout vec3 C,inout vec3 N,vec3 V,vec2 p,float a,float b){
+float px=fwidth(p.x),py=fwidth(p.y),w=p.x*43.036,h=1.-smoothstep(.035,.095,px),s=1.-smoothstep(.16,.50,px),i=floor(p.x/.82),r=fract(sin(i*7.13)*4375.5),y=p.y/5.8,j=floor(y),v=fract(sin(i*12.99+j*78.23)*43758.5);vec2 g=vec2(fract(p.x/.82),fract(y));
+C*=1.+cos(w)*.34*h+((r-.5)*.16+(v-.5)*.10)*s;
+C*=1.-.20*s*(1.-smoothstep(.015,.03+px*.8,min(g.x,1.-g.x)*.82));C*=1.-.24*(1.-smoothstep(.10,.6,py))*(1.-smoothstep(.02,.04+py*.8,g.y*5.8));
+C=mix(C,vec3(.20,.105,.070)*(.8+.4*b),smoothstep(.62,.86,a*.5+b*.3+v*.25)*.24*s); // karat bergerombol per lembar
+N=miring(N,V,p,vec2(-sin(w)*.55*h,0.));}
+#endif
 `;
 
 // ---------- isi per jenis: mengubah C (warna), K (kasar), L (logam); g_Kt = kotor untuk lapis bening
@@ -117,7 +126,11 @@ if(dt<=.5)pf.x=pj?vNm.z:vNm.x;kc=(1.-smoothstep(.030,.075,max(C.r,max(C.g,C.b)))
 #ifndef HP
 m=nb(ft(11.,q*.23+.31,qx*.23,qy*.23));
 #endif
-f=mix(mix(vec3(dot(f,vec3(.333))),f,.6),vec3(1.),smoothstep(.05,.28,length(fwidth(pf)))*.7);C*=mix(vec3(1.),f*mix(1.,m.g,.38),(lp==15.?.95:.80)*(1.-kc));K=mix(K,r.b,.6);normal=miring(normal,-vViewPosition,pf,lrF(r)*kt*(1.-kc));}
+f=mix(mix(vec3(dot(f,vec3(.333))),f,.6),vec3(1.),smoothstep(.05,.28,length(fwidth(pf)))*.7);C*=mix(vec3(1.),f*mix(1.,m.g,.38),(lp==15.?.95:.80)*(1.-kc));K=mix(K,r.b,.6);normal=miring(normal,-vViewPosition,pf,lrF(r)*kt*(1.-kc));
+#if defined(ANEKA)&&!defined(HP)
+if(kt==1.3)seng(C,normal,-vViewPosition,pf,a.r,b.r);
+#endif
+}
 C*=1.+(a.r-.5)*mix(.07,.12,mr);
 float g=smoothstep(.42,.92,b.b*.62+a.b*.38),ar=tg*g*(.018+DINGIN*tt)*mix(.55,1.,pu);C*=1.-ar*vec3(.90,1.,1.10);
 C=mix(C,vec3(.33,.085,.082)*(.8+.4*a.r),mr*(.05+.13*smoothstep(.45,.9,a.r*.6+b.g*.4))*(.55+.45*smoothstep(0.,9.,y)));
@@ -144,6 +157,8 @@ float kr=max(step(.982-.05*tua,v),smoothstep(.62,.80,a.r*.45+b.r*.35+u*.22)*step
 s=mix(s,mix(vec3(.185,.085,.058),vec3(.27,.140,.100),b.r)*(.8+.4*v),kr*(.50+.38*smoothstep(.2,1.,g.y)));
 s*=1.-.38*(1.-smoothstep(.02,.05+px*.7,min(g.y,1.-g.y)*1.12))*mix(.45,1.,d);s*=1.-.16*(1.-smoothstep(.01,.03+px*.7,min(g.x,1.-g.x)*.82))*d; // sambungan lembar
 C=mix(C,s*clamp(nyL(C)/.37,.84,1.12),.94);K=mix(K,.9,.5);}
+#elif !defined(HP)
+if(LAPIS<18.)seng(C,normal,-vViewPosition,pf,a.r,b.r);
 #endif
 `,
   // kaca gedung: bekas air dan debu tipis di tepi bawah
