@@ -18,7 +18,7 @@ export function gabung(T, { scene, akar }) {
   const kelompok = [], leluhur = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function saringUlang(G) {
     let tanda = ''; for (const p of G.isi) { let ya = leluhur(p.m); if (ya && !G.ringan) for (const q of Fr.planes) if (q.distanceToPoint(p.bola.center) < -p.bola.radius * 1.1) { ya = false; break; } p.ya = ya; tanda += ya ? 1 : 0; }
-    if (tanda === G.tanda) { G.q.visible = G.q.count > 0; return; } G.tanda = tanda; let n = 0; for (const p of G.isi) if (p.ya) { G.tujuan.forEach((a, k) => a.array.set(p.sumber[k].array.subarray(0, p.m.count * a.itemSize), n * a.itemSize)); n += p.m.count; }
+    if (tanda === G.tanda) { G.q.visible = G.q.count > 0; return; } let n = 0, lebih = !G.tanda; for (let i = 0; i < G.isi.length && !lebih; i++) if (G.isi[i].ya) { n += G.isi[i].m.count; lebih = G.tanda[i] !== '1' || !G.isi[i].ada; } if (!lebih && n && G.isi.every(p => !p.ada || leluhur(p.m)) && G.q.count <= n * 1.5 + 40) { G.q.visible = true; return; } /* yang terpasang sudah mencakup semuanya: tidak disalin lagi tiap kali kamera spion dan mata bergantian */ G.tanda = tanda; n = 0; for (const p of G.isi) p.ada = p.ya; for (const p of G.isi) if (p.ya) { G.tujuan.forEach((a, k) => a.array.set(p.sumber[k].array.subarray(0, p.m.count * a.itemSize), n * a.itemSize)); n += p.m.count; }
     G.q.count = n; G.q.visible = n > 0; if (n) for (const a of G.tujuan) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
   }
   function berulang() {
@@ -30,7 +30,7 @@ export function gabung(T, { scene, akar }) {
       q.name = a.name; q.renderOrder = a.renderOrder; q.receiveShadow = a.receiveShadow; q.castShadow = false; q.frustumCulled = false; q.raycast = () => {}; q.matrixAutoUpdate = false; akar.add(q); q.updateMatrixWorld(true);
       kelompok.push({ q, tujuan: sumber(q), tanda: null, ringan: (g.index ? g.index.count : g.attributes.position.count) < 100, isi: L.map(m => { m.boundingSphere || m.computeBoundingSphere(); m.layers.set(LAPIS); return { m, sumber: sumber(m), ya: false, bola: m.boundingSphere.clone().applyMatrix4(m.matrixWorld) }; }) }); }
   }
-  const lama = scene.onBeforeRender; scene.onBeforeRender = function (r, s, k, rt) { lama.call(this, r, s, k, rt); Fr.setFromProjectionMatrix(M.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); mata.setFromMatrixPosition(k.matrixWorld); for (const G of semua) saring(G); for (const G of kelompok) saringUlang(G); };
+  const lama = scene.onBeforeRender; scene.onBeforeRender = function (r, s, k, rt) { lama.call(this, r, s, k, rt); if (!(k.layers.mask & 1)) return; /* pemanasan (panas.js) tidak melihat petak */ Fr.setFromProjectionMatrix(M.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); mata.setFromMatrixPosition(k.matrixWorld); for (const G of semua) saring(G); for (const G of kelompok) saringUlang(G); };
   // petak pertama digambar Three.js, sisanya menyusul dengan keadaan yang sama
   const sisanya = G => r => { const g = r.getContext(), { urut, n, lebar } = G, jenis = lebar === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT; for (let i = 1; i < n; i++) { const p = urut[i], b = Math.min(p.isi, p.m.geometry.drawRange.count); g.drawElements(g.TRIANGLES, b, jenis, p.awal * lebar); r.info.update(b, g.TRIANGLES, 1); } };
   function pasang(grup) {

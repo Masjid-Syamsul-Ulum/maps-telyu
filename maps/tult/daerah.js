@@ -19,7 +19,7 @@ export const DAERAH = [
   { nama: 'barat', benih: 1290467713, judul: 'Jalan barat kampus', ambil: () => import('./barat.js') },
   { nama: 'sukapura', benih: 1733902145, judul: 'Jl. Sukapura', ambil: () => import('./sukapura.js') },
 ];
-const DEKAT = 150, JAUH = 230, DEPAN = 9, PALING_AWAL = 28;  // meter, meter, detik, detik
+const DEKAT = [150, 260], JAUH = [230, 420], DEPAN = 9, PALING_AWAL = 28; // meter (HP, komputer), meter, detik, detik. Komputer memorinya cukup: digantinya lebih jauh dan daerah yang baru dilewati tidak dimuat ulang
 
 // C = cicil() dari grafis/panas.js: jeda() cuma berhenti kalau jatah waktu potongannya habis. siapkan(grup) menyusun shader dan mengunggah isinya selagi masih tersembunyi.
 export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp = false, rinci = false, siluet = true }) {
@@ -51,7 +51,7 @@ export async function buatDaerah({ T, akar, bekal, pasang, siapkan = null, C, hp
   const ikut = (x, z, tuju = null) => { // tuju = [[x, z], ...] yang sebentar lagi didatangi, kalau rutenya sudah diketahui
     if (hitung++ % 12) return; const w = performance.now(), dt = lalu && (w - lalu[2]) / 1000; if (dt > .02) { const a = (x - lalu[0]) / dt, c = (z - lalu[1]) / dt, k = Math.min(1, dt * 2), wajar = Math.hypot(a, c) < 60 && dt < 2; laju[0] = wajar ? laju[0] + (a - laju[0]) * k : 0; laju[1] = wajar ? laju[1] + (c - laju[1]) * k : 0; } if (!lalu || dt > .02) lalu = [x, z, w];
     const D = awalnya(), jauh = Math.hypot(...laju) * D, k = jauh > 40 ? Math.min(1, 220 * D / DEPAN / jauh) * D : 0, T = tuju || (k ? [.5, 1].map(f => [x + laju[0] * k * f, z + laju[1] * k * f]) : []), ingin = [];
-    for (const q of L) { let d = jarakKe(q, x, z); for (const t of T) d = Math.min(d, jarakKe(q, ...t) + 60); if (d < DEKAT) { if (!q.janji && !(w - q.gagal < 5000)) ingin.push([d, q]); } else if (d > JAUH && q.isi) buang(q); }
+    for (const q of L) { let d = jarakKe(q, x, z); for (const t of T) d = Math.min(d, jarakKe(q, ...t) + 60); if (d < DEKAT[+!hp]) { if (!q.janji && !(w - q.gagal < 5000)) ingin.push([d, q]); } else if (d > JAUH[+!hp] && q.isi) buang(q); }
     if (ingin.length) ingin.sort((a, b) => a[0] - b[0]).forEach(([, q]) => muat(q)); // yang terdekat dulu
   };
   // radius 60 m = yang pasti terlihat dekat; DEKAT = semua yang toh akan dimuat ikut() begitu mulai jalan

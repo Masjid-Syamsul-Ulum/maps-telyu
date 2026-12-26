@@ -2,8 +2,9 @@
 //   const A = air(T, { renderer, scene, besar });  A.tambah(mesh);  A.ikut(kamera, J);
 // besar = ukuran cermin terhadap layar (0 = tanpa cermin, pantulannya cuma langit). Cermin digambar hanya kalau airnya kelihatan.
 import { KUNCI } from './inti.js';
+const JAUH = 320; // pohon yang lebih jauh dari ini tidak ikut dicerminkan
 export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
-  const L = new Set(), U = { gfCermin: { value: null }, gfCerminM: { value: new T.Matrix4() }, gfCerminAda: { value: 0 } }, bahan = new WeakSet(), uk = new T.Vector2();
+  const L = new Set(), kendaraan = new Set(), U = { gfCermin: { value: null }, gfCerminM: { value: new T.Matrix4() }, gfCerminAda: { value: 0 } }, bahan = new WeakSet(), uk = new T.Vector2();
   let rt = null, hitung = 0, giliran = 0; const vk = new T.PerspectiveCamera(), Fr = new T.Frustum(), M4 = new T.Matrix4(), bola = new T.Sphere(), p = new T.Vector3(), t = new T.Vector3(), bid = new T.Plane(), v4 = new T.Vector4(), q4 = new T.Vector4(), a0 = new T.Vector3(1e9), b0 = new T.Vector3();
   const pasangBahan = m => { if (bahan.has(m)) return; bahan.add(m); m.roughness = 1; m.metalness = 0; m.envMapIntensity = .7; const lama = m.onBeforeCompile; m.onBeforeCompile = (s, x) => { lama?.call(m, s, x); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAir;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAir = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
@@ -25,15 +26,18 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
     k.getWorldPosition(p); k.getWorldDirection(t).add(p); vk.position.set(p.x, 2 * y - p.y, p.z); vk.up.set(0, 1, 0).applyQuaternion(k.quaternion); vk.up.y *= -1; vk.lookAt(t.x, 2 * y - t.y, t.z); vk.near = k.near; vk.far = k.far; vk.projectionMatrix.copy(k.projectionMatrix); vk.updateMatrixWorld(); vk.projectionMatrixInverse.copy(vk.projectionMatrix).invert();
     // yang di bawah permukaan dipotong: bidang dekat kamera dimiringkan sejajar air
     U.gfCerminM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vk.projectionMatrix).multiply(vk.matrixWorldInverse);
-    J?.ikut(vk, 1.7); bid.setFromNormalAndCoplanarPoint(t.set(0, 1, 0), p.set(0, y - .02, 0)).applyMatrix4(vk.matrixWorldInverse); v4.set(bid.normal.x, bid.normal.y, bid.normal.z, bid.constant); const P = vk.projectionMatrix, e = P.elements; q4.set((Math.sign(v4.x) + e[8]) / e[0], (Math.sign(v4.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); v4.multiplyScalar(2 / v4.dot(q4)); e[2] = v4.x; e[6] = v4.y; e[10] = v4.z + 1; e[14] = v4.w;
-    const tutup = [...L, ...sembunyi()].filter(o => o?.visible); for (const o of tutup) o.visible = false; const rt0 = r.getRenderTarget(), nada = r.toneMapping, cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(); r.toneMapping = T.NoToneMapping; r.setClearColor(0, 1); r.setRenderTarget(rt); r.clear(); r.render(scene, vk); r.setRenderTarget(rt0); r.setClearColor(cc, ca); r.toneMapping = nada; for (const o of tutup) o.visible = true; U.gfCerminAda.value = 1;
+    vk.far = Math.min(k.far, JAUH); J?.ikut(vk, 2.6); vk.far = k.far; bid.setFromNormalAndCoplanarPoint(t.set(0, 1, 0), p.set(0, y - .02, 0)).applyMatrix4(vk.matrixWorldInverse); v4.set(bid.normal.x, bid.normal.y, bid.normal.z, bid.constant); const P = vk.projectionMatrix, e = P.elements; q4.set((Math.sign(v4.x) + e[8]) / e[0], (Math.sign(v4.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); v4.multiplyScalar(2 / v4.dot(q4)); e[2] = v4.x; e[6] = v4.y; e[10] = v4.z + 1; e[14] = v4.w;
+    const tutup = [...L, ...sembunyi(), ...[...kendaraan].filter(o => o.visible && !terpantul(o, k))].filter(o => o?.visible); for (const o of tutup) o.visible = false; const rt0 = r.getRenderTarget(), nada = r.toneMapping, cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(); r.toneMapping = T.NoToneMapping; r.setClearColor(0, 1); r.setRenderTarget(rt); r.clear(); r.render(scene, vk); r.setRenderTarget(rt0); r.setClearColor(cc, ca); r.toneMapping = nada; for (const o of tutup) o.visible = true; U.gfCerminAda.value = 1;
   }
+  // kendaraan hanya ikut dicerminkan kalau airnya memang ada di antara mata dan kendaraan itu; mobil di jalan tepi danau tidak, padahal bentuknya berat
+  function terpantul(o, k) { o.getWorldPosition(p); const batas = 5 + .45 * p.distanceTo(k.position); for (const m of L) { if (!m.parent) continue; m.getWorldPosition(t); const V = m.geometry.attributes.position; for (let i = 0; i < V.count; i++) if (Math.hypot(V.getX(i) + t.x - p.x, V.getZ(i) + t.z - p.z) < batas) return true; } return false; }
   return {
+    kendaraan, tahan: false, // tahan = true: bingkai ini sudah ada kerja tambahan lain (spion, pantulan mobil), cerminnya menunggu satu giliran
     tambah(m) { pasangBahan(m.material); L.add(m); }, lepas(m) { L.delete(m); },
     ikut(k, J) {
       if (!besar || !L.size) return; k.updateMatrixWorld(); Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); let y = null, dekat = 34 + Math.max(0, k.position.y) * 3.2; // dari tanah, air yang jauh tertutup pohon
       for (const m of L) { if (!m.parent) { L.delete(m); continue; } m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); bola.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); if (m.userData.tanpaCermin || !Fr.intersectsSphere(bola)) continue; m.getWorldPosition(p); const V = m.geometry.attributes.position; let d = 1e9; for (let i = 0; i < V.count; i++) d = Math.min(d, Math.hypot(V.getX(i) + p.x - k.position.x, V.getZ(i) + p.z - k.position.z)); if (d < dekat) { dekat = d; y = V.getY(0) + p.y; } }
-      if (y === null || k.position.y < y) { U.gfCerminAda.value = 0; return; } if (U.gfCerminAda.value && ++giliran % 2) return; k.getWorldDirection(t); if (a0.distanceTo(k.position) < .002 && b0.distanceTo(t) < .0005 && ++hitung % 4) return; a0.copy(k.position); b0.copy(t); cermin(k, y, J);
+      if (y === null || k.position.y < y) { U.gfCerminAda.value = 0; return; } if (U.gfCerminAda.value && (++giliran < 2 || this.tahan && giliran < 4)) return; giliran = 0; k.getWorldDirection(t); if (a0.distanceTo(k.position) < .002 && b0.distanceTo(t) < .0005 && ++hitung % 4) return; a0.copy(k.position); b0.copy(t); cermin(k, y, J);
     },
     matikan() { besar = 0; U.gfCerminAda.value = 0; rt?.dispose(); rt = null; }, buang() { rt?.dispose(); },
   };

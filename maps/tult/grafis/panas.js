@@ -3,8 +3,8 @@
 //   await P.siapkan(objek, jeda);                 // objek boleh sedang disembunyikan; jeda() = napas di antara potongan, lihat cicil()
 //   const C = cicil();  await C.jeda();           // berhenti hanya kalau jatah waktunya habis; C.buru(+1) selagi layar muat menutup, C.buru(-1) sesudahnya
 // Shader disusun bersamaan di latar (KHR_parallel_shader_compile), ditunggu tanpa membekukan halaman, lalu tiap benda digambar
-// tiga titik ke kanvas 4 x 4 lewat lapis kamera 31. Itu yang benar-benar menyelesaikan kerja susulan di kartu grafis HP.
-const LAPIS = 31, POTONG = 4, POTONG_MUAT = 45, KB = 350e3, KB_MUAT = 12e6;
+// tiga titik ke kanvas 4 x 4 lewat lapis kamera 30 (31 milik gabung.js: petak yang sudah tampil tidak ikut digambar lagi). Itu yang benar-benar menyelesaikan kerja susulan di kartu grafis HP.
+const LAPIS = 30, POTONG = 4, POTONG_MUAT = 45, KB = 350e3, KB_MUAT = 12e6;
 
 export function cicil() {
   let sejak = performance.now(), buru = 0, jatah = POTONG, layar = 0; // di perangkat yang satu bingkainya lama, 4 ms cuma beberapa persen waktu dan daerahnya telat jadi: jatahnya 14% dari panjang bingkai, paling banyak 11 ms
@@ -20,7 +20,7 @@ export function panas(T, { renderer: r, scene, L, C }) {
   const kePeta = f => { const rt0 = r.getRenderTarget(); r.setRenderTarget(kanvas('dalam')); f(); r.setRenderTarget(rt0); };
   const tanda = (m, b) => { const A = m.geometry.attributes; return [L.pasca ? 1 : 0, b.uuid, b.version, m.isInstancedMesh ? 1 : 0, m.instanceColor ? 1 : 0, A.color?.itemSize, A.tangent ? 1 : 0, A.uv1 ? 1 : 0, A.normal ? 1 : 0].join(); };
   const berat = m => { let n = 0; const g = m.geometry; for (const a of [...Object.values(g.attributes), g.index, m.instanceMatrix, m.instanceColor]) { const q = a?.data || a; if (q && !naik.has(q)) { naik.add(q); n += q.array?.byteLength || 0; } } return n; };
-  // sementara: hanya benda di daftar yang tampak di lapis 31, tiga titik saja, tidak peduli letak dan keadaannya
+  // sementara: hanya benda di daftar yang tampak di lapis 30, tiga titik saja, tidak peduli letak dan keadaannya
   function gambar(D, adegan) {
     const pulih = [], ubah = (o, k, v) => { const l = o[k], sendiri = Object.hasOwn(o, k); if (l === v) return; pulih.push(() => { if (sendiri) o[k] = l; else delete o[k]; }); o[k] = v; }, diam = () => {};
     for (const m of D) { const g = m.geometry, d = { ...g.drawRange }; pulih.push(() => { g.drawRange.start = d.start; g.drawRange.count = d.count; }); g.setDrawRange(0, 3); const lapis = m.layers.mask; pulih.push(() => { m.layers.mask = lapis; }); m.layers.enable(LAPIS); ubah(m, 'frustumCulled', false); ubah(m, 'onBeforeRender', diam); ubah(m, 'onAfterRender', diam); if (m.isInstancedMesh) ubah(m, 'count', 1); for (let o = m; o && o !== adegan; o = o.parent) ubah(o, 'visible', true); }

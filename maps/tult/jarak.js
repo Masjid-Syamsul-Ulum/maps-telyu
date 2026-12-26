@@ -54,23 +54,21 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
     const K = new Map(); for (let i = 0; i < nv; i++) { const r = cari(i); let k = K.get(r); if (!k) K.set(r, k = { n: 0, daun: A.getX(i) > .5, a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9] }); k.n++; const p = [P.getX(i), P.getY(i), P.getZ(i)]; for (let e = 0; e < 3; e++) { k.a[e] = Math.min(k.a[e], p[e]); k.b[e] = Math.max(k.b[e], p[e]); } }
     let no = 0; const lambat = [...K.values()].filter(k => k.daun && k.n <= 8).length < 340 ? 2 : 0; for (const k of K.values()) { const L = Math.hypot(k.b[0] - k.a[0], k.b[1] - k.a[1], k.b[2] - k.a[2]); k.r = k.daun ? (k.n <= 8 ? acak(no) * .994 : 1) : L < 1.5 && k.a[1] > .5 ? .25 + acak(no) * .744 : 1; no++; }
     const q = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) { const k = K.get(cari(i)); for (let e = 0; e < 3; e++) q[i * 4 + e] = (k.a[e] + k.b[e]) / 2; q[i * 4 + 3] = k.r < 1 ? k.r + lambat : 1; } g.setAttribute('gugus', new T.BufferAttribute(q, 4));
-    if (irit) return daunIrit(g, K, cari, q, lambat);
-    const S = []; for (let i = 0; i < I.count; i += 3) { const r = q[I.getX(i) * 4 + 3]; S.push([r === 1 ? -1 : r - lambat, i]); } S.sort((a, b) => a[0] - b[0]); const ix = susunIndeks(T, S.flatMap(([, i]) => [I.getX(i), I.getX(i + 1), I.getX(i + 2)]), nv), banyak = f => { let n = 0; while (n < S.length && S[n][0] < f * 1.2) n++; return n * 3; };
-    g.setIndex(ix); g.setDrawRange(0, penuh < 1 ? banyak(penuh) : Infinity); return [.42, .17, sisa * 1.02].map(f => ({ mulai: diUjung(f) * 1.03 * (lambat ? LAMBAT : 1), g: bagi(T, g, ix, banyak(f)) }));
+    return bertingkat(g, K, cari, q, lambat);
   };
-  // irit: kartu daunnya sama, tetapi batang dan cabang (jaring melingkar buatan plants.js, r titik tiap lingkar) memakai titik yang lebih sedikit menurut
+  // kartu daunnya diurutkan menurut hilangnya, dan batang dan cabang (jaring melingkar buatan plants.js, r titik tiap lingkar) memakai titik yang lebih sedikit menurut
   // lebarnya di layar. Titiknya tetap yang lama, jadi letak dan warnanya tidak berubah; cabang yang lebih tipis dari sepertiga titik layar dilewati
-  const daunIrit = (g, K, cari, q, lambat) => {
+  const bertingkat = (g, K, cari, q, lambat) => {
     const P = g.attributes.position, I = g.index, C = new Map(), kartu = []; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i); if (q[a * 4 + 3] !== 1) { kartu.push([q[a * 4 + 3] - lambat, i]); continue; } const r = cari(a); (C.get(r) || C.set(r, []).get(r)).push(i); }
     kartu.sort((a, b) => a[0] - b[0]); // dari dekat: batang utuh dulu, lalu kartunya menurut urutan hilangnya
     { const ix = []; for (let i = 0; i < I.count; i += 3) if (q[I.getX(i) * 4 + 3] === 1) ix.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); let n = ix.length; for (const [r, i] of kartu) { ix.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); if (r < penuh * 1.2) n = ix.length; } g.setIndex(susunIndeks(T, ix, P.count)); g.setDrawRange(0, n); }
-    const titik = 627; // satu meter di jarak satu meter, HP 844 x 390 dengan 1,5 titik per piksel
+    const titik = irit ? 627 : 1500; // satu meter di jarak satu meter: HP 844 x 390 dengan 1,5 titik per piksel, atau layar laptop 1080 titik
     const jaring = (L, d) => { const a = I.getX(L[0]), s = I.getX(L[0] + 1) - a, n = L.length / 2 / (s - 1) + 1, o = []; let tertata = s > 3 && Number.isInteger(n) && n > 1; if (tertata) for (let k = 0; k < L.length && tertata; k += 2) { const j = a + (k / 2 / (s - 1) | 0) * s + k / 2 % (s - 1); tertata = I.getX(L[k]) === j && I.getX(L[k] + 1) === j + s && I.getX(L[k] + 2) === j + 1; }
       if (!tertata) return L.flatMap(i => [I.getX(i), I.getX(i + 1), I.getX(i + 2)]);
       let tebal = 0, panjang = 0; for (let j = 0; j < n; j++) { tebal = Math.max(tebal, sisi(P, a + j * s, a + j * s + (s - 1 >> 1))); if (j) panjang += sisi(P, a + j * s, a + j * s - s); } const px = tebal * titik / d; if (px < (d > 90 ? .85 : .34)) return o;
       const m = Math.min(s - 1, px > 90 ? 99 : px > 30 ? 9 : px > 9 ? 6 : px > 4.5 ? 5 : px > 2.2 ? 4 : 3), t = Math.min(n - 1, Math.max(1, Math.round(tebal > panjang * .3 ? Math.sqrt(px) * .75 : panjang * titik / d / 34))), U = (j, k) => a + Math.round(j / t * (n - 1)) * s + Math.round(k / m * (s - 1));
       for (let j = 0; j < t; j++) for (let k = 0; k < m; k++) o.push(U(j, k), U(j + 1, k), U(j, k + 1), U(j, k + 1), U(j + 1, k), U(j + 1, k + 1)); return o; };
-    return [[.42, 1], [.17, 1], [sisa * 1.02, 1], ...(lambat ? [[sisa * 1.02, 1.3]] : [])].map(([f, kali]) => { const mulai = diUjung(f) * 1.03 * (lambat ? LAMBAT : 1) * kali, ix = []; for (const [r, i] of kartu) { if (r >= f * 1.2) break; ix.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); } for (const L of C.values()) for (const v of jaring(L, mulai)) ix.push(v); const x = susunIndeks(T, ix, P.count); return { mulai, g: bagi(T, g, x) }; });
+    return [[.42, 1], [.17, 1], [sisa * 1.02, 1], ...(irit ? lambat ? [[sisa * 1.02, 1.3]] : [] : [[sisa * 1.02, 1.8]])].map(([f, kali]) => { const mulai = diUjung(f) * 1.03 * (lambat ? LAMBAT : 1) * kali, ix = []; for (const [r, i] of kartu) { if (r >= f * 1.2) break; ix.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); } for (const L of C.values()) for (const v of jaring(L, mulai)) ix.push(v); const x = susunIndeks(T, ix, P.count); return { mulai, g: bagi(T, g, x) }; });
   };
   const pasangDaun = b => { if (bahanDaun.has(b)) return; bahanDaun.add(b); const l = b.onBeforeCompile, k0 = b.customProgramCacheKey.bind(b), kunci = k0() + '|jarak' + D0 + ',' + penuh; b.onBeforeCompile = (s, r) => { l.call(b, s, r); s.uniforms.gfJauhDaun = jauhDaun; s.vertexShader = 'attribute vec4 gugus;uniform float gfJauhDaun;\n' + s.vertexShader.replace('#include <project_vertex>', `#ifdef USE_INSTANCING
 	if(gugus.w!=1.){float jl=step(1.5,gugus.w),jr=gugus.w-2.*jl,jd=distance(cameraPosition,(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz)*gfJauhDaun/max(1.,length(instanceMatrix[1].xyz))/(1.+jl*${(LAMBAT - 1).toFixed(2)}),jf=clamp(pow(${D0.toFixed(1)}/max(jd,.01),${pangkat}),${sisa},${penuh.toFixed(2)});transformed=gugus.xyz+(transformed-gugus.xyz)*(1.-smoothstep(jf*.996,jf*1.2,jr))*min(pow(jf,-.44),3.4);}
@@ -155,9 +153,9 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
   return () => { for (const [L, x] of [[dorong, a], [potong, b]]) for (const q of x) { L.splice(L.indexOf(q), 1); batasnya.delete(q.g); q.L?.forEach(t => milik.delete(t.m)); if (q.L) dariNama.delete(q.L[0].m); } for (const m of semua) polos.delete(m); };
   }
 
-  const buatSlotUmum = asli => ({ asli, k: null, p: new T.Vector3().setScalar(1e9), a: new T.Vector3(), pr: 0, E: new WeakMap(), dr: new WeakMap(), te: new WeakMap() });
+  const buatSlotUmum = asli => ({ asli, k: null, p: new T.Vector3().setScalar(1e9), a: new T.Vector3(), pr: 0, E: new WeakMap(), dr: new WeakMap(), te: new WeakMap(), antre: [] }), CICIL = 4, LEBIH = 3.2, MIRING = .2; // bingkai per putaran; meter dan kemiringan yang dilebihkan di tepi pandangan
   const slotMata = buatSlotUmum(true), slotSek = buatSlotUmum(false); let slotAktif = null;
-  const resetSlot = () => { p0.setScalar(1e9); slotMata.p.setScalar(1e9); slotSek.p.setScalar(1e9); };
+  const resetSlot = () => { slotMata.antre.length = slotSek.antre.length = 0; p0.setScalar(1e9); slotMata.p.setScalar(1e9); slotSek.p.setScalar(1e9); };
   pasang(akar); const S = irit && susunIrit();
 
   // ---------- tiap bingkai (slot terpisah untuk kamera utama vs cermin/air/kubus supaya tidak saling menimpa buffer GPU)
@@ -173,15 +171,20 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
   function ikut(k, kasar = 1) { if (S) return S.ikut(k, kasar); // kasar > 1 = pakai bentuk yang lebih ringan (pantulan air), 4 = cermin kecil di HP
     k.updateMatrixWorld(); k.getWorldDirection(arah); const pr = k.projectionMatrix.elements[0] + k.projectionMatrix.elements[5], sl = kasar === 1 ? slotMata : slotSek;
     tukarSlot(sl);
-    if (sl.k === k && k.position.distanceToSquared(sl.p) < 1 && arah.dot(sl.a) > .9945 && Math.abs(pr - sl.pr) < .01 && dorong.every(e => keadaanUmum(sl, e).versi === e.versi)) return;
-    sl.k = k; sl.p.copy(k.position); sl.a.copy(arah); sl.pr = pr; if (sl.asli) { p0.copy(k.position); a0.copy(arah); } // geser 1 m atau menoleh 6 derajat
+    const geser2 = k.position.distanceToSquared(sl.p), putar = arah.dot(sl.a), sama = sl.k === k && Math.abs(pr - sl.pr) < .01, diam = sama && geser2 < 1 && putar > .9945; let mulaiLagi = false, daftar = sl.antre; // geser 1 m atau menoleh 6 derajat
+    if (diam) { if (!daftar.length) { daftar = dorong.filter(e => keadaanUmum(sl, e).versi !== e.versi); if (!daftar.length) return; } }
+    else if (!sl.asli || !sama || geser2 > 9 || putar < .981) { daftar = [...dorong]; sl.antre.length = 0; mulaiLagi = true; } // kamera meloncat atau kamera pantulan: sekaligus
+    else if (!daftar.length) { daftar = sl.antre = [...dorong]; mulaiLagi = true; } // mata yang melaju: dicicil beberapa bingkai supaya kerjanya rata; tepi pandangannya dilebihkan (lebih)
+    if (mulaiLagi) { sl.k = k; sl.p.copy(k.position); sl.a.copy(arah); sl.pr = pr; if (sl.asli) { p0.copy(k.position); a0.copy(arah); } }
+    let jatah = daftar === sl.antre ? dorong.reduce((n, e) => n + e.n, 0) / CICIL : Infinity;
     Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes, { x, y, z } = k.position;
-    for (const e of dorong) { const { n, pusat, L, dari, buang, daun } = e, st = keadaanUmum(sl, e); st.versi = e.versi; if (buang && tanpa) { L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], 0)); continue; }
+    while (daftar.length && jatah > 0) { const e = daftar.pop(), { n, pusat, L, dari, buang, daun } = e, st = keadaanUmum(sl, e); jatah -= n; st.versi = e.versi; if (buang && tanpa) { L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], 0)); continue; }
       const kali = daun ? kasar * jauhDaun.value : kasar, isi = L.map(() => 0);
-      for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d * kali / pusat[i * 5 + 4], lebih = R + 1.5 + d * .13; let luar = d - R > k.far; /* kamera spion pandangannya pendek */ for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue;
+      for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d * kali / pusat[i * 5 + 4], lebih = R + LEBIH + d * MIRING; let luar = d - R > k.far; /* kamera spion pandangannya pendek */ for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue;
         let t = L.length - 1; while (t && de < L[t].mulai) t--; const q = isi[t]++, dst = st.t[t].isi; for (let c = 0; c < dari.length; c++) { const a = dst[c]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[c]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
       L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], isi[j]));
     }
+    if (!mulaiLagi) return;
     for (const { g, pusat, r: R, batas } of potong) { const d = (pusat.distanceTo(k.position) - R) * (kasar > 3 ? 2 : 1); let n = batas[0][1]; for (const [b, m] of batas) if (d >= b) n = m; sl.dr.set(g, n); g.setDrawRange(0, n); }
     for (const [m, d, c, R] of tepi) { const v = !tanpa && c.distanceTo(k.position) - R < d; sl.te.set(m, v); m.visible = v; }
   }
