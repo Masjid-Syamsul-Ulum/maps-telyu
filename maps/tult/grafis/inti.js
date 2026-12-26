@@ -9,7 +9,7 @@ export const PUSAT = [.393, .485, .781];     // piringan matahari di gambar lang
 
 export const bersama = {
   gfWaktu: { value: new Float32Array([0, 0, 0, 1]) },            // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w kekasaran dekat
-  gfUdara: { value: new Float32Array([.00022, .00042, 1 / 38, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
+  gfUdara: { value: new Float32Array([.00042, .00060, 1 / 45, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
 };
 
 // bayangan benda bergerak (gerak.js); hanya masuk ke shader kalau siapkan() diberi gerak: true
@@ -48,7 +48,7 @@ vec3 gfWarnaUdara( vec3 d, float t ) { return gfHambur( normalize( vec3( d.x, 0.
 // tebal udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
 float gfTebal( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * j, r = exp( - clamp( ( y0 - gfUdara.w ) * k, -1.0, 40.0 ) ) * ( abs( t ) > 1e-3 ? ( 1.0 - exp( - clamp( t, -40.0, 40.0 ) ) ) / t : 1.0 );
 	j *= j / ( j + 45.0 ); // udara di dekat kamera tetap bening
-	float q = max( j - 600.0, 0.0 ) * .001; return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + .9 * q * q; }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
+	float q = max( j - 450.0, 0.0 ) * .001; return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + .9 * q * q; }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
 
 const KABUT_V = [
   ['fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;'],

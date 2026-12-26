@@ -158,7 +158,7 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
 }
 #ifndef HEMAT
 if(K==6){ // tambalan dan retak
- vec2 c=floor(vW/vec2(13.,9.)),q=(vW-(c+.5)*vec2(13.,9.)),h=hs2(c+3.),k=hs2(c.yx+61.);q-=(h-.5)*vec2(6.,4.);float a=(k.x-.5)*.5;q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;vec2 z=vec2(.7+1.9*h.y,.6+1.1*k.y);float g=max(abs(q.x)-z.x,abs(q.y)-z.y)+(e.a-.5)*.06,tb=step(.62,k.x)*smoothstep(px,-px,g);C*=1.-.30*tb;C=mix(C,vec3(.018),grs(abs(g),.012,px)*step(.62,k.x)*.75);rg-=.10*tb;
+ vec2 c=floor(vW/vec2(13.,9.)),q=(vW-(c+.5)*vec2(13.,9.)),h=hs2(c+3.),k=hs2(c.yx+61.);q-=(h-.5)*vec2(6.,4.);float a=(k.x-.5)*.5;q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;vec2 z=vec2(.7+1.9*h.y,.6+1.1*k.y);float g=max(abs(q.x)-z.x,abs(q.y)-z.y)+(e.a-.5)*.10+(bh(vW*1.3)-.5)*.5+(bh(vW*4.1)-.5)*.16,tb=step(.80,k.x)*smoothstep(px+.05,-px-.05,g)*(.55+.45*d.a);C*=1.-.17*tb;C=mix(C,vec3(.03),grs(abs(g),.012,px)*step(.80,k.x)*.3);rg-=.08*tb;
  float gr=abs(bh(vW*.55+7.)*.62+bh(vW*1.9)*.27+bh(vW*7.)*.11-.5),zn=smoothstep(.60,.74,bh(vW/6.3+30.))*smoothstep(.40,.56,bh(vW/1.7+11.));float rt=(1.-smoothstep(.0025,.0065+px*.5,gr))*zn*(1.-tb)*min(1.,.009/px);C*=1.-.50*rt;}
 #endif
 if(K<=2||K==6||K==7||K==8){float lb=bh(vW/11.)*.6+bh(vW/3.1+9.)*.4;C*=.86+.28*lb;rg+=(.5-lb)*.14;}
