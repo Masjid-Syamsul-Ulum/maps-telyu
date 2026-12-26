@@ -187,7 +187,7 @@ s*=1.-.22*smoothstep(0.,.5,gd)*(1.-smoothstep(.5,1.,gd));s=mix(s,tnh,tb); // kak
 // rumpun 3,6 m sampai 0,7 m: tinggi dari topeng, dibaca lagi ke arah matahari untuk sisi terang dan teduh pendek
 {mat2 m=mat2(.71,-.70,.70,.71);vec2 q=m*p/13.7,e=m*su/13.7;float h=texture2D(tNy,q).r,t=mix(.70,.50,hij)+.35*tb,w=.05+px*.10,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.38).r)*3.4,-1.,1.),z=smoothstep(t-w,t+w,texture2D(tNy,q+e*.85).r)*(1.-k),f=1.-smoothstep(.7,2.2,px);
 s*=1.-.36*z*f;s=mix(s,mix(mix(kering,vec3(.28,.235,.125),.4),muda*vec3(.74,.84,.68),smoothstep(.15,.5,hij))*(1.+.42*l*f),k*.80*mix(.55,1.,f));}
-{vec2 q=p/4.7+.37,e=su/4.7;float h=texture2D(tNy,q).r,t=mix(.66,.55,hij)+.3*tb,w=.06+px*.3,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.16).r)*3.,-1.,1.),f=1.-smoothstep(.18,.6,px);s*=1.+f*(k*(.10+.40*l)-.10*(1.-k));}
+{vec2 q=p/4.7+.37,e=su/4.7;float h=texture2D(tNy,q).r,t=mix(.66,.55,hij)+.3*tb,w=.06+px*.3,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.16).r)*3.,-1.,1.),f=1.-smoothstep(.18,.6,px);s*=1.+f*(k*(.06+.16*l)-.06*(1.-k));}
 s*=mix(vec3(1.),nb(t),.8)*(.80+.40*c.g);
 C=mix(C,s*clamp(nyL(C)/.13,.72,1.25),vg*.74);
 #ifdef JAUH
