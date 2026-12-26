@@ -2,6 +2,7 @@
 // Letaknya dibaca dari rekaman (meter, kerangka yang sama dengan ground.js); semua bentuk dan gambarnya dibuat di sini.
 // Tanpa merek, tanpa nomor polisi, tanpa tulisan. Satu bahan untuk semuanya: warna, kasar, dan logam disimpan per titik sudut.
 // selatan:true = letak benda di ujung selatan mengikuti ukuran ulang (pasangannya: ground(T,{selatan:true})).
+import { KENDARAAN } from './kendaraan.js';
 export function detail(T,{aniso=8,pita=true,selatan=false}={}){
 const G=new T.Group(),PI=Math.PI,cos=Math.cos,sin=Math.sin;G.name='detail';
 let sd=5;const R=(a=0,b=1)=>{sd=Math.imul(sd^sd>>>15,1|sd);sd^=sd+Math.imul(sd^sd>>>7,61|sd);return a+(b-a)*(((sd^sd>>>14)>>>0)/4294967296)};
@@ -151,7 +152,7 @@ const hidran=(x,z,r)=>dalam(letak(x,0,z,r),()=>{const m=[.265,.046,.042];balok(0
 hidran(-42.8,10,PI);hidran(-40.6,10,PI);hidran(33.6,-19.75,.35);hidran(-25.4,-46.3,-1.5);
 dalam(letak(-25.6,0,-47.6,.06),()=>{balok(0,.43,0,1.5,.06,.44,{c:[.40,.075,.065],g:.6});for(const s of[-1,1])balok(s*.56,.20,0,.09,.40,.40,{uv:'beton',c:[.6,.58,.54],g:.95});balok(-.46,.62,0,.05,.38,.44,{c:[.30,.05,.045],g:.6})});
 dalam(letak(-46,0,13.2),()=>{const b={uv:'beton',c:[.80,.79,.75],g:.8};putar([[.0,.0],[.30,.0],[.16,.10],[.13,.62],[.30,.68]],12,b);putar([[.30,.68],[.60,.69],[.62,.72],[.60,.75],[.0,.755]],20,b);for(let i=0;i<4;i++){const a=i*PI/2+.4;dalam(letak(cos(a)*1.0,0,sin(a)*1.0),()=>putar([[.17,.0],[.15,.05],[.13,.36],[.19,.39],[.19,.44],[.0,.445]],10,b))}});
-dalam(letak(-13.25,0,-47.4,.05),()=>{const b=[.20,.42,.55];badan([[-.86,.55,.80,.72],[-.90,.62,1.05,.90],[.90,.62,1.05,.90],[.86,.55,.80,.72]],12,{c:b,g:.55,e:7});for(const s of[-1,1])balok(s*.45,1.10,0,.86,.05,1.10,{c:b.map(q=>q*.8),g:.5});for(const X of[-.72,.72])for(const z of[-.40,.40])dalam(letak(X,.09,z,0,0,PI/2),()=>putar([[.085,-.03],[.085,.03],[.0,.03]],10,{c:KARET,g:.8}));for(const s of[-1,1])pipa([[s*.99,.86,-.3],[s*1.02,.86,0],[s*.99,.86,.3]],.018,5,CAT)});
+dalam(letak(-13.25,0,-47.4,.05),()=>{const b=[.035,.10,.21];badan([[-.86,.55,.80,.72],[-.90,.62,1.05,.90],[.90,.62,1.05,.90],[.86,.55,.80,.72]],12,{c:b,g:.55,e:7});for(const s of[-1,1])balok(s*.45,1.10,0,.86,.05,1.10,{c:b.map(q=>q*.8),g:.5});for(const X of[-.72,.72])for(const z of[-.40,.40])dalam(letak(X,.09,z,0,0,PI/2),()=>putar([[.085,-.03],[.085,.03],[.0,.03]],10,{c:KARET,g:.8}));for(const s of[-1,1])pipa([[s*.99,.86,-.3],[s*1.02,.86,0],[s*.99,.86,.3]],.018,5,CAT)});
 // lampu satu lengan di halaman asrama, bangku kayu di pos jaga
 dalam(letak(-24.8,0,-19.8),()=>{balok(0,.12,0,.36,.26,.36,{uv:'beton',c:[.62,.60,.56],g:.95});putar([[.055,.24],[.040,4.6]],8,{c:[.44,.46,.47],g:.5,l:.4});pipa([[0,4.6,0],[-.08,5.0,0],[-.45,5.30,0],[-1.0,5.38,0]],.026,6,{c:[.44,.46,.47],g:.5,l:.4});dalam(letak(-1.22,5.38,0).scale(new T.Vector3(2.4,1,1)),()=>putar([[.0,-.03],[.10,-.028],[.085,.03],[.0,.035]],10,{c:[.62,.63,.62],g:.4}))});
 dalam(letak(-1.9,0,24.6,PI-.10),()=>{const k={c:[.16,.085,.045],g:.75};for(const z of[-.10,.02,.14])balok(0,.45,z,1.35,.030,.105,k);for(const s of[-1,1])for(const z of[-.10,.14])balok(s*.56,.215,z,.055,.43,.055,k);balok(0,.30,.02,1.12,.05,.035,k)});
@@ -159,9 +160,9 @@ jadi('keciljauh');
 // ---------- skuter: berjajar di kanstin menara (roda depan ke kanstin), satu di pos jaga, sisanya di lahan motor selatan
 const S1=[[29.25,-40.42,.42],[29.46,-39.83,.36],[29.68,-39.24,.40],[29.84,-38.64,.20],[29.05,-42.26,.28],[26.65,-46.30,.64],[23.93,-51.27,.44],[-.9,22.0,.06]].map((q,i)=>[...q,i%4]).filter((_,i)=>i<3),UNGU=[[.078,.052,.255],[.066,.046,.215],[.090,.060,.29],[.058,.044,.18]];
 const pasangSkuter=(nama,list)=>{const m=jadi(nama,list.length),q=new T.Matrix4(),w=new T.Color();list.forEach(([x,z,r,c],i)=>{m.setMatrixAt(i,q.copy(letak(x,0,z,r,0,-.02)));m.setColorAt(i,w.setRGB(...c))});m.computeBoundingSphere();return m};
-skuter();pasangSkuter('skuter',S1.map(([x,z,r,w])=>[x,z,r,UNGU[w]]));
+skuter();{const m=pasangSkuter('skuter',S1.map(([x,z,r,w])=>[x,z,r,UNGU[w]]));if(!KENDARAAN){m.removeFromParent();m.dispose()}}
 const S2=[],W2=[[.03,.03,.032],[.55,.55,.54],[.30,.03,.03],[.05,.10,.26],[.20,.42,.55],[.035,.035,.04],[.06,.05,.16]];for(const[x,z,n,d]of[[5.2,53.6,1,0],[1.6,52.4,2,.8],[-1.4,55.6,2,.8],[-3.2,52.2,2,.9],[-6.2,52.0,4,.75],[-10.6,53.4,1,0],[-12.2,50.8,1,0],[-14.6,51.4,3,.8],[-13.4,56.0,1,0],[-17.2,52.2,3,.8],[-20.6,57.8,1,0],[-28.5,56.4,1,0]])for(let i=0;i<n;i++)S2.push([x-i*d+R(-.1,.1),z+R(-.25,.25),PI/2+R(-.25,.25)+(R()<.3?PI:0),W2[R(0,7)|0]]);
 // motor di lahan selatan sekarang ditaruh oleh timur.js
 // lingkaran penghalang sederhana untuk main: [x, z, jari-jari]
-G.userData.hambat=[...DIRI.map(q=>[q[0],q[1],.35]),...S1.map(q=>[q[0],q[1],.8]),[24.7,-36.6,.1],[20.35,18.3,.1],[32.2,-36.1,.1],[8.75,33.9,.1],[-14.4,11.6,.1],[11.9,-52.2,.2],[8.95,30.9,.2],[9.35,32.4,.2],[8.75,32.9,.2],[-18.75,14.85,.9],[19.35,20.6,.95],[8.5,9.3,.9],[6.3,9.6,1],[4.7,9.8,1]];
+G.userData.hambat=[...DIRI.map(q=>[q[0],q[1],.35]),...(KENDARAAN?S1:[]).map(q=>[q[0],q[1],.8]),[24.7,-36.6,.1],[20.35,18.3,.1],[32.2,-36.1,.1],[8.75,33.9,.1],[-14.4,11.6,.1],[11.9,-52.2,.2],[8.95,30.9,.2],[9.35,32.4,.2],[8.75,32.9,.2],[-18.75,14.85,.9],[19.35,20.6,.95],[8.5,9.3,.9],[6.3,9.6,1],[4.7,9.8,1]];
 return G}

@@ -2,6 +2,7 @@
 // Letak dan ukuran dari pose kamera drone yang dihitung dari rekaman. Tekstur menara dan asrama dilukis di sini; rumah, pohon jauh, dan rincian tanah memakai gambar/ (lihat sekitar.js).
 // Satu bahan = satu draw call. Bahan bertanda userData.pantul memakai peta pantul sendiri (disetel terangnya oleh cahaya.js).
 // selatan: true = pakai bersama ground(T, { selatan: true }) (jalan selatan dan pagar hasil ukur ulang, halaman asrama dari ground.js)
+import { KENDARAAN } from './kendaraan.js';
 import { SURYA, langit as langitDunia } from './cahaya.js';
 import { blokPadat } from './kota.js';
 import { jelajah } from './jelajah.js';
@@ -307,7 +308,7 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false, gambar } 
   // mobil parkir sederhana di pekarangan: badan + kabin + kaca + roda
   { const mobil = (x, z, r, c, l = 4.3, w = 1.72) => { const cs = Math.cos(r), sn = Math.sin(r), f = (a, y, e) => [x + a * cs + e * sn, y, z - a * sn + e * cs], ck = C('#1c2226'), W = w / 2, S = l / 2, prof = [[-S, .32], [-S, .82], [-S + .15, .95], [-S * .55, 1.02], [-S * .16, 1.5], [S * .52, 1.52], [S * .88, 1.02], [S, .9], [S, .32]], kc = [0, 0, 0, 1, 0, 1, 0, 0]; for (let i = 0; i < prof.length - 1; i++) { const [e0, y0] = prof[i], [e1, y1] = prof[i + 1], t0 = y0 > 1.1 ? .8 : 1, t1 = y1 > 1.1 ? .8 : 1; face(P, [f(-W * t0, y0, e0), f(W * t0, y0, e0), f(W * t1, y1, e1), f(-W * t1, y1, e1)], kc[i] ? ck : c, [(e0 + e1) / 2 * sn, (y0 + y1) / 2 - .5, (e0 + e1) / 2 * cs]); }
       for (const s of [-1, 1]) { face(P, [f(s * W, .3, -S), f(s * W, .3, S), f(s * W, .95, S), f(s * W, .95, -S)], c, [s * cs, 0, -s * sn]); face(P, [f(s * W, .95, -S * .6), f(s * W, .95, S * .9), f(s * W * .8, 1.5, S * .5), f(s * W * .8, 1.5, -S * .18)], ck, [s * cs, .3, -s * sn]); for (const e of [-S * .62, S * .6]) { const p = f(s * W, 0, e); cylX(p, r, .31, s); } } }, cylX = (p, r, rr, s) => { const cs = Math.cos(r), sn = Math.sin(r), pt = Array.from({ length: 9 }, (_, i) => { const a = i / 8 * 2 * PI, y = .31 + Math.sin(a) * rr, e = Math.cos(a) * rr; return [p[0] + e * sn + s * .02 * cs, y, p[2] + e * cs - s * .02 * sn]; }); for (let i = 0; i < 8; i += 2) face(P, [[p[0] + s * .02 * cs, .31, p[2] - s * .02 * sn], pt[i], pt[i + 1], pt[i + 2] || pt[0]], C('#15151a'), [s * cs, 0, -s * sn]); };
-    mobil(51.4, -2.6, .3, C('#b9c0c4')); for (const s of [0]) { const c = C('#b4bcc0'); box(P, 51.4, .95, -2.5, 1.5, .55, 2.6, .3, c, 'b'); }
+    const n0 = P.p?.length; mobil(51.4, -2.6, .3, C('#b9c0c4')); for (const s of [0]) { const c = C('#b4bcc0'); box(P, 51.4, .95, -2.5, 1.5, .55, 2.6, .3, c, 'b'); } if (!KENDARAAN) for (let i = n0; i < P.p.length; i++) P.p[i] = P.p[n0 + i % 3];
     // tumpukan bambu, papan pembatas, tembok rendah
     for (const [x, z, w, h, d, r] of [[54.6, -11.6, 3, 1.1, 6, .5], [56.4, -13.4, 2.4, .7, 4.6, .4]]) boxA(6, x, 0, z, w, h, d, r, W1, 'b', .7); tembok([[50.4, -16.6], [52.1, -7.6], [53.5, -.6]], 1.15, 2.6, C('#c8c2b8'), C('#a8a298'), 4, 0); for (const [a, b] of [[[37.9, -12.6], [39.9, -6]], [[39.9, -6], [41.8, 0]]]) beam(P, [a[0], .5, a[1]], [b[0], .5, b[1]], .08, C('#a48a6c'), .7); }
 

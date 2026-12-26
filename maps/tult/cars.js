@@ -3,6 +3,7 @@
 // Pakai: W.add(cars(T,{aniso,gltf})) dengan gltf dari cars.glb (bentuk lengkap) atau mobil-ringan.bin (lihat index.js).
 // PARKED: x,z pusat mobil di koordinat peta; angle = rotasi Y (hidung ke (sin a, cos a)); length,width meter. Petak mobil pemakai (11.85,4.6) dan petak di sebelahnya kosong.
 // Hanya sebagian mobil di rekaman yang dipasang, supaya gambarnya ringan.
+import { KENDARAAN } from './kendaraan.js';
 const D=Math.PI/180;
 // warna sRGB, logam, kasar, lapis bening
 export const CAT={putih:[.765,.77,.765,0,.38,1],hitam:[.050,.053,.060,0,.35,1],perak:[.665,.675,.69,.75,.36,1],perakmuda:[.76,.77,.785,.6,.36,1],abu:[.24,.25,.27,.6,.38,1],marun:[.30,.014,.045,.35,.36,1],toska:[.49,.74,.73,0,.55,.5]};
@@ -99,6 +100,7 @@ function bayanganSentuh(T,L){const W=64,H=128,d=new Uint8Array(W*H*4),sd=(x,y,a,
 
 const SIAP=new WeakMap();
 export function cars(T,{aniso=4,gltf,env,daftar=PARKED}={}){
+if(!KENDARAAN){const g=new T.Group();g.name='mobil';g.userData.lengkapi=()=>[];g.userData.pasangEnv=()=>{};return g}
 const G=new T.Group(),pohon={value:1},M=bahanMobil(T,pohon),geo={},o=new T.Object3D();G.name='mobil';
 // pelat dikenali dari warnanya; letak di dalam pelat (u,v) dititipkan di sifat y,z, dan _warna.a kecil jadi tandanya
 const tandaiPelat=g=>{const P=g.attributes.position,W=g.attributes._warna,S=g.attributes._sifat,L=[[],[]];for(let i=0;i<P.count;i++)if(Math.abs(W.getX(i)-28/255)<.002&&Math.abs(W.getZ(i)-29/255)<.002&&Math.abs(S.getX(i)-128/255)<.002&&Math.abs(P.getX(i))>.19&&Math.abs(P.getX(i))<.21)L[P.getZ(i)>0?1:0].push(i);

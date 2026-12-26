@@ -25,6 +25,7 @@ function bentuk(T) {
   badan([[-.90, .47, .06, .02], [-.72, .56, .07, .02], [-.5, .53, .06, .02]], HITAM, { s: 6 }); pipa([-.09, .30, -.12], [-.2, .02, -.04], .012, ABU, 5);                       // sepatbor belakang, standar samping
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
 }
+import { KENDARAAN } from './kendaraan.js';
 const WARNA = [['#0d0e10', 9], ['#16181b', 5], ['#b3b6b8', 4], ['#5f1d22', 4], ['#5a5f64', 3], ['#1b2940', 2], ['#32455f', 1], ['#bebfbb', 2], ['#4b1418', 1], ['#1f3b34', 1]], UNDI = WARNA.flatMap(([w, k]) => Array(k).fill(w));
 // warna tiap motor hanya untuk bagian yang dicat (warna titiknya putih); ban, jok, velg, krom, dan lampu tetap warnanya sendiri. Cat mengilap, karet dan jok kusam
 function bahan(T) {
@@ -45,7 +46,7 @@ const salin = (T, g) => { const o = new T.BufferGeometry(); for (const k in g.at
 const TERPAKAI = i => i % 15 < 3;
 export function motorParkir(K, T, letak) {
   const { rnd } = K, m = new T.InstancedMesh(salin(T, bersama ||= bentuk(T)), bahan(T), letak.filter((_, i) => TERPAKAI(i)).length), o = new T.Object3D(), w = new T.Color(); let n = 0;
-  letak.forEach(([x, z, r], i) => { w.set(UNDI[rnd() * UNDI.length | 0]); if (!TERPAKAI(i)) return; o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(n, o.matrix); m.setColorAt(n++, w); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
+  letak.forEach(([x, z, r], i) => { w.set(UNDI[rnd() * UNDI.length | 0]); if (!TERPAKAI(i)) return; o.position.set(x, .02, z); o.rotation.set(0, r, .10); o.updateMatrix(); m.setMatrixAt(n, o.matrix); m.setColorAt(n++, w); }); m.name = 'skuter'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); if (!KENDARAAN) { m.dispose(); return new T.Group(); } return m; // acakannya tetap ditarik
 }
 
 // deret motor: [x awal, x akhir, z, isi 0..1], motor menghadap sumbu z; tegak = true menukar x dan z
