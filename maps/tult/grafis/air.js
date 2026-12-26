@@ -10,13 +10,15 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAir; uniform sampler2D gfCermin; uniform mat4 gfCerminM; uniform float gfCerminAda;')
       // riak: tiga lapis dengan arah dan ukuran berbeda, melandai di kejauhan supaya tidak berkerlip
       .replace('#include <normal_fragment_maps>', `vec3 aP = vAir - cameraPosition; float aJ = length( aP ), aT = gfWaktu.x; mat2 aO = mat2( .966, .259, - .259, .966 ); vec2 aW = vAir.xz + ( texture2D( gfDerau, vAir.xz / 47.0 ).xy - .5 ) * 2.6; vec2 aR = ( ( texture2D( gfDerau, aO * aW / 6.7 + aT * vec2( .017, .011 ), 2.2 ).xy - .5 ) + ( texture2D( gfDerau, vec2( aW.y, - aW.x ) / 2.9 + aT * vec2( - .026, .021 ), 2.2 ).xy - .5 ) * .8 + ( texture2D( gfDerau, aO * aW.yx / 1.13 + aT * vec2( .04, - .05 ), 1.5 ).xy - .5 ) * .6 * exp( - aJ * .05 ) ) * .34; aR *= .55 + .9 * texture2D( gfDerau, vAir.xz / 71.0 + aT * .002 ).z; aR *= .35 + .65 * exp( - aJ * .012 );
+	float aBuih = 0.0; { vec3 aQ[4]; aQ[0] = vec3( -389.85, 339.4, 1.0 ); aQ[1] = vec3( -390.85, 274.4, 1.0 ); aQ[2] = vec3( -378.85, 354.4, .45 ); aQ[3] = vec3( -394.85, 283.4, .45 ); // air mancur danau: gelang riak dan buih
+	for ( int i = 0; i < 4; i ++ ) { vec2 aD = vAir.xz - aQ[ i ].xy; float aL2 = length( aD ), aG = exp( - aL2 * .16 ) * aQ[ i ].z; if ( aL2 < 22.0 ) { aR += aD / max( aL2, .1 ) * aG * ( .08 * sin( aL2 * 4.1 - aT * 4.6 ) + .07 * sin( aL2 * 7.3 - aT * 6.1 + aD.x * .8 ) ); aBuih = max( aBuih, aQ[ i ].z * smoothstep( 2.6, .3, aL2 + 2.2 * ( texture2D( gfDerau, vAir.xz / 1.9 + aT * .05 ).x - .5 ) ) ); } } }
 	vec3 aN = normalize( vec3( aR.x, 1.0, aR.y ) ); normal = normalize( ( viewMatrix * vec4( aN, 0.0 ) ).xyz );`)
       .replace('#include <opaque_fragment>', `{ vec3 aE = - aP / aJ; float aF = .02 + .98 * pow( 1.0 - max( dot( aE, aN ), 0.0 ), 5.0 ); vec3 aK = reflect( - aE, aN ); aK.y = abs( aK.y ) + .01; vec3 aL = gfAmbilLangit( normalize( aK ), 2.0 );
 	vec4 aC = gfCerminM * vec4( vAir.x, vAir.y, vAir.z, 1.0 ); vec2 aU = aC.xy / aC.w + aR * vec2( .55, .9 ) * ( .35 + .65 / ( 1.0 + aJ * .03 ) ); if ( gfCerminAda > .5 ) { aU = clamp( aU, .003, .997 ); vec4 aS = texture2D( gfCermin, aU ); aL = mix( aL, aS.rgb, aS.a ); }
 	float aH = pow( max( dot( reflect( - aE, normalize( vec3( aR.x * 1.6, 1.0, aR.y * 1.6 ) ) ), vec3( ${KUNCI.join()} ) ), 0.0 ), 420.0 );
-	outgoingLight = totalDiffuse * .50 * ( 1.0 - aF ) + aL * aF + vec3( 1.0, .93, .80 ) * aH * 6.0; if ( gfWaktu.z > .5 ) diffuseColor.rgb = vec3( 0.0 ); }
+	outgoingLight = totalDiffuse * .50 * ( 1.0 - aF ) + aL * aF + vec3( 1.0, .93, .80 ) * aH * 6.0; outgoingLight = mix( outgoingLight, vec3( .62, .66, .62 ), aBuih * .75 ); if ( gfWaktu.z > .5 ) diffuseColor.rgb = vec3( 0.0 ); }
 #include <opaque_fragment>`); };
-    const k = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k() + '|gfair'; m.needsUpdate = true; };
+    const k = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k() + '|gfair3'; m.needsUpdate = true; };
   function cermin(k, y, J) {
     r.getDrawingBufferSize(uk); const w = Math.max(64, Math.round(uk.x * besar)), h = Math.max(64, Math.round(uk.y * besar)); if (!rt || rt.width !== w || rt.height !== h) { rt?.dispose(); rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, generateMipmaps: false }); U.gfCermin.value = rt.texture; }
     // kamera yang sama dilihat dari bawah permukaan

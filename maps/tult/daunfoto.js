@@ -57,7 +57,10 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         if (vDaun > .5) { vec3 rata = textureLod(map, uvD, 4.5).rgb, c = diffuseColor.rgb; c *= mix(1., clamp(dot(rata, vec3(.33)) / max(dot(sampledDiffuseColor.rgb, vec3(.33)), .02), .5, 1.8), .38);
           vec3 hj = mix(vec3(.62, 1.12, .36), vec3(1.0, 1.08, .34), vLain.w * vLain.w); float hijau = smoothstep(.80, .96, diffuseColor.g / max(diffuseColor.r, 1e-3)); c = mix(c, mix(c, hj * dot(c, vec3(.25, .65, .1)), .72), hijau);
-          float n = gumpalan(vLain.xyz * 2.1) * .55 + gumpalan(vLain.zxy * 4.9 + 3.) * .45; c *= 1. + .55 * n; diffuseColor.rgb = c; }`)
+          float n = gumpalan(vLain.xyz * 2.1) * .55 + gumpalan(vLain.zxy * 4.9 + 3.) * .45; c *= 1. + .55 * n;
+          ${hemat ? '' : `{ // kecrutan berbunga jingga merah di sekitar danau: sebagian kecil pohon, berkelompok di pucuk
+            float jd = distance(vLain.xz, vec2(-385., 312.)), bg = step(.80, fract(vLain.w * 13.7)) * step(jd, 130.) * step(5., vLain.y); if (bg > 0.) { float k = smoothstep(.40, .55, gumpalan(vLain.xyz * 1.7 + 9.) * .5 + gumpalan(vLain.zxy * 6.7) * .5); c = mix(c, vec3(.40, .045, .016) * (.6 + 1.1 * dot(c, vec3(.33)) / .08), k * .85 * bg * clamp(vNormal.y * .5 + .8, 0., 1.)); } }`}
+          diffuseColor.rgb = c; }`)
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       // normal tiap helai dari gambar, dicampur ke normal tajuk yang lembut; makin jauh makin ke tajuk
       .replace('#include <normal_fragment_maps>', `{
@@ -115,7 +118,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           #endif
         }`);
   };
-  mat.customProgramCacheKey = () => 'tult-daunfoto21' + (hemat ? 'h' : '');
+  mat.customProgramCacheKey = () => 'tult-daunfoto23' + (hemat ? 'h' : '');
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { u.jam.value = angin * (performance.now() / 1000 % 4000); if (!diminta) susul(); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
   return { mat, tex, uniform: u, sebelum, sesudah };

@@ -151,15 +151,13 @@ vec2 q=pf/2.6,qx=dFdx(q),qy=dFdy(q);vec4 t=ft(LAPIS,q,qx,qy),r=ft(LAPIS+1.,q,qx,
 normal=miring(normal,-vViewPosition,pf,lrF(r)*1.2);
 C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smoothstep(.55,.9,b.b);C=mix(C,vec3(.30,.255,.215)*(.8+.4*b.g),smoothstep(.45,.95,a.b*.35+b.r*.65)*.10);K=r.b;
 #ifdef ASBES
-{vec2 e=pf/vec2(.82,1.12);e.y+=.31;vec2 i=floor(e),g=e-i;float px=length(fwidth(pf)),u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*91.7),lj=fract(sin(i.x*7.13+floor(pf.y/40.)*3.1)*4375.5),d=1.-smoothstep(.05,.22,px);
-vec4 m=texture2D(tNy,vec2(pf.x/2.1,pf.y/9.7)+.13);float tua=smoothstep(.35,.95,a.r*.62+m.b*.40);
-vec3 s=mix(vec3(.225,.135,.108),vec3(.130,.076,.062),clamp(tua*.95-.08+(u-.5)*.20+(lj-.5)*.26,0.,1.));
-s*=1.+(.5-abs(fract(pf.x/.146)-.5)*2.)*.34*(1.-smoothstep(.03,.075,px))+cos(pf.x*15.325)*.17*(1.-smoothstep(.10,.26,px))+(fract(i.x*.618)-.5)*.16; // alur gelombang, lajur lembar
-s*=1.-.30*m.b*smoothstep(.45,.9,m.r);                                                          // alir hitam searah kemiringan
-float kr=max(step(.982-.05*tua,v),smoothstep(.62,.80,a.r*.45+b.r*.35+u*.22)*step(.30,u));       // lembar karat: sendiri-sendiri dan bergerombol
-s=mix(s,mix(vec3(.185,.085,.058),vec3(.27,.140,.100),b.r)*(.8+.4*v),kr*(.50+.38*smoothstep(.2,1.,g.y)));
-s*=1.-.38*(1.-smoothstep(.02,.05+px*.7,min(g.y,1.-g.y)*1.12))*mix(.45,1.,d);s*=1.-.16*(1.-smoothstep(.01,.03+px*.7,min(g.x,1.-g.x)*.82))*d; // sambungan lembar
-C=mix(C,s*clamp(nyL(C)/.37,.84,1.12),.94);K=mix(K,.9,.5);}
+{ // genteng metal bermotif: baris mendatar 37 cm bertumpuk, tiap keping 22 cm, warna cokelat tua yang lapuk tidak merata (foto drone asrama)
+float px=length(fwidth(pf));vec2 e=pf/vec2(.22,.37);float br=floor(e.y);e.x+=.5*mod(br,2.);vec2 i=floor(e),g=e-i;float u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),lb=fract(sin(dot(floor(e/vec2(6.,1.)),vec2(39.3,11.7)))*4375.5),d=1.-smoothstep(.05,.24,px),d2=1.-smoothstep(.16,.50,px);
+vec4 m=texture2D(tNy,vec2(pf.x/3.3,pf.y/6.1)+.13);float tua=smoothstep(.30,.80,a.r*.45+m.b*.30+b.g*.25);
+vec3 s=mix(vec3(.128,.062,.046),vec3(.056,.031,.026),clamp(tua+(lb-.5)*.55*d2+(u-.5)*.5*d,0.,1.));
+s*=1.+.10*d*cos((g.x-.5)*6.283);float tp=abs(g.y-.5)*2.;s*=mix(1.,.62+.55*smoothstep(1.,.55,tp),d2); // bibir tiap baris jatuh gelap
+s=mix(s,vec3(.155,.140,.118),.30*smoothstep(.62,.92,m.r*.5+b.r*.5));s=mix(s,vec3(.050,.044,.036),.55*smoothstep(.66,.90,m.g*.55+a.b*.45)); // debu, lumut kering
+C=mix(C,s,.96);K=mix(K,.86,.6);}
 #elif !defined(HP)
 if(LAPIS<18.)seng(C,normal,-vViewPosition,pf,a.r,b.r);
 #endif
