@@ -87,7 +87,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
   lubangi(T, akar, [...DIBUANG, ...LUBANG]); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
-  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, penuh: Q.daun, irit: Q.irit }), GB = D && !Q.pasca ? gabung(T, { scene, akar }) : null;
+  const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, penuh: Q.daun, irit: Q.irit }), GB = D ? gabung(T, { scene, akar }) : null;
 
   pasang('basemen', basemen(T, { aniso: miring(Q), hp, tS: benda.tanah.userData.bahan.tS, cahaya: await cahayaBasemen })); { const g = new T.Group(), m = pembatasBasemen(T, miring(Q)); g.add(m); pasang('pembatas', g); benda.basemen.userData.nol.set(akar.position.x, akar.position.z); benda.basemen.userData.kena(m.material); } // sesudah jarak() dan gabung(): cahayanya sudah dihitung sendiri
 
@@ -140,6 +140,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     gambar: (adegan, kamera, opsi) => { const t = diBawah(kamera); for (const o of t) o.visible = false; try { return L ? L.gambar(adegan, kamera, opsi) : renderer.render(adegan, kamera); } finally { for (const o of t) o.visible = true; } }, // opsi: kabur gerak dan latar lembut (grafis/lensa.js), boleh dikosongkan
     susun: (kamera, kasar = 1) => D?.ikut(kamera, kasar), // susunan benda menurut kamera lain, misalnya kamera pantulan; kasar > 1 = bentuk lebih ringan
     // satu benda berulang (mobil parkir) dipindah ke matriks letak; false kalau meshnya harus diubah sendiri lewat setMatrixAt
+    berulang: () => D?.berulang || [], // benda berulang yang letaknya bisa dipindah lewat geser(): { n, dari: [matriks], L: [{ m }], daun }
     geser: (m, i, letak) => { const ya = D?.geser(m, i, letak) || false; L?.bayang.goyang(); return ya; },
     // sederhana(true) = lebih ringan untuk balapan: tanpa kendaraan parkir, daun gugur, dan rumput yang berdiri, dan daun pohonnya lebih cepat berkurang
     sederhana: ya => { if (!D || D.tanpa === ya) return; D.sederhana(ya); L?.rumput?.matikan(ya); L?.segarkan(); },

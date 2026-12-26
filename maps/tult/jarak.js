@@ -151,35 +151,46 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
     if (/^kecil/.test(nm)) { yield* pecah(m, irit ? 60 : 30, irit ? [[25, .06, .02], [50, .12, .05], [110, .4, .1]] : [[60, .12], [140, .4]]); continue; }
     yield* pecah(m, 80, irit ? nm === 'kanstin' ? [[18, .1, .05], [60, .1, .1]] : nm === 'lampu' ? [[14, .1, 0], [40, .2, 0], [110, .5, 0]] : [[30, .15, .04], [60, .25, .08], [125, .6, .15], [240, 1.2, .3]] : nm === 'kanstin' ? [] : nm === 'lampu' ? [[60, .2], [150, .5]] : [[70, .22], [150, .6]]);
   }
-  const a = dorong.slice(n0[0]), b = potong.slice(n0[1]); p0.setScalar(1e9);
+  const a = dorong.slice(n0[0]), b = potong.slice(n0[1]); resetSlot();
   return () => { for (const [L, x] of [[dorong, a], [potong, b]]) for (const q of x) { L.splice(L.indexOf(q), 1); batasnya.delete(q.g); q.L?.forEach(t => milik.delete(t.m)); if (q.L) dariNama.delete(q.L[0].m); } for (const m of semua) polos.delete(m); };
   }
 
+  const buatSlotUmum = asli => ({ asli, k: null, p: new T.Vector3().setScalar(1e9), a: new T.Vector3(), pr: 0, E: new WeakMap(), dr: new WeakMap(), te: new WeakMap() });
+  const slotMata = buatSlotUmum(true), slotSek = buatSlotUmum(false); let slotAktif = null;
+  const resetSlot = () => { p0.setScalar(1e9); slotMata.p.setScalar(1e9); slotSek.p.setScalar(1e9); };
   pasang(akar); const S = irit && susunIrit();
 
-  // ---------- tiap bingkai
-  const Fr = new T.Frustum(), M4 = new T.Matrix4(), arah = new T.Vector3(); let proyeksi = 0;
+  // ---------- tiap bingkai (slot terpisah untuk kamera utama vs cermin/air/kubus supaya tidak saling menimpa buffer GPU)
+  const Fr = new T.Frustum(), M4 = new T.Matrix4(), arah = new T.Vector3();
+  const salinAtribut = a => { if (!a) return a; const b = new T.InstancedBufferAttribute(a.array.slice(), a.itemSize, a.normalized); b.setUsage(T.DynamicDrawUsage); return b; };
+  const keadaanUmum = (sl, e) => { let st = sl.E.get(e); if (!st) { st = { versi: 0, t: e.L.map(t => ({ n: 0, isi: sl.asli ? t.isi : t.isi.map(salinAtribut) })) }; sl.E.set(e, st); } return st; };
+  const tukarSlot = sl => { if (slotAktif === sl) return; slotAktif = sl;
+    for (const e of dorong) { const st = keadaanUmum(sl, e); e.L.forEach((t, j) => { const q = st.t[j]; t.m.instanceMatrix = q.isi[0]; if (q.isi[1]) t.m.instanceColor = q.isi[1]; e.sb.forEach(([nm], i) => t.m.geometry.setAttribute(nm, q.isi[i + 2])); t.m.count = q.n; t.m.visible = q.n > 0; }); }
+    for (const p of potong) { const c = sl.dr.get(p.g); if (c !== undefined) p.g.setDrawRange(0, c); }
+    for (const [m] of tepi) { const v = sl.te.get(m); if (v !== undefined) m.visible = v; } };
   const tepi = lihat.map(([m, d]) => { m.computeBoundingSphere(); return [m, d, m.boundingSphere.center.clone().applyMatrix4(m.matrixWorld), m.boundingSphere.radius]; });
-  const kirim = (t, n) => { t.m.count = n; t.m.visible = n > 0; if (n) for (const a of t.isi) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
+  const kirim = (t, isiArr, stT, n) => { stT.n = n; t.m.count = n; t.m.visible = n > 0; if (n) for (const a of isiArr) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
   function ikut(k, kasar = 1) { if (S) return S.ikut(k, kasar); // kasar > 1 = pakai bentuk yang lebih ringan (pantulan air), 4 = cermin kecil di HP
-    k.updateMatrixWorld(); k.getWorldDirection(arah); const pr = k.projectionMatrix.elements[0] + k.projectionMatrix.elements[5];
-    if (k.position.distanceToSquared(p0) < 1 && arah.dot(a0) > .9945 && Math.abs(pr - proyeksi) < .01) return; p0.copy(k.position); a0.copy(arah); proyeksi = pr; // geser 1 m atau menoleh 6 derajat
+    k.updateMatrixWorld(); k.getWorldDirection(arah); const pr = k.projectionMatrix.elements[0] + k.projectionMatrix.elements[5], sl = kasar === 1 ? slotMata : slotSek;
+    tukarSlot(sl);
+    if (sl.k === k && k.position.distanceToSquared(sl.p) < 1 && arah.dot(sl.a) > .9945 && Math.abs(pr - sl.pr) < .01 && dorong.every(e => keadaanUmum(sl, e).versi === e.versi)) return;
+    sl.k = k; sl.p.copy(k.position); sl.a.copy(arah); sl.pr = pr; if (sl.asli) { p0.copy(k.position); a0.copy(arah); } // geser 1 m atau menoleh 6 derajat
     Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes, { x, y, z } = k.position;
-    for (const { n, pusat, L, dari, buang, daun } of dorong) { if (buang && tanpa) { for (const t of L) kirim(t, 0); continue; }
+    for (const e of dorong) { const { n, pusat, L, dari, buang, daun } = e, st = keadaanUmum(sl, e); st.versi = e.versi; if (buang && tanpa) { L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], 0)); continue; }
       const kali = daun ? kasar * jauhDaun.value : kasar, isi = L.map(() => 0);
       for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d * kali / pusat[i * 5 + 4], lebih = R + 1.5 + d * .13; let luar = d - R > k.far; /* kamera spion pandangannya pendek */ for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue;
-        let t = L.length - 1; while (t && de < L[t].mulai) t--; const q = isi[t]++; for (let e = 0; e < dari.length; e++) { const a = L[t].isi[e]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[e]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
-      L.forEach((t, j) => kirim(t, isi[j]));
+        let t = L.length - 1; while (t && de < L[t].mulai) t--; const q = isi[t]++, dst = st.t[t].isi; for (let c = 0; c < dari.length; c++) { const a = dst[c]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[c]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
+      L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], isi[j]));
     }
-    for (const { g, pusat, r: R, batas } of potong) { const d = (pusat.distanceTo(k.position) - R) * (kasar > 3 ? 2 : 1); let n = batas[0][1]; for (const [b, m] of batas) if (d >= b) n = m; g.setDrawRange(0, n); }
-    for (const [m, d, c, R] of tepi) m.visible = !tanpa && c.distanceTo(k.position) - R < d;
+    for (const { g, pusat, r: R, batas } of potong) { const d = (pusat.distanceTo(k.position) - R) * (kasar > 3 ? 2 : 1); let n = batas[0][1]; for (const [b, m] of batas) if (d >= b) n = m; sl.dr.set(g, n); g.setDrawRange(0, n); }
+    for (const [m, d, c, R] of tepi) { const v = !tanpa && c.distanceTo(k.position) - R < d; sl.te.set(m, v); m.visible = v; }
   }
   // bentuk baru untuk benda berulang yang sudah terpasang (mobil: bentuk lengkapnya datang belakangan)
-  const ganti = (m, bentuk) => { const q = dariNama.get(m); if (!q) return; const baru = bentuk[0].attributes; q.sb.forEach(([nm], i) => { if (baru[nm]) q.dari[i + 2] = baru[nm].array.slice(); }); q.L.forEach((t, j) => { const g = bentuk[j]; if (!g) return; q.sb.forEach(([nm], i) => g.setAttribute(nm, t.isi[i + 2])); t.m.geometry = g; }); q.versi++; /* atribut yang terus diisi ikut(), bukan yang kebetulan menempel di bentuknya */ p0.setScalar(1e9); };
+  const ganti = (m, bentuk) => { const q = dariNama.get(m); if (!q) return; const baru = bentuk[0].attributes; q.sb.forEach(([nm], i) => { if (baru[nm]) q.dari[i + 2] = baru[nm].array.slice(); }); q.L.forEach((t, j) => { const g = bentuk[j]; if (!g) return; q.sb.forEach(([nm], i) => g.setAttribute(nm, (slotAktif ? keadaanUmum(slotAktif, q).t[j].isi : t.isi)[i + 2])); t.m.geometry = g; }); q.versi++; /* atribut yang terus diisi ikut(), bukan yang kebetulan menempel di bentuknya */ resetSlot(); };
   // satu benda berulang dipindah (mobil parkir yang terdorong); false kalau bendanya tidak diatur di sini
-  const v1 = new T.Vector3(), geser = (m, i, letak) => { const q = dariNama.get(m); if (!q) return false; letak.toArray(q.dari[0], i * 16); v1.setFromMatrixPosition(letak).applyMatrix4(m.matrixWorld).toArray(q.pusat, i * 5); q.pusat[i * 5 + 1] += .7; q.pusat[i * 5 + 3] = 3; q.versi++; p0.setScalar(1e9); return true; };
+  const v1 = new T.Vector3(), geser = (m, i, letak) => { const q = dariNama.get(m); if (!q) return false; letak.toArray(q.dari[0], i * 16); v1.setFromMatrixPosition(letak).applyMatrix4(m.matrixWorld).toArray(q.pusat, i * 5); q.pusat[i * 5 + 1] += .7; q.pusat[i * 5 + 3] = 3; q.versi++; resetSlot(); return true; };
 
-  const sederhana = ya => { if (tanpa === ya) return; tanpa = ya; jauhDaun.value = ya ? 1.7 : 1; for (const m of polos) m.visible = !ya; for (const e of dorong) if (e.buang || e.daun) e.versi++; p0.setScalar(1e9); };
+  const sederhana = ya => { if (tanpa === ya) return; tanpa = ya; jauhDaun.value = ya ? 1.7 : 1; for (const m of polos) m.visible = !ya; for (const e of dorong) if (e.buang || e.daun) e.versi++; resetSlot(); };
 
   // ---------- irit: susunan yang dicicil
   function susunIrit() {
