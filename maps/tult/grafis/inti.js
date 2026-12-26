@@ -38,7 +38,7 @@ vec3 gfBukaLangit( vec3 c ) { vec3 b = .03 - .59 * c, a = 2.51 - 2.43 * min( c, 
 float gfSinar( vec3 d ) { return max( dot( d, gfPusat ), 0.0 ); }
 // cahaya yang dihamburkan debu dan uap kemarau: abu sejuk kalau membelakangi matahari, krem lalu putih ke arahnya. Tepat di cakrawala lebih redup, karena di situ udaranya paling tebal
 vec3 gfHambur( vec3 d ) { float s = gfSinar( d ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) ), k = smoothstep( - .01, .09, d.y );
-	return mix( mix( vec3( .43, .475, .535 ), vec3( .61, .645, .69 ), k ), mix( vec3( .98, .895, .765 ), vec3( .895, .85, .775 ), smoothstep( .02, .55, d.y ) ) * mix( .80, 1.10, k ), m * m ) + vec3( 1.0, .95, .86 ) * ( .30 * pow( s, 5.0 ) + .55 * pow( s, 22.0 ) ); }
+	return mix( mix( vec3( .46, .52, .60 ), vec3( .56, .64, .74 ), k ), mix( vec3( .92, .885, .83 ), vec3( .85, .855, .84 ), smoothstep( .02, .55, d.y ) ) * mix( .80, 1.10, k ), m * m ) + vec3( 1.0, .95, .86 ) * ( .30 * pow( s, 5.0 ) + .55 * pow( s, 22.0 ) ); }
 // langit terlihat menembus lapisan itu: makin dekat cakrawala makin tertutup, awannya tinggal samar
 vec3 gfLangitKemarau( vec3 d, vec3 c ) { float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ) * vec3( 1.02, 1.0, .97 ), c, mix( .12, .30, smoothstep( .15, .75, d.y ) ) ) * ( .98 / max( .55 + .45 * l, .5 ) );
 	float t = .66 * ( 1.0 - exp( - max( d.y, 0.0 ) * 3.2 ) ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) ); c *= mix( mix( .80, 1.0, m * m ), 1.0, d.y * d.y ); return mix( gfHambur( d ), c, t ); }
@@ -48,7 +48,7 @@ vec3 gfWarnaUdara( vec3 d, float t ) { return gfHambur( normalize( vec3( d.x, 0.
 // tebal udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
 float gfTebal( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * j, r = exp( - clamp( ( y0 - gfUdara.w ) * k, -1.0, 40.0 ) ) * ( abs( t ) > 1e-3 ? ( 1.0 - exp( - clamp( t, -40.0, 40.0 ) ) ) / t : 1.0 );
 	j *= j / ( j + 45.0 ); // udara di dekat kamera tetap bening
-	float q = max( j - 420.0, 0.0 ) * .001; return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + 1.3 * q * q; }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
+	float q = max( j - 600.0, 0.0 ) * .001; return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + .9 * q * q; }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
 
 const KABUT_V = [
   ['fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;'],

@@ -17,7 +17,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     // aux: x = 0 batang atau jerami, 1 daun; y = goyang
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; varying float vDaun; varying float vPudar; uniform float jam; uniform vec3 pKam; uniform vec3 pMobil;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; varying float vDaun; varying float vPudar; varying vec4 vLain; uniform float jam; uniform vec3 pKam; uniform vec3 pMobil;')
       .replace('#include <color_vertex>', `#include <color_vertex>
         #if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
         if ( aux.x < .5 && position.y > .5 ) vColor.xyz = color.xyz * mix( instanceColor, vec3( dot( instanceColor, vec3( .3, .6, .1 ) ) ), .85 ); // warna tajuk tidak ikut mewarnai batang
@@ -29,13 +29,26 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
         #else
           vec2 letak = position.xz;
         #endif
+        { // letak titik di dunia, dan undian warna tiap pohon
+          vec4 w = vec4(transformed, 1.);
+          #ifdef USE_INSTANCING
+            w = instanceMatrix * w;
+          #endif
+          vLain = vec4((modelMatrix * w).xyz, fract(sin(dot(floor(letak * 3.), vec2(12.99, 78.23))) * 43758.5)); }
         float fase = letak.x * .7 + letak.y * .9, embus = .55 + .45 * sin(jam * .37 + letak.x * .05 + letak.y * .04) + .5 * max(0., sin(jam * .83 - letak.x * .11));
         transformed += aux.y * embus * vec3(sin(jam * 1.3 + fase + position.y * .8 + position.x * .9) + .4 * sin(jam * 4.1 + position.y * 5. + fase), .5 * sin(jam * 2.1 + position.x * 2.3 + position.z * 1.9), cos(jam * 1.1 + fase + position.z * 1.1) + .4 * cos(jam * 3.7 + position.x * 5.));`)
       // daun di antara kamera dan mobil pemain memudar: sejauh mana titik ini dari garis kamera ke mobil
       .replace('#include <fog_vertex>', `#include <fog_vertex>
         { vec3 w = cameraPosition + (vec4(mvPosition.xyz, 0.) * viewMatrix).xyz, ab = pMobil - pKam; float q = dot(w - pKam, ab) / max(dot(ab, ab), .01), t = clamp(q, 0., 1.), r = mix(.7, 2., t);
           vPudar = aux.x > .5 || aux.y > 0. || position.y > 2.6 ? max(smoothstep(r * .85, r * 1.1, distance(w, pKam + ab * t)), smoothstep(.92, 1.12, q)) : 1.; }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDaun; varying float vPudar; uniform sampler2D rinci; float gTembus = 0., gTingkat = 0.;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec4 vLain; float gumpalan(vec3 p) { return dot(sin(p + 1.9 * sin(p.yzx * .73 + 1.3)), vec3(1.)) / 3.; }
+`.concat('varying float vDaun; varying float vPudar; uniform sampler2D rinci; float gTembus = 0., gTingkat = 0.;'))
+      // hijau daun sungguhan (foto drone kampus): tiap pohon beda, bergumpal terang di luar dan gelap di sela, bintik antar kartu diredam
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vDaun > .5) { vec3 rata = textureLod(map, vMapUv, 4.5).rgb, c = diffuseColor.rgb; c *= mix(1., clamp(dot(rata, vec3(.33)) / max(dot(sampledDiffuseColor.rgb, vec3(.33)), .02), .5, 1.8), .38);
+          vec3 hj = mix(vec3(.66, 1.12, .30), vec3(.96, 1.10, .32), vLain.w * vLain.w); float hijau = smoothstep(.80, .96, diffuseColor.g / max(diffuseColor.r, 1e-3)); c = mix(c, mix(c, hj * dot(c, vec3(.25, .65, .1)), .72), hijau);
+          float n = gumpalan(vLain.xyz * 2.1) * .55 + gumpalan(vLain.zxy * 4.9 + 3.) * .45; c *= 1. + .55 * n; diffuseColor.rgb = c; }`)
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       // normal tiap helai dari gambar, dicampur ke normal tajuk yang lembut; makin jauh makin ke tajuk
       .replace('#include <normal_fragment_maps>', `{
@@ -88,7 +101,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           #endif
         }`);
   };
-  mat.customProgramCacheKey = () => 'tult-daunfoto15' + (hemat ? 'h' : '');
+  mat.customProgramCacheKey = () => 'tult-daunfoto16' + (hemat ? 'h' : '');
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { u.jam.value = angin * (performance.now() / 1000 % 4000); if (!diminta) susul(); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
   return { mat, tex, uniform: u, sebelum, sesudah };

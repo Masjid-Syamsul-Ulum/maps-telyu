@@ -35,15 +35,15 @@ transformed.xz += gW * gfSisi * ( .0046 + gJ * .0009 ) * step( .001, gT );
 transformed += vec3( gP.x, gH - .012, gP.y );
 gfNaik = clamp( gS, 0.0, 1.0 ); // pangkal sewarna tanah dan teduh, ujung terang; sebagian helai kering, lebih banyak di rumput pendek
 float gKr = clamp( gM * gM * 1.1 + ( fract( float( gl_VertexID / 7 ) * .618 + gfAcak.z * 13.7 ) - .6 ) * .5 - .3 * gG, 0.0, 1.0 ); vec3 gHl = mix( gC * vec3( .98, 1.0, .82 ), vec3( dot( gC, vec3( .3, .6, .1 ) ) ) * vec3( 1.38, 1.18, .74 ), gKr );
-gfWarna = mix( gC * .46, gHl * 1.12, smoothstep( 0.0, .9, gfNaik ) ) * ( .86 + .28 * fract( gfAcak.x * 57.3 ) );`);
+gfWarna = mix( gC * 1.05, gHl * 1.55, smoothstep( 0.0, .9, gfNaik ) ) * ( .86 + .28 * fract( gfAcak.x * 57.3 ) );`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 gfWarna; varying float gfNaik;').replace('#include <color_fragment>', 'diffuseColor.rgb = gfWarna;')
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 void RE_Direct_Helai( const in IncidentLight L, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 Nc, const in PhysicalMaterial m, inout ReflectedLight r ) { float d = saturate( dot( N, L.direction ) ), b = saturate( - dot( E, L.direction ) ); r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * ( d * ( .75 + .5 * gfNaik ) + b * b * gfNaik * vec3( .85, .95, .38 ) ); }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Helai`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= .4; material.specularF90 = .15;')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix( .32, .60, gfNaik ); reflectedLight.indirectSpecular *= .35; // helai saling menutupi langit, seperti tanah di bawahnya'); };
-  m.customProgramCacheKey = () => 'gfrumput6';
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix( .50, .66, gfNaik ); reflectedLight.indirectSpecular *= .35; // helai saling menutupi langit, seperti tanah di bawahnya'); };
+  m.customProgramCacheKey = () => 'gfrumput8';
   const M = new T.Mesh(g, m); M.name = 'rumputgf'; M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; M.raycast = () => {}; scene.add(M);
 
   let px = 1e9, pz = 1e9, kotor = true, lalu = 0;

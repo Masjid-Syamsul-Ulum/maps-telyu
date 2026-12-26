@@ -22,7 +22,7 @@ const halus = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 // terang langit (linear) per arah, rumus yang sama dengan gfHambur di inti.js, dipakai peta pantul gedung; bagian bawah = pantulan tanah
 export function langit(x, y, z, o = [0, 0, 0]) {
   const h = Math.max(1e-4, Math.hypot(x, z)), m = ((x * SURYA[0] + z * SURYA[2]) / h + 1) / 2, s = Math.max(0, x * PUSAT[0] + y * PUSAT[1] + z * PUSAT[2]), t = halus(.02, .55, y), n = halus(-.01, .09, y), k = .80 + .30 * n, g = .30 * s ** 5 + .55 * s ** 22;
-  for (let i = 0; i < 3; i++) { const a = [.98, .895, .765][i], b = [.43, .475, .535][i], c = b + ([.61, .645, .69][i] - b) * n; o[i] = c + ((a + ([.895, .85, .775][i] - a) * t) * k - c) * m * m + [1, .95, .86][i] * g; }
+  for (let i = 0; i < 3; i++) { const a = [.92, .885, .83][i], b = [.46, .52, .60][i], c = b + ([.56, .64, .74][i] - b) * n; o[i] = c + ((a + ([.85, .855, .84][i] - a) * t) * k - c) * m * m + [1, .95, .86][i] * g; }
   if (y < 0) { const r = [.225, .205, .178], j = halus(0, .12, -y); for (let i = 0; i < 3; i++) o[i] = o[i] * .62 * (1 - j) + r[i] * (.86 + .28 * m) * j; }
   return o;
 }
