@@ -9,7 +9,7 @@
 //   L.segarkan();                 // sesudah benda diam berpindah
 //   gerak: true menambah peta bayangan untuk benda bergerak (grafis/gerak.js), dipakai lewat L.gerak
 // Bagian dalamnya ada di folder grafis/.
-import { SURYA, KUNCI, PUSAT, siapkan, bersama, GLSL_LANGIT } from './grafis/inti.js';
+import { SURYA, KUNCI, PUSAT, siapkan, bersama, GLSL_LANGIT, keadaan } from './grafis/inti.js';
 import { bayang } from './grafis/bayang.js';
 import { gerak as pasangGerak } from './grafis/gerak.js';
 import { pasca } from './grafis/pasca.js';
@@ -30,18 +30,19 @@ export function langit(x, y, z, o = [0, 0, 0]) {
 export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = false, gerak = false }) {
   const muatLangit = f => new T.TextureLoader().loadAsync(new URL('./langit/' + f, import.meta.url).href), sky = await muatLangit('awan-2k.webp');
   sky.colorSpace = T.SRGBColorSpace; sky.wrapS = T.RepeatWrapping; sky.minFilter = T.LinearMipmapLinearFilter; sky.generateMipmaps = true;
-  siapkan(T, sky, { gerak: gerak ? mutu.gerak || 1024 : 0, hemat: !!mutu.irit }); bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 1;
+  siapkan(T, sky, { gerak: gerak ? mutu.gerak || 1024 : 0, hemat: !!mutu.irit }); keadaan.hemat = !!mutu.irit || mutu.nama === 'Ringan'; bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 1;
   scene.fog = new T.FogExp2(0xffffff, .0004); // angkanya tidak dipakai, cuma menyalakan udara di shader (inti.js)
 
   // ---------- kubah langit: fotonya diberi rentang terang penuh dan piringan matahari
   const kubah = env => { const m = new T.Mesh(new T.SphereGeometry(1, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: !env, fog: false, uniforms: { gfTajam: { value: sky }, gfPotong: { value: 0 }, gfLangit: { value: sky }, gfUdara: bersama.gfUdara, gfWaktu: bersama.gfWaktu, gfDerau: T.ShaderLib.physical.uniforms.gfDerau },
     vertexShader: `varying vec3 vA; void main() { vA = position; ${env ? 'gl_Position = projectionMatrix * modelViewMatrix * vec4( position * 50.0, 1.0 );' : 'gl_Position = ( projectionMatrix * vec4( mat3( modelViewMatrix ) * position, 0.0 ) ); gl_Position.z = gl_Position.w * .9999999;'} }`,
-    fragmentShader: `${GLSL_LANGIT} varying vec3 vA; uniform sampler2D gfTajam; uniform float gfPotong; void main() { vec3 d = normalize( vA ); vec3 c, d0 = vec3( d.x, max( d.y, .012 ), d.z ); ${env ? 'c = gfAmbilLangit( d0, 0.0 );' : 'float a0 = atan( d0.z, d0.x ) * .15915494 + .5, e0 = asin( d0.y ); c = gfBukaLangit( textureLod( gfTajam, vec2( a0, mix( e0 * .31830989 + .5, ( e0 * 57.29578 + 4.0 ) / 94.0, gfPotong ) ), 0.0 ).rgb );'} float s = gfSinar( d );
-	c = ${env ? 'c' : 'gfLangitKemarau( d0, c )'} + vec3( 1.0, .90, .74 ) * ( .5 * pow( s, 260.0 ) + 2.0 * pow( s, 1400.0 ) );
+    fragmentShader: `${GLSL_LANGIT} varying vec3 vA; uniform sampler2D gfTajam, gfDerau; uniform float gfPotong; void main() { vec3 d = normalize( vA ); vec3 c, d0 = vec3( d.x, max( d.y, .012 ), d.z ); ${env ? 'vec3 c1 = gfBukaLangit( textureLod( gfLangit, vec2( atan( d0.z, d0.x ) * .15915494 + .5, asin( d0.y ) * .31830989 + .5 ), 0.0 ).rgb ); c = mix( gfLangitKemarau( d0, c1 ), gfLangitCerah( d0, c1 ), .45 );' : 'float a0 = atan( d0.z, d0.x ) * .15915494 + .5, e0 = asin( d0.y ); c = gfBukaLangit( textureLod( gfTajam, vec2( a0, mix( e0 * .31830989 + .5, ( e0 * 57.29578 + 4.0 ) / 94.0, gfPotong ) ), 0.0 ).rgb );' + (mutu.irit ? '' : `
+	{ /* warna di webp disimpan per petak: warnanya dilembutkan 9 cuplikan, tepi awan dirobek derau halus */ vec2 q = vec2( a0, e0 * .31830989 + .5 ), n = ( textureLod( gfDerau, q * vec2( 34.0, 17.0 ), 0.0 ).xy + textureLod( gfDerau, q.yx * vec2( 41.0, 83.0 ), 0.0 ).xy - 1.0 ); vec3 b = vec3( 0.0 ); for ( int i = 0; i < 9; i ++ ) { float t = float( i ) * 2.4, j = sqrt( float( i ) / 8.0 ) * .0021; b += textureLod( gfLangit, q + n * .0022 + vec2( cos( t ), 2.0 * sin( t ) ) * j, 0.0 ).rgb; } b = gfBukaLangit( b / 9.0 ); vec3 w = vec3( .2126, .7152, .0722 ); c = b * mix( 1.0, dot( c, w ) / max( dot( b, w ), .01 ), .7 ); c.r *= 1.0 + .22 * ( textureLod( gfDerau, q * vec2( 90.0, 60.0 ), 0.0 ).b * .5 + textureLod( gfDerau, q * vec2( 24.0, 16.0 ), 0.0 ).b * .5 - .5 ); }`)} float s = gfSinar( d );
+	c = ${env ? 'c' : 'gfLangitCerah( d0, c )'} + vec3( 1.0, .90, .74 ) * ( .5 * pow( s, 260.0 ) + 2.0 * pow( s, 1400.0 ) );
 	${env ? 'c *= vec3( 1.075, 1.0, .875 ); /* teduhnya hangat: sebagian cahayanya pantulan paving, tanah, dan debu */ c = mix( c, vec3( .225, .205, .178 ), smoothstep( .01, - .10, d.y ) );' : 'c += vec3( 1.0, .92, .78 ) * 9.0 * smoothstep( .99985, .99997, s ); c = mix( gfWarnaUdara( d, 9.0 ), c, smoothstep( - .005, .03, d.y ) );'}
 	${env ? '' : `{ // gunung di sekeliling cekungan Bandung, samar di balik udara: lebih tinggi di selatan, lebih rendah di utara
 		float a = atan( d.z, d.x ), h = .030 + .034 * smoothstep( -.2, .9, - d.x ) + .012 * smoothstep( .3, 1.0, d.x ), g = h * ( .52 + .30 * sin( a * 3.0 + 1.1 ) * sin( a * 5.0 + .4 ) + .16 * sin( a * 11.0 + 2.0 * sin( a * 4.0 ) ) + .06 * sin( a * 37.0 + 3.0 * sin( a * 9.0 ) ) + .02 * sin( a * 131.0 ) ), g2 = h * .62 * ( .5 + .34 * sin( a * 4.0 + 2.6 ) + .18 * sin( a * 13.0 + .8 ) + .05 * sin( a * 53.0 ) );
-		vec3 u = gfWarnaUdara( d, 9.0 ); c = mix( c, u * vec3( .90, .91, .93 ), .30 * smoothstep( .0007, - .0007, d.y - g ) ); c = mix( c, u * vec3( .85, .87, .90 ), .30 * smoothstep( .0007, - .0007, d.y - g2 ) ); }`}
+		vec3 u = gfWarnaUdara( d, 9.0 ); c = mix( c, u * vec3( .80, .84, .90 ), .42 * smoothstep( -.004, .026, d.y ) * smoothstep( .0007, - .0007, d.y - g ) ); c = mix( c, u * vec3( .74, .79, .86 ), .42 * smoothstep( -.004, .022, d.y ) * smoothstep( .0007, - .0007, d.y - g2 ) ); }`}
 	gl_FragColor = vec4( c, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -63,7 +64,7 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   const vd = new T.Vector3(); let pj = 1, awal = true;
   function ikut(cam, dt = 0, J = null) {
     if (!susul) tajamkan();
-    bersama.gfWaktu.value[0] = performance.now() / 1000 % 4000; B.ikut(cam, J); Gr?.ikut(); G?.ikut(cam); A.ikut(cam, J);
+    bersama.gfWaktu.value[0] = performance.now() / 1000 % 4000; B.ikut(cam, J); Gr?.ikut(); G?.ikut(cam); for (const [m, j] of keadaan.dekat) { const b = m.boundingSphere, p = cam.position; m.visible = !b || Math.hypot(p.x - b.center.x - m.matrixWorld.elements[12], p.y * 1.6, p.z - b.center.z - m.matrixWorld.elements[14]) < b.radius + j; } if (G && cam.position.y > 13) G.mesh.visible = false; /* dari udara helainya lebih kecil dari satu piksel dan cuma jadi bintik kuning; rumpunnya digambar bahan tanah (nyata.js) */ A.ikut(cam, J);
     cam.getWorldDirection(vd); const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)), brt = halus(.1, .95, (vd.x * SURYA[0] + vd.z * SURYA[2]) / h), lgt = halus(-.62, -.05, vd.y);
     const tuju = 1.3 - lgt * (.14 + .16 * brt + (P ? .12 : .24) * halus(12, 45, cam.position.y)); pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2)); awal = false; r.toneMappingExposure = pj; return pj;
   }

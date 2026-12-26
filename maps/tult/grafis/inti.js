@@ -7,6 +7,7 @@ export const SURYA = [.448, 0, .894];        // arah matahari (mendatar)
 export const KUNCI = [.393, .485, .781];     // arah cahaya matahari: 29 derajat di atas cakrawala
 export const PUSAT = [.393, .485, .781];     // piringan matahari di gambar langit, sama dengan arah cahayanya
 
+export const keadaan = { hemat: false, dekat: [] }; // diisi cahaya(): modul pemandangan (kota.js) tahu perlu menambah benda atau tidak. dekat = [mesh, jarak]: benda kecil yang disembunyikan cahaya.js bila kamera jauh
 export const bersama = {
   gfWaktu: { value: new Float32Array([0, 0, 0, 1]) },            // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w kekasaran dekat
   gfUdara: { value: new Float32Array([.00042, .00060, 1 / 45, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
@@ -42,7 +43,12 @@ vec3 gfHambur( vec3 d ) { float s = gfSinar( d ), m = .5 + .5 * dot( normalize( 
 // langit terlihat menembus lapisan itu: makin dekat cakrawala makin tertutup, awannya tinggal samar
 vec3 gfLangitKemarau( vec3 d, vec3 c ) { float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ) * vec3( 1.02, 1.0, .97 ), c, mix( .12, .30, smoothstep( .15, .75, d.y ) ) ) * ( .98 / max( .55 + .45 * l, .5 ) );
 	float t = .66 * ( 1.0 - exp( - max( d.y, 0.0 ) * 3.2 ) ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) ); c *= mix( mix( .80, 1.0, m * m ), 1.0, d.y * d.y ); return mix( gfHambur( d ), c, t ); }
-vec3 gfAmbilLangit( vec3 d, float halus ) { return gfLangitKemarau( d, gfBukaLangit( textureLod( gfLangit, vec2( atan( d.z, d.x ) * .15915494 + .5, asin( clamp( d.y, -1.0, 1.0 ) ) * .31830989 + .5 ), halus ).rgb ) ); }
+// langit cerah berkabut: birunya dari hitungan, awannya dari foto (yang putih di foto = awan), dekat cakrawala ditelan debu
+vec3 gfLangitCerah( vec3 d, vec3 c ) { float y = max( d.y, 0.0 ), l = dot( c, vec3( .2126, .7152, .0722 ) ), s = gfSinar( d ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) );
+	vec3 b = mix( vec3( .47, .60, .77 ), vec3( .235, .37, .60 ), smoothstep( .02, .85, y ) ) * mix( .94, 1.10, m ) + vec3( 1.0, .96, .88 ) * ( .22 * pow( s, 6.0 ) + .5 * pow( s, 26.0 ) );
+	float aw = smoothstep( .46, .90, c.r / max( c.b, .01 ) ) * smoothstep( .03, .22, y ); vec3 a = vec3( 1.0, .985, .965 ) * mix( .66, 1.06, smoothstep( .45, 1.9, l ) ) * mix( .90, 1.12, m );
+	return mix( gfHambur( d ) * mix( vec3( 1.0 ), vec3( .93, .97, 1.03 ), smoothstep( .02, .3, y ) ), mix( b, a, aw * .78 ), .95 * ( 1.0 - exp( - y * 6.5 ) ) ); }
+vec3 gfAmbilLangit( vec3 d, float halus ) { return gfLangitCerah( d, gfBukaLangit( textureLod( gfLangit, vec2( atan( d.z, d.x ) * .15915494 + .5, asin( clamp( d.y, -1.0, 1.0 ) ) * .31830989 + .5 ), halus ).rgb ) ); }
 // warna udara di satu arah: yang tebal sama dengan langit tepat di cakrawala arah itu, yang tipis lebih redup karena cahayanya belum dipantulkan berulang
 vec3 gfWarnaUdara( vec3 d, float t ) { return gfHambur( normalize( vec3( d.x, 0.0, d.z ) ) ) * mix( .64, 1.0, smoothstep( .1, 2.2, t ) ); }
 // tebal udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
@@ -50,6 +56,11 @@ float gfTebal( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * 
 	j *= j / ( j + 45.0 ); // udara di dekat kamera tetap bening
 	float q = max( j - 450.0, 0.0 ) * .001; return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + .9 * q * q; }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
 
+// bayangan awan di hamparan luar kampus, dan kabut yang bergumpal: dua hal yang membuat kejauhan tidak rata
+const AWAN = `
+	#define GF_AWAN
+	float gfAwan() { vec2 w = ( cameraPosition + vFogArah ).xz; float k = smoothstep( 1.0, 1.4, length( ( w - vec2( -200.0, 190.0 ) ) / vec2( 540.0, 500.0 ) ) ), a = textureLod( gfDerau, w / 5200.0 + .13, 1.0 ).b * .68 + textureLod( gfDerau, w / 1500.0 + .4, 1.0 ).b * .32; return 1.0 - .74 * k * smoothstep( .47, .60, a ); }
+	float gfGumpal( float j ) { vec2 w = ( cameraPosition + vFogArah ).xz; float b = textureLod( gfDerau, w / 3300.0 + .07, 1.0 ).b * .6 + textureLod( gfDerau, w.yx / 1050.0 + .31, 1.0 ).b * .4; return mix( 1.0, .45 + 1.10 * b, smoothstep( 180.0, 700.0, j ) ); }`;
 const KABUT_V = [
   ['fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;'],
   ['fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogArah = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;'],
@@ -79,7 +90,11 @@ gl_FragColor.rgb = max( gl_FragColor.rgb, vec3( 0.0 ) );
 #endif
 	gl_FragColor.rgb *= min( 1.0, gfBatas / max( max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ), 1e-4 ) ); // 5 sudah putih penuh; lebih dari itu satu contoh MSAA saja cukup untuk memutihkan seluruh pikselnya. Di lipatan mobil batasnya 1,4 (terang, belum putih): segitiganya cuma mengisi sebagian piksel
 #ifdef USE_FOG
-	{ float gfJ = length( vFogArah ); vec3 gfD = vFogArah / max( gfJ, 1e-4 ); float gfT = gfTebal( gfD, gfJ, cameraPosition.y ); gl_FragColor.rgb = mix( gfWarnaUdara( gfD, gfT ), gl_FragColor.rgb, exp( - gfT * vec3( .88, 1.0, 1.16 ) ) ); // biru lebih cepat terhambur
+	{ float gfJ = length( vFogArah ); vec3 gfD = vFogArah / max( gfJ, 1e-4 ); float gfT = gfTebal( gfD, gfJ, cameraPosition.y );
+#ifdef GF_AWAN
+	gfT *= gfGumpal( gfJ );
+#endif
+	 gl_FragColor.rgb = mix( gfWarnaUdara( gfD, gfT ), gl_FragColor.rgb, exp( - gfT * vec3( .88, 1.0, 1.16 ) ) ); // biru lebih cepat terhambur
 	if ( gfWaktu.z > .5 ) gl_FragColor.rgb = diffuseColor.rgb; }
 #endif`;
 
@@ -138,6 +153,9 @@ const LAMPU = `#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
 		#if defined( USE_SHADOWMAP ) && UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 0
 		directLight.color *= receiveShadow ? gfBayang() : 1.0;
 		#endif
+		#if defined( USE_FOG ) && defined( GF_AWAN )
+		directLight.color *= gfAwan();
+		#endif
 		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 		#endif
 	}
@@ -170,7 +188,7 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false } = {}) {
   if (gerak) { const t = new T.DepthTexture(gerak, gerak, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.minFilter = t.magFilter = T.LinearFilter; t.clone = function () { return this; }; bersama.gfGerakPeta = { value: t }; bersama.gfGerakM = { value: new Float32Array(16) }; }
   for (const l of Object.values(T.ShaderLib)) if (l.uniforms?.fogDensity) Object.assign(l.uniforms, bersama, { gfLangit: { value: gambarLangit }, gfDerau });
   if (S.__grafis) return; S.__grafis = true;
-  for (const [k, a, b] of KABUT_V) ganti(S, k, a, b);
+  for (const [k, a, b] of KABUT_V) ganti(S, k, a, b); if (!hemat) S.fog_pars_fragment = S.fog_pars_fragment.replace(GLSL_LANGIT, () => GLSL_LANGIT + AWAN);
   S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA; S.lights_fragment_end += LIPATAN;
   for (const [k, a] of DI_DALAM) { if (S[k].search(a) < 0) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, v => 'centroid ' + v); }
   ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) { vec3 s = max( color, vec3( 0.0 ) ); return mix( pow( ( s + .055 ) / 1.055, vec3( 2.4 ) ), s / 12.92, vec3( lessThanEqual( s, vec3( .04045 ) ) ) ); } /* pajanan negatif = kebalikan sRGB, jadi keluarannya linear (senada, cahaya.js) */ vec3 c = color * toneMappingExposure; return gfNada( c * ( 1.0 + .42 * exp( -9.0 * dot( c, vec3( .2126, .7152, .0722 ) ) ) ) ); } // tanpa pasca tidak ada mata: teduh diangkat sedikit di sini');
