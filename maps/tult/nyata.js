@@ -153,7 +153,7 @@ C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smooths
 #ifdef ASBES
 {vec2 e=pf/vec2(.82,1.12);e.y+=.31;vec2 i=floor(e),g=e-i;float px=length(fwidth(pf)),u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*91.7),lj=fract(sin(i.x*7.13+floor(pf.y/40.)*3.1)*4375.5),d=1.-smoothstep(.05,.22,px);
 vec4 m=texture2D(tNy,vec2(pf.x/2.1,pf.y/9.7)+.13);float tua=smoothstep(.35,.95,a.r*.62+m.b*.40);
-vec3 s=mix(vec3(.51,.355,.345),vec3(.30,.182,.172),clamp(tua*.95-.08+(u-.5)*.20+(lj-.5)*.26,0.,1.));
+vec3 s=mix(vec3(.225,.135,.108),vec3(.130,.076,.062),clamp(tua*.95-.08+(u-.5)*.20+(lj-.5)*.26,0.,1.));
 s*=1.+(.5-abs(fract(pf.x/.146)-.5)*2.)*.34*(1.-smoothstep(.03,.075,px))+cos(pf.x*15.325)*.17*(1.-smoothstep(.10,.26,px))+(fract(i.x*.618)-.5)*.16; // alur gelombang, lajur lembar
 s*=1.-.30*m.b*smoothstep(.45,.9,m.r);                                                          // alir hitam searah kemiringan
 float kr=max(step(.982-.05*tua,v),smoothstep(.62,.80,a.r*.45+b.r*.35+u*.22)*step(.30,u));       // lembar karat: sendiri-sendiri dan bergerombol

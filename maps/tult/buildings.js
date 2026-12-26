@@ -92,7 +92,7 @@ export function buildings(T, { aniso = 8, max = 1024, selatan = false, gambar } 
   const RB = { v0: .515, v1: .985 }, RK = { v0: .015, v1: .485 }; // baris bersih, baris kotor
   // kaca: 16 lembar x 2 lantai. Warna = pantulan logam bertint; alfa menyimpan "seberapa logam": .6 rangka, .86 pita terang, 1 kaca gelap
   const tKaca = cv(1024, 512, (g, w, h, c) => { const a = w / 16, f = h / 2, L = f * .325;
-    for (let j = 0; j < 2; j++) { const y = j * f, H = f - L; g.fillStyle = css(53, 77, 78); g.fillRect(0, y, w, H + 1); g.fillStyle = css(101, 165, 132); g.fillRect(0, y + H, w, L + 1);
+    for (let j = 0; j < 2; j++) { const y = j * f, H = f - L; g.fillStyle = css(42, 76, 90); g.fillRect(0, y, w, H + 1); g.fillStyle = css(92, 158, 146); g.fillRect(0, y + H, w, L + 1);
       for (let i = 0; i < 16; i++) { const k = R(-.16, .12); g.fillStyle = k < 0 ? `rgba(0,0,0,${-k})` : `rgba(255,255,255,${k * .6})`; g.fillRect(i * a, y, a, H); const m = R(-.12, .08); g.fillStyle = m < 0 ? `rgba(0,0,0,${-m})` : `rgba(255,255,255,${m})`; g.fillRect(i * a, y + H, a, L); }
       for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '150,170,164' : '16,26,26'},${R(.03, .09)})`; g.fillRect((rnd() * 16 | 0) * a, y + R(0, 60), a, R(30, 110)); }
       g.fillStyle = 'rgba(140,160,156,.24)'; g.fillRect(0, y + H * .52, w, 1.6); g.fillStyle = 'rgba(24,36,35,.62)'; g.fillRect(0, y + H - 1.3, w, 2.6); g.fillRect(0, y - 1.2, w, 2.4); g.fillRect(0, y + f - 1.2, w, 2.4); }
