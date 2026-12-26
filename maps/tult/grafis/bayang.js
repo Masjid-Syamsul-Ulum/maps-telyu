@@ -9,7 +9,7 @@
 // hemat = { cicil, banyak, kali } (HP lemah, dari mutu.js): tiap tingkat dicicil di peta cadangannya sendiri dengan jatah kecil, yang dekat didahulukan,
 // dan tidak ada yang dipaksa selesai dalam satu bingkai kecuali kameranya benar-benar pindah tempat.
 // Lampu kedua dan seterusnya cuma pembawa peta bayangan; cahayanya dihitung sekali (lihat LAMPU di inti.js).
-const CICIL = 260e3, BANYAK = 90, KALI = 9; // segitiga dan panggilan gambar per bingkai; satu peta paling lama KALI bingkai
+const CICIL = 65e3, BANYAK = 40, KALI = 18; // segitiga dan panggilan gambar per bingkai; satu peta paling lama KALI bingkai
 export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   const kosong = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), D = new T.Vector3(...arah).normalize(), kiri = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), D).normalize(), atas = new T.Vector3().crossVectors(D, kiri), TINGGI = 340;
   const bahan = new Map(), pusat = new T.Vector3(), pandang = new T.Vector3(), sisa = { value: 1 };
@@ -49,7 +49,7 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
     Fr.setFromProjectionMatrix(M4.multiplyMatrices(t.k.projectionMatrix, t.k.matrixWorldInverse)); const B = Fr.planes.slice(0, 4).map(p => p.clone()), antre = []; let jumlah = 0; for (const g of lain) g.updateMatrixWorld();
     for (const [m, q] of diam) { const g = m.geometry; q.geometry = g; if (m.isInstancedMesh) { q.instanceMatrix = m.instanceMatrix; q.count = m.count; m.boundingSphere || m.computeBoundingSphere(); bola.copy(m.boundingSphere); } else { g.boundingSphere || g.computeBoundingSphere(); bola.copy(g.boundingSphere); } bola.applyMatrix4(m.matrixWorld);
       if (B.some(p => p.distanceToPoint(bola.center) < -bola.radius)) continue; const n = J?.batas.get(g); if (n && !n[Math.min(t.rinci, n.length - 1)][1]) continue; const s = (n ? n[Math.min(t.rinci, n.length - 1)][1] / 3 : banyak(g)) * (m.isInstancedMesh ? m.count : 1); jumlah += s;
-      if (hemat && tinggi(g) * m.matrixWorld.getMaxScaleOnAxis() < px * .8) continue; // lebih rendah dari satu titik peta: bayangannya tidak kelihatan
+      if (tinggi(g) * m.matrixWorld.getMaxScaleOnAxis() < px * (hemat ? .8 : .75)) continue; // lebih rendah dari satu titik peta: bayangannya tidak kelihatan
       if (hemat && !m.isInstancedMesh && s > hemat.cicil) { const o = g.drawRange.start, u = o + s * 3, l = Math.ceil(hemat.cicil / 3) * 9; for (let w = o; w < u; w += l) antre.push({ q, s: Math.min(l, u - w) / 3, n: Math.min(l, u - w), o: w }); continue; } // jaring yang besar digambar sepotong-sepotong
       antre.push({ q, s, n: n ? n[Math.min(t.rinci, n.length - 1)][1] : null }); }
     for (const [e, q] of ulang) antre.push({ q, e, i: 0 }); t.kerja = kerja = { t, B, antre, i: 0, jumlah, cicil: 0, sisa: J ? Math.min(J.penuh, [1, .42, .17, .056][t.rinci] ?? 1) : 1 };
@@ -75,7 +75,7 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
     ikut(kam, J) { st.panggil = st.segitiga = 0; if (daftarLama || J !== Jkini) kumpulkan(J); kam.getWorldDirection(pandang); const h = Math.hypot(pandang.x, pandang.z) || 1, ax = pandang.x / h, az = pandang.z / h, loncat = lalu.distanceTo(kam.position) > 6; lalu.copy(kam.position); let pilih = null, k = 1;
       for (const t of L) { const maju = t.jari * t.maju * Math.min(1, h * 1.2); t.x = kam.position.x + ax * maju; t.z = kam.position.z + az * maju; const d = Math.hypot(t.x - t.p.x, t.z - t.p.z), u = d / t.geser;
         if (hemat) { if (!t.siap || loncat && d > t.jari * .6) { mulai(t, J, t.x, t.z); do cicil(Infinity); while (t.kerja); } else if (!t.kerja && (u >= 1 || t.kotor)) mulai(t, J, t.x, t.z); continue; }
-        if (!t.siap || loncat && u >= 1) { mulai(t, J, t.x, t.z); cicil(Infinity); } else if (kerja?.t === t) { if (d > t.jari * .4) cicil(Infinity); } else if (Math.max(u, t.kotor ? 1.2 : 0) >= k) { k = Math.max(u, 1.2); pilih = t; } }
+        if (!t.siap || loncat && u >= 1) { mulai(t, J, t.x, t.z); cicil(Infinity); } else if (kerja?.t === t) { if (d > t.jari * .52) cicil(Infinity); } else if (Math.max(u, t.kotor ? 1.2 : 0) >= k) { k = Math.max(u, 1.2); pilih = t; } }
       if (hemat) { const K = L.filter(t => t.kerja); if (K.length) { kerja = K[K.length > 1 && ++giliran % 4 === 0 ? 1 : 0].kerja; cicil(Math.max(hemat.cicil, kerja.jumlah / hemat.kali)); } return st.segitiga > 0; }
       if (!kerja && pilih) mulai(pilih, J, pilih.x, pilih.z); if (kerja) cicil(Math.max(CICIL, kerja.jumlah / KALI));
       return st.segitiga > 0; },
