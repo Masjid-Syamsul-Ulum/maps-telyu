@@ -8,7 +8,7 @@ if ( abs( kN.y ) < .4 && kD > .02 ) { vec3 kT = normalize( vec3( - kN.z, 0.0, kN
 	vec2 kS = ( step( 0.0, kR ) - kF ) / ( abs( kR ) + 1e-4 ) * sign( kR + 1e-6 ); kS = abs( kS ); float kZ = ( 4.2 + 3.0 * kG ) / kD, kM = min( kZ, min( kS.x, kS.y ) ), kB = kM * kD; vec2 kQ = kF + kR * kM;
 	vec3 kW = mix( vec3( .50, .47, .42 ), vec3( .42, .45, .47 ), kG ); kC = kM == kS.y ? ( kR.y > 0.0 ? vec3( .52 ) : vec3( .17, .155, .14 ) ) : kM == kZ ? kW * ( .75 + .25 * step( .4, fract( kQ.x * 1.5 + kH ) ) * step( kQ.y, .62 ) ) : kW * .85;
 	kC *= mix( .06, .30, kJ * kJ ) * exp( - kB * .22 ) + .012;                                                                          // cahaya siang yang masuk dari jendela
-	if ( kG > .72 ) kC += kM == kS.y && kR.y > 0.0 ? vec3( 1.0, .95, .84 ) * step( .34, fract( kQ.x * 2.0 ) ) * step( fract( kQ.x * 2.0 ), .66 ) * step( .5, fract( kB * .45 ) ) * 1.1 : vec3( .09, .083, .07 ); // lampu menyala
+	if ( kG > .72 ) kC += vec3( .09, .083, .07 ) + ( kM == kS.y && kR.y > 0.0 ? vec3( .52, .50, .45 ) * smoothstep( .10, .02, abs( kQ.x - .5 ) ) * smoothstep( .1, .5, kB ) : vec3( 0.0 ) ); // lampu menyala: satu jalur panjang ke dalam ruangan, bukan kotak-kotak
 	if ( kJ < .34 ) { float kL = fract( kU.x * 9.0 + .3 * sin( kU.x * 31.0 ) ), kO = step( .15 + .5 * kG, abs( kF.x - .5 ) * 2.0 ); kC = mix( kC, mix( vec3( .27, .25, .21 ), vec3( .20, .23, .25 ), kH ) * ( .62 + .38 * kL ), kO * .85 ); } }
 float kK = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 kX = mix( vec3( 1.0 ), diffuseColor.rgb / max( kK, .002 ), .85 ) * clamp( kK * 9.0, .35, 1.0 ); totalEmissiveRadiance += kC * kX * ( 1.0 - pow( 1.0 - max( kD, 0.0 ), 4.0 ) ) * .30; diffuseColor.rgb *= .45; }`;
 export function kacaBerisi(m) {
@@ -20,5 +20,5 @@ export function kacaBerisi(m) {
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
 { float kY = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ).y; float kL = dot( radiance, vec3( .3, .6, .1 ) ), kM = smoothstep( .04, .42, kY ); radiance = mix( mix( vec3( kL ) * vec3( .82, 1.04, .94 ), radiance, .25 ) * .14, radiance, kM ); }
 #endif`); };
-  m.customProgramCacheKey = () => k() + '|gfkaca2'; m.needsUpdate = true;
+  m.customProgramCacheKey = () => k() + '|gfkaca3'; m.needsUpdate = true;
 }
