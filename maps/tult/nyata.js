@@ -254,7 +254,7 @@ C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smooths
 { // genteng metal berpasir: baris mendatar 36 cm bertumpuk, rusuk tegak rapat 11 cm tanpa selang-seling, cokelat tua yang lapuk tidak merata (foto drone asrama)
 float px=length(fwidth(pf)),gu=fract(vGd*57.31),lm=floor(pf.x/1.26+vGd*7.),h0=fract(sin(lm*17.3+vGd*61.)*4375.5),h1=fract(h0*57.31);
 vec2 e=pf/vec2(.11,.36);e.y+=(.26*sin(pf.x*.41+vGd*40.)+.10*sin(pf.x*1.13+vGd*90.)+.05*sin(pf.x*2.9+pf.y*.7))*(.5+.5*gu)+(h0-.5)*.16; // reng melendut dan lembar yang tidak persis segaris
-float br=floor(e.y),kp=floor(e.x/2.);vec2 g=vec2(fract(e.x),e.y-br);float u=fract(sin(dot(vec2(kp,br),vec2(12.99,78.23)))*43758.5),hb=fract(sin(br*39.3+vGd*311.)*4375.5),lb=fract(sin(dot(vec2(floor((e.x+17.*hb)/(14.+18.*hb)),br),vec2(39.3,11.7)))*4375.5),d=1.-smoothstep(.035,.13,px),d2=1.-smoothstep(.14,.42,px);
+float br=floor(e.y),kp=floor(e.x/2.);vec2 g=vec2(fract(e.x),e.y-br);float u=fract(sin(dot(vec2(kp,br),vec2(12.99,78.23)))*43758.5),hb=fract(sin(br*39.3+vGd*311.)*4375.5),lb=fract(sin(dot(vec2(floor((e.x+17.*hb)/(14.+18.*hb)),br),vec2(39.3,11.7)))*4375.5),gx=fwidth(e.x),ga=fwidth(pf.y)/.36,d=1.-smoothstep(.30,.75,gx),d2=1.-smoothstep(.20,.52,ga); // rusuk dan baris memudar menurut rapatnya di layar masing-masing, sebelum jadi pola bergelombang
 vec4 m=texture2D(tNy,vec2(pf.x/3.3,pf.y/6.1)+.13),mj=texture2D(tNy,vec2(pf.x/23.+vGd*5.,pf.y/3.1+vGd));float n2=texture2D(tNy,vec2(pf.x/15.1+vGd*5.,pf.y/9.7)).r,tua=smoothstep(.28,.80,a.r*.35+m.b*.25+mj.r*.40);
 vec3 s=mix(vec3(.122,.064,.047),vec3(.050,.029,.024),clamp(tua+(lb-.5)*.62*d2+(u-.5)*.50*d,0.,1.));
 s=mix(s,vec3(.178,.112,.086),smoothstep(.56,.84,mj.g*.55+m.r*.25+lb*.28)*(.22+.40*gu)); // goresan pucat mendatar: lapisan pasirnya habis
@@ -263,7 +263,7 @@ float bp=floor(br/(3.+floor(4.*h1))),p1=fract(sin(dot(vec2(floor((e.x+9.*hb)/(23
 s*=mix(vec3(1.08,1.,.94),vec3(.66,.66,.70),smoothstep(.40,.74,n2)*(.30+.55*vGd));s*=mix(.86,1.20,gu)*(1.+(h0-.5)*.13);s=mix(s,vec3(dot(s,vec3(.333)))*vec3(1.14,.98,.88),.30*vGd);
 s=mix(s,vec3(.010,.008,.008),step(.9955,u)*d*.9);
 s*=1.+.24*d*cos(g.x*6.283);s*=1.+(1.-d)*d2*(u-.5)*.22;
-float ga=fwidth(e.y),lp=smoothstep(.70,.90,g.y)*(1.-smoothstep(1.-ga*.4,1.,g.y)*.3);s*=1.-.64*lp*d2;s*=1.+.30*d2*smoothstep(.30,.04,g.y);s*=1.-(1.-d2)*.16; // bibir tiap baris jatuh gelap, badan yang menghadap langit lebih terang
+float lp=smoothstep(.70,.90,g.y)*(1.-smoothstep(1.-ga*.4,1.,g.y)*.3);s*=1.-.64*lp*d2;s*=1.+.30*d2*smoothstep(.30,.04,g.y);s*=1.-(1.-d2)*.16; // bibir tiap baris jatuh gelap, badan yang menghadap langit lebih terang
 s*=1.-.13*step(.972,fract(pf.x/1.26+vGd*7.))*d2;
 {float yt=smoothstep(15.4,13.4,vNw.y),lu=smoothstep(.50,.80,m.g*.42+b.r*.30+n2*.16+yt*.20)*smoothstep(.1,.6,g.y+.25*(1.-d2)+.2);s=mix(s,vec3(.052,.054,.030)*(.7+.6*m.r),lu*(.30+.40*vGd));} // lumut di celah bibir, paling tebal dekat talang
 s=mix(s,vec3(.150,.130,.106),.26*smoothstep(.64,.92,m.r*.5+b.r*.5));
