@@ -127,5 +127,5 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
   kanvas.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('blur', lepas);
 
-  return { langkah, pindah, sekitar, ganti, lantai, keadaan: S, naik: v => { sentuh.naik = v; }, get mode() { return S.mode; } };
+  return { langkah, segarkan: pasangKamera, pindah, sekitar, ganti, lantai, keadaan: S, naik: v => { sentuh.naik = v; }, get mode() { return S.mode; } };
 }

@@ -23,6 +23,8 @@ Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Menu** memindahkan
 
 Waktu pertama dibuka, situs bertanya dulu gambar mana yang mau dipakai: Ringan, Tinggi, atau Ultra. Map baru diunduh sesudah itu. Perangkatmu diuji kira-kira satu detik, lalu pilihan yang cocok diberi tanda; hasilnya tidak dikirim ke mana pun. Pilihannya disimpan di browser dan bisa diganti lewat **Ubah gambar** di Menu. Kalau tersendat, ketajamannya diturunkan sendiri sampai lancar. Kalau masih kurang, mutunya diturunkan dengan pemberitahuan, dan kamu bisa menolaknya. `?mutu=ultra` di alamat melewati pertanyaan itu.
 
+Di mutu Tinggi dan Ultra di laptop, Menu punya **Plaza dari footage**: plaza dan tangga TULT yang disusun langsung dari rekaman drone, bukan dibuat dengan kode. Berkasnya (10 MB) baru diunduh kalau dibuka, map biasa berhenti digambar selama itu, dan **Kembali ke map** membawamu ke tempat semula.
+
 Gerak dibatasi ke daerah yang map-nya sudah ada. Kecepatannya ada di `LAJU` di `jelajah.js`.
 
 ## Membuka di komputer sendiri
@@ -159,9 +161,10 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `halang.js` | Mutu Ringan: benda yang seluruhnya di balik gedung tidak digambar |
 | `gabung.js` | Menggabung benda kecil yang diam per petak, supaya lebih sedikit panggilan gambar |
 | `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
+| `rekaman/` | Plaza dari footage: `plaza.js` (gambar dan batas kamera), `urut.js` (mengunduh, membuka, dan mengurutkan di Web Worker), `plaza.plz` (isinya) |
 | `index.js` | Menyusun semuanya |
 
-Semua bentuknya dibuat oleh kode. Gambar di `gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
+Semua bentuknya dibuat oleh kode, kecuali `rekaman/`. Gambar di `gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
 
 ## Warna dan cahaya
 
@@ -183,6 +186,15 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.
 
 Bayangan lembut di tanah (`panggang/luas.webp` dan `panggang/lot.webp`) dihitung oleh `alat/langit.mjs`. Jalankan ulang kalau gedung atau pohon berpindah: `npm i --no-save gl@9.0.0-rc.10 @napi-rs/canvas`, lalu `xvfb-run -a -s "-ac -screen 0 1280x1024x24" node alat/langit.mjs tult luas` (sekitar dua menit). Daerahnya diganti lewat `KOTAK` dan `PX`. Bayangan benda lainnya (`panggang.bin` dan `bangunan.webp`) belum punya alat pembuat di repo ini.
+
+## Plaza dari footage
+
+`rekaman/plaza.plz` berisi 936.967 percikan Gaussian (letak, ukuran, putaran, warna, kepekatan). Tidak ada bingkai rekaman di dalamnya.
+
+- Dicocokkan ke denah lewat 10 titik: sudut tembok plaza, belokan pagar tangga, dan sudut kanstin parkiran barat. Selisihnya rata-rata 0,33 m, paling jauh 0,57 m. Angkanya ada di awal `rekaman/plaza.js`.
+- Orang, kendaraan, dan bendera dihapus. Yang diperkirakan, bukan terekam: sebagian sisi timur tangga (cerminan sisi barat), rumput di tepi kanstin, tiang bendera, kanstin hitam putih, dan aspal bekas tempat kendaraan. Langitnya warna polos.
+- Kamera dibatasi 10 sampai 33 meter di atas plaza dan paling jauh sekitar 36 meter dari tengahnya, karena di luar itu gambarnya kabur.
+- Kecepatannya di kartu grafis laptop belum diukur. Kalau tersendat, ketajamannya turun sendiri.
 
 ## Menambah map baru
 
@@ -242,6 +254,7 @@ Kalau dipakai di tempat lain, cantumkan kredit di bawah ini. Data OpenStreetMap 
 ## Kredit
 
 - Model mobil, motor, gedung, dan bentuk tanaman: buatan sendiri, dibuat lewat kode.
+- Plaza dari footage di `rekaman/`: disusun dari rekaman drone sendiri. Penggambarnya ditulis sendiri, dengan cara dari makalah *3D Gaussian Splatting* (Kerbl dkk., 2023), tanpa pustaka tambahan.
 - Gambar rumah kampung dan pohon jauh di `gambar/`: diolah dari rekaman drone sendiri.
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
 - Letak kompleks asrama dan Jl. Sukapura: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
