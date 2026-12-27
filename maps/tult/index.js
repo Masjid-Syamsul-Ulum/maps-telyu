@@ -35,7 +35,7 @@ export { jelajah, padat } from './jelajah.js';
 export { MUTU, baku } from './grafis/mutu.js';
 
 export const nama = 'Telkom University';
-export const kredit = 'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: Sunflowers (Pure Sky), Sergej Majboroda dan Jarod Guest, Poly Haven, CC0 · Foto daun, kulit pohon, tanah, tembok, dan atap: Poly Haven dan ambientCG, CC0';
+export const kredit = 'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: Sunflowers (Pure Sky), Sergej Majboroda dan Jarod Guest, Poly Haven, CC0 · Pohon, foto daun, kulit pohon, tanah, tembok, dan atap: Poly Haven dan ambientCG, CC0';
 
 // letak petak kosong itu di koordinat denah (koordinat yang dipakai semua modul di folder ini)
 const NOL = [11.85, 4.6];
@@ -109,6 +109,9 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   // diambil sesudah gambar pertama tampil
   let menyusul = rinci, janjiSusul; const susulkan = () => janjiSusul ||= (async () => { try { for (const [m, g] of benda.mobil.userData.lengkapi(KENDARAAN && await mobilLengkap())) { m.geometry = g; panggang.segarkan(m); D.ganti(m, [g, ...MOBIL.map(([, sel]) => rapatkan(T, g, sel))]); await new Promise(f => setTimeout(f, 0)); } L?.segarkan(); } catch (e) { console.warn('bentuk lengkap mobil gagal dimuat, memakai yang ringan:', e); } })();
 
+  // pohon utuh dari foto keliling (12 MB), hanya Tinggi dan Ultra di laptop
+  let janjiPohon = null, terunduh = false; const susulPohon = () => janjiPohon ||= (async () => { if (!D) return; try { const { impostor } = await import('./impostor.js'), { material: lama } = benda.tanaman.getObjectByName('peneduh'), I = await impostor(T, { uniform: lama.userData.uniform, kulit: lama.map, terunduh: () => { terunduh = true; } }); for (const t of I.tekstur) { await new Promise(f => setTimeout(f, 60)); renderer.initTexture(t); } D.impostor(I); await P?.siapkan(akar); L?.segarkan(); } catch (e) { console.warn('pohon impostor gagal dimuat, memakai yang lama:', e); } })();
+  if (D && !hp && !Q.irit) setTimeout(susulPohon, 0);
   const tanah = nama => { const q = benda.tanah.userData; q.bahan.miring(renderer, miring(MUTU[nama])); q.hemat(nama === 'ringan'); }; // foto dan hitungan tanah menurut mutu yang sedang dipakai
 
   // kamera di dalam basemen dan mulut rampnya tidak masuk pandangan: seisi kampus di atasnya tidak ikut digambar. Peta bayangan, jarak detail, dan daerah yang dimuat jalan terus, jadi waktu naik lagi semuanya sudah siap
@@ -151,7 +154,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
     mutu,
     olah: nama => { tanah(nama); return L?.olah(MUTU[nama]) || false; }, // ganti pengolahan akhir ke tingkat mutu lain tanpa memuat ulang; bayangan dan rumput tetap
     hemat: () => { tanah('ringan'); return L?.hemat() || false; },          // matikan pengolahan akhir; dipanggil halaman kalau perangkatnya keberatan
-    siap: async (x, z, radius) => { C.buru(1); try { await W.siap(x - akar.position.x, z - akar.position.z, radius); } finally { C.buru(-1); } }, // tunggu daerah di sekitar titik ini selesai dimuat
+    siap: async (x, z, radius) => { C.buru(1); try { if (janjiPohon) for (const ms of [2500, 30000]) if (ms < 3000 || terunduh) await Promise.race([janjiPohon, new Promise(f => setTimeout(f, ms))]); /* jaringan ditunggu sebentar saja; yang sudah terunduh tinggal dibuka */ await W.siap(x - akar.position.x, z - akar.position.z, radius); } finally { C.buru(-1); } }, // tunggu daerah di sekitar titik ini selesai dimuat
     // selagi layar muat menutup, sesudah semua benda masuk ke adegan: shader disusun dan isinya diunggah, termasuk yang sedang tidak tampak. Yang sudah dilewati
     panaskan: async (objek = scene) => { C.buru(1); try { await benda.tanah.userData.bahan?.siap; if (!rinci) await susulkan(); await P?.siapkan(objek); } finally { C.buru(-1); } },
   };

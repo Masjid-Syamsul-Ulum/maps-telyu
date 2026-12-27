@@ -16,7 +16,7 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   const kosong = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), D = new T.Vector3(...arah).normalize(), kiri = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), D).normalize(), atas = new T.Vector3().crossVectors(D, kiri), TINGGI = 340;
   const bahan = new Map(), pusat = new T.Vector3(), pandang = new T.Vector3(), sisa = { value: 1 };
   // bahan kedalaman: hanya bentuk dan lubang daunnya
-  const dalam = m => { const k = m.userData.bayang ||= `${m.side === T.DoubleSide ? 2 : 0}|${m.alphaTest > 0 && m.map ? m.map.uuid : ''}|${m.name === 'daun' ? 1 : 0}`; let b = bahan.get(k); if (b) return b;
+  const dalam = m => { if (m.userData.bahanBayang) return m.userData.bahanBayang; /* pohon impostor (impostor.js) punya kedalaman sendiri */ const k = m.userData.bayang ||= `${m.side === T.DoubleSide ? 2 : 0}|${m.alphaTest > 0 && m.map ? m.map.uuid : ''}|${m.name === 'daun' ? 1 : 0}`; let b = bahan.get(k); if (b) return b;
     b = new T.MeshBasicMaterial({ side: T.DoubleSide, fog: false, toneMapped: false, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.6, polygonOffsetUnits: 2 }); if (m.alphaTest > 0 && m.map) { b.map = m.map; b.alphaTest = m.alphaTest * .9; }
     if (m.name === 'daun' && !hemat) { // kedalaman memakai shader titik bahan aslinya, jadi bayangan di tanah sama bentuknya dengan tajuk yang dilekuk (atribut lob, daunfoto.js)
       b.onBeforeCompile = (s, g) => { const f = s.fragmentShader, P = T.ShaderLib.physical; s.vertexShader = P.vertexShader; s.fragmentShader = P.fragmentShader; m.onBeforeCompile.call(m, s, g); s.fragmentShader = f; s.uniforms.jam = { value: 0 }; s.uniforms.gfSisa = sisa;
