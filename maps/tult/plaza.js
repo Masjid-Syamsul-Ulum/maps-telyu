@@ -73,7 +73,7 @@ async function tangga(T, K) {
       const nada = ['#e2e5e5', '#d2d5d5', '#dcdfdf', '#c9cccc']; for (let i = 0, k = 0; i < L.length - 1; k++) { const m = Math.min(L.length - 1, i + 2 + Math.floor(3 * hr(k, 7))); pipa(D, C, L.slice(i, m + 1), .030 + .002 * hr(k, 8), nada[Math.floor(4 * hr(k, 9))], 9, 'tembok'); if (m < L.length - 1) { const a = L[m], b = L[m + 1], g = q => a.map((v, j) => v + (b[j] - v) * q); pipa(D, C, [g(-.022), g(.030)], .034, '#8b8882', 9, 'tembok'); } i = m; } }
     for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.7)); for (let k = 0; k <= n; k++) { const v = Math.sin(i * 12.99 + k * 78.23 + sg) * 43758.5, h = v - Math.floor(v), q = k / n + (K.ringkas || !k || k === n ? 0 : (h - .5) * .16 / n), p = [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * (i || k ? q : .04)); if (!K.ringkas) { const y = p[1] - .20; D.tabung(p[0], p[2], .055, y, y + .012, '#8e8c86', { n: 10 }); D.tabung(p[0], p[2], .030, y + .012, y + .024, '#75706a', { n: 8, r1: .020 }); for (let e = 0; e < 3; e++) D.tabung(p[0] + .040 * Math.cos(e * 2.1 + h * 6), p[2] + .040 * Math.sin(e * 2.1 + h * 6), .008, y + .012, y + .022, '#5e4a3c', { n: 5 }); D.tabung(p[0], p[2], .024, p[1] - .062, p[1] - .030, '#8a867e', { n: 8, r1: .034, tutup: false }); } D.tabung(p[0], p[2], .014, p[1] - (K.ringkas ? .28 : .22), p[1], '#c9cdce', { n: 5, tutup: false }); } } }
   await K.jeda(); for (let i = 0; i < 5; i++) D.bidang('tembok', [[S[i][0], bawah(S[i]), S[i][2] + .3], [S[i + 1][0], bawah(S[i + 1]), S[i + 1][2] + .3], [N[i + 1][0], bawah(N[i + 1]), N[i + 1][2] - .3], [N[i][0], bawah(N[i]), N[i][2] - .3]], [0, -1, 0], c2.map(q => q * .7));
-  await K.jeda(); for (const [x, z, h] of [[10.8, -57.9, 1.2], [18.6, -58.2, 4.2], [10.4, -65.8, 1.2], [18.2, -66.6, 4.2]]) D.tabung(x, z, .62, -.2, h, MERAH, { n: 18, tutup: false });
+  await K.jeda(); for (const [x, z, h] of [[10.8, -57.9, 1.2], [18.6, -58.2, 4.2], [10.4, -65.8, 1.2], [18.2, -66.6, 4.2]]) D.tabung(x, z, .62, -.2, h, K.ringkas ? '#a01f26' : MERAH, { n: 18, tutup: false });
   // tembok plaza, dan tiang bendera yang tapaknya di petak kedua dari barat
   await K.jeda(); pita(D, C, TEMBOK_B, .22, 0, .5, PUTIH); pita(D, C, TEMBOK_T, .22, 0, .5, PUTIH);
   return D.jadi();
@@ -89,7 +89,7 @@ function pipa(D, C, p, r, warna, n = 7, b = 'logam') {
 // mulut gedung di ujung tangga: tiang merah, nama tiga fakultas, dan rangka pipa putih di bawah kanopi
 async function pintu(T, K) {
   const D = K.daerah('pintu'), { C } = K, c = [22.4, -62.9], y = 9.24;
-  await K.jeda(); for (const [x, z] of [[24.7, -64.5], [24.6, -59.7], [24.4, -68.6]]) D.tabung(x, z, .44, 5.6, 9.3, MERAH, { n: 18, tutup: false });
+  await K.jeda(); for (const [x, z] of [[24.7, -64.5], [24.6, -59.7], [24.4, -68.6]]) D.tabung(x, z, .44, 5.6, 9.3, K.ringkas ? '#a01f26' : MERAH, { n: 18, tutup: false });
   await K.jeda(); const titik = (t, k, h = y) => [c[0] + 6.1 * k * Math.cos(t), h, c[1] + 6.4 * k * Math.sin(t)], PI = Math.PI, W = '#e2e2de', s1 = K.ringkas ? 26 : 84, s2 = K.ringkas ? 16 : 56; // kanopinya persis di atas kepala: tepinya harus bundar
   await K.jeda(); pipa(D, C, Array.from({ length: s1 + 1 }, (_, i) => titik(PI * (.42 + 1.16 * i / s1), 1.012, 9.42)), .2, W, K.ringkas ? 8 : 10, 'tembok');
   await K.jeda(); for (const k of [.72, .42]) pipa(D, C, Array.from({ length: s2 + 1 }, (_, i) => titik(PI * (.42 + 1.16 * i / s2), k, y - .16)), .06, W, K.ringkas ? 5 : 8, K.ringkas ? 'tembok' : 'hias');

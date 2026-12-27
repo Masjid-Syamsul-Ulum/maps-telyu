@@ -240,7 +240,12 @@ float lj=smoothstep(.50,.90,b.b*.55+a.b*.30+(gu-.5)*.35)*tg*(1.-kc);C*=1.-lj*.03
 #endif
 
 #if defined(MENARA)&&!defined(ANEKA)&&!defined(HP)&&!defined(GF_HEMAT)
-{float bt=step(-20.,vNw.x)*step(vNw.x,20.7)*step(-108.,vNw.z)*step(vNw.z,-44.)+step(15.8,vNw.x)*step(vNw.x,29.)*step(-71.,vNw.z)*step(vNw.z,-55.)*step(8.7,vNw.y)*step(vNw.y,9.75)*step(vNw.x,28.99)*step(20.7,vNw.x)+step(66.,vNw.x)*step(vNw.x,86.)*step(-26.,vNw.z)*step(vNw.z,0.);vec3 ct=diffuseColor.rgb;
+#ifdef MUKAMENARA
+#define KANOPI 0.
+#else
+#define KANOPI 1.
+#endif
+{float bt=step(-20.,vNw.x)*step(vNw.x,20.7)*step(-108.,vNw.z)*step(vNw.z,-44.)+(KANOPI)*step(20.7,vNw.x)*step(vNw.x,29.)*step(-71.,vNw.z)*step(vNw.z,-55.)*step(8.7,vNw.y)*step(vNw.y,9.75)+step(66.,vNw.x)*step(vNw.x,86.)*step(-26.,vNw.z)*step(vNw.z,0.);vec3 ct=diffuseColor.rgb;
 #ifdef USE_COLOR
 ct=mix(ct,vColor.rgb*.86,.65);
 #endif
@@ -472,7 +477,7 @@ material.clearcoat*=1.-min(1.,g_Kt*1.45);material.clearcoatRoughness=min(1.,mate
   const kotori = m => { m.userData.sesudahPanggang?.(); /* muka asrama yang lama dipotong di sini, buildings.js */ const bn = m.material.name; if (bn === 'daun') { if (m.geometry.attributes.aux) pasang(m, 'daun', ''); return; } if (bn === 'mobil_bodi') { pasang(m, 'mobil', '#define MOBIL'); return; } if (bn === 'mobil_kaca') { pasang(m, 'mobilkaca', '#define MOBIL'); return; }
     if (!hp && m.name === 'skuter' && String(m.material.customProgramCacheKey()).startsWith('motor')) { pasang(m, 'motor', '#define MOTOR'); return; }
     const j = JENIS(m.name); if (!j || hp && m.name === 'lahanjauh') return;
-    if (j === 'tanah' || j === 'tanahlunak') pasang(m, 'tanah', '#define TANAHNYA ' + (j === 'tanah' ? 0 : 1)); else if (j === 'dinding') { if (m.name === 'asrama' && m.material !== (M.polos && M.polos.material)) pasang(m, j, '#define ASRAMA' + (m.material.userData.muka ? '\n#define MUKA' : semua.some(q => q.material.userData.muka) ? '\n#define UJUNG' : ''), { tTt: { value: tTa }, uTy: { value: 17.5 }, uMn: Mn }); else pasang(m, j, '#define MENARA' + (m.name === 'aneka' ? '\n#define ANEKA' : ''), eMn); } else pasang(m, j, m.name === 'granit' ? '#define GRANIT' : m.name === 'atapkebun' && !hp ? '#define ATAPHIJAU' : j === 'atap' ? '#define LAPIS ' + (m.name === 'seng' ? '17.' : '19.') + (m.name === 'atapasrama' && !hp ? '\n#define ASBES' : '') : !hp && /^lahan(dekat|jauh)$/.test(m.name) ? '#define BERCAK' + (m.name === 'lahanjauh' ? '\n#define JAUH' : '') : '', { uMn: Mn }); };
+    if (j === 'tanah' || j === 'tanahlunak') pasang(m, 'tanah', '#define TANAHNYA ' + (j === 'tanah' ? 0 : 1)); else if (j === 'dinding') { if (m.name === 'asrama' && m.material !== (M.polos && M.polos.material)) pasang(m, j, '#define ASRAMA' + (m.material.userData.muka ? '\n#define MUKA' : semua.some(q => q.material.userData.muka) ? '\n#define UJUNG' : ''), { tTt: { value: tTa }, uTy: { value: 17.5 }, uMn: Mn }); else pasang(m, j, '#define MENARA' + (m.name === 'aneka' ? '\n#define ANEKA' : /^(kisi|gelang|putih)$/.test(m.name) ? '\n#define MUKAMENARA' /* dinding menara menembus kanopi: jangan ikut diputihkan */ : ''), eMn); } else pasang(m, j, m.name === 'granit' ? '#define GRANIT' : m.name === 'atapkebun' && !hp ? '#define ATAPHIJAU' : j === 'atap' ? '#define LAPIS ' + (m.name === 'seng' ? '17.' : '19.') + (m.name === 'atapasrama' && !hp ? '\n#define ASBES' : '') : !hp && /^lahan(dekat|jauh)$/.test(m.name) ? '#define BERCAK' + (m.name === 'lahanjauh' ? '\n#define JAUH' : '') : '', { uMn: Mn }); };
   for (const m of semua) kotori(m);
 
   // ---------- daun kering, ranting dan kerikil: satu InstancedMesh, menipis menurut jarak
