@@ -171,7 +171,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float atasnya = dot(normalize(vViewPosition), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
         diffuseColor.rgb *= mix(vec3(1.), mix(mix(vec3(.88, .88, .82), vec3(1.10, 1.10, .98), smoothstep(-.18, .1, atasnya)), vec3(1.32, 1.32, 1.12), smoothstep(.08, .6, atasnya)) * 1.24, vDaun);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, ${hemat ? 'mix(.58, .60, smoothstep(.1, .5, atasnya))' : '.74'}) * ${hemat ? 'vec3(1.09, 1.03, .92)' : 'vec3(1.00, 1.03, .92)'}, vDaun); // zaitun berdebu (sisi bawah helai lebih pucat), dicocokkan dengan warna tajuk di rekaman`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, ${hemat ? 'mix(.58, .60, smoothstep(.1, .5, atasnya))' : '.69'}) * ${hemat ? 'vec3(1.09, 1.03, .92)' : 'vec3(1.19, .96, 1.00)'}, vDaun); // zaitun berdebu (sisi bawah helai lebih pucat), dicocokkan dengan warna tajuk di rekaman`)
       // makin jauh, alfa rata-rata sebuah titik turun; dinaikkan lagi supaya tajuk tidak menipis
       // satu kartu berisi 2 x 2 (daun halus 3 x 3) ranting kecil yang dibolak-balik: daunnya seukuran daun sungguhan tanpa menambah kartu
       .replace('#include <map_fragment>', `uvD = vMapUv; dxD = dFdx(vMapUv); dyD = dFdy(vMapUv);
@@ -206,7 +206,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           #endif
         }`);
   };
-  mat.customProgramCacheKey = () => 'tult-daunfoto40' + (hemat ? 'h' : '');
+  mat.customProgramCacheKey = () => 'tult-daunfoto42' + (hemat ? 'h' : '');
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { u.jam.value = angin * (performance.now() / 1000 % 4000); if (!diminta) susul(); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
   return { mat, tex, uniform: u, sebelum, sesudah };
