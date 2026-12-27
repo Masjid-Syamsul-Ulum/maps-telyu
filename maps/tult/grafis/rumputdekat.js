@@ -21,8 +21,8 @@ void rumputDekat(inout vec3 C,vec2 p,vec3 V,float px,float gundul){
  // warna per rumpun: hijau segar, hijau tua, dan yang mengering
  D=mix(D,vec3(.86,1.12,.38)*ls*1.06,hd*.50*smoothstep(.40,.75,a2*.6+a1*.4));
  D=mix(D,vec3(1.30,1.08,.62)*ls*1.02,hd*.55*smoothstep(.55,.80,(1.-a2)*.45+a3*.30+(1.-a1)*.25));
- float sg=smoothstep(.60,.70,rdN(q/2.7+77.)*.65+a1*.35)*hd;D=mix(D,vec3(.74,1.10,.40)*ls*.86,sg*.55); // tambalan semanggi: lebih tua dan rapat
- D*=mix(1.,mix((.60+.80*smoothstep(.12,.88,F))*(1.+.36*l),(.76+.42*smoothstep(.12,.88,F))*(1.+.20*l),dk),mix(.42,1.,hd)*mix(1.,.62,smoothstep(.03,.14,px)));
+ float sg=smoothstep(.60,.70,rdN(q/2.7+77.)*.65+a1*.35)*hd;D=mix(D,vec3(.74,1.10,.40)*ls*.86,sg*mix(.18,.55,dk)); // tambalan semanggi: lebih tua dan rapat
+ D*=mix(1.,mix((.74+.52*smoothstep(.12,.88,F))*(1.+.22*l),(.76+.42*smoothstep(.12,.88,F))*(1.+.20*l),dk),mix(.42,1.,hd)*mix(1.,.62,smoothstep(.03,.14,px)));
  // helai: tiga arah bersilangan, lebarnya mengikuti titik layar
  float hk=(1.-smoothstep(.010,.040,px));if(hk>0.){float b=max(.0042,px*1.15),L=b*mix(9.,4.,sg),h=0.,u=0.;vec2 bl=(vec2(rdN(q/.31),rdN(q/.31+9.))-.5)*.16;
   for(int i=0;i<3;i++){float a=float(i)*1.05+.4;vec2 r=mat2(cos(a),sin(a),-sin(a),cos(a))*(q+bl)/vec2(b,L);r.y+=rdH(vec2(floor(r.x),float(i)))*7.;float e=rdH(floor(r)+float(i)*31.),c=1.-abs(fract(r.x)*2.-1.),y=c*(.45+.55*e)*(1.-.6*abs(fract(r.y)*2.-1.));if(y>h){h=y;u=e;}}

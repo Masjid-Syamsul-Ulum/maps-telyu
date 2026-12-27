@@ -18,6 +18,8 @@ float jauhnya( vec2 u ) { float z = textureLod( tDalam, u, 0.0 ).r; return uKam.
 vec3 letak( vec2 u, float j ) { return vec3( ( u * 2.0 - 1.0 ) * uTan * j, - j ); }
 float gradien( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( .06711056, .00583715 ) ) ) ); }`;
 
+// Penajaman tepi dimatikan: foto drone kampus lebih lembut dari gambar ini di tiap jarak, dan penajaman memberi garis putih bergerigi di tepi atap
+const TAJAMKAN = 0;
 export function pasca(T, { renderer: r, mutu }) {
   const kam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), segi = new T.Mesh(new T.PlaneGeometry(2, 2)); segi.frustumCulled = false; const layar = new T.Scene(); layar.add(segi); layar.matrixWorldAutoUpdate = false;
   const U = { tDalam: { value: null }, uKam: { value: new T.Vector4(.1, 3000, 0, 0) }, uTan: { value: new T.Vector2(1, 1) } }, px = () => ({ value: new T.Vector2() });
@@ -31,7 +33,7 @@ void main() {
 	float j = jauhnya( v ); if ( j > 420.0 ) { gl_FragColor = vec4( 1.0, 1.0, j, 1.0 ); return; }
 	vec3 p = letak( v, j ), a = letak( v + vec2( px.x, 0.0 ), jauhnya( v + vec2( px.x, 0.0 ) ) ) - p, a2 = p - letak( v - vec2( px.x, 0.0 ), jauhnya( v - vec2( px.x, 0.0 ) ) ), b = letak( v + vec2( 0.0, px.y ), jauhnya( v + vec2( 0.0, px.y ) ) ) - p, b2 = p - letak( v - vec2( 0.0, px.y ), jauhnya( v - vec2( 0.0, px.y ) ) );
 	vec3 n = normalize( cross( abs( a.z ) < abs( a2.z ) ? a : a2, abs( b.z ) < abs( b2.z ) ? b : b2 ) ); float g = gradien( gl_FragCoord.xy ), g2 = gradien( gl_FragCoord.yx + 17.0 ), s = 0.0;
-	float R = min( .45 + j * .045, 7.0 ), Rp = min( R / ( j * uTan.y * 2.0 ), .16 );
+	float R = min( .45 + j * .024, 4.2 ), Rp = min( R / ( j * uTan.y * 2.0 ), .16 );
 	for ( int i = 0; i < IRIS; i ++ ) { float q = ( float( i ) + g ) * 3.14159265 / float( IRIS ); vec2 e = vec2( cos( q ) * uTan.y / uTan.x, sin( q ) ) * Rp;
 		for ( int k = 0; k < 2; k ++ ) { float h = 0.0; for ( int l = 0; l < LANGKAH; l ++ ) { float t = ( float( l ) + g2 ) / float( LANGKAH ); t = t * t + .02; vec2 u = v + e * t; if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ) break;
 			vec3 d = letak( u, jauhnya( u ) ) - p; float w = length( d ); h = max( h, ( dot( d / w, n ) - .05 - .0008 * j ) * ( 1.0 - smoothstep( .4, 1.0, w / R ) ) ); } s += h; e = - e; } }
@@ -68,7 +70,7 @@ void main() {
 	c += texture2D( tPendar, v ).rgb * uAtur.y; c += vec3( 1.0, .93, .82 ) * texture2D( tBerkas, v ).r * uBerkas * ( 1.0 - exp( - j / 420.0 ) ); // makin tebal udaranya makin kelihatan
 	vec2 q = ( v - .5 ) * vec2( 1.0, .85 ); c = gfWarnai( gfCahaya( c ) * ( 1.0 - dot( q, q ) * .22 ) ); l = dot( c, vec3( .2126, .7152, .0722 ) ); l *= l;
 	c += ( gradien( gl_FragCoord.xy + fract( uWaktu ) * 61.0 ) - .5 ) * ( .012 * ( 1.0 - l ) + .004 );
-	gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 ); }`, { ...U, a: { value: null }, tTeduh: { value: null }, tPendar: { value: null }, tBerkas: { value: null }, tMata: { value: mata.texture }, px: px(), uAtur: { value: new T.Vector4(1, .07, 1.03, .20) }, uBerkas: { value: 0 }, uWaktu: { value: 0 } }, { defines: { ...(mutu.teduh ? { TEDUH: mutu.teduh.toFixed(1) } : {}), ...(mutu.tajam ? { TAJAM: mutu.tajam.toFixed(2) } : {}) } });
+	gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 ); }`, { ...U, a: { value: null }, tTeduh: { value: null }, tPendar: { value: null }, tBerkas: { value: null }, tMata: { value: mata.texture }, px: px(), uAtur: { value: new T.Vector4(1, .07, 1.03, .20) }, uBerkas: { value: 0 }, uWaktu: { value: 0 } }, { defines: { ...(mutu.teduh ? { TEDUH: mutu.teduh.toFixed(1) } : {}), ...(mutu.tajam * TAJAMKAN ? { TAJAM: (mutu.tajam * TAJAMKAN).toFixed(2) } : {}) } });
 
   const L = lensa(T, { bahan, lukis, wadah, U, DALAM }), ua = mAkhir.uniforms;
   const bahanLayar = map => new T.ShaderMaterial({ vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: `${WARNA} uniform sampler2D map; varying vec2 v; void main() { gl_FragColor = vec4( clamp( gfWarnai( gfCahaya( texture2D( map, v ).rgb ) ), 0.0, 1.0 ), 1.0 ); }`, uniforms: { map: { value: map }, tMata: ua.tMata, uAtur: ua.uAtur }, depthTest: false, depthWrite: false, toneMapped: false });
