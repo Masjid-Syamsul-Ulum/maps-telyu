@@ -63,7 +63,13 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           else if (js < 2.5) { D = C + (h - .5) * vec3(.42, .30, .42) * K.z; D.y += .5 * (K.y - K.x) * .2; s = .58 + .52 * h.z; pp = .68; bg = step(.87, g.x); }
           else { D = C + (h - .5) * vec3(.34, .30, .34) * K.z; s = .84 + .55 * h.z * h.z; pp = .9; bg = step(.90, g.x); }
           D += .10 * K.z * vec3(sin(ut * 40.), 0., cos(ut * 40.)) * tg; // condong sedikit
-          if (lob.w < 0.) { vec3 q = P - C; vTaj.x = q.y / (K.z * .30); if (aux.x > .5) s *= 1. - bg; q.xz = mat2(cos(g.y * 6.28), sin(g.y * 6.28), -sin(g.y * 6.28), cos(g.y * 6.28)) * q.xz; P = D + q * s * vec3(1., pp, 1.); }
+          D.y = max(D.y, K.x + .30 * K.z * s * pp); // perut gumpal tidak turun melewati percabangan
+          if (lob.w < 0.) { vec3 q = P - C; vTaj.x = q.y / (K.z * .30); if (aux.x > .5) s *= 1. - bg; q *= min(1., .42 * K.z / max(length(q), .01)); mat2 pt = mat2(cos(g.y * 6.28), sin(g.y * 6.28), -sin(g.y * 6.28), cos(g.y * 6.28)); q.xz = pt * q.xz; P = D + q * s * vec3(1., pp, 1.);
+            #if defined( STANDARD ) && ! defined( FLAT_SHADED )
+              // normal daun = arah dari gumpal (ikut berputar) + arah dari tengah tajuk (tetap)
+              vec3 kr = .4 * normalize(C - vec3(0., .5 * (K.x + K.y), 0.)), nd = normalize(objectNormal) - kr; nd.xz = pt * nd.xz; nd += kr; mat3 im = mat3(instanceMatrix); vNormal = normalize(normalMatrix * (im * (nd / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2])))));
+            #endif
+          }
           else P += (D - C) * t * t * (3. - 2. * t);
           vTaj.yzw = vec3(g.z, js, tg); mvPosition = instanceMatrix * vec4(P, 1.); vLain.xyz = (modelMatrix * mvPosition).xyz; mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;
         }
@@ -138,7 +144,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
         diffuseColor.a *= (1. + .11 * gTingkat)${hemat ? '' : ' * gBuang'};
         ${hemat ? '' : `if (vDaun > .5) { // helai terpisah dari tetangganya: beda terang di dalam satu ranting dikuatkan, tepi helai yang jauh digelapkan
           float rt = dot(textureLod(map, uvD, gTingkat + 3.).rgb, vec3(.3, .6, .1)), ht = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb *= clamp(pow(ht / max(rt, .004), mix(.7, .15, smoothstep(1., 3., gTingkat))), .5, 1.6) * mix(1., mix(.75, 1.08, smoothstep(.42, .95, sampledDiffuseColor.a)), smoothstep(.5, 2.5, gTingkat)); }`}
-        if (vDaun > .5) { vec3 F = cross(dFdx(vViewPosition), dFdy(vViewPosition)); diffuseColor.a *= smoothstep(.09, .32, abs(dot(normalize(F), normalize(vViewPosition)))); } // kartu yang terlihat dari sisi tipisnya dihilangkan`)
+        if (vDaun > .5) { vec3 F = cross(dFdx(vViewPosition), dFdy(vViewPosition)); diffuseColor.a *= smoothstep(${hemat ? '.09, .32' : 'vTaj.z > -.5 ? .16 : .09, vTaj.z > -.5 ? .40 : .32'}, abs(dot(normalize(F), normalize(vViewPosition)))); } // kartu yang terlihat dari sisi tipisnya dihilangkan`)
       // cakupan di sekitar ambang (bukan di atasnya saja); tajuk jauh tepinya lunak dan tembus pandang, dan daun yang menutupi mobil dibuang berbutir
       .replace('#include <alphatest_fragment>', `
         #ifdef ALPHA_TO_COVERAGE
@@ -154,7 +160,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           #endif
         }`);
   };
-  mat.customProgramCacheKey = () => 'tult-daunfoto26' + (hemat ? 'h' : '');
+  mat.customProgramCacheKey = () => 'tult-daunfoto27' + (hemat ? 'h' : '');
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { u.jam.value = angin * (performance.now() / 1000 % 4000); if (!diminta) susul(); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
   return { mat, tex, uniform: u, sebelum, sesudah };
