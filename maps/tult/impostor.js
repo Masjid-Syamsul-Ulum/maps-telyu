@@ -68,7 +68,7 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
   const bersama = f => f.replace('void main() {', `
 	vec3 iRonaLain(vec3 c, float j, float u, float u2, float u3) { // terang tiap jenis dicocokkan dengan rekaman; undiannya menggeser rona sedikit
 		if (j > 7.5 && j < 8.5) c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .5);
-		vec3 t = j < 7.5 ? vec3(1.52, 1.02, 1.05) : j < 8.5 ? vec3(2.65, 2.32, 1.72) : j < 9.5 ? vec3(.77, .49, .39) : j < 10.5 ? vec3(1.18, .78, .86) : j < 11.5 ? vec3(1.18, .70, .74) : mix(vec3(1.36, 1.0, .82), vec3(1.85, 1.28, 1.10), u2 * u2);
+		vec3 t = j < 7.5 ? vec3(1.52, 1.02, 1.05) : j < 8.5 ? vec3(2.65, 2.32, 1.72) : j < 9.5 ? vec3(1.02, .50, .52) : j < 10.5 ? vec3(1.18, .78, .86) : j < 11.5 ? vec3(1.62, .94, .86) : mix(vec3(1.36, 1.0, .82), vec3(1.85, 1.28, 1.10), u2 * u2);
 		return c * t * mix(vec3(.94, 1., 1.02), vec3(1.10, 1.02, .88), u2) * (.82 + .36 * u3); }
 	// pucuk muda merah jingga di perdu plaza: sebagian tanaman (undian di atas .5) merahnya sampai separuh tajuk, sisanya hanya di beberapa ujung ranting
 	vec3 iPucuk(vec3 c, vec3 w, float j, float u) { if (j < 8.5 || j > 9.5) return c; float m = max(0., u * 2. - 1.), n = .5 + .5 * iGumpal(w * 4.3 + u * 40.), h = iAcak(floor(w * 9.)), k = smoothstep(.80 - .42 * m, .98 - .30 * m, n * .75 + h * .25 + .16 * (iLangit - .5)) * smoothstep(.25, .55, iLangit); return mix(c, dot(c, vec3(.35, .6, .05)) * mix(vec3(1.9, .95, .30), vec3(2.6, .52, .26), h * .5 + .5 * m), k * .85); }
@@ -112,7 +112,7 @@ void main() {`)
 		float dk = 1. - smoothstep(.40, .85, px); vec2 hd = vec2(.5, 1.); if (dk > 0. && iC.z < 11.5) { hd = iHelai(qD * vec2(length(iA0), length(iA1)) * (iC.z > 4.5 ? 1.8 : 1.)); al = mix(al, al + (hd.x - .55) * .75 * smoothstep(.02, .3, al) * (1. - smoothstep(.75, 1., al)), dk); hl = mix(hl, hl * .8 + (hd.y - .8) * 1.1, dk); }
 		diffuseColor.a = saturate((al - .5) * mix(2.4, 1., smoothstep(.4, 1.4, px)) + .5);
 		if (iW.z < .995) { float k = floor(iW.z * 4. + iButir()) * .25; if (k < .2) discard; diffuseColor.a *= k; } // muncul dulu, baru pohon dekatnya memudar
-		diffuseColor.rgb = iRona(c.rgb, iC.z, iC.w) * (1. + .92 * hl) * (iC.z > 7.5 && iC.z < 8.5 ? .6 : iC.z > 4.5 && iC.z < 7.5 ? .86 : 1.); diffuseColor.rgb = iBunga(diffuseColor.rgb, iDunia, iB, iC.w); diffuseColor.rgb = iPucuk(diffuseColor.rgb, iDunia, iC.z, iC.w); iLangit *= 1. + .35 * hl; iPudar(iDunia, diffuseColor.a); ${DALAM('iDunia')} }`)
+		diffuseColor.rgb = iRona(c.rgb, iC.z, iC.w) * (1. + .92 * hl) * (iC.z > 7.5 && iC.z < 8.5 ? .45 : iC.z > 4.5 && iC.z < 7.5 ? .86 : 1.); diffuseColor.rgb = iBunga(diffuseColor.rgb, iDunia, iB, iC.w); diffuseColor.rgb = iPucuk(diffuseColor.rgb, iDunia, iC.z, iC.w); iLangit *= 1. + .35 * hl; iPudar(iDunia, diffuseColor.a); ${DALAM('iDunia')} }`)
       .replace('void main() {', `
 	// helai yang lebih kecil dari satu titik gambar, hanya untuk pohon yang tampil lebih besar daripada fotonya: q meter di bidang pandang. Hasil: tertutup helai, terang helai
 	vec2 iHelai(vec2 q) { vec2 a = q / .105, o = floor(a), f = a - o, z = vec2(0., .32); float atas = -1.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 e = vec2(float(x), float(y)); float h = iAcak(vec3(o + e, 1.)), h2 = fract(h * 57.31), h3 = fract(h * 313.7), w = h * 6.283; vec2 l = f - e - vec2(h2, h3); l = mat2(cos(w), -sin(w), sin(w), cos(w)) * l; float lb = .30 * (1. - l.x * l.x * 2.2), d = abs(l.y) - lb; if (d < .03 && h3 > atas) { atas = h3; z = vec2(1., .42 + .75 * h3 + .9 * l.y * (h2 - .35) - .25 * smoothstep(.05, .0, abs(l.y))); } } return z; }
@@ -129,7 +129,7 @@ void main() {`)
 	#include <lights_fragment_begin>`);
     s.vertexShader = polosM(s.vertexShader); s.fragmentShader = bersama(s.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'tult-impostor12';
+  mat.customProgramCacheKey = () => 'tult-impostor13';
   // peta bayangan: lembar yang sama dilihat dari matahari
   mat.userData.bahanBayang = new T.ShaderMaterial({ uniforms: { iAlfa: u.iAlfa, iRinci: u.iRinci, jam: u.jam }, side: T.DoubleSide, colorWrite: false, vertexShader: TITIK + '\nvoid main() { vec4 p = vec4(iTitik(), 1.); gl_Position = projectionMatrix * modelViewMatrix * iM * p; }',
     fragmentShader: PETAK + `\nvoid main() { float al = 0., hh = 0., s = 0.; for (int i = 0; i < 3; i++) { vec2 g = i == 0 ? iG.xy : i == 1 ? iG.zw : iC.xy; float b = i == 2 ? 1. - iW.x - iW.y : iW[i]; vec3 d, r, y; iArah(g, d, r, y); float t = 1. / min(dot(iRd, d), -.05), h, h0 = -dot(iP, d); float ada; vec2 v = iPetak(g, iP + iRd * h0 * t, r, y, ada), dx = dFdx(v) * iL.w, dy = dFdy(v) * iL.w; if (b < .02) continue;
@@ -147,7 +147,7 @@ void main() {`)
 		else { vec4 c = texture2D(map, vMapUv); vec2 k = vec2(textureSize(map, 0)), x = dFdx(vMapUv) * k, y = dFdy(vMapUv) * k; float l = max(0., .5 * log2(max(dot(x, x), dot(y, y)))); float sirip = iD.x < .5 || iD.x > 4.5 && iD.x < 7.5 || iD.x > 11.5 ? smoothstep(.6, 2., l) : 0.; c.a *= 1. + .22 * l * (1. - sirip); diffuseColor.rgb = iPucuk(iBunga(iRona(c.rgb, iD.x, iD.y), iDn, iB, iD.y), iDn, iD.x, iD.y); diffuseColor.a = saturate((c.a - .45) / max(fwidth(c.a), .001) + .5); diffuseColor.a = mix(diffuseColor.a, saturate(c.a * 1.35 - .08), sirip); /* daun menyirip dari agak jauh tetap berlubang, tidak jadi satu bidang */ if (diffuseColor.a < .06) discard; }
 		if (iD.z < .995) { float k = floor(iD.z * 4. + iButir()) * .25; if (k < .2) discard; diffuseColor.a *= k; } iPudar(iDn, diffuseColor.a); }`)
       .replace('#include <normal_fragment_maps>', 'if (vMapUv.x < 1.5) { normal = normalize(normal * .55 + (viewMatrix * vec4(iNt, 0.)).xyz); float d = dot(normal, normalize(vViewPosition)); if (d < .05) normal = normalize(normal + normalize(vViewPosition) * (.05 - d)); } else { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 g = sign(dt) * (iTimbul.x * r1 + iTimbul.y * r2) * .008; normal = normalize(abs(dt) * normal - g); }')); };
-  matDekat.customProgramCacheKey = () => 'tult-pohondekat12'; return matDekat; };
+  matDekat.customProgramCacheKey = () => 'tult-pohondekat13'; return matDekat; };
   // dekat.bin (alat/tanaman/dekat-pohon.py) dimekarkan: tiap daun jadi satu bidang
   // penuh dan sedang memakai titik yang sama; sedang hanya memakai daun dan ranting yang paling lama tampil
   const dekat = []; for (const [i, [bin, daun]] of berkasDekat.entries()) { const matDekat = buatDekat(daun), kol = i ? 1 : 2, np = new Uint32Array(bin, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, np))), D = new DataView(bin); let o = 4 + np;
