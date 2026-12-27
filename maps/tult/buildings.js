@@ -526,7 +526,7 @@ void lembarWarna( inout vec3 c, float a ) { if ( a < .8 ) return; vec4 h = lemba
 	float gd = step( .955, h.x ) * step( .33 + .5 * h.y, f.y ) * kasar; c = mix( c, vec3( .075, .125, .125 ), gd * .4 ); c = mix( c, vec3( .10, .15, .15 ), max( rk * .55, lt * .35 ) ); }
 `;
   // alfa peta warna = seberapa logam (.6 rangka .. 1 kaca)
-  const kacaS = o => { const m = std({ vertexColors: true, metalness: 1, envMap: petaPantul, ...o }); m.userData.pantul = true; return beri(m, 'tultkaca4' + o.roughness + (ringkas ? 'r' : ''), s => {
+  const kacaS = o => { const m = std({ vertexColors: true, metalness: 1, envMap: petaPantul, ...o }); m.userData.pantul = true; return beri(m, 'tultkaca6' + o.roughness + (ringkas ? 'r' : ''), s => {
     // kaca dilihat dari bawah memantulkan langit di atas asrama: pita gelap jadi biru kehijauan (f2); dilihat datar ke barat lebih gelap (b24)
     if (o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	#ifdef USE_FOG
@@ -534,10 +534,10 @@ void lembarWarna( inout vec3 c, float a ) { if ( a < .8 ) return; vec4 h = lemba
 	#endif`); if (!ringkas && o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('void main() {', KACALEMBAR + 'void main() {').replace('#include <color_fragment>', '#include <color_fragment>\n\tlembarWarna( diffuseColor.rgb, sampledDiffuseColor.a );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = lembarMiring( normal );');
     s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float kacaA = clamp( ( sampledDiffuseColor.a - .6 ) * 2.5, 0.0, 1.0 );\n\tfloat roughnessFactor = mix( .6, roughness, smoothstep( .1, .5, kacaA ) );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * kacaA;');
     // pantulan: awan yang sama dengan langit di layar, garis cakrawala berpohon, dan kampus di bawahnya dari peta pantul. Lembar yang miring mematahkannya
-    if (!ringkas) s.fragmentShader = s.fragmentShader.replace('void main() {', `#ifdef USE_FOG${GLSL_SEBERANG}\n#endif\nvoid main() {`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.specularColor = max( material.specularColor, vec3( .030, .074, .080 ) * step( .5, kacaA ) );').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+    if (!ringkas) s.fragmentShader = s.fragmentShader.replace('void main() {', `#ifdef USE_FOG${GLSL_SEBERANG}\n#endif\nvoid main() {`).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n\tmaterial.specularColor = max( material.specularColor, vec3( ${o.roughness < .05 ? '.030, .074, .080' : '.045, .050, .052'} ) * step( .5, kacaA ) );`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
 	#if defined( USE_FOG ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
 	{ vec3 kR = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ), kP = cameraPosition + vFogArah; vec3 lg = gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .015 ), kR.z ) ), 2.0 );
-	  float dt = dot( lg, vec3( .3, .6, .1 ) ); lg = mix( lg, lg * smoothstep( .30, 1.15, dt ) * 1.5, .55 ); // awan dan biru lebih terpisah di kaca gelap
+	  float dt = dot( lg, vec3( .3, .6, .1 ) ); lg = ${o.roughness < .05 ? 'mix( lg, vec3( dt ) * vec3( .62, 1.02, 1.42 ), .55 ) * 1.12' : 'mix( lg, vec3( dt ), .7 ) * .6'}; // kaca menara berlapis: birunya lebih pekat dari langit dan awannya samar; jendela kakinya gelap kelabu, seperti di rekaman
 	  vec3 jh = gfSeberang( kP, kR, lg, ${o.roughness < .05 ? '95.0' : '34.0'} ); radiance = ${o.roughness < .05 ? 'mix( radiance, jh, smoothstep( -.10, -.02, kR.y ) )' : 'jh'}; }
 	#endif`); }); };
   // dinding lantai dasar menara mundur 2 m di bawah gelang: teduh, makin gelap ke langit-langit

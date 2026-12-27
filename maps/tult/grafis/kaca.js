@@ -44,9 +44,9 @@ if ( abs( kN.y ) < .4 && kD > .02 ) { vec3 kT = normalize( vec3( - kN.z, 0.0, kN
 		kC = mix( kC, kL * kY * ( .55 + .35 * kF.y ), kO * .8 ); } }
 float kK = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 kX = mix( vec3( 1.0 ), diffuseColor.rgb / max( kK, .002 ), .85 ) * clamp( kK * 9.0, .35, 1.0 ); totalEmissiveRadiance += kC * kX * ( 1.0 - pow( 1.0 - max( kD, 0.0 ), 4.0 ) ) * .26; diffuseColor.rgb *= .35; }`;
 export function kacaBerisi(m) {
-  if (m.userData.kaca) return; m.userData.kaca = true; const ringan = keadaan.hemat; m.metalness = .12; m.roughness = .05; m.envMapIntensity = 1.1; const lama = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m);
+  if (m.userData.kaca) return; m.userData.kaca = true; const ringan = keadaan.hemat || keadaan.hp; m.metalness = .12; m.roughness = .05; m.envMapIntensity = 1.1; const lama = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (s, r) => { lama?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_FOG' + (ringan ? RUANG_RINGAN : RUANG) + '\n#endif')
-    .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.specularColor = max( material.specularColor, vec3( ${ringan ? '.062, .066, .07' : '.058, .062, .064'} ) );`) // dua muka kaca memantul, jadi lebih dari 4%
+    .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.specularColor = max( material.specularColor, vec3( ${ringan ? '.062, .066, .07' : '.047, .050, .052'} ) );`) // dua muka kaca memantul, jadi lebih dari 4%
     .replace('#include <lights_fragment_maps>', ringan ? `#include <lights_fragment_maps>
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
 { float kY = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ).y; float kL = dot( radiance, vec3( .3, .6, .1 ) ), kM = smoothstep( .04, .42, kY ); radiance = mix( mix( vec3( kL ) * vec3( .82, 1.04, .94 ), radiance, .25 ) * .14, radiance, kM ); }
@@ -56,5 +56,5 @@ export function kacaBerisi(m) {
 	vec3 kR = reflect( normalize( vFogArah ), kN ); radiance = gfSeberang( kP, kR, gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .02 ), kR.z ) ), 3.0 ), 30.0 ); radiance = mix( radiance, vec3( dot( radiance, vec3( .3, .6, .1 ) ) ), .45 ); }
 #endif`);
     if (!ringan) s.fragmentShader = s.fragmentShader.replace('void main() {', `#ifdef USE_FOG${GLSL_SEBERANG}${GLSL_LENDUT}\n#endif\nvoid main() {`); };
-  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca5'); m.needsUpdate = true;
+  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca6'); m.needsUpdate = true;
 }

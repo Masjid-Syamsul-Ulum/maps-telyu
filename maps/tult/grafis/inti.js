@@ -7,7 +7,7 @@ export const SURYA = [.448, 0, .894];        // arah matahari (mendatar)
 export const KUNCI = [.393, .485, .781];     // arah cahaya matahari: 29 derajat di atas cakrawala
 export const PUSAT = [.393, .485, .781];     // piringan matahari di gambar langit, sama dengan arah cahayanya
 
-export const keadaan = { hemat: false, dekat: [] }; // diisi cahaya(): modul pemandangan (kota.js) tahu perlu menambah benda atau tidak. dekat = [mesh, jarak]: benda kecil yang disembunyikan cahaya.js bila kamera jauh
+export const keadaan = { hemat: false, hp: false, dekat: [] }; // diisi cahaya(): modul pemandangan (kota.js) tahu perlu menambah benda atau tidak. dekat = [mesh, jarak]: benda kecil yang disembunyikan cahaya.js bila kamera jauh
 export const bersama = {
   gfWaktu: { value: new Float32Array([0, 0, 0, 1]) },            // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w kekasaran dekat
   gfUdara: { value: new Float32Array([.00042, .00060, 1 / 45, 0]) },  // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
@@ -133,7 +133,7 @@ const BAYANG_PARS = `
 			#define GF_B( G ) texture( m, vec3( c.xy + ( G ), c.z ) )
 			return texture( m, c ) * .34 + ( GF_B( a ) + GF_B( - a ) + GF_B( b ) + GF_B( - b ) ) * .1215 + ( GF_B( a + b ) + GF_B( a - b ) + GF_B( b - a ) + GF_B( - a - b ) ) * .0435; }
 	#endif
-	#if ! defined( GF_HEMAT ) && NUM_DIR_LIGHT_SHADOWS > 1
+	#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) && NUM_DIR_LIGHT_SHADOWS > 1
 		#define GF_JAUH
 		#define GF_AKHIR ( NUM_DIR_LIGHT_SHADOWS - 1 )
 		// penghalang lebih dari 24 m di arah matahari (menara, gedung tinggi): piringan matahari dan silau debunya membuat tepi bayangannya luntur semeter lebih, bukan segaris.
@@ -201,7 +201,7 @@ function derau(T, N = 512) {
 }
 
 const ganti = (S, k, a, b) => { if (!S[k].includes(a)) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, () => b); };
-export function siapkan(T, gambarLangit, { gerak = 0, hemat = false } = {}) {
+export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false } = {}) {
   const S = T.ShaderChunk, gfDerau = { value: derau(T) };
   gambarLangit.clone = function () { return this; }; // satu gambar untuk semua bahan, jangan diunggah berulang
   if (gerak) { const t = new T.DepthTexture(gerak, gerak, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.minFilter = t.magFilter = T.LinearFilter; t.clone = function () { return this; }; bersama.gfGerakPeta = { value: t }; bersama.gfGerakM = { value: new Float32Array(16) }; }
@@ -215,7 +215,7 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false } = {}) {
   // tajuk dilekuk di shader (daunfoto.js) dan bayang.js menggambar lekukan yang sama: titik yang menerima bayangan juga harus yang sudah dilekuk
   if (!hemat) S.worldpos_vertex += '\n#if defined( GF_DAUN ) && defined( USE_SHADOWMAP )\n\tworldPosition.xyz = cameraPosition + ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;\n#endif';
   // HP lemah: 5 dan 4 ambilan, bukan 9. Lebar tepinya hampir sama
-  const PARS = hemat ? '\n#define GF_HEMAT' + BAYANG_PARS : BAYANG_PARS;
+  const PARS = (hemat ? '\n#define GF_HEMAT' : '') + (hp ? '\n#define GF_HP' : '') + BAYANG_PARS; // HP yang memilih Tinggi tidak membayar ambilan tambahan untuk bayangan menara
   S.shadowmap_pars_fragment += PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
   const L = S.lights_fragment_begin, i = L.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), j = L.indexOf('#pragma unroll_loop_end', i), k = L.indexOf('#endif', j) + 6;
   if (i < 0 || j < 0) throw new Error('grafis: versi Three.js tidak cocok (lampu)');
