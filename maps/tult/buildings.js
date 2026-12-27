@@ -7,7 +7,7 @@ import { KENDARAAN } from './kendaraan.js';
 import { SURYA, langit as langitDunia } from './cahaya.js';
 import { blokPadat } from './kota.js';
 import { jelajah } from './jelajah.js';
-import { GEDUNG, PUTRI, diKompleks as diAsrama, bangunanAsrama, mukaAsrama, mukaLama, shaderMuka, halamanAsrama } from './asrama.js';
+import { GEDUNG, PUTRI, diKompleks as diAsrama, bangunanAsrama, mukaAsrama, mukaLama, shaderMuka, halamanAsrama, mukaApartemen } from './asrama.js';
 import { diKampus } from './kampus.js';
 const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
 import { kumpulan, bahanSekitar, pudar } from './sekitar.js';
@@ -574,7 +574,7 @@ void lembarWarna( inout vec3 c, float a ) { if ( a < .8 ) return; vec4 h = lemba
   const mx = new T.Matrix4(), qt = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), v3 = (x, y, z) => new T.Vector3(x, y, z), inst = (g, m, L, nama, cast = true) => { const I = new T.InstancedMesh(g, m, L.length); L.forEach((l, i) => { I.setMatrixAt(i, mx.compose(v3(l[0], l[5] || 0, l[1]), qt.setFromAxisAngle(UP, l[2]), l[3] ? v3(...l[3]) : v3(1, 1, 1))); if (l[4]) I.setColorAt(i, cc.setRGB(...l[4])); }); I.name = nama; I.castShadow = cast; I.receiveShadow = cast; I.computeBoundingSphere(); G.add(I); return I; };
   { const L = DORM.map(([x, z, r, f], i) => { const k = [1, .97, 1.02, .96, .98, 1.03, .97, 1][i % 8]; return [x, z, r + (f ? PI : 0), null, [k, k * (.985 + .02 * (i % 3)), k * (.98 + .02 * (i % 2))]]; }); const lama = inst(geo(D.p), mats.asrama, L.map(l => l.slice(0, 3)), 'asrama'), atap = inst(geo(D.r), mats.genteng, L, 'atapasrama');
     if (!ringkas) { // muka dan atap menurut rekaman. Yang lama dipotong sesudah cahaya panggangnya terpasang (dipanggil nyata.js), jadi datanya tetap cocok
-      const Q = mukaAsrama(T, uR), mm = beri(std({ map: tAsrama, color: new T.Color(.80, .785, .765), vertexColors: true, roughness: .8 }), 'asramamuka2', shaderMuka); mm.userData.muka = true; inst(Q.muka, mm, L.map(l => l.slice(0, 3)), 'asrama').receiveShadow = true; const at = inst(Q.atap, mats.genteng, L, 'atapasrama'); inst(halamanAsrama(T, DORM, GUDANG), std({ vertexColors: true, roughness: .85 }), [[0, 0, 0]], 'halamanasrama'); // satu buah saja, jadi tidak dipecah per petak
+      const Q = mukaAsrama(T, uR), mm = beri(std({ map: tAsrama, color: new T.Color(.80, .785, .765), vertexColors: true, roughness: .8 }), 'asramamuka3', shaderMuka); mm.userData.muka = true; inst(Q.muka, mm, L.map(l => l.slice(0, 3)), 'asrama').receiveShadow = true; const at = inst(Q.atap, mats.genteng, L, 'atapasrama'); inst(halamanAsrama(T, DORM, GUDANG), std({ vertexColors: true, roughness: .85 }), [[0, 0, 0]], 'halamanasrama'); { const o = new T.Mesh(mukaApartemen(T, h => C(h)), std({ vertexColors: true, roughness: .85 })); o.name = 'apartemen'; o.castShadow = false; G.add(o); } // satu buah saja, jadi tidak dipecah per petak
       lama.userData.sesudahPanggang = () => { const g = lama.geometry, P = g.attributes.position, I = g.index, o = []; for (let i = 0; i < I.count; i += 6) { const v = [...new Set([0, 1, 2, 3, 4, 5].map(k => I.getX(i + k)))]; if (!mukaLama(v.map(k => [P.getX(k), P.getY(k), P.getZ(k)]))) for (let k = 0; k < 6; k++) o.push(I.getX(i + k)); } g.setIndex(o); }; atap.userData.sesudahPanggang = () => atap.removeFromParent(); } }
   // normal tidak dibalik di sisi belakang papan: kedua sisi terkena langit
   let papan;
