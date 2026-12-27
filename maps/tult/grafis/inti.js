@@ -209,11 +209,11 @@ uniform highp sampler3D gfRuangT; uniform sampler2D gfTanahT; uniform vec4 gfRua
 float gfArah( vec4 a, vec2 b, vec3 n ) { vec3 q = n * n; return ( n.x > 0.0 ? a.x : a.y ) * q.x + ( n.z > 0.0 ? a.z : a.w ) * q.z + ( n.y > 0.0 ? b.x : b.y ) * q.y; }
 void gfCahayaRuang( vec3 w, vec3 n, vec3 r, out vec3 difus, out float kilap ) {
 	vec3 p = w + n * vec3( 1.25, .8, 1.25 ); vec2 u = ( p.xz - gfRuangK.xy ) * gfRuangK.zw, e = min( u, 1.0 - u ); float s = clamp( log( max( p.y, .05 ) * ${(1 / KISI.dasar).toFixed(4)} + 1.0 ) * ${(1 / Math.log(KISI.laju)).toFixed(4)}, .5, ${(KISI.y - .5).toFixed(1)} ) * ${(1 / KISI.y / 2).toFixed(6)};
-	vec4 a = textureLod( gfRuangT, vec3( u, s ), 0.0 ), b = textureLod( gfRuangT, vec3( u, s + .5 ), 0.0 ); a *= a * 2.0; b.xy *= b.xy * 2.0; float l = gfArah( a, b.xy, n );
+	vec4 a = textureLod( gfRuangT, vec3( u, s ), 0.0 ), b = textureLod( gfRuangT, vec3( u, s + .5 ), 0.0 ); a *= a * 2.0; b.xy *= b.xy * 2.0; b.y = sqrt( b.y * b.y + .13 ); /* pelacaknya cuma menghitung dua pantulan, padahal sisi bawah atap dan kanopi hanya diterangi pantulan: di foto tangga TULT tetap abu-abu terang, tidak hitam */ float l = gfArah( a, b.xy, n ); l += .22 * max( 1.0 - l, 0.0 ); // pantulan ketiga dan seterusnya: tembok putih yang teduh di antara gedung asrama tidak pernah segelap hitungan dua pantulan
 	vec3 t = vec3( b.z, 0.0, b.w ) * 2.0; t.g = ( 1.0 - t.r * .2126 - t.b * .0722 ) / .7152; t = mix( t, vec3( 1.0 ), .6 * max( n.y, 0.0 ) ); difus = t * l;
 	kilap = min( gfArah( a, b.xy, r ), 1.15 );
 	float dk = smoothstep( 1.2, .2, w.y ) * step( - .6, w.y ), da = smoothstep( .58, .40, w.y ) * step( - .6, w.y ); // kaki dinding, tiang, kanstin, helai rumput: rinciannya dari peta tanah
-	if ( dk > 0.0 ) { vec2 v = ( w.xz + n.xz * .30 - gfRuangK.xy ) * gfRuangK.zw; vec3 g = texture2D( gfTanahT, v ).rgb; g *= g * 1.3; float y = dot( g, vec3( .2126, .7152, .0722 ) ), k = max( n.y, 0.0 ); difus = mix( mix( difus, difus * clamp( y / max( b.x, .04 ), .35, 1.05 ), dk * .8 ), g, da * k * k ); }
+	vec2 v = ( w.xz + n.xz * .30 - gfRuangK.xy ) * gfRuangK.zw, vx = dFdx( v ), vy = dFdy( v ); if ( dk > 0.0 ) { vec3 g = textureGrad( gfTanahT, v, vx, vy ).rgb; g *= g * 1.3; float y = dot( g, vec3( .2126, .7152, .0722 ) ), k = max( n.y, 0.0 ); difus = mix( mix( difus, difus * clamp( y / max( b.x, .04 ), .35, 1.05 ), dk * .8 ), g, da * k * k ); }
 	float luar = smoothstep( 0.0, .03, min( e.x, e.y ) ) * step( - 1.2, w.y ); difus = mix( vec3( 1.0 ), difus, luar ); kilap = mix( 1.0, kilap, luar ); }
 #endif`;
 const RUANG = `
