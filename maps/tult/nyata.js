@@ -96,6 +96,10 @@ C=mix(C,vec3(.215,.158,.100)*(.7+.6*b.r),rm*smoothstep(.80,.90,(1.-h1)*.55+(1.-w
 #endif
 }
 else{C*=1.+(a.r-.5)*.13+(b.r-.5)*.07+(P.a-.5)*.14;
+
+#ifndef HP
+mt*=1.-.60*smoothstep(-22.,-19.,p.x)*smoothstep(33.,29.,p.x)*smoothstep(-80.,-76.,p.y)*smoothstep(24.,20.,p.y); // halaman TULT disapu: nodanya tipis
+#endif
 float ls=smoothstep(.46,.80,P.r*.60+b.r*.46)*mt;C*=1.-ls*vec3(.20,.205,.24);K-=.10*ls;
 float gk=smoothstep(.70,.93,a.b*.45+b.r*.55)*.10*mt;C*=1.-gk;K-=gk*.5;
 float ps=smoothstep(.28,.95,P.g*.85+(b.r-.5)*.75)*.34+smoothstep(.60,.92,a.r*.6+b.r*.4)*.10;C=mix(C,vec3(.265,.215,.155)*(.75+.5*b.g),ps*mt);K=mix(K,1.,ps*mt);
@@ -111,15 +115,15 @@ vec2 bk=vec2(floor(vP.x),vP.w);float r1=fract(sin(dot(bk,vec2(12.99,78.23)))*437
 float r1=texture2D(tNy,vNw.xz/9.1).r,r2=a.g;
 #endif
 float pu=smoothstep(.10,.45,nyL(C));
-C*=mix(1.,.74+.18*r1+.09*a.r,pu);C=mix(C,vec3(.36,.335,.29),pu*(.04+.13*smoothstep(.50,.90,a.r+(r2-.5)*.4)));C=mix(C,C+vec3(.017,.018,.018)*(.3+1.4*a.r),1.-pu);
-C=mix(C,vec3(.19,.145,.098)*(.7+.6*b.r),dt*smoothstep(.40,.90,a.r*.55+b.r*.45)*.30);
-float pc=tg*smoothstep(.080,.0,h+(b.r-.5)*.065-.035*r2)*(.5+.5*smoothstep(.25,.65,b.g));C=mix(C,vec3(.165,.128,.088)*(.7+.6*b.r),pc*.78);{float lp0=smoothstep(.62,.80,a.r*.55+b.r*.45+(r1-.5)*.35);C=mix(C,vec3(.30,.285,.255)*(.75+.5*b.g),lp0*.62*(.4+.6*dt));} // cat terkelupas sampai semennya
+C*=mix(1.,.86+.10*r1+.05*a.r,pu);C=mix(C,vec3(.36,.335,.29),pu*(.04+.13*smoothstep(.50,.90,a.r+(r2-.5)*.4)));C=mix(C,C+vec3(.017,.018,.018)*(.3+1.4*a.r),1.-pu);
+C=mix(C,vec3(.19,.145,.098)*(.7+.6*b.r),dt*smoothstep(.40,.90,a.r*.55+b.r*.45)*.14);
+float pc=tg*smoothstep(.080,.0,h+(b.r-.5)*.065-.035*r2)*(.5+.5*smoothstep(.25,.65,b.g));C=mix(C,vec3(.165,.128,.088)*(.7+.6*b.r),pc*.78);{float lp0=smoothstep(.62,.80,a.r*.55+b.r*.45+(r1-.5)*.35);C=mix(C,vec3(.30,.285,.255)*(.75+.5*b.g),lp0*.22*(.4+.6*dt));} // cat terkelupas sampai semennya
 #ifdef BALOK
 float bn=tg*step(.60,r1)*step(vJ,.5)*step(0.,vP.y)*smoothstep(.040,.062,h)*smoothstep(.142,.112,h);vec4 c=texture2D(tNy,vec2(h*1.9+r2,s*.23+r1));bn*=smoothstep(.55,.86,c.b*.75+b.r*.25);C=mix(C,vec3(.030,.029,.028),bn*.42*(.35+.65*pu));K=mix(K,.55,bn*.5);
 #endif
 #if defined(BALOK)&&!defined(HP)
 {float fr=vP.x-floor(vP.x),r3=fract(r1*193.7),r4=fract(r1*711.3);vec3 sm=vec3(.255,.240,.210)*(.62+.45*b.r+.25*b.g);
-if(vJ<.5){float lt=smoothstep(.12,.40,a.r*.5+b.r*.5-(.52-.50*step(.80,r1)-.30*step(r2,.18)))*(.35+.6*step(.80,r1)+.35*step(r2,.18));C=mix(C,sm,clamp(lt,0.,.86)); // sebagian balok catnya hampir habis
+if(vJ<.5){float lt=smoothstep(.12,.40,a.r*.5+b.r*.5-(.52-.50*step(.80,r1)-.30*step(r2,.18)))*(.35+.6*step(.80,r1)+.35*step(r2,.18));C=mix(C,sm,clamp(lt,0.,.86)*.38); // sebagian balok catnya hampir habis
 C=mix(C,mix(vec3(.40,.39,.36),vec3(.030),step(.5,mod(floor(vP.x),2.))),step(r4,.30)*step(abs(fr-(r3<.5?0.:1.)),.05+.09*r4+.06*(b.r-.5))*.7);} // cat meleber lewat sambungan
 float u1=fr*.62,u2=(1.-fr)*.62,pj=min(r3<.5?u1:u2,9.),tg2=-vP.z+(1.-abs(vP.y))*.10,pcp=smoothstep(.012,-.012,pj+tg2*.9-(.045+.11*r4)*step(.72,r2)+(b.r-.5)*.05); // sudut pecah
 C=mix(C,sm*vec3(.86,.80,.72)*(.7+.6*b.g),pcp);normal=normalize(normal+vec3(b.r-.5,(a.r-.5)*.6,b.g-.5)*pcp*1.1);
@@ -129,7 +133,7 @@ C*=.86+.28*r2;}
 K=mix(K,.96,max(pc,dt*.5));`,
   // tiang galvanis: percikan di kaki, garis air samar, beda antar tiang
   tiang: `vec3 n=normalize(vNn);float an=atan(n.z,n.x)*.16,h=vNw.y;vec4 a=texture2D(tNy,vec2(an+vNw.x*.13,h/5.7+vNw.z*.11)),b=texture2D(tNy,vec2(an*3.+vNw.z*.4,h/.55));float r1=texture2D(tNy,vNw.xz/61.).r;
-C=mix(C,vec3(nyL(C))*vec3(1.02,1.,.95),.62);{float y0=max(nyL(C),.004);C*=pow(.165/y0,.55);}C*=(.80+.34*r1)*(1.-.16*smoothstep(.55,.90,a.b));
+C=mix(C,vec3(nyL(C))*vec3(1.02,1.,.95),.62);{float y0=max(nyL(C),.004);C*=pow(.27/y0,.55);}C*=(.80+.34*r1)*(1.-.16*smoothstep(.55,.90,a.b));
 float kt=smoothstep(1.15,.36,h+(b.r-.5)*.55)*(.30+.7*b.r);C=mix(C,vec3(.150,.125,.092),kt*.52);K=mix(K+.10*a.r,.93,kt*.75);L*=1.-.8*kt;
 C=mix(C,vec3(.125,.056,.028),smoothstep(.66,.88,b.r*.6+a.b*.4)*smoothstep(.62,.40,h)*.55);
 #ifndef HP
@@ -140,7 +144,7 @@ C=mix(C,vec3(.21,.185,.150),smoothstep(.6,.95,n.y)*.45);`,
   // dinding: garis air di bawah ambang dan tepi atap, lumut di kaki, merah yang pudar
   dinding: `
 #if defined(ASRAMA)&&!defined(HP)
-#define JOROK .30
+#define JOROK .17
 #define JORAT .34
 #else
 #if defined(HP)||defined(GF_HEMAT)
@@ -234,6 +238,14 @@ float cp=tg*smoothstep(1.05,.10,y+(a.r-.5)*.5)*smoothstep(.50,.80,b.g*.6+a.g*.4+
 {float gu=fract(vGd*57.31);C*=mix(vec3(1.),mix(vec3(1.06,1.055,1.05),vec3(1.01,.99,.955),gu),(1.-kc)*(1.-mr));C=mix(C,mix(vec3(.21,.026,.034),vec3(.40,.085,.080),gu)*(.75+.5*a.r),mr*.42);C*=mix(vec3(1.),vec3(.91,.86,.82),mr);
 float lj=smoothstep(.50,.90,b.b*.55+a.b*.30+(gu-.5)*.35)*tg*(1.-kc);C*=1.-lj*.03*vec3(.9,1.,1.08);}
 #endif
+
+#if defined(MENARA)&&!defined(ANEKA)&&!defined(HP)&&!defined(GF_HEMAT)
+{float bt=step(-20.,vNw.x)*step(vNw.x,20.7)*step(-108.,vNw.z)*step(vNw.z,-44.)+step(15.8,vNw.x)*step(vNw.x,29.)*step(-71.,vNw.z)*step(vNw.z,-55.)*step(8.7,vNw.y)*step(vNw.y,9.75)*step(vNw.x,28.99)*step(20.7,vNw.x)+step(66.,vNw.x)*step(vNw.x,86.)*step(-26.,vNw.z)*step(vNw.z,0.);vec3 ct=diffuseColor.rgb;
+#ifdef USE_COLOR
+ct=mix(ct,vColor.rgb*.86,.65);
+#endif
+C=mix(C,ct*mix(1.,nyL(C)/max(nyL(diffuseColor.rgb),.01),.08),.92*bt);float cr=texture2D(tNy,vec2(s/5.3,y/3.7)+.41).r+(texture2D(tNy,vec2(s/.9,y/1.3)).g-.5)*.07-.5;C*=1.-.40*step(vNw.x,21.)*step(-70.,vNw.z)*bt*tg*(1.-smoothstep(.0,.0035+(fwidth(s)+fwidth(y))*.35,abs(cr)))*smoothstep(.45,.62,a.g)*min(1.,.012/(fwidth(s)+fwidth(y)+.001));} // tembok tangga, tembok plaza, dan gedung putih baru dicat: hampir bersih
+#endif
 K=mix(K,.95,clamp(ar+kk*.5+dt*.5,0.,1.));K=mix(K,.62,mr*.7);C=mix(C,vec3(nyL(C))*vec3(1.25,.95,.92),mr*.03);
 #ifdef MUKA
 {float g2=smoothstep(.50,.86,b.b*.55+a.b*.30+vJk.z*.22)*tg*(1.-kc);C*=1.-g2*.09*tt*vec3(.95,1.,1.08);} // tetes hujan dan lumut, beratnya menurut umur gedung
@@ -286,13 +298,29 @@ normal=normalize(normal+vec3((fract(u*57.3)-.5)*.10,0.,(fract(u*193.7)-.5)*.10)*
   // kaca gedung: bekas air dan debu tipis di tepi bawah
   kaca: `float s=atan(vNw.z-uMn.y,vNw.x-uMn.x)*33.;vec4 a=texture2D(tNy,vec2(s/11.3,vNw.y/17.)),b=texture2D(tNy,vec2(s/3.1,vNw.y/4.3));float g=smoothstep(.45,.95,a.b*.5+b.b*.5);K+=.05*g+.05*smoothstep(.5,1.,a.r);C=mix(C,vec3(.30,.30,.28),.035*g+.03*b.r);L*=1.-.05*g;`,
   // granit dan beton cor tanpa tekstur sendiri: butiran dan noda dari foto
-  cor: `vec3 n=normalize(vNn);vec2 pf=abs(n.y)>.7?vNw.xz:vec2(abs(n.x)>abs(n.z)?vNw.z:vNw.x,-vNw.y),q=pf/2.4,qx=dFdx(q),qy=dFdy(q),w=q*.21+.4;vec4 r=ft(12.,q,qx,qy),a=texture2D(tNy,vNw.xz/13.+vNw.y*.1);vec3 f=nb(ft(11.,q,qx,qy)),m=nb(ft(11.,w,qx*.21,qy*.21));C*=mix(vec3(1.),f*mix(1.,m.g,.6),.75)*(.90+.20*a.r);C=mix(C,C*vec3(.74,.70,.62),smoothstep(.55,.9,a.r*.6+a.g*.4)*.5);normal=miring(normal,-vViewPosition,pf,lrF(r)*1.4);K=clamp(K*.4+r.b*.55,0.,1.);
+  cor: `
+#ifdef GRANIT
+#define KOTOR .20
+#else
+#define KOTOR 1.
+#endif
+#ifdef HP
+#define KN 0.
+#else
+#define KN kn
+#endif
+vec3 n=normalize(vNn);vec2 pf=abs(n.y)>.7?vNw.xz:vec2(abs(n.x)>abs(n.z)?vNw.z:vNw.x,-vNw.y),q=pf/2.4,qx=dFdx(q),qy=dFdy(q),w=q*.21+.4;vec4 r=ft(12.,q,qx,qy),a=texture2D(tNy,vNw.xz/13.+vNw.y*.1);vec3 f=nb(ft(11.,q,qx,qy)),m=nb(ft(11.,w,qx*.21,qy*.21));
+#ifndef HP
+float kn=step(15.8,vNw.x)*step(vNw.x,29.)*step(-71.,vNw.z)*step(vNw.z,-55.)*step(8.5,vNw.y)*step(vNw.y,9.75);f=mix(f,vec3(1.),kn*.93);r.xy=mix(r.xy,vec2(.5),kn);r.w=mix(r.w,.5,kn);a=mix(a,vec4(.5),kn*.8); // rangka cat dan lembar kaca kanopi: licin, bukan beton
+#endif
+C*=mix(vec3(1.),f*mix(1.,m.g,.6*(1.-KN)),.75*KOTOR)*(1.-.10*KOTOR+.20*KOTOR*a.r);C=mix(C,C*vec3(.74,.70,.62),smoothstep(.55,.9,a.r*.6+a.g*.4)*.5*KOTOR);normal=miring(normal,-vViewPosition,pf,lrF(r)*1.4);K=clamp(K*.4+r.b*.55,0.,1.);
 #if defined(USE_MAP)&&defined(GRANIT)&&!defined(HP)&&!defined(GF_HEMAT)
 {vec2 z=vMapUv*2.,i=floor(z),g=abs(fract(z)-.5);float u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*57.31),w=fract(u*193.7),px=length(fwidth(pf))/.6;vec4 c=texture2D(tNy,pf/3.1+u);
-C*=.88+.20*u;C=mix(C,C*mix(vec3(1.05,1.,.93),vec3(.96,1.,1.03),v),.6);if(w>.95)C*=1.10; // tiap pelat batu beda bongkah
-C=mix(C,vec3(.150,.130,.100),smoothstep(.58,.86,c.r*.7+c.g*.3)*.40);C*=1.-.20*smoothstep(.40,.5,max(g.x,g.y))*c.r;C=mix(C,vec3(.12,.105,.085),smoothstep(.485-px*.6,.497,max(g.x,g.y))*(.25+.6*c.b)*min(1.,.03/max(px,.001)));
+C*=.95+.08*u;C=mix(C,C*mix(vec3(1.05,1.,.93),vec3(.96,1.,1.03),v),.35); // tiap pelat batu beda bongkah
+C=mix(C,vec3(.150,.130,.100),smoothstep(.62,.88,c.r*.7+c.g*.3)*.12);C*=1.-.20*smoothstep(.40,.5,max(g.x,g.y))*c.r;C=mix(C,vec3(.12,.105,.085),smoothstep(.485-px*.6,.497,max(g.x,g.y))*(.25+.6*c.b)*min(1.,.03/max(px,.001)));
 normal=normalize(normal+vec3(v-.5,0.,w-.5)*.030);K+=(w-.5)*.16;
-{vec2 gx=dFdx(pf),gy=dFdy(pf);float pg=sqrt(abs(gx.x*gy.y-gx.y*gy.x))+1e-4;vec3 co=fk(${LT.cor},pf,gx,gy,2.6,1.3,pg),nd=nb(ft(${LT.nodabeton},pf/4.7+u*3.,gx/4.7,gy/4.7));C*=mix(1.,rdL(co),.55)*mix(1.,rdL(nd),.50);}} // pasir, serasah, dan noda injakan
+{vec2 gx=dFdx(pf),gy=dFdy(pf);float pg=sqrt(abs(gx.x*gy.y-gx.y*gy.x))+1e-4;vec3 co=fk(${LT.cor},pf,gx,gy,2.6,1.3,pg),nd=nb(ft(${LT.nodabeton},pf/4.7+u*3.,gx/4.7,gy/4.7));C*=mix(1.,rdL(co),.10)*mix(1.,rdL(nd),.14);}} 
+if(n.y>.7){float px=length(fwidth(pf));vec2 g2=pf/.62,o2=floor(g2);float h1=fract(sin(dot(o2,vec2(41.3,17.9)))*43758.5),h2=fract(h1*91.7),h3=fract(h1*337.1);vec2 e2=(g2-o2-.5-(vec2(h2,h3)-.5)*.7)*.62;float an=h3*6.28;e2=mat2(cos(an),sin(an),-sin(an),cos(an))*e2;e2.y*=1.9;C=mix(C,vec3(.110,.070,.045),step(.80,h1)*.85*(1.-smoothstep(.014+.016*h2,.018+.018*h2+px*.6,length(e2)))*min(1.,.05/max(px,.01)));} // beberapa daun kering dan butir tanah
 #endif
 `,
   // rumput dan lahan jauh: ulangan tekstur dipecah

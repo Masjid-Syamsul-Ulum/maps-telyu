@@ -28,7 +28,7 @@ const undi = (L, q) => { let s = 0; for (const [, n] of L) s += n; q *= s; for (
 // cat di luar ruang: yang pekat dipudarkan matahari dan debu (linear, terangnya tetap)
 export const pudar = c => { const a = Math.max(...c), s = a > 0 ? (a - Math.min(...c)) / a : 0, t = Math.min(1, Math.max(0, (s - .5) / .35)), k = 1 - .32 * t * t * (3 - 2 * t), l = c[0] * .2126 + c[1] * .7152 + c[2] * .0722; return c.map(v => l + (v - l) * k); };
 // atap tiap rumah: umur dan ronanya sendiri (0..1 dari terangnya, tanpa undian baru), tepi bawah gelap, bubungan terang
-export const ragamAtap = k => { const t = k * 977.3 % 1, l = k * 3571.7 % 1, g = k * (l > .80 ? 1.45 : .78 + .32 * l), a = [g * (.95 + .15 * t), g * (.98 - .05 * t), g * (.99 - .17 * t)]; return [a.map(v => v * .70), a.map(v => Math.min(1.3, v * 1.10)), a]; };
+export const ragamAtap = k => { const t = k * 977.3 % 1, l = k * 3571.7 % 1, g = k * (l > .80 ? 1.45 : .78 + .32 * l), a = [g * (.70 + .16 * t), g * (.90 - .02 * t), g * (1.02 - .15 * t)]; return [a.map(v => v * .70), a.map(v => Math.min(1.3, v * 1.10)), a]; };
 export function kumpulan(T, benih = 5) {
   const Q = { p: [], n: [], u: [], c: [], i: [] }; let sd = benih;
   const acak = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * acak();
@@ -41,15 +41,15 @@ export function kumpulan(T, benih = 5) {
   const letak = (x, y, z, r) => { const cs = Math.cos(r), sn = Math.sin(r); return [(a, h, e) => [x + a * cs + e * sn, y + h, z - a * sn + e * cs], (a, h, e) => { const l = Math.hypot(a, h, e); return [(a * cs + e * sn) / l, h / l, (-a * sn + e * cs) / l]; }]; };
 
   // w sejajar nok, d melintang; tb tinggi atap; dekat = tambah tritisan, kanopi, dan tandon
-  const rumah = ({ x, z, w, d, h, r = 0, tb = 1.8, dekat = true, y = -.3 }) => {
-    const [f, n] = letak(x, y, z, r), W = w / 2, D = d / 2, H = h - y, lt = Math.max(1, Math.round(h / 3.1)), c = kali(undi(CAT, acak()), R(.86, 1.1)), cb = kali(c, .74), depan = acak() < .5 ? 1 : -1, toko = acak() < .13, bt = acak(), sp = bt < .12 ? 15 : bt < .26 ? 14 : 12;
+  const rumah = ({ x, z, w, d, h, r = 0, tb = 1.8, dekat = true, y = -.3, putih = false }) => { // putih = rumah baru di barat laut: tembok putih, genteng abu tua
+    const [f, n] = letak(x, y, z, r), W = w / 2, D = d / 2, H = h - y, lt = Math.max(1, Math.round(h / 3.1)), c = kali((q => putih ? cat('#d9d7d0') : undi(CAT, q))(acak()), R(.86, 1.1)), cb = kali(c, .74), depan = acak() < .5 ? 1 : -1, toko = acak() < .13, bt = acak(), sp = bt < .12 ? 15 : bt < .26 ? 14 : 12;
     const kr = kali([1, .97, .93], R(.8, 1.05));
     for (const s of [-1, 1]) {
       const nu = Math.max(1, Math.round(w / 6.4)), P = [f(-W * s, 0, s * D), f(W * s, 0, s * D), f(W * s, H, s * D), f(-W * s, H, s * D)], ats = acak() < .45 ? 10 : 9;
       ubin(P, n(0, 0, s), 0, c, nu, lt, cb, (i, j) => s === depan ? (j ? ats : toko ? 11 : i % 2 ? 9 : 8) : j || acak() < .4 ? 13 : sp);
       const nd = Math.max(1, Math.round(d / 7)), wr = sp === 15 ? kr : c; ubin([f(s * W, 0, s * D), f(s * W, 0, -s * D), f(s * W, H, -s * D), f(s * W, H, s * D)], n(s, 0, 0), sp, wr, nd, lt, kali(wr, .74), (i, j) => sp === 12 && acak() < .4 ? 13 : sp);
     }
-    const q = tb <= .15 ? 9 : acak(), at = undi(ATAP, acak()), [cb0, ca, cm] = ragamAtap(R(.6, 1)), o = .55, ns = Math.max(1, Math.round(w / 8)), lis = kali(c, .5);
+    const q = tb <= .15 ? 9 : acak(), at = (q => putih ? 2 : undi(ATAP, q))(acak()), [cb0, ca, cm] = ragamAtap(R(.6, 1)), o = .55, ns = Math.max(1, Math.round(w / 8)), lis = kali(c, .5);
     if (q > .90) { // dak beton berbibir, tandon air di atasnya
       const e = .8; bidang([f(-W, H + .05, D), f(W, H + .05, D), f(W, H + .05, -D), f(-W, H + .05, -D)], [0, 1, 0], 7, cm); for (const s of [-1, 1]) for (const [a, b, m] of [[[-W * s, s * D], [W * s, s * D], [0, s]], [[s * W, s * D], [s * W, -s * D], [s, 0]]]) for (const t of [1, -1]) bidang([f(a[0] - (t < 0 ? m[0] * .14 : 0), H - .02, a[1] - (t < 0 ? m[1] * .14 : 0)), f(b[0] - (t < 0 ? m[0] * .14 : 0), H - .02, b[1] - (t < 0 ? m[1] * .14 : 0)), f(b[0] - (t < 0 ? m[0] * .14 : 0), H + e, b[1] - (t < 0 ? m[1] * .14 : 0)), f(a[0] - (t < 0 ? m[0] * .14 : 0), H + e, a[1] - (t < 0 ? m[1] * .14 : 0))], n(m[0] * t, 0, m[1] * t), 12, kali(c, .9), [0, 1, .5, .62]);
       if (dekat || acak() < .5) tandon(f(W * R(-.5, .5), 0, D * R(-.5, .5)), y + H); return; }
