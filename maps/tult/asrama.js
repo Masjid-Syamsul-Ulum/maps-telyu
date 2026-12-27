@@ -205,7 +205,7 @@ attribute vec4 jm; attribute vec4 gs; varying vec2 vJu; varying vec3 vJp; flat v
 		float ptk = step( r1, .10 + .16 * vJk.z ) * smoothstep( 0.0, .03 + w, y - lt * 3.12 - .35 * r2 ) * smoothstep( 0.0, .03 + w, lt * 3.12 + 1.2 + 1.8 * r2 - y ); diffuseColor.rgb = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( .333 ) ) * mix( vec3( .80, .82, .83 ), vec3( 1.16, 1.14, 1.08 ), r2 ), ptk * .75 );
 		diffuseColor.rgb *= 1.0 + .10 * ( r3 - .5 );
 		float kb = step( r3, .26 ), zk = ( fract( vJp.z / 1.17 + 40.0 ) - .12 - .5 * r2 * 0.0 ) * 1.17 + .012 * sin( y * 1.9 + r3 * 40.0 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .03 ), kb * step( y, 4.0 + 8.0 * fract( r3 * 31.0 ) ) * ( 1.0 - smoothstep( .009, .009 + wz, abs( zk ) ) ) * min( 1.0, .03 / wz ) * .85 );
-		diffuseColor.rgb *= 1.0 - .30 * smoothstep( .9, .0, 12.4 - y ) - .12 * smoothstep( 1.2, .2, y ); } }`);
+		diffuseColor.rgb *= 1.0 - .14 * smoothstep( .9, .0, 12.4 - y ) - .12 * smoothstep( 1.2, .2, y ); } }`);
 }
 
 // ---------- isi halaman asrama yang tidak berulang: kabel antar gedung, tiang jemuran, pot, drum, tumpukan barang, dan gulma di kaki dinding.

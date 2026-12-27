@@ -37,7 +37,7 @@ async function tanah({ datar, garis, kanstin, smooth, jeda }) {
   await jeda(); jalanDaerah('selatan', { datar, garis, kanstin, smooth }); garis(11, 1, smooth(JALAN.raya[0], false), .16, .034);
   await jeda(); for (const g of luarJalan(geserGaris(smooth(JALAN.raya[0], false), -6.2).filter(p => p[0] < -368), smooth, { sela: 1.3, kecuali: ['raya'] })) garis(8, 2, g, 2.2, .1, { sd: 2 });
   // lapangan rumput dengan bekas injakan, dan pelat beton di tepinya
-  await jeda(); datar(5, 4, LAP, .03, { sd: 16 }); datar(7, 2, kot(-566, 372, -553, 381), .04, { e: () => [3, 3], sd: 1 });
+  await jeda(); datar(5, 4, LAP, .03, { sd: 17 }); datar(7, 2, kot(-566, 372, -553, 381), .04, { e: () => [3, 3], sd: 1 });
   // parkir motor batu bata di samping jalan masuk, parkir mobil, halaman FIT
   await jeda(); datar(3, 2, BATA, .04, { sd: 1 }); kanstin(BATA, true, { sd: 57 }); for (const p of PARKIR) { datar(6, 4, p, .02); let ls = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; ls += a[0] * b[1] - b[0] * a[1]; }); for (const g of luarJalan(p, smooth, { tutup: true })) kanstin(g, false, { sisi: ls > 0 ? 1 : -1, sd: 58 }); } datar(6, 4, [[-378, 466], [-340, 454], [-334, 470], [-352, 492], [-368, 506]], .018);
   await jeda(); datar(7, 4, FIT.map(([x, z]) => [-392 + (x + 392) * 1.05, 456 + (z - 456) * 1.05]), .024, { e: () => [3, 3], sd: 1 }); datar(6, 4, [[-270, 378], [-228, 352], [-206, 366], [-226, 398], [-252, 398], [-262, 432], [-282, 462], [-296, 466], [-292, 430], [-274, 404]], .018);
