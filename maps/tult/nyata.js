@@ -87,9 +87,9 @@ float rm=.6;
 #endif
 vec2 su=normalize(vec2(SURYAXZ)),m1=mat2(.71,-.70,.70,.71)*p,e1=mat2(.71,-.70,.70,.71)*su;float h1=texture2D(tNy,m1/10.7).r,g1=texture2D(tNy,(m1+e1*.42)/10.7).r,h2=texture2D(tNy,m1.yx/3.3+.41).r,g2=texture2D(tNy,(m1.yx+e1.yx*.13)/3.3+.41).r,w1=texture2D(tNy,m1/31.+.2).r;
 float l1=clamp((h1-g1)*3.6,-1.,1.),l2=clamp((h2-g2)*3.2,-1.,1.),f2=1.-smoothstep(.05,.30,px),tb=smoothstep(.40,.80,h1*.6+w1*.4);
-C*=1.+rm*(l1*.20+f2*(l2*.40-.20*smoothstep(.45,.10,h2)));
-C=mix(C,C*vec3(.62,.80,.50),rm*tb*.5);C=mix(C,vec3(nyL(C))*vec3(1.42,1.16,.70),rm*smoothstep(.62,.92,h2*.5+(1.-w1)*.5)*.42*(1.-tb));
-C=mix(C,vec3(.215,.158,.100)*(.7+.6*b.r),rm*smoothstep(.70,.80,(1.-h1)*.55+(1.-w1)*.45)*.60);
+C*=1.+rm*(l1*.10+f2*(l2*.40-.20*smoothstep(.45,.10,h2)));
+C=mix(C,C*vec3(.62,.80,.50),rm*tb*.5);C=mix(C,vec3(nyL(C))*vec3(1.42,1.16,.70),rm*smoothstep(.62,.92,h2*.5+(1.-w1)*.5)*.21*(1.-tb));
+C=mix(C,vec3(.215,.158,.100)*(.7+.6*b.r),rm*smoothstep(.80,.90,(1.-h1)*.55+(1.-w1)*.45)*.20);
 #endif
 }
 else{C*=1.+(a.r-.5)*.13+(b.r-.5)*.07+(P.a-.5)*.14;
@@ -194,7 +194,7 @@ if(LAPIS<18.)seng(C,normal,-vViewPosition,pf,a.r,b.r);
   // rumput dan lahan jauh: ulangan tekstur dipecah
   lahan: `vec4 a=texture2D(tNy,mat2(.77,-.64,.64,.77)*vNw.xz/67.),b=texture2D(tNy,vNw.xz/19.3+.4);vec2 q=vNw.xz/2.5,qx=dFdx(q),qy=dFdy(q),w=q*mat2(.8,.6,-.6,.8)*.31;vec4 t=ft(7.,q,qx,qy);C*=mix(vec3(1.),nb(t)*mix(vec3(1.),nb(ft(7.,w,dFdx(w),dFdy(w))),.6),.85);vec4 c=texture2D(tNy,vNw.xz/6.7+.1);C*=(1.+(a.r-.5)*.36+(b.r-.5)*.34)*(.72+.56*mix(c.r,c.g,.35));C=mix(C,C*vec3(1.22,1.03,.74),smoothstep(.55,.9,a.r*.5+b.r*.5)*.45);
 #if !defined(BERCAK)&&!defined(HP)
-{vec2 su=normalize(vec2(SURYAXZ)),p=vNw.xz;float px=length(fwidth(p)),h=texture2D(tNy,p/7.9).r,l=clamp((h-texture2D(tNy,(p+su*.3)/7.9).r)*3.4,-1.,1.),h2=texture2D(tNy,p.yx/2.3+.3).r,l2=clamp((h2-texture2D(tNy,(p.yx+su.yx*.1)/2.3+.3).r)*3.,-1.,1.);C*=1.+.18*l+(1.-smoothstep(.05,.3,px))*.40*l2;C=mix(C,vec3(.20,.150,.100)*(.7+.6*h2),smoothstep(.66,.80,1.-h)*.6);}
+{vec2 su=normalize(vec2(SURYAXZ)),p=vNw.xz;float px=length(fwidth(p)),h=texture2D(tNy,p/7.9).r,l=clamp((h-texture2D(tNy,(p+su*.3)/7.9).r)*3.4,-1.,1.),h2=texture2D(tNy,p.yx/2.3+.3).r,l2=clamp((h2-texture2D(tNy,(p.yx+su.yx*.1)/2.3+.3).r)*3.,-1.,1.);C*=1.+.10*l+(1.-smoothstep(.05,.3,px))*.40*l2;C=mix(C,vec3(.20,.150,.100)*(.7+.6*h2),smoothstep(.76,.90,1.-h)*.20);}
 #endif
 #ifdef BERCAK
 {vec2 p=vNw.xz,su=normalize(vec2(SURYAXZ));float px=length(fwidth(p)),al=texture2D(map,vMapUv).a,vg,sw=0.,n1=texture2D(tNy,mat2(.93,.37,-.37,.93)*p/168.+.23).r,hj=smoothstep(-.12,.16,(C.g-C.r)/max(C.g,.01));

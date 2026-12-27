@@ -64,7 +64,7 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   const vd = new T.Vector3(); let pj = 1, awal = true;
   function ikut(cam, dt = 0, J = null) {
     if (!susul) tajamkan();
-    bersama.gfWaktu.value[0] = performance.now() / 1000 % 4000; B.ikut(cam, J); Gr?.ikut(); G?.ikut(cam); for (const [m, j] of keadaan.dekat) { const b = m.boundingSphere, p = cam.position; m.visible = !b || Math.hypot(p.x - b.center.x - m.matrixWorld.elements[12], p.y * 1.6, p.z - b.center.z - m.matrixWorld.elements[14]) < b.radius + j; } if (G && cam.position.y > 13) G.mesh.visible = false; /* dari udara helainya lebih kecil dari satu piksel dan cuma jadi bintik kuning; rumpunnya digambar bahan tanah (nyata.js) */ A.ikut(cam, J);
+    bersama.gfWaktu.value[0] = performance.now() / 1000 % 4000; B.ikut(cam, J); Gr?.ikut(); G?.ikut(cam); for (const [m, j] of keadaan.dekat) { const b = m.boundingSphere, p = cam.position, lihat = m.visible; m.visible = !b || Math.hypot(p.x - b.center.x - m.matrixWorld.elements[12], p.y * 1.6, p.z - b.center.z - m.matrixWorld.elements[14]) < b.radius + j; if (m.castShadow && m.visible !== lihat) B.lupakan(); } if (G && cam.position.y > 13) G.mesh.visible = false; /* dari udara helainya lebih kecil dari satu piksel dan cuma jadi bintik kuning; rumpunnya digambar bahan tanah (nyata.js) */ A.ikut(cam, J);
     cam.getWorldDirection(vd); const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)), brt = halus(.1, .95, (vd.x * SURYA[0] + vd.z * SURYA[2]) / h), lgt = halus(-.62, -.05, vd.y);
     const tuju = 1.3 - lgt * (.14 + .16 * brt + (P ? .12 : .24) * halus(12, 45, cam.position.y)); pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2)); awal = false; r.toneMappingExposure = pj; return pj;
   }

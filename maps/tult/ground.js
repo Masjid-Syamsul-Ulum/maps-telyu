@@ -144,11 +144,11 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
 #endif
  rg=r.b*1.05;ao=mix(1.,r.a,dkt*(K==5?.6:1.));
 }else{
- if(K==6){acakf(9.,P/1.9,dX/1.9,dY/1.9,k8*1.3,t,r);vec3 f=nb(t);f=tajam(mix(vec3(dot(f,vec3(.33))),f,.45));C=vec3(.112,.101,.086)*(1.+.45*sd)*f*(.66+.68*d.a)*(.80+.40*e.a);nr=lr(r)*(1.05+.45*gN);rg=r.b*.98;ao=mix(1.,r.a,dkt);
+ if(K==6){acakf(9.,P/1.9,dX/1.9,dY/1.9,k8*1.3,t,r);vec3 f=nb(t);f=tajam(mix(vec3(dot(f,vec3(.33))),f,.45));C=vec3(.105,.100,.094)*(1.-.17*sd)*f*(.66+.68*d.a)*(.80+.40*e.a); /* sd 1 = jalan selatan: di rekaman abu gelap yang rata */ nr=lr(r)*(1.05+.45*gN);rg=r.b*.98;ao=mix(1.,r.a,dkt);
 #ifndef HEMAT
   // tepi yang tertimbun tanah, tambalan yang lebih gelap, dan retak halus
   float n1=bh(vW/3.4+11.),n2=bh(vW/.9+5.)*.6+bh(vW/.31)*.4,ts=smoothstep(.80,1.02,abs(E.x)+(n1-.5)*.26+(n2-.5)*.24);
-  C*=1.-.20*smoothstep(.70,.74,bh(vW/5.3+31.)+(n2-.5)*.05);
+  C*=1.-.10*smoothstep(.62,.80,bh(vW/5.3+31.)+(n2-.5)*.05);
   float rt=abs(bh(vW/2.3+n2*.12+50.)-.5),lr2=smoothstep(.45,.62,bh(vW/9.7+71.));C*=1.-.36*lr2*(1.-smoothstep(.004+px*.4,.012+px*.9,rt))*(1.-.8*jh);
   C=mix(C,vec3(.150,.112,.074)*(.55+.6*n2)*f,ts*.8);rg=mix(rg,.97,ts);
 #endif
@@ -167,8 +167,8 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
 #endif
   }
 #ifndef HEMAT
-  {float q1=bh(vW/5.3+21.)*.56+bh(vW/1.9+4.)*.27+bh(vW/.5)*.17,q2=bh(vW/8.1+60.)*.56+bh(vW/2.3+33.)*.28+bh(vW/.6+8.)*.16,n1=smoothstep(.575,.625,q1),n2=smoothstep(.57,.70,q2);
-  C=mix(C,C*vec3(1.26,1.25,1.22),n2*.8);C*=1.-.36*n1*(.7+.6*smoothstep(.66,.60,q1));rg-=.06*n1; // bekas genangan: gelap, tepinya tegas; kapur pucat di bagian lain
+  {float q1=bh(vW/5.3+21.)*.56+bh(vW/1.9+4.)*.27+bh(vW/.5)*.17,q2=bh(vW/8.1+60.)*.56+bh(vW/2.3+33.)*.28+bh(vW/.6+8.)*.16,n1=smoothstep(.55,.72,q1),n2=smoothstep(.57,.70,q2);
+  C=mix(C,C*vec3(1.26,1.25,1.22),n2*.8);C*=1.-.18*n1;rg-=.06*n1; // bekas genangan: sedikit lebih gelap, tepinya lembut; kapur pucat di bagian lain
   C=mix(C,vec3(.205,.150,.095)*l,smoothstep(.62,.78,bh(vW/3.3+44.)*.6+bh(vW/.8+2.)*.4)*.45); // lumpur kering
   if(E.x>2.9){float u=bh(vW/15.)*3.+bh(vW/37.+9.)*3.,g=max(length(vec2(dFdx(u),dFdy(u)))/max(px,1e-4),.02),ds=(.5-abs(fract(u)-.5))/g;C*=1.-.30*(1.-smoothstep(.05,.11+px,abs(ds-.35)))*smoothstep(.35,.6,bh(vW/4.1+55.));}} // bekas ban melengkung
 #endif
@@ -186,11 +186,10 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
 if(K==6||K==7){ // tambalan dan retak
  vec2 c=floor(vW/vec2(13.,9.)),q=(vW-(c+.5)*vec2(13.,9.)),h=hs2(c+3.),k=hs2(c.yx+61.);q-=(h-.5)*vec2(6.,4.);float a=(k.x-.5)*.5;q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;vec2 z=vec2(.7+1.9*h.y,.6+1.1*k.y);float g=max(abs(q.x)-z.x,abs(q.y)-z.y)+(e.a-.5)*.10+(bh(vW*1.3)-.5)*.5+(bh(vW*4.1)-.5)*.16,tb=K==7?0.:step(.80,k.x)*smoothstep(px+.05,-px-.05,g)*(.55+.45*d.a);C*=1.-.17*tb;C=mix(C,vec3(.03),grs(abs(g),.012,px)*step(.80,k.x)*(K==7?0.:.3));rg-=.08*tb;
  float gr=abs(bh(vW*.55+7.)*.62+bh(vW*1.9)*.27+bh(vW*7.)*.11-.5),zn=smoothstep(.52,.66,bh(vW/6.3+30.))*smoothstep(.36,.52,bh(vW/1.7+11.));if(K==7){tb=0.;zn*=.8;}float rt=(1.-smoothstep(.0025,.0065+px*.5,gr))*zn*(1.-tb)*min(1.,.009/px);C*=1.-.62*rt;
- if(K==6){float al=abs(E.x)<1.5?E.x:0.,jr=smoothstep(.16,.04,abs(abs(al)-.42))*step(.01,abs(al));C*=1.-.10*jr;C=mix(C,vec3(.165,.140,.108)*(.6+.8*e.a),.30*smoothstep(.50,.72,bh(vW/4.4+17.)*.6+bh(vW/1.1+3.)*.4)); // jalur roda gelap, debu di antaranya
-  float lb2=bh(vW/2.1+120.)*.66+bh(vW/.5+4.)*.34,lk=smoothstep(.735,.755,lb2);C=mix(C,mix(vec3(.060,.050,.040),vec3(.105,.092,.074),bh(vW/.05)),lk*.65);nr*=1.-.5*lk;} // aspal terkelupas
+ if(K==6){float al=abs(E.x)<1.5?E.x:0.,jr=smoothstep(.16,.04,abs(abs(al)-.42))*step(.01,abs(al));C*=1.-.10*jr;C=mix(C,vec3(.165,.140,.108)*(.6+.8*e.a),.30*smoothstep(.50,.72,bh(vW/4.4+17.)*.6+bh(vW/1.1+3.)*.4));} // jalur roda gelap, debu di antaranya
 }
-if(K==0||K==6||K==7){ // lembap dan sisa air di cekungan
- float pn=bh(vW/4.9+90.)*.52+bh(vW/1.25+15.)*.30+bh(vW/.31)*.18,gz=smoothstep(.705,.718,pn),lb3=smoothstep(.63,.70,pn);C*=1.-.34*lb3;C=mix(C,vec3(.040,.036,.028),gz*.80);rg=mix(rg-.10*lb3,.05,gz);nr*=1.-gz;ao=mix(ao,1.,gz);}
+if(K==0||K==7){ // lembap dan sisa air di cekungan (aspal kering dan rata)
+ float pn=bh(vW/4.9+90.)*.52+bh(vW/1.25+15.)*.30+bh(vW/.31)*.18,gz=K==7?0.:smoothstep(.705,.718,pn),lb3=K==7?.35*smoothstep(.60,.76,pn):smoothstep(.63,.70,pn);C*=1.-.34*lb3;C=mix(C,vec3(.040,.036,.028),gz*.80);rg=mix(rg-.10*lb3,.05,gz);nr*=1.-gz;ao=mix(ao,1.,gz);}
 #endif
 if(K<=2||K==6||K==7||K==8){float lb=bh(vW/11.)*.6+bh(vW/3.1+9.)*.4;C*=.86+.28*lb;rg+=(.5-lb)*.14;}
 if(K!=4&&K!=5&&K!=13){{float r2=K<=1||K==6?mix(1.,rl,.55):rl;C*=r2;if(K<=2||K==6)rg=max(rg-.12*smoothstep(.97,.62,rl),.78);}float kt=smoothstep(.34,.10,dk);C=mix(C,vec3(.115,.082,.052)*.7,kt*.42);ao*=mix(1.,.66,smoothstep(.30,.06,dk));}
@@ -376,7 +375,7 @@ const galv=(()=>{const w=256,h=256,[c,g]=cv(w,h),im=g.createImageData(w,h),q=(sd
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const X=x+a1[i]*2.6,Y=y+a2[i]*3.2;let b=1e9,v=0;for(const s of S){let dx=Math.abs(X-s[0]),dy=Math.abs(Y-s[1]);if(dx>w/2)dx=w-dx;if(dy>h/2)dy=h-dy;const d=dx*dx+dy*dy*.8;if(d<b){b=d;v=s[2]}}v=186*(1+v*.24*(1+.35*a4[i])+.040*a4[i]+.022*a3[i]);im.data[i*4]=v*.97;im.data[i*4+1]=v;im.data[i*4+2]=v*1.015;im.data[i*4+3]=255}g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;return t})();
 // ---------- bahan dan mesh
 const uni={tS:FB.tS,tM:{value:tM},uM:{value:new T.Vector4(X0,Z0,SX,SZ)},uG:{value:new T.Vector2(Math.floor(21.75/.35),3)}},F32=(a,n)=>new T.Float32BufferAttribute(a,n);
-const BL=pasang(new T.MeshStandardMaterial({roughness:1,metalness:0,side:T.DoubleSide}),VERT_DEK,VERT_ISI,FRAG_DEK,FRAG_ISI,'#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',uni,'tultlahan4',max<1024),BK=pasang(new T.MeshStandardMaterial({roughness:1,metalness:0}),KV_DEK,KV_ISI,KF_DEK,KF_ISI,NORMAL_KANSTIN,uni,'tultkanstin');
+const BL=pasang(new T.MeshStandardMaterial({roughness:1,metalness:0,side:T.DoubleSide}),VERT_DEK,VERT_ISI,FRAG_DEK,FRAG_ISI,'#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',uni,'tultlahan5',max<1024),BK=pasang(new T.MeshStandardMaterial({roughness:1,metalness:0}),KV_DEK,KV_ISI,KF_DEK,KF_ISI,NORMAL_KANSTIN,uni,'tultkanstin');
 G.userData.hemat=ya=>{ya||=max<1024;if(ya===!!BL.defines.HEMAT)return;if(ya)BL.defines.HEMAT=1;else delete BL.defines.HEMAT;BL.needsUpdate=true}; // hitungan yang lebih sedikit, dipakai kalau mutunya turun ke ringan
 BL.onBeforeRender=()=>{BL.onBeforeRender=()=>{};setTimeout(FB.susulkan,2500)}; // foto ukuran penuh menyusul sesudah gambar pertama
 const susun=H=>{{DT.sort((p,q)=>p.lp-q.lp);const pos=[],nor=[],s=[],t=[],ix=[];for(const d of DT){const o=pos.length/3;for(const v of d.v){pos.push(v[0],v[1]||TG[d.lp],v[2]);nor.push(v[11]||0,v[12]||1,v[13]||0);s.push(v[3],v[4],v[5],v[6]);t.push(v[7],v[8],v[9],v[10])}for(const f of d.f)ix.push(o+f[0],o+f[1],o+f[2])}
@@ -390,6 +389,7 @@ if(max>=1024){const Rg=rng(4711),liar=[];DT=[];KT={p:[],n:[],u:[],k:[],i:[]};
   const di=s=>{while(k<L.length-1&&L[k]<s)k++;while(k>1&&L[k-1]>s)k--;const t=(s-L[k-1])/(L[k]-L[k-1]||1),A=P[k-1],B=P[k],l=L[k]-L[k-1]||1;return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,-(B[1]-A[1])/l*sg,(B[0]-A[0])/l*sg]};
   for(let s=Rg()*3;s<tot-.6;){const pj=.5+3.6*Rg()*Rg(),n=Math.max(4,Math.round(pj/.13)),lb=.05+.24*Rg()*Rg(),tg=.010+.026*Rg();if(Rg()<rapat&&s+pj<tot&&batas(di(s+pj/2))){const v=[],f=[];for(let i=0;i<=n;i++){const t=i/n,a=Math.sqrt(Math.sin(Math.PI*Math.min(1,Math.max(0,t)))+1e-4),[x,z,nx,nz]=di(s+pj*t),w=.012+lb*a*(.45+.95*Rg()),h=.004+tg*a*(.6+.7*Rg());for(const[d,y,ny]of[[.080,h,.35],[.092+w*.42,h*.55,.22],[.095+w,.0045,.12]]){const X=x+nx*d,Z=z+nz*d,q=Math.hypot(ny,1);v.push([X,y,Z,X,Z,4+((i>>2)%3+2)/64,0,0,1,0,0,nx*ny/q,1/q,nz*ny/q])}if(i){const o=i*3;f.push([o-3,o-2,o],[o-2,o+1,o],[o-2,o-1,o+1],[o-1,o+2,o+1])}if(Rg()<.16)liar.push([x+nx*(.09+w*.4*Rg()),z+nz*(.09+w*.4*Rg()),.05+.13*Rg()*Rg(),Rg()])}DT.push({lp:0,f,v})}else if(Rg()<.5)for(let i=0;i<3;i++){const[x,z,nx,nz]=di(s+Rg()*Math.min(pj,tot-s-.1));liar.push([x+nx*.1,z+nz*.1,.04+.08*Rg(),Rg()])}s+=pj*(.8+.7*Rg())}};
  for(const k in smoothR)tumpah(smoothR[k],true,0,.62);tumpah(med,true,0,.6);tumpah(left,false,-1,.55);tumpah(iris(right,-60,102),false,1,.5);tumpah(tk,false,1,.4);tumpah(gt.filter(p=>p[0]>-60),false,1,.45);tumpah(g2.filter(p=>p[0]>-60&&p[1]<38),false,-1,.45);
+ if(selatan)garis(7,0,[[2.78,66.9],[6.98,67.75]],.15,0,{sd:4,bilas:0}); // garis putih melintang di jalan selatan, dekat ujung lapangan beton
  susun(G);if(liar.length)G.add(rumpunLiar(T,liar.map(([x,z,h,q])=>({x,z,y:0,h,r:q*6.28,c:q<.45?[.105,.118,.040]:q<.75?[.150,.138,.060]:[.23,.185,.10]})),{helai:9,lebar:.055,benih:3,nama:'gulma'}))}
 // lantai daerah lain: bahan yang sama, jaring sendiri. isi({datar,garis,kanstin,smooth,jeda}) boleh dicicil; dipanggil satu per satu
 G.userData.lantai=async(isi,jeda=()=>{})=>{const a=DT,b=KT;DT=[];KT={p:[],n:[],u:[],k:[],i:[]};try{await isi({datar,garis,kanstin,smooth,jeda});await jeda();return susun(new T.Group())}finally{DT=a;KT=b}};
