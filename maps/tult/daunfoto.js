@@ -41,7 +41,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
   let diminta = hemat || !awal; const susul = async () => { diminta = true; await new Promise(f => setTimeout(f, 2500)); try { const b = await pasangan('4k'); [tex, rinci].forEach((t, i) => { t.dispose(); t.image = b[i]; t.needsUpdate = true; }); } catch (e) { console.warn('gambar daun tajam gagal dimuat, memakai yang kecil:', e); } };
 
   const u = { jam: { value: 0 }, rinci: { value: rinci }, pKam: { value: new T.Vector3() }, pMobil: { value: new T.Vector3(0, -1e4, 0) } };
-  const mat = new T.MeshStandardMaterial({ map: tex, vertexColors: true, alphaTest: .42, alphaToCoverage: true, side: T.DoubleSide, roughness: .62, metalness: 0 }); mat.name = 'daun'; mat.defines = { ...mat.defines, GF_DAUN: '' }; // tajuk menerima matahari lebih dalam (grafis/inti.js)
+  const mat = new T.MeshStandardMaterial({ map: tex, vertexColors: true, alphaTest: .42, alphaToCoverage: true, side: T.DoubleSide, roughness: .62, metalness: 0 }); mat.name = 'daun'; mat.userData.uniform = u; mat.defines = { ...mat.defines, GF_DAUN: '' }; // tajuk menerima matahari lebih dalam (grafis/inti.js)
   const angin = !(globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 1 : 0;
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
