@@ -276,7 +276,7 @@ s*=mix(vec3(1.05,1.,.97),vec3(.66,.65,.67),smoothstep(.42,.78,n2)*(.35+.60*vGd))
 s*=1.+.16*d*cos(g.x*6.283);
 vec2 yb=e.y+vec2(-.5,.5)*max(ga,.02),Fb=floor(yb)*.18+max(fract(yb)-.82,0.);float lp=clamp((Fb.y-Fb.x)/max(ga,.02),0.,1.);s*=1.-.66*lp; /* garis bibir dirata-rata selebar piksel supaya tidak putus-putus dari jauh */s*=1.+.14*d2*smoothstep(.30,.04,g.y); // bibir tiap baris jatuh gelap
 s*=1.-.13*d3*smoothstep(.030+gk,.030,min(fract(kx),1.-fract(kx)))*min(1.,.05/max(gk,.001));
-s*=.90+.20*m.r;s=mix(s,vec3(.060,.048,.040),.30*smoothstep(.62,.90,m.b*.6+b.r*.4)); // alur air dan debu searah kemiringan
+s*=vec3(.83,.785,.74)*(.90+.20*m.r);s=mix(s,vec3(.060,.048,.040),.30*smoothstep(.62,.90,m.b*.6+b.r*.4)); // alur air dan debu searah kemiringan
 {float yt=smoothstep(14.6,13.0,vNw.y),lu=smoothstep(.60,.86,m.g*.42+b.r*.30+n2*.16+yt*.16)*smoothstep(.1,.6,g.y+.25*(1.-d2)+.2);s=mix(s,vec3(.052,.054,.030)*(.7+.6*m.r),lu*(.15+.25*vGd));} // lumut di celah bibir
 normal=normalize(normal+vec3(0.,(fract(u*57.3)-.5)*.07,(h1-.5)*.05)*d2);
 C=mix(C,s,.97);K=mix(K,.88,.7);}

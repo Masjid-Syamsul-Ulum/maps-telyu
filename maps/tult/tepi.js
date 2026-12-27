@@ -23,5 +23,5 @@ export function gulmaTepi(T, garis, lain) {
 // tikar jerami di pulau parkir (plants.js) terlalu cokelat merah: di rekaman rumput keringnya krem pucat dengan bercak hijau. Hanya warnanya yang diganti
 export function jeramiPucat(tanaman) {
   for (const n of ['tikar', 'helaian']) { const m = tanaman.getObjectByName(n), a = m?.geometry.attributes.color, p = m?.geometry.attributes.position; if (!a) continue;
-    for (let i = 0; i < a.count; i++) { const x = p.getX(i), z = p.getZ(i), g = .5 + .5 * Math.sin(x * 1.3 + 1.9 * Math.sin(z * .9)) * Math.sin(z * 1.7 + 1.4 * Math.sin(x * .7)), h = Math.max(0, (g - .62) / .38) * .45, r = a.getX(i), y = a.getY(i), b = a.getZ(i), l = r * .35 + y * .65; a.setXYZ(i, l * (.90 - .28 * h), l * (1.00 + .03 * h), l * (1.22 - .26 * h)); } a.needsUpdate = true; }
+    for (let i = 0; i < a.count; i++) { const x = p.getX(i), z = p.getZ(i), g = .5 + .5 * Math.sin(x * 1.3 + 1.9 * Math.sin(z * .9)) * Math.sin(z * 1.7 + 1.4 * Math.sin(x * .7)), h = Math.max(0, (g - .62) / .38) * .45, r = a.getX(i), y = a.getY(i), b = a.getZ(i), l = r * .35 + y * .65; a.setXYZ(i, l * (1.10 - .32 * h), l * (1.17 + .05 * h), l * (1.36 - .27 * h)); } a.needsUpdate = true; }
 }
