@@ -24,6 +24,7 @@ import { kacaBerisi } from './grafis/kaca.js';
 import { pakai } from './panggang/pakai.js';
 import { muatGambar } from './sekitar.js';
 import { nyata } from './nyata.js';
+import { jeramiPucat } from './tepi.js';
 import { kota } from './kota.js';
 import { lubangi } from './lubang.js';
 import { LUBANG, luarTampak, tepiRamp } from './basemen.js'; import { basemen, muatCahaya, pembatasBasemen } from './basemen-gambar.js';
@@ -79,7 +80,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   pasang('gedung', buildings(T, { aniso, ringkas, max: hp ? 512 : 720, selatan: true, gambar }));
   if (L) { const { guna, papan } = benda.gedung.userData; akar.add(kota(T, { gambar, guna, papan, hp })); } // hanya pemandangan, tidak ikut alat/ dan GLB
   await langkah('Menanam pohon…');
-  await plants.siapkan(); pasang('tanaman', plants(T, { aniso, hemat }));
+  await plants.siapkan(); pasang('tanaman', plants(T, { aniso, hemat })); if (!hemat) jeramiPucat(benda.tanaman);
   await langkah('Memarkir mobil…');
   // bentuk ringan dulu supaya map cepat terbuka; bentuk lengkap (cars.bin = cars.glb yang dimampatkan) menyusul
   const alamat = f => new URL(f, import.meta.url).href;

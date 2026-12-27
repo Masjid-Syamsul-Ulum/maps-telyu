@@ -6,7 +6,8 @@
 
 import { GLSL } from './bahan.js';
 import { SURYA } from './grafis/inti.js';
-import { GLSL_RUMPUT } from './grafis/rumputdekat.js';
+import { GLSL_RUMPUT, GLSL_FOTO } from './grafis/rumputdekat.js';
+import { LT } from './bahan.js';
 function rng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---------- topeng ubin (dibuat sekali, dipakai bersama)
@@ -282,7 +283,8 @@ normal=normalize(normal+vec3((fract(u*57.3)-.5)*.10,0.,(fract(u*193.7)-.5)*.10)*
 {vec2 z=vMapUv*2.,i=floor(z),g=abs(fract(z)-.5);float u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*57.31),w=fract(u*193.7),px=length(fwidth(pf))/.6;vec4 c=texture2D(tNy,pf/3.1+u);
 C*=.88+.20*u;C=mix(C,C*mix(vec3(1.05,1.,.93),vec3(.96,1.,1.03),v),.6);if(w>.95)C*=1.10; // tiap pelat batu beda bongkah
 C=mix(C,vec3(.150,.130,.100),smoothstep(.58,.86,c.r*.7+c.g*.3)*.40);C*=1.-.20*smoothstep(.40,.5,max(g.x,g.y))*c.r;C=mix(C,vec3(.12,.105,.085),smoothstep(.485-px*.6,.497,max(g.x,g.y))*(.25+.6*c.b)*min(1.,.03/max(px,.001)));
-normal=normalize(normal+vec3(v-.5,0.,w-.5)*.030);K+=(w-.5)*.16;}
+normal=normalize(normal+vec3(v-.5,0.,w-.5)*.030);K+=(w-.5)*.16;
+{vec2 gx=dFdx(pf),gy=dFdy(pf);float pg=sqrt(abs(gx.x*gy.y-gx.y*gy.x))+1e-4;vec3 co=fk(${LT.cor},pf,gx,gy,2.6,1.3,pg),nd=nb(ft(${LT.nodabeton},pf/4.7+u*3.,gx/4.7,gy/4.7));C*=mix(1.,rdL(co),.55)*mix(1.,rdL(nd),.50);}} // pasir, serasah, dan noda injakan
 #endif
 `,
   // rumput dan lahan jauh: ulangan tekstur dipecah
@@ -318,6 +320,9 @@ float hij=smoothstep(.26,.82,hj*.32+n1*.42+a.r*.20+b.r*.12),gd=smoothstep(.70,.8
 float ks=dot(p,vec2(.031,.052))+1.5*sin(p.y*.029+.7)+1.1*sin(p.x*.037+p.y*.011+2.),fs=abs(fract(ks/3.1416)-.5)*3.1416,ds=fs/max(length(vec2(dFdx(ks),dFdy(ks)))/max(px,1e-4)*1.41,.02);
 float js=(1.-smoothstep(.28,.62+px*.6,ds+(c.r-.5)*.35))*smoothstep(.42,.55,a.r)*min(1.,.8/max(px,.01));
 float tb=max(gd,js*.85);
+#if !defined(GF_HEMAT)&&!defined(JAUH)
+vec2 pX=dFdx(p),pY=dFdy(p);float pg=max(px*.35,sqrt(abs(pX.x*pY.y-pX.y*pY.x)));vec3 gP=petakRumput(p,pX,pY,pg);tb=sobek(tb,gP);
+#endif
 vec3 muda=mix(vec3(.056,.087,.015),vec3(.106,.134,.022),b.r),kering=mix(vec3(.132,.109,.044),vec3(.205,.170,.078),c.r),tnh=mix(vec3(.175,.117,.073),vec3(.285,.200,.128),c.r),s=mix(kering,muda,hij);
 s*=1.-.22*smoothstep(0.,.5,gd)*(1.-smoothstep(.5,1.,gd));s=mix(s,tnh,tb); // kaki rumput menaungi tepi tanah terbuka
 // rumpun 3,6 m sampai 0,7 m: tinggi dari topeng, dibaca lagi ke arah matahari untuk sisi terang dan teduh pendek
@@ -326,9 +331,13 @@ s*=1.-.36*z*f;s=mix(s,mix(mix(kering,vec3(.28,.235,.125),.4),muda*vec3(.74,.84,.
 {vec2 q=p/4.7+.37,e=su/4.7;float h=texture2D(tNy,q).r,t=mix(.66,.55,hij)+.3*tb,w=.06+px*.3,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.16).r)*3.,-1.,1.),f=1.-smoothstep(.18,.6,px);s*=1.+f*(k*(.10+.40*l)-.16*(1.-k));s=mix(s,s*vec3(.66,.82,.55),k*f*.35);}
 s*=mix(vec3(1.),nb(t),.8)*(.80+.40*c.g);
 #if !defined(GF_HEMAT)&&!defined(JAUH)
-{vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);rumputDekat(s,p,vd,max(px*.5,sqrt(abs(dFdx(p).x*dFdy(p).y-dFdx(p).y*dFdy(p).x))),clamp(tb*.9,0.,1.));}
+{vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);rumputDekat(s,p,pX,pY,vd,pg,clamp(tb,0.,1.),gP);}
 #endif
+#if !defined(GF_HEMAT)&&!defined(JAUH)
+C=mix(C,s*clamp(nyL(C)/.13,.80,1.2),vg*.92);
+#else
 C=mix(C,s*clamp(nyL(C)/.13,.72,1.25),vg*.74);
+#endif
 #ifdef JAUH
 // sawah: tiap petak umurnya sendiri. Lantai kampung (bukan jalan dan atap yang dilukis) gelap di sela rumah
 if(sw>.01){vec2 m=vec2(p.x*.996+p.y*.087,p.y*.996-p.x*.087),r=m/vec2(58.,44.),i=floor(r),g=abs(fract(r)-.5)*vec2(58.,44.);float u=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),v=fract(u*57.3),t=min(29.-g.x,22.-g.y);if(v>.45){t=min(t,14.5-abs(fract(m.x/29.)-.5)*29.);v=fract(v*7.7+floor(m.x/29.)*.37);}
@@ -421,7 +430,7 @@ if(g_L>.5){diffuseColor.rgb=C;roughnessFactor=K;metalnessFactor=L;}else{diffuseC
 #include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
 material.clearcoat*=1.-min(1.,g_Kt*1.45);material.clearcoatRoughness=min(1.,material.clearcoatRoughness+g_Kt*.45);
-#endif`); if (!hp && /BERCAK/.test(def) && !/JAUH/.test(def)) s.fragmentShader = sisip(s.fragmentShader, 'void main() {', '#ifndef GF_HEMAT\n' + GLSL_RUMPUT + '#endif\nvoid main() {'); });
+#endif`); if (!hp && /GRANIT|BERCAK/.test(def) && !/JAUH/.test(def)) s.fragmentShader = sisip(s.fragmentShader, 'void main() {', '#ifndef GF_HEMAT\n' + (/GRANIT/.test(def) ? GLSL_FOTO : GLSL_RUMPUT) + '#endif\nvoid main() {'); });
   };
   const eMn = { uMn: Mn, tTt: { value: tTm || null }, uTy: { value: 92 } };
   const kotori = m => { m.userData.sesudahPanggang?.(); /* muka asrama yang lama dipotong di sini, buildings.js */ const bn = m.material.name; if (bn === 'daun') { if (m.geometry.attributes.aux) pasang(m, 'daun', ''); return; } if (bn === 'mobil_bodi') { pasang(m, 'mobil', '#define MOBIL'); return; } if (bn === 'mobil_kaca') { pasang(m, 'mobilkaca', '#define MOBIL'); return; }
