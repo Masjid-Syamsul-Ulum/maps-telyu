@@ -2,13 +2,15 @@
 // tiga gedung di timur laut, saung di kebun, bangunan putih kecil di gerbang, pos kedua, dan motor yang parkir.
 // Koordinat denah: x utara, z timur, meter.
 import { motorParkir, deretMotor } from './motor.js';
+import { rimbunAsrama, gundulAsrama } from './asrama.js';
 const PUTIH = '#e3e4e3', KACA = '#23292d';
 
 // gedung putih empat lantai (selesai dibangun), rumah beratap pelana, dan kos beratap limas
 const G1 = [[72.8, -2.6], [68.7, -20.2], [79.3, -22.8], [83.6, -5.9]], G2 = [[84.6, -5.7], [81, -21.4], [89.6, -23.4], [93, -8]], G3 = [[93.6, -8.7], [90.2, -24.3], [103.2, -27.4], [106.2, -12.3]];
 
-export async function bangun({ T, K, lantai, hp, jeda }) {
-  const G = await lantai(tanahTimur); await jeda(); G.add(...(await bangunanTimur(K)).children); await jeda(); G.add(motorParkir(K, T, await letakMotor(K))); return G;
+export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
+  const G = await lantai(tanahTimur); await jeda(); G.add(...(await bangunanTimur(K)).children); await jeda(); G.add(motorParkir(K, T, await letakMotor(K)));
+  if (!K.ringkas) { await jeda(); const { nodaLot, pohonLot } = await import('./lotselatan.js'), A = rimbunAsrama(); G.add(nodaLot(T, gundulAsrama()), tanam('peneduhasrama', 'peneduhjauh', [...A.besar, ...pohonLot()])); await jeda(); G.add(tanam('pohonasrama', 'pohonhalaman', A.kecil)); } return G;
 }
 
 async function bangunanTimur(K) {
@@ -42,7 +44,7 @@ async function bangunanTimur(K) {
   await K.jeda(); { // pos kedua di mulut jalan selatan: badan merah, jendela lebar, atap limas putih
     const p = D.sudut(-1.2, 77.8, 2.6, 2.4, .12); D.dinding(p, 0, 1.15, '#a3242c'); D.dinding(D.geser(p, -.08), 1.15, 2.4, '#d9dad8'); for (let i = 0; i < 4; i++) D.deret(D.mukaKe(D.geser(p, -.08), i), 1, 1.7, 1.25, .95, { kaca: KACA }); D.limas(p, 2.4, 1, '#d5d6d3', { b: 'seng', lebih: .5 });
     for (const [x, z, r] of [[-2.6, 80.4, .1], [-4.2, 80.6, 0], [-6.4, 80.9, .1], [-10.2, 81.2, -.1], [-3.6, 83.2, 1.3]]) { D.kotak(x, z, 1.25, .42, -.1, .5, r, '#c2371f'); D.kotak(x, z, 1.1, .26, .5, .82, r, '#c2371f'); } }
-  if (!K.ringkas) { await K.jeda(); isiTimur(D); }
+  if (!K.ringkas) { await K.jeda(); isiTimur(D); await K.jeda(); (await import('./lotselatan.js')).selatanLot(D); }
   // lampu sorot kecil dan kerucut jalan di parkiran motor
   await K.jeda(); D.tabung(-14.2, 47.2, .05, -.2, 4.6, '#3a3c3e', { n: 6 }); D.kotak(-14.2, 47.2, .9, .3, 4.5, 4.8, 0, '#26282a', { bawah: true });
   await K.jeda(); for (let i = 0; i < 7; i++) D.tabung(-17 + i * 1.7, 48 + (i % 2) * .5, .17, 0, .62, '#c8431f', { n: 6, r1: .03 });
