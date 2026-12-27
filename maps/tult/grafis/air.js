@@ -40,7 +40,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
 	#if ! defined( GF_HEMAT ) && ! defined( GF_HP )
 	{ float px = length( fwidth( vAir.xz ) ) * .7, n1 = texture2D( gfDerau, vAir.xz / 41.0 + aT * .0008 ).z, n2 = texture2D( gfDerau, vAir.zx / 9.7 + .3 ).z, n3 = texture2D( gfDerau, vAir.xz / 2.1 ).z, dt = airTepi( vAir.xz ), dg = smoothstep( 3.4, .1, dt + ( n2 - .5 ) * 3.0 + ( n3 - .5 ) * .8 );
 	vec3 aB = totalDiffuse * vec3( .43, .40, .27 ) * ( 1.0 - aF ); // keruh yang tidak rata: ganggang bergerombol, lumpur dangkal di bibir, garis lumut
-	outgoingLight += aB * ( mix( vec3( .80, .84, .92 ), vec3( 1.24, 1.16, .92 ), smoothstep( .30, .70, n1 * .65 + n2 * .35 ) ) * ( 1.0 + dot( aR, vec2( -1.1, 1.5 ) ) ) - 1.0 );
+	outgoingLight += aB * ( mix( vec3( .86, .89, .94 ), vec3( 1.13, 1.09, .94 ), smoothstep( .30, .70, n1 * .65 + n2 * .35 ) ) * ( 1.0 + dot( aR, vec2( -1.1, 1.5 ) ) ) - 1.0 );
 	outgoingLight = mix( outgoingLight, outgoingLight * vec3( 1.55, 1.22, .92 ) + totalDiffuse * vec3( .035, .018, .004 ), dg * .75 ); outgoingLight *= 1.0 - .45 * smoothstep( .45, .0, dt );
 	// daun dan ranting terapung: jarang di tengah, mengumpul di bibir dan di garis hanyutan
 	float hn = smoothstep( .10, .0, abs( n1 - .52 + ( n2 - .5 ) * .22 ) ), rp = .025 + .10 * hn + .50 * smoothstep( 2.2, .3, dt + ( n2 - .5 ) * 2.4 ); vec2 z = ( vAir.xz + aR * .06 ) / .34, o = floor( z ); vec4 h = fract( sin( vec4( dot( o, vec2( 12.99, 78.23 ) ), dot( o, vec2( 39.35, 11.14 ) ), dot( o, vec2( 73.16, 52.24 ) ), dot( o, vec2( 26.65, 94.67 ) ) ) ) * 43758.5 );

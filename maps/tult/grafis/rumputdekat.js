@@ -33,7 +33,7 @@ void rumputDekat(inout vec3 C,vec2 p,vec2 a,vec2 b,vec3 V,float px,float gundul,
  vec3 h=fk(${LT.helai},q,a,b,.95,2.6,px),D=C,S=C; // helai; g = belang rumput, lumut, dan ranting dari foto yang sama
  // warna per petak: hijau segar, dan yang mengering
  D=mix(D,vec3(.92,1.06,.48)*ls*1.02,.36*smoothstep(.40,.75,a2*.6+a1*.4));
- D=mix(D,vec3(1.34,1.08,.60)*ls*1.04,.55*smoothstep(.50,.74,(1.-a2)*.45+a3*.30+(1.-a1)*.25+(g.r-g.g)*.22));
+ D=mix(D,vec3(1.34,1.08,.60)*ls*1.04,.38*smoothstep(.50,.74,(1.-a2)*.45+a3*.30+(1.-a1)*.25+(g.r-g.g)*.22));
  D=mix(D*mix(1.,rdL(g),.74),rdW(g,vec3(.338,.315,.118),ls,vec3(.92,1.05,.72)),.62);D*=mix(1.,rdL(h),mix(.80,1.,dk));
  // tambalan gulma berdaun lebar: lebih hijau dan lebih tua, tepinya mengikuti foto
  vec3 w=fk(${LT.gulma},q+9.,a,b,1.7,2.2,px);float wh=clamp(w.g/max(w.r,.05)-.94,0.,1.),wm=smoothstep(.50,.62,rdN(q/3.1+77.)*.60+a1*.25+wh*.35);

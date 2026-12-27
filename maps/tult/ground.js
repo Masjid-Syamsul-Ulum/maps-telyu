@@ -170,7 +170,7 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
  if(K==5)C=mix(vec3(dot(C,vec3(.3,.6,.1))),C,.80-.06*tk);
  if(K==5)C=mix(C,dot(C,vec3(.3,.6,.1))*vec3(.90,1.12,.42),(sd==17.?.25:.58)*(1.-.75*tk))*(.92+(sd==17.?.12:.30)*(e.a-.5)+(sd==17.?.08:.18)*(d.a-.5)); // cokelatnya diredam supaya tidak jingga di sinar sore
 #ifndef HEMAT
- if(K==5){vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);rumputDekat(C,vW,wX,wY,vd,gM,clamp(tk*1.1,0.,1.),gP);nr*=.35;
+ if(K==5){vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);vec3 c0=C;rumputDekat(C,vW,wX,wY,vd,gM,clamp(tk*1.1,0.,1.),gP);if(sd==17.)C=mix(C,c0,.38*smoothstep(.012,.05,gM))*vec3(.88,1.04,.86);nr*=.35; // lapangan yang rajin dipotong lebih rata dan lebih hijau dari halaman lain
  if(sd>14.){vec2 z=vW/2.3,o=floor(z),h=hs2(o+13.),k=hs2(o.yx+71.);if(h.x<(sd==17.?.42:.16)){vec2 g=(fract(z)-.5-(k-.5)*.8)*2.3;float a=h.y*6.28,r=.035+.085*k.x*k.x;g=mat2(cos(a),sin(a),-sin(a),cos(a))*g;g.y*=1.4+k.y;float m=1.-smoothstep(r-gM*.5,r+gM*.6,length(g));C=mix(C,h.x*41.-floor(h.x*41.)<.45?vec3(.52,.51,.47):vec3(.27,.205,.105),m*min(1.,r*2.2/gM)*.9);}}} // daun kering besar dan sampah kertas tercecer // rumpun, helai, semanggi, dan bunga kecil (grafis/rumputdekat.js)
 #endif
  rg=r.b*1.05;ao=mix(1.,r.a,dkt*(K==5?.6:1.));
@@ -179,7 +179,7 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
 #ifndef HEMAT
   // tepi yang tertimbun tanah, tambalan yang lebih gelap, dan retak halus
   {vec3 au=fk(9.,vW,wX,wY,1.9,3.2,gM),ud=nb(ft(${LT.aspaludara},vW/23.,wX/23.,wY/23.)),ue=nb(ft(${LT.aspaludara},vW.yx/14.3+.37,wX.yx/14.3,wY.yx/14.3));float gd=rdL(ud)*.6+rdL(ue)*.4;
-   C*=mix(1.,rdL(au),.45*jh)*mix(1.,tajam1(gd,1.15),.85);C=mix(C,vec3(.150,.140,.126)*rdL(au),.35*smoothstep(1.02,1.35,gd)); // butir batu, bekas ban, retak, dan belang aspal dari udara
+   C*=mix(1.,rdL(au),.28*jh)*mix(1.,tajam1(gd,1.),.45);C=mix(C,vec3(.150,.140,.126)*rdL(au),.35*smoothstep(1.02,1.35,gd)); // butir batu, bekas ban, retak, dan belang aspal dari udara
    if(abs(E.x)<1.){float al=abs(E.x),wl=min(abs(al-.27),abs(al-.70));C*=1.+.13*(1.-smoothstep(.03,.13,wl+(bh(vW/2.7+8.)-.5)*.05))-.12*(1.-smoothstep(.02,.10,abs(al-.49)));rg-=.07*(1.-smoothstep(.03,.12,wl));}} // jalur roda licin dan pucat, tetesan oli di tengah lajur
   float n1=bh(vW/3.4+11.),n2=bh(vW/.9+5.)*.6+bh(vW/.31)*.4,ts=smoothstep(.80,1.02,abs(E.x)+(n1-.5)*.26+(n2-.5)*.24);
   C*=1.-.10*smoothstep(.62,.80,bh(vW/5.3+31.)+(n2-.5)*.05);
@@ -227,7 +227,7 @@ C*=1.-.16*smoothstep(.12,.0,s)*bh(vW/1.3+40.)*2.;
   {float q1=bh(vW/5.3+21.)*.56+bh(vW/1.9+4.)*.27+bh(vW/.5)*.17,q2=bh(vW/8.1+60.)*.56+bh(vW/2.3+33.)*.28+bh(vW/.6+8.)*.16,n1=smoothstep(.55,.72,q1),n2=smoothstep(.57,.70,q2);
   C=mix(C,C*vec3(1.26,1.25,1.22),n2*.8);C*=1.-.30*n1*(.6+.8*bh(vW/.9+70.));C*=1.-.16*smoothstep(.035,.0,abs(q1-.60))*(.4+bh(vW/.4)); rg-=.06*n1;
   {vec3 co=fk(${LT.cor},vW,wX,wY,2.6,1.3,gM),nd=nb(ft(${LT.nodabeton},vW/7.3,wX/7.3,wY/7.3)),ne=nb(ft(${LT.nodabeton},vW.yx/12.7+.4,wX.yx/12.7,wY.yx/12.7));float cl=rdL(co),nl=rdL(nd)*.55+rdL(ne)*.45;
-   C*=mix(1.,cl,.65)*mix(1.,tajam1(nl,1.5),.75)*1.06;C=mix(C,vec3(.118,.100,.070)*l*co,smoothstep(.76,.58,cl)*.30);C*=1.-.24*smoothstep(.86,.70,nl+(cl-1.)*.25);C=mix(C,vec3(.36,.345,.31)*cl,smoothstep(1.10,1.40,nl)*.45);} // butir pasir, serasah kering, noda lembap bertepi tajam, dan bercak kapur dari foto beton lapuk
+   C*=mix(1.,cl,.42)*mix(1.,tajam1(nl,1.15),.45)*1.06;C=mix(C,vec3(.118,.100,.070)*l*co,smoothstep(.76,.58,cl)*.30);C*=1.-.24*smoothstep(.86,.70,nl+(cl-1.)*.25);C=mix(C,vec3(.36,.345,.31)*cl,smoothstep(1.10,1.40,nl)*.22);} // butir pasir, serasah kering, noda lembap bertepi tajam, dan bercak kapur dari foto beton lapuk
   // bekas genangan: sedikit lebih gelap, tepinya lembut; kapur pucat di bagian lain
   C=mix(C,vec3(.205,.150,.095)*l,smoothstep(.62,.78,bh(vW/3.3+44.)*.6+bh(vW/.8+2.)*.4)*.30); // lumpur kering
 }
