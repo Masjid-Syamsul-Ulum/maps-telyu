@@ -24,6 +24,8 @@ float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.
 float gAt = gfAcak.x * 611.0; vec2 gO = gU + vec2( cos( gAt ), sin( gAt ) ) * ( .28 + .22 * gfAcak.y ) * gfKotak.z; vec3 gCt = textureLod( gfPeta, gO, 0.0 ).rgb; float gTp = gK * ( 1.0 - smoothstep( -.06, .015, ( gCt.g - max( gCt.r, gCt.b ) ) / max( gCt.g, .004 ) ) );
 // pulau parkir: di atas jerami (hangat, tidak hijau, setinggi 8 sampai 13 cm) tumbuh rumpun kering yang masih tegak
 float gJr = smoothstep( .30, .46, ( gC.r - gC.b ) / max( gC.r, .004 ) ) * smoothstep( .56, .64, gC.g / max( gC.r, .004 ) ) * smoothstep( .070, .080, gH ) * ( 1.0 - smoothstep( .128, .138, gH ) ) * ( 1.0 - gK );
+// halaman gedung konvensi: rumput kering dan hijau pendek yang jarang di sela grass-block
+{ vec2 h = gP - gfAsal.xz; float hj = 1.0 - smoothstep( 17.0, 19.5, length( h - vec2( -165.0, 300.0 ) ) ); gJr = max( gJr, hj * smoothstep( .20, .36, ( gC.r - gC.b ) / max( gC.r, .004 ) ) * smoothstep( .58, .68, gC.g / max( gC.r, .004 ) ) * ( 1.0 - gK ) * .62 ); }
 float gN = sin( gP.x * .37 + 1.7 * sin( gP.y * .23 ) ) * sin( gP.y * .41 + 1.3 * sin( gP.x * .19 ) ) * .5 + .5;
 // gerombol 7 m dan 1,5 m: rumput tinggi, rumput pendek, dan sela gundul
 float gBs = .5 + .5 * sin( gP.x * .31 + 1.9 * sin( gP.y * .23 ) + .6 ) * sin( gP.y * .37 + 1.7 * sin( gP.x * .19 ) ), gBk = .5 + .5 * sin( gP.x * 1.9 + 2.0 * sin( gP.y * 1.1 ) ) * sin( gP.y * 2.3 + 1.5 * sin( gP.x * .9 ) );
@@ -52,7 +54,7 @@ void RE_Direct_Helai( const in IncidentLight L, const in vec3 P, const in vec3 N
 #undef RE_Direct
 #define RE_Direct RE_Direct_Helai`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= .4; material.specularF90 = .15;')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix( .55, .90, gfNaik ); reflectedLight.indirectSpecular *= .35; // helai saling menutupi langit, seperti tanah di bawahnya'); };
-  m.customProgramCacheKey = () => 'gfrumput24';
+  m.customProgramCacheKey = () => 'gfrumput25';
   const M = new T.Mesh(g, m); M.name = 'rumputgf'; M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; M.raycast = () => {}; scene.add(M);
 
   let px = 1e9, pz = 1e9, kotor = true, lalu = 0;

@@ -306,7 +306,10 @@ float p1=fract(sin(dot(vec2(floor((e.x+3.*sin(br*2.7))/15.),floor(br/6.)),vec2(3
 C=mix(C,vec3(nyL(C))*vec3(1.42,.94,.76),.45)*.84;C*=1.+(u-.5)*.55*d;C=mix(C,vec3(nyL(C))*vec3(1.55,.95,.78)*1.15,step(.955,u)*d*.6);C*=1.+(step(.90,p1)*.13-step(p1,.10)*.12);
 C*=.86+.28*m2;C=mix(C,vec3(.075,.060,.048),.32*smoothstep(.62,.92,m1*.6+b.r*.4));C=mix(C,vec3(.20,.150,.125),.16*smoothstep(.62,.92,a.g*.4+(1.-m1)*.6));
 C*=mix(1.,.62+.52*smoothstep(1.,.5,abs(g.y-.5)*2.),d2);C*=1.-.34*d*smoothstep(.38,.5,abs(g.x-.5));C=mix(C,vec3(.014),step(u,.004)*d);
-normal=normalize(normal+vec3((fract(u*57.3)-.5)*.10,0.,(fract(u*193.7)-.5)*.10)*d);K=mix(K,.88,.5);}
+float gp=smoothstep(.066,.046,nyL(diffuseColor.rgb));normal=normalize(normal+vec3((fract(u*57.3)-.5)*.10,0.,(fract(u*193.7)-.5)*.10)*d*(1.-gp));K=mix(K,.88,.5);
+C=mix(C,vec3(.031,.0205,.0180)*(.82+.36*m2)*(1.+(u-.5)*.14*d)*(1.-.22*d2*smoothstep(.72,.95,g.y))*(1.+.16*(m1-.5)),gp*.92);
+float gl=smoothstep(2.7,2.9,diffuseColor.r/max(diffuseColor.g,.001))*(1.-gp),k1=texture2D(tNy,vNw.xz/23.+.4).r,k2=texture2D(tNy,vNw.zx/6.1).g,k3=texture2D(tNy,vec2(pf.x/1.7,pf.y/13.)).b; // atap merah tua: belang luas karena debu dan lumut, alur air searah kemiringan, keping-keping tidak lagi seragam
+C=mix(C,vec3(nyL(C))*vec3(1.50,.90,.74),gl*.45*d2);C*=mix(1.,(.62+.76*k1)*(.80+.40*k2)*(1.-.30*smoothstep(.50,.85,k3)),gl);C=mix(C,vec3(.040,.040,.026)*(.7+.6*k2),gl*.55*smoothstep(.52,.74,k1*.5+k3*.3+b.r*.2));} // atap logam berpasir cokelat tua (asrama putri): rata, hanya baris tumpangnya yang tampak
 #endif
 #endif
 `,
