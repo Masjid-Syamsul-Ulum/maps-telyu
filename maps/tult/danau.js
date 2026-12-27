@@ -138,7 +138,7 @@ function airMancur(D, T) {
       for (let j = 0; j < 5; j++) { const u = (j - 2) * .36, vy = 4.6 + 1.05 * j + Ra(-.35, .35), W = 2 * vy / G, vr = Ra(2.2, 3.2) / W, E = semburan([X - d * u, .76, Z + c * u], [-c * vr - d * u * .12, vy, -d * vr + c * u * .12], .016, .090 + .014 * j, .52, 9, Ra(.30, .46)); gumpal(E[0], .03, E[2], Ra(.22, .40), Ra(.20, .34), .55, .35, true); } }
     // tiang tengah: untai rapat di pangkal, terurai di puncak, lalu jatuh sebagai kabut
     const vy = Math.sqrt(2 * G * h), nU = s ? 11 : 10; D.tabung(x, z, s ? .3 : .22, -.05, .16, '#4a5052', { n: 9 });
-    for (let i = 0; i < nU; i++) { const a = i * 2.4 + Ra(0, .5), k = s ? Ra(.03, .24) : Ra(.45, 1.05), q = s ? 1 - .5 * (i / nU) ** 1.6 : Ra(.7, 1.02); semburan([x + Math.cos(a) * .05, .16, z + Math.sin(a) * .05], [Math.cos(a) * k, vy * q, Math.sin(a) * k], s ? .040 : .014, s ? .15 : .06, s ? .50 : .55, s ? 9 : 5, s ? Ra(.18, .34) : .35); }
+    for (let i = 0; i < nU; i++) { const a = i * 2.4 + Ra(0, .5), k = s ? Ra(.03, .24) : Ra(.45, 1.05), q = s ? 1 - .5 * (i / nU) ** 1.6 : Ra(.7, 1.02); semburan([x + Math.cos(a) * .05, .16, z + Math.sin(a) * .05], [Math.cos(a) * k, vy * q, Math.sin(a) * k], s ? .032 : .014, s ? .12 : .06, s ? .42 : .55, s ? 9 : 5, s ? Ra(.18, .34) : .35); }
     if (s) for (let i = 0; i < 9; i++) gumpal(x + Ra(-.16, .16), h * (1 - .10 * i) - .1, z + Ra(-.16, .16), .20 + .040 * i, .55, .26 - .018 * i, .35);
     // percik rendah dan buih yang menyebar tidak rata
     for (let i = 0; i < (s ? 12 : 7); i++) { const a = Ra(0, 6.28), l = (s ? 1.0 : .55) * Math.sqrt(Ra()); gumpal(x + Math.cos(a) * l, .13, z + Math.sin(a) * l, Ra(.16, .34), Ra(.12, .22), .45, .4); }
