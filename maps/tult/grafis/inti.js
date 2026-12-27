@@ -3,6 +3,7 @@
 //
 // Seragam bersama (satu nilai untuk semua bahan) berupa Float32Array: UniformsUtils.clone() menyalin rujukannya, bukan isinya,
 // jadi cukup mengubah angkanya di sini.
+import { KISI } from '../panggang/ruang.js';
 export const SURYA = [.448, 0, .894];        // arah matahari (mendatar)
 export const KUNCI = [.393, .485, .781];     // arah cahaya matahari: 29 derajat di atas cakrawala
 export const PUSAT = [.393, .485, .781];     // piringan matahari di gambar langit, sama dengan arah cahayanya
@@ -200,15 +201,44 @@ function derau(T, N = 512) {
   const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; t.clone = function () { return this; }; return t;
 }
 
+// ---------- cahaya ruang (panggang/ruang.js): tiap permukaan menerima langit sebanyak yang memang terlihat dari tempatnya, ditambah pantulan
+// dinding, atap, dan tanah di sekitarnya. gfRuang( letak, arah ) = nisbah terhadap langit terbuka. Dekat tanah memakai peta tanah yang lebih rinci
+const RUANG_PARS = `
+uniform highp sampler3D gfRuangT; uniform sampler2D gfTanahT; uniform vec4 gfRuangK;
+#if defined( STANDARD ) && defined( USE_FOG )
+float gfArah( vec4 a, vec2 b, vec3 n ) { vec3 q = n * n; return ( n.x > 0.0 ? a.x : a.y ) * q.x + ( n.z > 0.0 ? a.z : a.w ) * q.z + ( n.y > 0.0 ? b.x : b.y ) * q.y; }
+void gfCahayaRuang( vec3 w, vec3 n, vec3 r, out vec3 difus, out float kilap ) {
+	vec3 p = w + n * vec3( 1.25, .8, 1.25 ); vec2 u = ( p.xz - gfRuangK.xy ) * gfRuangK.zw, e = min( u, 1.0 - u ); float s = clamp( log( max( p.y, .05 ) * ${(1 / KISI.dasar).toFixed(4)} + 1.0 ) * ${(1 / Math.log(KISI.laju)).toFixed(4)}, .5, ${(KISI.y - .5).toFixed(1)} ) * ${(1 / KISI.y / 2).toFixed(6)};
+	vec4 a = textureLod( gfRuangT, vec3( u, s ), 0.0 ), b = textureLod( gfRuangT, vec3( u, s + .5 ), 0.0 ); a *= a * 2.0; b.xy *= b.xy * 2.0; float l = gfArah( a, b.xy, n );
+	vec3 t = vec3( b.z, 0.0, b.w ) * 2.0; t.g = ( 1.0 - t.r * .2126 - t.b * .0722 ) / .7152; t = mix( t, vec3( 1.0 ), .6 * max( n.y, 0.0 ) ); difus = t * l;
+	kilap = min( gfArah( a, b.xy, r ), 1.15 );
+	float dk = smoothstep( 1.2, .2, w.y ) * step( - .6, w.y ), da = smoothstep( .58, .40, w.y ) * step( - .6, w.y ); // kaki dinding, tiang, kanstin, helai rumput: rinciannya dari peta tanah
+	if ( dk > 0.0 ) { vec2 v = ( w.xz + n.xz * .30 - gfRuangK.xy ) * gfRuangK.zw; vec3 g = texture2D( gfTanahT, v ).rgb; g *= g * 1.3; float y = dot( g, vec3( .2126, .7152, .0722 ) ), k = max( n.y, 0.0 ); difus = mix( mix( difus, difus * clamp( y / max( b.x, .04 ), .35, 1.05 ), dk * .8 ), g, da * k * k ); }
+	float luar = smoothstep( 0.0, .03, min( e.x, e.y ) ) * step( - 1.2, w.y ); difus = mix( vec3( 1.0 ), difus, luar ); kilap = mix( 1.0, kilap, luar ); }
+#endif`;
+const RUANG = `
+#if defined( STANDARD ) && defined( USE_FOG ) && ! defined( GF_TANAH )
+	{ vec3 gfN = inverseTransformDirection( geometryNormal, viewMatrix ), gfC; float gfS; gfCahayaRuang( cameraPosition + vFogArah, gfN, inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ), gfC, gfS );
+	#ifdef GF_DAUN // tajuk sudah punya teduhnya sendiri di dalam gambarnya
+	gfC = mix( vec3( 1.06 ), gfC, .42 ); gfS = mix( 1.0, gfS, .6 );
+	#endif
+	reflectedLight.indirectDiffuse *= gfC; reflectedLight.indirectSpecular *= gfS;
+	#ifdef USE_CLEARCOAT
+		clearcoatSpecularIndirect *= gfS;
+	#endif
+	}
+#endif`;
+
 const ganti = (S, k, a, b) => { if (!S[k].includes(a)) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, () => b); };
-export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false } = {}) {
+export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false, ruang = null } = {}) {
   const S = T.ShaderChunk, gfDerau = { value: derau(T) };
   gambarLangit.clone = function () { return this; }; // satu gambar untuk semua bahan, jangan diunggah berulang
   if (gerak) { const t = new T.DepthTexture(gerak, gerak, T.UnsignedIntType); t.compareFunction = T.LessEqualCompare; t.minFilter = t.magFilter = T.LinearFilter; t.clone = function () { return this; }; bersama.gfGerakPeta = { value: t }; bersama.gfGerakM = { value: new Float32Array(16) }; }
+  if (ruang) { bersama.gfRuangT = { value: ruang.isi }; bersama.gfTanahT = { value: ruang.tanah }; bersama.gfRuangK = { value: ruang.letak }; }
   for (const l of Object.values(T.ShaderLib)) if (l.uniforms?.fogDensity) Object.assign(l.uniforms, bersama, { gfLangit: { value: gambarLangit }, gfDerau });
   if (S.__grafis) return; S.__grafis = true;
   for (const [k, a, b] of KABUT_V) ganti(S, k, a, b); if (!hemat) S.fog_pars_fragment = S.fog_pars_fragment.replace(GLSL_LANGIT, () => GLSL_LANGIT + AWAN);
-  S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA; S.lights_fragment_end += LIPATAN;
+  S.fog_fragment = ''; S.normal_fragment_maps += RINCI; S.opaque_fragment += UDARA; S.lights_fragment_end += (ruang ? RUANG : '') + LIPATAN;
   for (const [k, a] of DI_DALAM) { if (S[k].search(a) < 0) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, v => 'centroid ' + v); }
   ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) { vec3 s = max( color, vec3( 0.0 ) ); return mix( pow( ( s + .055 ) / 1.055, vec3( 2.4 ) ), s / 12.92, vec3( lessThanEqual( s, vec3( .04045 ) ) ) ); } /* pajanan negatif = kebalikan sRGB, jadi keluarannya linear (senada, cahaya.js) */ vec3 c = color * toneMappingExposure; return gfNada( c * ( 1.0 + .42 * exp( -9.0 * dot( c, vec3( .2126, .7152, .0722 ) ) ) ) ); } // tanpa pasca tidak ada mata: teduh diangkat sedikit di sini');
   ganti(S, 'shadowmap_pars_fragment', 'uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[');
@@ -216,6 +246,7 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false 
   if (!hemat) S.worldpos_vertex += '\n#if defined( GF_DAUN ) && defined( USE_SHADOWMAP )\n\tworldPosition.xyz = cameraPosition + ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;\n#endif';
   // HP lemah: 5 dan 4 ambilan, bukan 9. Lebar tepinya hampir sama
   const PARS = (hemat ? '\n#define GF_HEMAT' : '') + (hp ? '\n#define GF_HP' : '') + BAYANG_PARS; // HP yang memilih Tinggi tidak membayar ambilan tambahan untuk bayangan menara
+  if (ruang) S.lights_physical_pars_fragment += RUANG_PARS;
   S.shadowmap_pars_fragment += PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
   const L = S.lights_fragment_begin, i = L.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), j = L.indexOf('#pragma unroll_loop_end', i), k = L.indexOf('#endif', j) + 6;
   if (i < 0 || j < 0) throw new Error('grafis: versi Three.js tidak cocok (lampu)');

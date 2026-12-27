@@ -64,7 +64,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   const janjiGambar = muatGambar(T, { aniso }); janjiGambar.catch(() => {});
   const cahayaBasemen = muatCahaya(T); cahayaBasemen.catch(() => {});
   const akar = new T.Group(), benda = {};
-  const L = cahaya ? await pasangCahaya(T, { scene, renderer, akar, mutu: Q, hp, gerak: bergerak }) : null;
+  const L = cahaya ? await pasangCahaya(T, { scene, renderer, akar, mutu: Q, hp, gerak: bergerak, kaya: !ringkas && !rinci }) : null;
 
   akar.name = 'tult';
   akar.position.set(posisi[0] - NOL[0], 0, posisi[1] - NOL[1]);
@@ -88,7 +88,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   pasang('mobil', cars(T, { aniso, gltf: KENDARAAN && await (rinci ? mobilLengkap() : mobilRingan()) }));
 
   await langkah('Mengatur cahaya…');
-  const panggang = await pakai(T, { scene: akar, dunia: akar, hp, kuat: L ? .68 : 1 });
+  const panggang = await pakai(T, { scene: akar, dunia: akar, hp, ruang: L?.ruang, kuat: L ? .68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
   lubangi(T, akar, [...DIBUANG, ...LUBANG]); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
   const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, penuh: Q.daun, irit: Q.irit }), GB = D ? gabung(T, { scene, akar }) : null;

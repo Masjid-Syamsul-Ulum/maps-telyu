@@ -139,7 +139,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `basemen.js` | Basemen TULT: denahnya dipakai bersama oleh gambar dan jalan kaki (`bawahTanah` di `jelajah.js`) |
 | `basemen-gambar.js`, `basemen-bahan.js`, `basemen-peta.js` | Bentuk basemen, bahannya, dan susunan peta cahayanya. Cahaya lampunya dihitung `node alat/basemen.mjs` ke `panggang/basemen.webp` |
 | `pembatasair.js` | Pembatas jalan plastik merah putih di mulut basemen |
-| `panggang/` | Bayangan lembut yang sudah dihitung |
+| `panggang/` | Cahaya langit dan pantulannya yang sudah dihitung. `ruang.js` (kisi 3D) untuk Tinggi dan Ultra, `pakai.js` untuk lantai dan Ringan |
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
 | `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |
 | `daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
@@ -165,7 +165,7 @@ Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 | `rekaman/` | Plaza dari footage: `plaza.js` (gambar dan batas kamera), `urut.js` (mengunduh, membuka, dan mengurutkan di Web Worker), `plaza.plz` (isinya) |
 | `index.js` | Menyusun semuanya |
 
-Semua bentuknya dibuat oleh kode, kecuali `rekaman/`. Gambar di `gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Bayangan di `panggang/` dicocokkan ke benda lewat nama dan bentuknya. Sebagian pohon, kanstin, dan bagian gedung sudah berubah sejak bayangannya dihitung, jadi memakai perkiraan. Itu sebabnya ada peringatan `panggang:` di console. 
+Semua bentuknya dibuat oleh kode, kecuali `rekaman/`. Gambar di `gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Di Tinggi dan Ultra, cahaya di `panggang/` dibaca menurut letaknya di dunia, jadi berlaku untuk semua benda. Di Ringan dan HP, bayangan lembut dicocokkan ke benda lewat nama dan bentuknya. Kalau ada yang tidak cocok, muncul peringatan `panggang:` di console dan benda itu memakai perkiraan.
 
 ## Warna dan cahaya
 
@@ -186,7 +186,7 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 
 Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.
 
-Bayangan lembut di tanah (`panggang/luas.webp` dan `panggang/lot.webp`) dihitung oleh `alat/langit.mjs`. Jalankan ulang kalau gedung atau pohon berpindah: `npm i --no-save gl@9.0.0-rc.10 @napi-rs/canvas`, lalu `xvfb-run -a -s "-ac -screen 0 1280x1024x24" node alat/langit.mjs tult luas` (sekitar dua menit). Daerahnya diganti lewat `KOTAK` dan `PX`. Bayangan benda lainnya (`panggang.bin` dan `bangunan.webp`) belum punya alat pembuat di repo ini.
+Cahaya di `panggang/` dihitung oleh `alat/cahaya.mjs`: cahaya langit yang sampai ke tiap tempat, ditambah pantulan matahari yang berwarna dari tanah, rumput, dan tembok. Jalankan ulang kalau gedung atau pohon berpindah: `npm i --no-save @napi-rs/canvas`, lalu `node alat/cahaya.mjs tult` (perlu `g++`, sekitar 10 menit di 2 inti). Bagian tertentu saja bisa dipilih lewat `TAHAP`, misalnya `TAHAP=kemas`. Yang belum punya alat pembuat cuma `bangunan.webp`, bayangan lembut di tembok gedung untuk Ringan.
 
 ## Plaza dari footage
 
