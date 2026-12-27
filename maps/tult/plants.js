@@ -23,7 +23,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   const { mat, sebelum, sesudah, uniform } = bahanDaun(T, { aniso, hemat });
 
   // ---------- perakit bentuk: p titik, n normal, u uv, c warna, a (daun?, goyang), i indeks, s gumpal daun untuk hitungan teduh
-  const rig = () => ({ p: [], n: [], u: [], c: [], a: [], i: [], s: [] });
+  const rig = () => ({ p: [], n: [], u: [], c: [], a: [], i: [], s: [], l: [], lob: null }); // lob: gumpal yang sedang dirakit (lihat atribut lob di daunfoto.js)
   const arah = (yaw, el) => V(cos(yaw) * cos(el), sin(el), sin(yaw) * cos(el));
   // kartu daun: b pangkal, e vektor panjang, l setengah lebar (ke sisi bawah gambar), sisi = letak pangkal di gambar
   const kartu = (o, b, e, l, reg, nf, k, { sisi = 'L', lentur = 0, goyang = .012, u0 = 0, u1 = 1, isi = .45, kb = 1, helaiDaun = 1, ruas = 0 } = {}) => {
@@ -31,19 +31,22 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
     for (let j = 0; j <= m; j++) {
       const s = j / m; for (const t of [-1, 1]) {
         const X = P.x + l.x * t, Y = P.y + l.y * t, Z = P.z + l.z * t, n = nf(X, Y, Z), W = (t + 1) / 2, q = s ? 1 : kb; let U = s, S = W; if (sisi === 'B') { U = u0 + (u1 - u0) * W; S = 1 - s; } else if (sisi === 'T') { U = W; S = s; }
-        o.p.push(X, Y, Z); o.n.push(n.x, n.y, n.z); o.u.push((x + 3 + U * (w - 6)) / AW, (y + 3 + S * (h - 6)) / AH); o.c.push(k[0] * q, k[1] * q, k[2] * q); o.a.push(helaiDaun, goyang * (.4 + .6 * s));
+        o.p.push(X, Y, Z); o.n.push(n.x, n.y, n.z); o.u.push((x + 3 + U * (w - 6)) / AW, (y + 3 + S * (h - 6)) / AH); o.c.push(k[0] * q, k[1] * q, k[2] * q); o.a.push(helaiDaun, goyang * (.4 + .6 * s)); if (o.lob) o.l.push(...o.lob, 0);
       }
       if (j === 0) o.s.push([b.x + e.x * .5, b.y + e.y * .5, b.z + e.z * .5, L * 2 * l.length() * isi]);
       if (j < m) { P.addScaledVector(d, L / m); d.y -= lentur; d.normalize(); }
     }
     for (let j = 0; j < m; j++) { const q = q0 + j * 2; o.i.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
   };
-  const pipa = (o, P, r0, r1, sisi, reg = 'kulit1', k = [1, 1, 1], goyang = 0) => {
+  // kaki pohon melebar dan berakar papan, dan batangnya tidak bulat sempurna; hanya ruas yang berpangkal di tanah
+  const lekuk = (y, a, r0, f) => { const k = Math.exp(-Math.max(0, y) / (r0 * 1.7 + .03)); return 1 + k * (.32 + .34 * Math.pow(Math.max(0, cos(a * 2.5 + f)), 2) + .22 * sin(a * 3 + f * 2)) + .07 * sin(a * 2 + y * 2.3 + f) + .05 * sin(a * 3 - y * 4.1); };
+  const pipa = (o, P, r0, r1, sisi, reg = 'kulit1', k = [1, 1, 1], goyang = 0, dahan = null) => {
+    const kaki = !hemat && !dahan && r0 > .03 && P[0].y < .05; if (kaki) { const Q = [P[0].clone()], N0 = P.length, L0 = P[0].distanceTo(P[1]), A0 = P[0]; for (const t of [.12, .3, .6]) Q.push(P[0].clone().lerp(P[1], jepit(t * r0 * 9 / P[0].distanceTo(P[1]), 0, .3 * t + .5 * t * t))); Q.push(...P.slice(1)); const rr = i => r0 + (r1 - r0) * (i < 4 ? Q[i].distanceTo(A0) / L0 : i - 3) / (N0 - 1); P = Q; P.jari = P.map((_, i) => rr(i)); sisi += 3; }
     const [x, y, w, h] = REG[reg], b = o.p.length / 3, n = P.length, ulangan = jepit(25 * r0, .5, 2.4); let s = null, len = 0;
     for (let i = 0; i < n; i++) {
       const d = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(); if (i) len += P[i].distanceTo(P[i - 1]);
-      s = s ? s.addScaledVector(d, -s.dot(d)).normalize() : d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : UP).normalize(); const t = s.clone().cross(d), r = r0 + (r1 - r0) * i / (n - 1), z = len / ulangan % 2, U = z > 1 ? 2 - z : z;
-      for (let j = 0; j <= sisi; j++) { const a = j / sisi * PI * 2, c = cos(a), e = sin(a), nx = s.x * c + t.x * e, ny = s.y * c + t.y * e, nz = s.z * c + t.z * e; o.p.push(P[i].x + nx * r, P[i].y + ny * r, P[i].z + nz * r); o.n.push(nx, ny, nz); o.u.push((x + 4 + (w - 8) * U) / AW, (y + 2 + (h - 4) * j / sisi) / AH); o.c.push(k[0] * .58, k[1] * .64, k[2] * .80); /* foto kulitnya terlalu jingga: di kampus cokelat abu gelap */ o.a.push(0, goyang * i / n); }
+      s = s ? s.addScaledVector(d, -s.dot(d)).normalize() : d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : UP).normalize(); const t = s.clone().cross(d), r = P.jari ? P.jari[i] : r0 + (r1 - r0) * i / (n - 1), z = len / ulangan % 2, U = z > 1 ? 2 - z : z;
+      for (let j = 0; j <= sisi; j++) { const a = j / sisi * PI * 2, c = cos(a), e = sin(a), nx = s.x * c + t.x * e, ny = s.y * c + t.y * e, nz = s.z * c + t.z * e, rk = kaki ? r * lekuk(P[i].y - P[0].y, a, r0, r0 * 91) : r; if (o.lob) o.l.push(...o.lob, dahan ? dahan[0] + (dahan[1] - dahan[0]) * i / (n - 1) : 0); o.p.push(P[i].x + nx * rk, P[i].y + ny * rk, P[i].z + nz * rk); o.n.push(nx, ny, nz); o.u.push((x + 4 + (w - 8) * U) / AW, (y + 6 + (h - 12) * j / sisi) / AH); o.c.push(k[0] * .58, k[1] * .64, k[2] * .80); /* foto kulitnya terlalu jingga: di kampus cokelat abu gelap */ o.a.push(0, goyang * i / n); }
     }
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < sisi; j++) { const q = b + i * (sisi + 1) + j; o.i.push(q, q + sisi + 1, q + 1, q + 1, q + sisi + 1, q + sisi + 2); }
   };
@@ -58,7 +61,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
       const k = 1.38 * (dasar + (1 - dasar) * Math.pow(s, 1.2)); o.c[q] *= k * (.93 + .12 * s * hangat); o.c[q + 1] *= k * (.96 + .06 * s); o.c[q + 2] *= k * (1.06 - .2 * s * hangat); }
     return o;
   };
-  const geo = o => { const G = new T.BufferGeometry(); for (const [k, a, s] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3], ['aux', o.a, 2]]) G.setAttribute(k, new T.Float32BufferAttribute(a, s)); G.setIndex(o.i); return G; };
+  const geo = o => { const G = new T.BufferGeometry(); for (const [k, a, s] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3], ['aux', o.a, 2]]) G.setAttribute(k, new T.Float32BufferAttribute(a, s)); if (o.rimba) { const n = o.p.length / 3, L = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const k = o.l[i * 5 + 3], t = o.l[i * 5 + 4]; L.set([o.l[i * 5], o.l[i * 5 + 1], o.l[i * 5 + 2], k === 1 ? 1 : k < 0 ? k : k + jepit(t, 0, .999) * .96], i * 4); } G.setAttribute('lob', new T.BufferAttribute(L, 4)); } G.setIndex(o.i); return G; };
   // normal tajuk: keluar dari pusat dan condong ke atas, dengan sedikit acak per kartu
   const tajukN = (cx, cy, cz, naik, jt) => { const a = R(-jt, jt), b = R(-jt, jt), c = R(-jt, jt); return (x, y, z) => { const n = V(x - cx, (y - cy) * .8, z - cz).normalize(); n.x += a; n.y += naik + b; n.z += c; return n.normalize(); }; };
 
@@ -93,7 +96,20 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
 
   // ---------- pohon berdaun menjari: batang bengkok bergabus, daun panjang merunduk rapat di ujung-ujung cabang
   // batang: [[titik x,y,z ...], jari awal, jari akhir]; pucuk: [x, y, z, panjang gerombol] (ranting dicari sendiri ke batang terdekat)
-  const menjariRig = (batang, pucuk, n = 25) => {
+  const menjariRig = (batang, pucuk, n = 25) => { const lama = menjariKasar(batang, pucuk, n); if (hemat) return lama; const s1 = seed; seed = 5151 + pucuk.length * 17; const o = menjariHalus(batang, pucuk, n); seed = s1; return o; }; // yang kasar tetap dirakit supaya undian sesudahnya tidak bergeser
+  // tiap gerombol dipecah jadi beberapa pucuk kecil di ujung ranting bercabang; helainya sempit, melengkung, bertangkai, sebagian menguning
+  const menjariHalus = (batang, pucuk, n) => {
+    const o = rig(), titik = []; for (const [P, a, b] of batang) { const p = P.map(q => V(...q)), c = new T.CatmullRomCurve3(p), m = p.length * 5, q = c.getPoints(m).map((v, i) => i && i < m ? v.add(V(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(a * .16)) : v); q.jari = q.map((_, i) => (a + (b - a) * i / m) * (1 + .10 * sin(i * 2.1) + R(-.05, .09) + (P[0][1] < .02 ? .55 * Math.exp(-i * .9) : .25 * Math.exp(-i * 1.4)))); pipa(o, q, a, b, a > .04 ? 11 : 7, 'kulit2', [1.12, 1.06, .98], 0, [0, 0]); q.forEach((v, i) => titik.push([v, a + (b - a) * i / m])); }
+    for (const [x, y, z, tp = .6] of pucuk) {
+      const e = V(x, y, z); let bd = 1e9, asal = null, ra = .02; for (const [v, w] of titik) { const d = v.distanceTo(e) + Math.max(0, v.y - y + .25) * 3; if (d < bd) { bd = d; asal = v; ra = w; } }
+      const tengah = asal.clone().lerp(e, .55); tengah.y -= .1 * asal.distanceTo(e); pipa(o, [asal.clone(), tengah, e], Math.min(ra * .7, .02), .008, 6, 'kulit2'); const ar = e.clone().sub(tengah).normalize().addScaledVector(UP, .4).normalize();
+      for (let j = 0; j < 4; j++) { const d = ar.clone().addScaledVector(arah(j * 2.1 + R(-.5, .5), R(-.2, .5)), j ? R(.7, 1.2) : .1).normalize(), u = (j ? tengah.clone().lerp(e, R(.5, 1)) : e).clone().addScaledVector(d, tp * R(.35, .62)); pipa(o, [j ? tengah.clone().lerp(e, .6) : e, u.clone().lerp(e, .45), u], .007, .0035, 4, 'kulit2', [1, 1, .9], .01);
+        // helai panjang sempit satu per satu, tersusun roset: yang muda tegak dan pucat, yang tua merunduk dan gelap
+        const banyak = n * 1.6 | 0, kg = R(.86, 1.12); for (let i = 0; i < banyak; i++) { const t = i / banyak, a = i * 2.4 + R(-.35, .35), f = arah(a, 1.2 - 1.9 * t + R(-.25, .25)).addScaledVector(d, .4 * (1 - t)).normalize(), l = V(-f.z, 0, f.x).normalize().applyAxisAngle(f, R(-.6, .6)), s = R(.17, .29) * (.70 + .45 * t), k = kg * R(.78, 1.2) * (1.30 - .55 * t), kn = rnd() < .03 ? 1 : 0; kartu(o, u.clone().addScaledVector(d, .02 - tp * .42 * t), f.multiplyScalar(s), l.multiplyScalar(s * R(.50, .74)), 'gugur' + (rnd() * 4 | 0), tajukN(x, y - .3, z, .8, .42), kn ? [k * .50, k * .50, k * .36] : [k * .185, k * .305, k * .25], { lentur: R(.25, .75), ruas: 2, goyang: .024, isi: .12 }); } }
+    }
+    return teduh(o, .2, .30, .3);
+  };
+  const menjariKasar = (batang, pucuk, n = 25) => {
     const o = rig(), titik = []; for (const [P, a, b] of batang) { const p = P.map(q => V(...q)), c = new T.CatmullRomCurve3(p), m = p.length * 4, q = c.getPoints(m).map((v, i) => i && i < m ? v.add(V(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(a * .13)) : v); pipa(o, q, a, b, a > .04 ? 9 : 6, 'kulit2'); q.forEach((v, i) => titik.push([v, a + (b - a) * i / m])); }
     for (const [x, y, z, tp = .6] of pucuk) {
       const e = V(x, y, z); let bd = 1e9, asal = null, ra = .02; for (const [v, w] of titik) { const d = v.distanceTo(e) + Math.max(0, v.y - y + .25) * 3; if (d < bd) { bd = d; asal = v; ra = w; } }
@@ -110,11 +126,13 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
     for (let i = 0; i < K; i++) for (let j = 0; j < S; j++) { const q = i * (S + 1) + j; o.i.push(q, q + S + 1, q + 1, q + 1, q + S + 1, q + S + 2); }
     for (let i = 0; i < n; i++) { const t = Math.pow((i + rnd()) / n, .92), a = i * 2.39996, r = jari(t) * R(.84, 1), m = N(a, t), q = V(cos(a) * r, .02 + t * .95, sin(a) * r), u = V(R(-1, 1), R(-1, 1), R(-1, 1)).cross(m).normalize(), v = m.clone().cross(u), tl = R(-1.1, 1.1), e = u.multiplyScalar(cos(tl)).addScaledVector(m, sin(tl)), s = R(.13, .2), k = R(.8, 1.14), muda = rnd() < .04 + .42 * t * t * t ? R(.3, .9) : 0; m.x += R(-.3, .3); m.y += R(-.3, .3); m.z += R(-.3, .3); m.normalize(); kartu(o, q.addScaledVector(e, -s / 2), e.multiplyScalar(s), v.multiplyScalar(s / 2), 'perdu', () => m, [k * (1 + .5 * muda), k * (1 - .2 * muda), k * R(.85, 1.05) * (1 - .25 * muda)], { goyang: .003, isi: .6 }); }
     for (let v = 0; v < o.p.length / 3; v++) { const t = o.p[v * 3 + 1], k = .42 + .62 * Math.pow(jepit(t), .7); for (let c = 0; c < 3; c++) o.c[v * 3 + c] *= k; }
+    if (!hemat) { const s1 = seed; seed = 881; for (let i = 0; i < 95; i++) { const t = Math.pow(rnd(), .6), a = R(0, 6.3), r = jari(t) * R(.92, 1.06), m = N(a, t), e = m.clone().addScaledVector(UP, R(.3, 1.3)).addScaledVector(V(R(-1, 1), 0, R(-1, 1)), .4).normalize(), s = R(.10, .22) * (.7 + .5 * t), l = V(R(-1, 1), R(-1, 1), R(-1, 1)).cross(e).normalize(), k = R(.7, 1.25) * (.55 + .5 * t), md = t > .55 && rnd() < .5 ? R(.3, 1) : 0; kartu(o, V(cos(a) * r, .02 + t * .93, sin(a) * r).addScaledVector(e, -s * .35), e.multiplyScalar(s), l.multiplyScalar(s * R(.28, .5)), 'perdu', () => m, [k * (1 + .7 * md), k * (1 - .1 * md), k * (1 - .35 * md)], { goyang: .008, isi: .3 }); } seed = s1; } // tunas liar yang belum dipangkas
     return geo(o);
   };
 
   // ---------- tajuk bergumpal: gugus daun di permukaan beberapa bola
-  const gumpal = ({ H, Rm, kaki, reg, n, besar, lobus = 8, pipih = .8, rb = .1, kulit = 'kulit1', sel = .5, pekat = .5, dasar = .3, sebar = .56, k0 = 1, rl = [.4, .54], isian = [.62, 1.04], acakan = 0, cabang = 99 }) => {
+  const gumpal = ({ H, Rm, kaki, reg, n, besar, lobus = 8, pipih = .8, rb = .1, kulit = 'kulit1', sel = .5, pekat = .5, dasar = .3, sebar = .56, k0 = 1, rl = [.4, .54], isian = [.62, 1.04], acakan = 0, cabang = 99, rimba = -1 }) => {
+    if (rimba >= 0 && !hemat) return tajukRimba({ H, Rm, kaki, reg, n, besar, rb, kulit, sel, pekat, dasar, k0, acakan, rimba });
     const s0 = seed; // acakan: berapa angka acak yang dihabiskan. Jumlah kartu beda tiap mutu, tetapi letak pohon sesudahnya (dan peta tabrakan) harus sama
     const o = rig(), hy = (H - kaki) / 2, cy = kaki + hy, B = [V(0, -.05, 0), V(R(-.06, .06), kaki * .5, R(-.06, .06)), V(0, kaki, 0), V(0, cy, 0)], L = []; pipa(o, B, rb, rb * .5, 7, kulit);
     for (let i = 0; i < lobus; i++) { const a = i * 2.4 + R(-.2, .2), r = i ? Rm * sebar * R(.72, 1.12) : Rm * .1, c = V(cos(a) * r, cy + hy * (i ? R(-.3, .34) : .4), sin(a) * r); L.push([c, Rm * R(...rl)]); if (i && i < cabang) { const q = V(0, kaki * R(.85, 1.1), 0); pipa(o, [q, V(q.x + (c.x - q.x) * .34, q.y + (c.y - q.y) * R(.5, .68) + .02 * H, q.z + (c.z - q.z) * .34), V(q.x + (c.x - q.x) * .74, q.y + (c.y - q.y) * .92, q.z + (c.z - q.z) * .74), c], rb * .5, .015, 4, kulit); } }
@@ -123,8 +141,21 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
     return geo(teduh(o, sel, pekat, dasar));
   };
 
+  // pohon bergumpal yang gumpalnya bisa disusun ulang tiap pohon (daunfoto.js): dahan bercabang dua kali, ranting halus di dalam gumpal, daun di kulitnya. rimba = nomor ukuran di shader
+  const tajukRimba = ({ H, Rm, kaki, reg, n, besar, rb, kulit, sel, pekat, dasar, k0, acakan, rimba }) => {
+    const s0 = seed; seed = 7001 + rimba * 131; const o = rig(), J = 26, bebas = [0, 0, 0, 1]; o.rimba = true; o.lob = bebas; const cy = (kaki + H) / 2, hy = (H - kaki) / 2;
+    const B = [V(0, -.05, 0), V(R(-.05, .05) * Rm * .3, kaki * .45, R(-.05, .05) * Rm * .3), V(R(-.04, .04) * Rm, kaki, R(-.04, .04) * Rm), V(R(-.05, .05) * Rm, cy, R(-.05, .05) * Rm), V(0, kaki + hy * 1.45, 0)]; pipa(o, B, rb * 1.12, rb * .22, 8, kulit);
+    const L = []; for (let i = 0; i < J; i++) { const t = (i + .5) / J, a = i * 2.39996 + R(-.25, .25), y = -.78 + 1.6 * t, r = i === J - 1 ? .08 : Math.sqrt(Math.max(.05, 1 - y * y * .9)) * R(.45, .80); L.push([V(cos(a) * r * Rm, cy + hy * y * .86, sin(a) * r * Rm), Rm * R(.23, .34) * (1.08 - .22 * t)]); }
+    L.forEach(([c, r], i) => { const kd = rimba * 64 + i, dari = pada(B, jepit(.42 + .42 * (c.y - kaki) / (H - kaki) + R(-.05, .05), .44, .95)), tg = dari.clone().lerp(c, .5); tg.y -= .10 * dari.distanceTo(c) - R(0, .05) * H; tg.x += R(-.05, .05) * Rm; tg.z += R(-.05, .05) * Rm;
+      o.lob = [c.x, c.y, c.z, 2 + kd]; const q = [dari, tg, tg.clone().lerp(c, .55), c]; pipa(o, q, rb * .40 * R(.7, 1.1), rb * .07, 3, kulit, [1, 1, 1], 0, [0, 1]);
+      o.lob = [c.x, c.y, c.z, -1 - kd]; for (let j = 0; j < 3; j++) { const d = arah(j * 2.09 + R(-.5, .5), R(-.1, 1.1)); pipa(o, [c.clone().addScaledVector(d, -.05 * r), c.clone().addScaledVector(d, r * R(.65, .78))], rb * .07 + .004, .004, 3, kulit, [.9, .9, .9], .01, [1, 1]); } });
+    const bobot = L.map(l => l[1] ** 2), jml = bobot.reduce((a, b) => a + b); L.forEach(([c, r], i) => { o.lob = [c.x, c.y, c.z, -1 - rimba * 64 - i]; const m0 = Math.round(n * bobot[i] / jml);
+      for (let j = 0; j < m0; j++) { const d = arah(j * 2.39996 + R(-.5, .5), Math.asin(jepit(1 - 1.62 * (j + rnd()) / m0, -1, 1))), q = c.clone().add(V(d.x * r, d.y * r * .85, d.z * r).multiplyScalar(R(.48, 1.08))), u = V(R(-1, 1), R(-.45, .45), R(-1, 1)).cross(d).normalize(), v = d.clone().cross(u).normalize(), tl = R(-1.05, 1.05), e = u.multiplyScalar(cos(tl)).addScaledVector(d, sin(tl)), s = besar * R(.62, 1.22), m = d.clone().addScaledVector(q.clone().sub(V(0, cy, 0)).normalize(), .55); m.y += .45; m.x += R(-.3, .3); m.y += R(-.2, .2); m.z += R(-.3, .3); m.normalize(); const k = k0 * R(.84, 1.14); kartu(o, q.addScaledVector(e, -s / 2), e.multiplyScalar(s), v.multiplyScalar(s / 2), reg, () => m, [k * R(.94, 1.06), k, k * R(.9, 1.05)], { goyang: .02, isi: .5 }); } });
+    seed = acakan ? (s0 + Math.imul(acakan, 0x6D2B79F5)) | 0 : s0; return geo(teduh(o, sel, pekat * .8, dasar + .06));
+  };
+
   // pohon peneduh kampus: tajuk lebar bergumpal dari banyak ranting kecil. Undiannya terpisah, supaya letak tanaman lain tidak bergeser
-  const peneduhHalus = () => { const s0 = seed; seed = 20261; const o = gumpal({ H: 9.2, Rm: 5.5, kaki: 2.7, reg: 'lebar', n: hemat ? 260 : 1000, besar: hemat ? 1.7 : .94, lobus: 19, pipih: .68, rb: .2, kulit: 'kulit2', sel: .62, pekat: .36, dasar: .24, sebar: .68, rl: [.30, .46], isian: [.55, 1.05] }); seed = s0; return o; };
+  const peneduhHalus = () => { const s0 = seed; seed = 20261; const o = gumpal({ H: 9.2, Rm: 5.5, kaki: 2.7, reg: 'lebar', n: hemat ? 260 : 900, besar: hemat ? 1.7 : .94, lobus: 19, pipih: .68, rb: .2, kulit: 'kulit2', sel: .62, pekat: .36, dasar: .24, sebar: .68, rl: [.30, .46], isian: [.55, 1.05], rimba: 0 }); seed = s0; return o; };
 
   // ---------- tanaman lain yang hanya beberapa batang, disatukan ke satu jaring
   const tempel = (o, r, x, y, z, s = 1, putar = 0, w = [1, 1, 1]) => { const [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = cos(putar), e = sin(putar), b = o.p.length / 3; for (let i = 0; i < r.p.length; i += 3) { const X = r.p[i] * sx, Z = r.p[i + 2] * sz, nx = r.n[i], nz = r.n[i + 2]; o.p.push(x + X * c + Z * e, y + r.p[i + 1] * sy, z - X * e + Z * c); o.n.push(nx * c + nz * e, r.n[i + 1], -nx * e + nz * c); o.c.push(r.c[i] * w[0], r.c[i + 1] * w[1], r.c[i + 2] * w[2]); } for (const v of r.u) o.u.push(v); for (const v of r.a) o.a.push(v); for (const v of r.i) o.i.push(v + b); };
@@ -176,7 +207,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   tanam('perdu', telur(250), E.map(([x, z, w, h, m, gelap = .95]) => { const k = R(.88, 1.12) * gelap; return [x, z, [w / .82, h, w / .82], , (m ? merah : hijau).map(v => v * k * R(.96, 1.04)), .02]; }));
   // halaman asrama
   const PA = pohonAsrama();
-  tanam('pohonhalaman', gumpal({ H: 5, Rm: 2.7, kaki: 1.15, reg: 'lebar', n: hemat ? 420 : 900, besar: hemat ? .8 : .57, lobus: 17, pipih: .82, rb: .09, sel: .4, dasar: .2, sebar: .54, rl: [.27, .5], cabang: 12, acakan: 5660 }), [
+  tanam('pohonhalaman', gumpal({ H: 5, Rm: 2.7, kaki: 1.15, reg: 'lebar', n: hemat ? 420 : 780, besar: hemat ? .8 : .57, lobus: 17, pipih: .82, rb: .09, sel: .4, dasar: .2, sebar: .54, rl: [.27, .5], cabang: 12, acakan: 5660, rimba: 1 }), [
     [-27.7, 4.3, 1.12, [.43, .44, .23]], [-27.7, -5.1, 1.1, [.42, .39, .2]], [-27.4, -13.2, 1, [.54, .44, .24]], [-27.1, -29.4, .72, [.64, .51, .24]], [-27.4, -43, .8, [.7, .6, .45]], [-24.8, -61.9, [1.2, 1.55, 1.2], [.5, .45, .5], -1.7], [-24.7, -74.8, .56, [.44, .4, .42], -.4], [-25.9, -80.7, [1.05, 1.3, 1.05], [.38, .36, .42], -1.1], [-24.6, -95, [1.2, 1.6, 1.2], [.42, .4, .46], -1.6], [-29.5, -117, [1.35, 1.6, 1.35], [.36, .34, .42], -1.4], [-25, -114.5, [1.25, 1.5, 1.25], [.42, .4, .46], -1.3], [-27, -57.4, .3, [.8, .8, .7]],
     [-55.5, 12.7, [.95, 1.45, .95], [.46, .42, .5]], [-53, 13.1, [.8, 1.3, .8], [.43, .4, .55]], [-50.7, 12.6, [.95, 1.4, .95], [.48, .45, .5]], [-48.4, 13, [.85, 1.25, .85], [.48, .42, .52]], [-35.4, 12.6, [.76, 1.35, .76], [.54, .51, .43]], [-24.4, 13.2, [.7, 1.4, .7], [.82, .68, .72]],
     [-62.2, 6.9, 1.2, [.25, .19, .3]], [-62.2, -3.1, 1.05, [.36, .33, .48]], [-60.9, -10.5, .95, [.39, .35, .48]], [-55.3, -1.7, .82, [.25, .25, .46]], [-60.8, -23.5, 1, [.45, .41, .52]], [-60.6, -35.8, 1, [.46, .43, .66]], [-60.9, -48.1, 1.3, [.55, .48, .58]], [-55.6, -11.9, .6, [.25, .23, .48]], [-55.6, -22.1, .78, [.44, .38, .55]], [24.9, 14.4, [1.25, 1.5, 1.25], [.48, .41, .48]],
@@ -265,7 +296,13 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   G.userData.trunks = [[7.7, 8.1], [2.85, 8.75], [-2.6, 9.3], [-8.85, 10.3], [-12.9, 10.8], [-9, -7.7], [.4, -8.1], [9.7, -9.1], [14.9, -10], [14.63, 2.83], [13.05, 8.85], [16.9, -6.2]];
   // tepi jalan lingkar menara: bentuk pohon dan semak yang sama, ditanam terakhir supaya acakan di atas tidak bergeser
   { const h = peneduhHalus(); for (const n of ['peneduh', 'peneduhjauh']) { const m = G.getObjectByName(n); m.geometry.dispose(); m.geometry = h.clone(); m.computeBoundingSphere(); } }
-  { const s0 = seed; seed = 4711; const m = G.getObjectByName('jarang'), g = gumpal({ H: 10.6, Rm: 6.2, kaki: 4, reg: 'lebar', n: hemat ? 480 : 1150, besar: hemat ? 1.2 : .8, lobus: 20, pipih: .6, rb: .17, kulit: 'kulit2', sel: .62, pekat: .34, dasar: .26, sebar: .66, rl: [.26, .42], isian: [.5, 1.04], cabang: 12 }); seed = s0; m.geometry.dispose(); m.geometry = g; m.computeBoundingSphere(); }
+  { const s0 = seed; seed = 4711; const m = G.getObjectByName('jarang'), g = gumpal({ H: 10.6, Rm: 6.2, kaki: 4, reg: 'lebar', n: hemat ? 480 : 1000, besar: hemat ? 1.2 : .8, lobus: 20, pipih: .6, rb: .17, kulit: 'kulit2', sel: .62, pekat: .34, dasar: .26, sebar: .66, rl: [.26, .42], isian: [.5, 1.04], cabang: 12, rimba: 2 }); seed = s0; m.geometry.dispose(); m.geometry = g; m.computeBoundingSphere(); }
+  // kebun kosong di timur parkiran: rumpun ilalang dan belukar liar, bergerombol, tingginya dari mata kaki sampai dada. Undiannya sendiri
+  if (!hemat) { const s0 = seed; seed = 90217;
+    const rumpun = () => { const o = rig(); for (let i = 0; i < 26; i++) { const a = i * 2.4 + R(-.4, .4), d = .62 * Math.sqrt(rnd()), H = R(.35, 1) * (1.1 - .5 * d), kr = rnd() < .16, reg = kr ? (rnd() < .5 ? 'jr0' : 'jr1') : rnd() < .6 ? 'gulma' : 'pita', b = R(0, 6.3), k = R(.75, 1.25), l = kr ? .34 : .34, u0 = R(0, .55); kartu(o, V(cos(a) * d, -.05, sin(a) * d), V(cos(a) * R(0, .35) * H, H, sin(a) * R(0, .35) * H), V(cos(b) * l * H, 0, sin(b) * l * H), reg, tajukN(0, -.6, 0, 1.1, .35), kr ? [k * .62, k * .84, k * .92] : [k * 1.2, k * 1.25, k * .8], { sisi: 'B', lentur: R(.1, .5), goyang: .05, kb: .45, u0: kr ? u0 : 0, u1: kr ? u0 + .42 : 1 }); } return geo(teduh(o, .2, .3, .45)); };
+    const belukar = () => { const o = rig(); for (let j = 0; j < 9; j++) { const a = j * 2.4 + R(-.5, .5), H = R(.6, 1.75), P = jalur(V(cos(a) * R(.05, .5), -.05, sin(a) * R(.05, .5)), a, R(.75, 1.45), H, 4, -.25, .16); pipa(o, P, .014, .005, 3, 'kulit1', [1, 1, 1], .01, [0, 0]); const m = 9 + H * 7 | 0; for (let i = 0; i < m; i++) { const t = R(.18, 1), p = pada(P, t), b = R(0, 6.3), s = R(.30, .62) * (1.15 - .45 * t), f = arah(b, R(-.3, 1.2)), k = R(.7, 1.2) * (.75 + .4 * t); kartu(o, p.clone().addScaledVector(f, -.1 * s), f.multiplyScalar(s), V(-sin(b), R(-.7, .7), cos(b)).normalize().multiplyScalar(s * .5), i % 7 < 5 ? 'lebar' : 'tunas', tajukN(0, .1, 0, .8, .4), [k, k, k * .9], i % 7 < 5 ? { goyang: .02 } : { sisi: 'T', goyang: .02 }); } } return geo(teduh(o, .22, .4, .32)); };
+    const rumah = [[20, 35.5, 8, 47], [57, 95, 18, 48], [43, 59, 7, 20.5], [89, 104, 14, 30]], A = [], B = []; for (let i = 0; i < 9000 && A.length < 430; i++) { const x = R(27, 128), z = R(9, 73), g = .6 * derau(x / 9 + 50, z / 9) + .4 * derau(x / 3.1, z / 3.1 + 20), dk = Math.exp(-Math.pow((x - 62) / 60, 2)); if (g < R(.40, .66) || rnd() > dk || rumah.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3]) || diJalan(x, z, 1.5) || diKampus(x, z)) continue; const h = R(.45, 1.25) * (.6 + .8 * g), k = R(.75, 1.2), kr = rnd() < .3 ? R(.1, .4) : 0; if (B.length < 90 && g > .56 && rnd() < .35) B.push([x, z, [h * R(.9, 1.5), h * R(.8, 1.3), h * R(.9, 1.5)], R(0, 6.3), [k * (.85 + kr), k * .95, k * .75], 0]); else A.push([x, z, [h * R(.8, 1.7), h, h * R(.8, 1.7)], R(0, 6.3), [k * (1 + kr), k, k * (.9 - kr)], 0]); }
+    tanam('ilalang', rumpun(), A); tanam('belukar', belukar(), B); seed = s0; }
   const bentuk = n => G.getObjectByName(n).geometry.clone();
   tanam('perdulingkar', bentuk('perdu'), SEMAK_LINGKAR.map(([x, z, w, h]) => [x, z, [w / .82, h, w / .82], , [.95, 1, .9], .03]));
   tanam('pohonlingkar', bentuk('pohonhalaman'), POHON_LINGKAR.map(([x, z, s]) => [x, z, s, , [.42, .4, .4], .02]));
