@@ -221,7 +221,11 @@ C*=1.-.08*smoothstep(.38,.62,nyL(C)); // cat putih yang kena hujan bertahun-tahu
 #if !defined(HP)&&!defined(GF_HEMAT)
 { // garis hitam sempit yang turun dari ambang dan tepi, retak rambut, dan lumut di sisi yang tidak kena matahari
 vec4 e=texture2D(tNy,vec2(s/1.13,y/9.7+.3));float px=fwidth(s)+fwidth(y),td=1.-smoothstep(-.1,.35,dot(n,vec3(SURYAXZW)));
-float gs=smoothstep(.70,.93,e.b)*tg*(1.-kc)*max(tt,bsh*.45);C*=1.-gs*.26*(1.-mr*.6)*vec3(.92,1.,1.08);
+float gs=smoothstep(.70,.93,e.b)*tg*(1.-kc)*max(tt,bsh*.45);
+#ifdef ASRAMA
+gs*=.30;
+#endif
+C*=1.-gs*.26*(1.-mr*.6)*vec3(.92,1.,1.08);
 float rt=(1.-smoothstep(.0,.006+px*.35,abs(texture2D(tNy,vec2(s/6.7,y/5.3)+.41).r+(e.r-.5)*.05-.5)))*bsh*tg*(1.-kc)*(1.-smoothstep(.012,.05,px));C*=1.-rt*.42;
 C=mix(C,vec3(.085,.098,.055)*(.7+.6*b.r),tg*(1.-kc)*td*smoothstep(1.6,.1,y+(a.r-.5)*1.7)*smoothstep(.52,.80,b.r*.5+a.g*.5)*.42);}
 #endif
@@ -236,7 +240,7 @@ float lj=smoothstep(.50,.90,b.b*.55+a.b*.30+(gu-.5)*.35)*tg*(1.-kc);C*=1.-lj*.03
 #endif
 K=mix(K,.95,clamp(ar+kk*.5+dt*.5,0.,1.));K=mix(K,.62,mr*.7);C=mix(C,vec3(nyL(C))*vec3(1.25,.95,.92),mr*.03);
 #ifdef MUKA
-{float g2=smoothstep(.50,.86,b.b*.55+a.b*.30+vJk.z*.22)*tg*(1.-kc);C*=1.-g2*.09*tt*vec3(.95,1.,1.08);} // tetes hujan dan lumut, beratnya menurut umur gedung
+{float g2=smoothstep(.50,.86,b.b*.55+a.b*.30+vJk.z*.22)*tg*(1.-kc);C*=1.-g2*.05*tt*vec3(.95,1.,1.08);} // tetes hujan dan lumut, beratnya menurut umur gedung
 if(jKaca>0.){C=diffuseColor.rgb;K=mix(.55,.06+.10*b.r,smoothstep(.2,.9,jKaca));L=0.;}else if(kc>.5){C=diffuseColor.rgb*(.86+.2*a.r);K=.8;}
 #elif defined(ASRAMA)
 C=mix(C,vec3(.115,.130,.138),kc);K=mix(K,.07+.10*b.r,kc);L=mix(L,.82,kc);normal=normalize(normal+vec3((a.r-.5)*.03,(b.r-.5)*.02,0.)*kc);
@@ -249,25 +253,31 @@ vec2 q=pf/2.6,qx=dFdx(q),qy=dFdy(q);vec4 t=ft(LAPIS,q,qx,qy),r=ft(LAPIS+1.,q,qx,
 if(LAPIS<18.)f=mix(f,vec3(1.),.80*smoothstep(.16,.34,nyL(C)));
 #endif
 C*=mix(vec3(dot(f,vec3(.333))),f,.45);C*=1.+jh*((a.g-.5)*.16+(texture2D(tNy,vec2(pf.x/41.,-pf.y/53.)).r-.5)*.34); // dari jauh ubin foto larut, diganti noda besar yang tidak berulang
-normal=miring(normal,-vViewPosition,pf,lrF(r)*1.2);
+#ifdef ASBES
+#define KAMPUH .25
+#else
+#define KAMPUH 1.2
+#endif
+normal=miring(normal,-vViewPosition,pf,lrF(r)*KAMPUH);
 C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smoothstep(.55,.9,b.b);C=mix(C,vec3(.30,.255,.215)*(.8+.4*b.g),smoothstep(.45,.95,a.b*.35+b.r*.65)*.10);K=r.b;
 #ifdef ASBES
 { // genteng metal berpasir: baris mendatar 36 cm bertumpuk, rusuk tegak rapat 11 cm tanpa selang-seling, cokelat tua yang lapuk tidak merata (foto drone asrama)
 float px=length(fwidth(pf)),gu=fract(vGd*57.31),lm=floor(pf.x/1.26+vGd*7.),h0=fract(sin(lm*17.3+vGd*61.)*4375.5),h1=fract(h0*57.31);
-vec2 e=pf/vec2(.11,.36);e.y+=(.26*sin(pf.x*.41+vGd*40.)+.10*sin(pf.x*1.13+vGd*90.)+.05*sin(pf.x*2.9+pf.y*.7))*(.5+.5*gu)+(h0-.5)*.16; // reng melendut dan lembar yang tidak persis segaris
-float br=floor(e.y),kp=floor(e.x/2.);vec2 g=vec2(fract(e.x),e.y-br);float u=fract(sin(dot(vec2(kp,br),vec2(12.99,78.23)))*43758.5),hb=fract(sin(br*39.3+vGd*311.)*4375.5),lb=fract(sin(dot(vec2(floor((e.x+17.*hb)/(14.+18.*hb)),br),vec2(39.3,11.7)))*4375.5),gx=fwidth(e.x),ga=fwidth(pf.y)/.36,d=1.-smoothstep(.30,.75,gx),d2=1.-smoothstep(.20,.52,ga); // rusuk dan baris memudar menurut rapatnya di layar masing-masing, sebelum jadi pola bergelombang
-vec4 m=texture2D(tNy,vec2(pf.x/3.3,pf.y/6.1)+.13),mj=texture2D(tNy,vec2(pf.x/23.+vGd*5.,pf.y/3.1+vGd));float n2=texture2D(tNy,vec2(pf.x/15.1+vGd*5.,pf.y/9.7)).r,tua=smoothstep(.28,.80,a.r*.35+m.b*.25+mj.r*.40);
-vec3 s=mix(vec3(.122,.064,.047),vec3(.050,.029,.024),clamp(tua+(lb-.5)*.62*d2+(u-.5)*.50*d,0.,1.));
-s=mix(s,vec3(.178,.112,.086),smoothstep(.56,.84,mj.g*.55+m.r*.25+lb*.28)*(.22+.40*gu)); // goresan pucat mendatar: lapisan pasirnya habis
-// petak yang pernah diganti: tepinya bertangga mengikuti baris, bukan awan
-float bp=floor(br/(3.+floor(4.*h1))),p1=fract(sin(dot(vec2(floor((e.x+9.*hb)/(23.+30.*fract(bp*.618))),bp+floor(vGd*311.)),vec2(12.99,78.23)))*43758.5);s=mix(s,vec3(.150,.071,.050)*(.8+.4*u),step(p1,.035+.05*gu)*.62);s=mix(s,vec3(.036,.025,.022),step(.965-.03*gu,p1)*.60);
-s*=mix(vec3(1.08,1.,.94),vec3(.66,.66,.70),smoothstep(.40,.74,n2)*(.30+.55*vGd));s*=mix(.86,1.20,gu)*(1.+(h0-.5)*.13);s=mix(s,vec3(dot(s,vec3(.333)))*vec3(1.14,.98,.88),.30*vGd);
-s=mix(s,vec3(.010,.008,.008),step(.9955,u)*d*.9);
-s*=1.+.24*d*cos(g.x*6.283);s*=1.+(1.-d)*d2*(u-.5)*.22;
-float lp=smoothstep(.70,.90,g.y)*(1.-smoothstep(1.-ga*.4,1.,g.y)*.3);s*=1.-.64*lp*d2;s*=1.+.30*d2*smoothstep(.30,.04,g.y);s*=1.-(1.-d2)*.16; // bibir tiap baris jatuh gelap, badan yang menghadap langit lebih terang
-s*=1.-.13*step(.972,fract(pf.x/1.26+vGd*7.))*d2;
-{float yt=smoothstep(15.4,13.4,vNw.y),lu=smoothstep(.50,.80,m.g*.42+b.r*.30+n2*.16+yt*.20)*smoothstep(.1,.6,g.y+.25*(1.-d2)+.2);s=mix(s,vec3(.052,.054,.030)*(.7+.6*m.r),lu*(.30+.40*vGd));} // lumut di celah bibir, paling tebal dekat talang
-s=mix(s,vec3(.150,.130,.106),.26*smoothstep(.64,.92,m.r*.5+b.r*.5));
+// foto drone 23 Juli dan 17 Agustus: baris panel lurus tiap 41 cm dengan bibir gelap, panel 1,9 m yang warnanya beda sendiri-sendiri, dan gerombol panel berkarat bertepi tangga
+vec2 e=pf/vec2(.11,.41);e.y+=.075*sin(pf.x*.41+vGd*40.)+.035*sin(pf.x*1.3+vGd*90.);
+float br=floor(e.y),hb=fract(sin(br*39.3+vGd*311.)*4375.5),kx=pf.x/1.9+hb*3.,kp=floor(kx);vec2 g=vec2(fract(e.x),e.y-br);float u=fract(sin(dot(vec2(kp,br),vec2(12.99,78.23))+vGd*17.)*43758.5),lb=fract(u*91.7),gx=fwidth(e.x),ga=fwidth(pf.y)/.41,gk=fwidth(kx),d=1.-smoothstep(.30,.75,gx),d2=1.-smoothstep(.28,.72,ga),d3=1.-smoothstep(.35,.9,gk);
+vec2 pc=vec2((kp-hb*3.+.5)*1.9,(br+.5)*.41);vec4 m=texture2D(tNy,vec2(pf.x/3.3,pf.y/6.1)+.13),mg=textureLod(tNy,pc/vec2(31.,17.)+vGd*5.,0.);float n2=texture2D(tNy,vec2(pf.x/15.1+vGd*5.,pf.y/9.7)).r;
+float karat=smoothstep(.0,.12,mg.r*.88+(u-.5)*.22-(.90-.13*vGd))*max(d3,.35); // panel berkarat: mengikuti derau lebar yang dibaca di tengah panel, jadi tepinya bertangga
+vec3 s=mix(vec3(.112,.072,.058),vec3(.170,.120,.102),clamp(.5+(u-.5)*.50*max(d3,.3)+(mg.g-.5)*.18+(n2-.5)*.6,0.,1.));
+s=mix(s,vec3(.200,.160,.146),step(.90,lb)*.35*d3); // panel pucat: pasirnya habis
+s=mix(s,mix(vec3(.070,.034,.027),vec3(.110,.056,.042),lb),karat*.62);
+s*=mix(vec3(1.05,1.,.97),vec3(.66,.65,.67),smoothstep(.42,.78,n2)*(.35+.60*vGd));s*=mix(.70,1.20,gu);s*=mix(vec3(1.),mix(vec3(1.05,.96,.90),vec3(.94,1.,1.05),fract(vGd*713.)),.8);
+{float al=texture2D(tNy,vec2(pf.x/2.1+vGd*9.,pf.y/27.)).r;s*=1.-.30*smoothstep(.50,.80,al)*(.4+.6*vGd);} // lelehan gelap dari bubungan, lebatnya beda tiap gedung
+s*=1.+.16*d*cos(g.x*6.283);
+vec2 yb=e.y+vec2(-.5,.5)*max(ga,.02),Fb=floor(yb)*.18+max(fract(yb)-.82,0.);float lp=clamp((Fb.y-Fb.x)/max(ga,.02),0.,1.);s*=1.-.66*lp; /* garis bibir dirata-rata selebar piksel supaya tidak putus-putus dari jauh */s*=1.+.14*d2*smoothstep(.30,.04,g.y); // bibir tiap baris jatuh gelap
+s*=1.-.13*d3*smoothstep(.030+gk,.030,min(fract(kx),1.-fract(kx)))*min(1.,.05/max(gk,.001));
+s*=.90+.20*m.r;s=mix(s,vec3(.060,.048,.040),.30*smoothstep(.62,.90,m.b*.6+b.r*.4)); // alur air dan debu searah kemiringan
+{float yt=smoothstep(14.6,13.0,vNw.y),lu=smoothstep(.60,.86,m.g*.42+b.r*.30+n2*.16+yt*.16)*smoothstep(.1,.6,g.y+.25*(1.-d2)+.2);s=mix(s,vec3(.052,.054,.030)*(.7+.6*m.r),lu*(.15+.25*vGd));} // lumut di celah bibir
 normal=normalize(normal+vec3(0.,(fract(u*57.3)-.5)*.07,(h1-.5)*.05)*d2);
 C=mix(C,s,.97);K=mix(K,.88,.7);}
 #elif !defined(HP)
@@ -428,7 +438,7 @@ export function nyata(T, { scene, root, hp = false, aniso = 8, kuat = 1, daun = 
 
   // ---------- pasang ke bahan
   const sudah = new WeakSet(), macam = [], pasang = (m, jn, def0, extra) => {
-    const b = m.material, nama = m.name; /* cuma namanya yang dibawa ke shader: kalau meshnya ikut, daerah yang dibuang tertahan di memori */ if (sudah.has(b)) return; sudah.add(b); macam.push(jn); const isi = ISI[jn], kunci = 'ny2' + jn + def0 + (hp ? 'h' : ''), lok = /MOBIL|ASRAMA|MOTOR/.test(def0), gd = !hp && /ASRAMA|ASBES/.test(def0) ? 'flat varying float vGd;' : '', bl = !hp && jn === 'kanstin';
+    const b = m.material, nama = m.name; /* cuma namanya yang dibawa ke shader: kalau meshnya ikut, daerah yang dibuang tertahan di memori */ if (sudah.has(b)) return; sudah.add(b); macam.push(jn); const isi = ISI[jn], kunci = 'ny3' + jn + def0 + (hp ? 'h' : ''), lok = /MOBIL|ASRAMA|MOTOR/.test(def0), gd = !hp && /ASRAMA|ASBES/.test(def0) ? 'flat varying float vGd;' : '', bl = !hp && jn === 'kanstin';
     rantai(T, b, kunci, s => { let def = def0; Object.assign(s.uniforms, uni, extra); if (jn === 'tanah' && /flat varying vec2 vK;/.test(s.fragmentShader)) def += '\n#define LAHAN'; if (jn === 'kanstin' && /varying vec4 vP;/.test(s.fragmentShader)) def += '\n#define BALOK';
       s.vertexShader = `varying vec3 vNw;varying vec3 vNn;uniform vec3 uAs;${gd}${lok ? 'varying vec3 vNl;varying vec3 vNm;' : ''}${jn === 'motor' ? 'flat varying vec2 vKm;' : ''}\n` + akhir(s.vertexShader, VERT + (lok ? 'vNl=objectNormal;vNm=transformed;' : '') + (jn === 'motor' ? '\n#ifdef USE_INSTANCING\nvKm=instanceMatrix[3].xz;\n#endif\n' : '') + (gd ? '\nvGd=.5;\n#ifdef USE_INSTANCING\n{vec2 o=floor(instanceMatrix[3].xz*3.);vGd=fract(sin(dot(o,vec2(41.37,17.93)))*9271.31);}\n#endif\n' : ''));
       if (bl && /attribute vec4 aK;/.test(s.vertexShader)) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
