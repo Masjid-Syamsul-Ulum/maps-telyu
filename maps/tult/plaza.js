@@ -80,16 +80,16 @@ async function tangga(T, K) {
 function pipa(D, C, p, r, warna, n = 7, b = 'logam') {
   const c = C(warna), kur = (a, e) => a.map((v, i) => v - e[i]), sat = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }, sil = (a, e) => [a[1] * e[2] - a[2] * e[1], a[2] * e[0] - a[0] * e[2], a[0] * e[1] - a[1] * e[0]];
   const cc = p.map((q, i) => { const d = sat(kur(p[Math.min(p.length - 1, i + 1)], p[Math.max(0, i - 1)])), s = sat(sil(d, Math.abs(d[1]) > .97 ? [1, 0, 0] : [0, 1, 0])), u = sil(s, d); return Array.from({ length: n }, (_, k) => { const t = k / n * Math.PI * 2, x = Math.cos(t) * r, y = Math.sin(t) * r; return [[0, 1, 2].map(j => q[j] + s[j] * x + u[j] * y), [0, 1, 2].map(j => s[j] * x + u[j] * y)]; }); });
-  for (let i = 0; i < p.length - 1; i++) for (let k = 0; k < n; k++) { const m = (k + 1) % n, a = cc[i][k], e = cc[i][m], f = cc[i + 1][m], g = cc[i + 1][k]; D.bidang(b, [a[0], e[0], f[0], g[0]], [0, 1, 2].map(j => a[1][j] + e[1][j]), c); }
+  for (let i = 0; i < p.length - 1; i++) for (let k = 0; k < n; k++) { const m = (k + 1) % n, a = cc[i][k], e = cc[i][m], f = cc[i + 1][m], g = cc[i + 1][k]; D.bidang(b, [a[0], e[0], f[0], g[0]], [0, 1, 2].map(j => a[1][j] + e[1][j]), c, { arah: [a, e, f, g].map(q => sat(q[1])) }); }
 }
 
 // mulut gedung di ujung tangga: tiang merah, nama tiga fakultas, dan rangka pipa putih di bawah kanopi
 async function pintu(T, K) {
   const D = K.daerah('pintu'), { C } = K, c = [22.4, -62.9], y = 9.24;
   await K.jeda(); for (const [x, z] of [[24.7, -64.5], [24.6, -59.7], [24.4, -68.6]]) D.tabung(x, z, .44, 5.6, 9.3, MERAH, { n: 18, tutup: false });
-  await K.jeda(); const titik = (t, k, h = y) => [c[0] + 6.1 * k * Math.cos(t), h, c[1] + 6.4 * k * Math.sin(t)], PI = Math.PI, W = '#e2e2de';
-  await K.jeda(); pipa(D, C, Array.from({ length: 27 }, (_, i) => titik(PI * (.42 + 1.16 * i / 26), 1.01, 9.42)), .2, W, 8, 'tembok');
-  await K.jeda(); for (const k of [.72, .42]) pipa(D, C, Array.from({ length: 17 }, (_, i) => titik(PI * (.42 + 1.16 * i / 16), k, y - .16)), .06, W, 5, 'tembok');
+  await K.jeda(); const titik = (t, k, h = y) => [c[0] + 6.1 * k * Math.cos(t), h, c[1] + 6.4 * k * Math.sin(t)], PI = Math.PI, W = '#e2e2de', s1 = K.ringkas ? 26 : 84, s2 = K.ringkas ? 16 : 56; // kanopinya persis di atas kepala: tepinya harus bundar
+  await K.jeda(); pipa(D, C, Array.from({ length: s1 + 1 }, (_, i) => titik(PI * (.42 + 1.16 * i / s1), 1.012, 9.42)), .2, W, K.ringkas ? 8 : 10, 'tembok');
+  await K.jeda(); for (const k of [.72, .42]) pipa(D, C, Array.from({ length: s2 + 1 }, (_, i) => titik(PI * (.42 + 1.16 * i / s2), k, y - .16)), .06, W, 5, 'tembok');
   await K.jeda(); for (let i = 0; i < 9; i++) { await K.jeda(); const t = PI * (.5 + i / 8); pipa(D, C, [titik(t, .99, 9.3), titik(t, .72, y - .16), titik(t, .42, y - .3), [c[0] + 1.6, y - .5, c[1] + 1.9 * Math.sin(t)]], .065, W, 5, 'tembok'); }
   // papan nama: huruf logam di dinding gelap
   await K.jeda(); const tulis = (baris, kanan) => { const w = 1024, h = 512, k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.fillStyle = '#d6d8d8'; g.textBaseline = 'alphabetic'; g.textAlign = kanan ? 'right' : 'left'; let yy = 0; for (const [s, u] of baris) { g.font = `700 ${u}px "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif`; yy += u * 1.02; g.fillText(s, kanan ? w - 8 : 8, yy, w - 16); } const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };

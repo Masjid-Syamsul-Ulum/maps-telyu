@@ -9,6 +9,8 @@
 // hemat = { cicil, banyak, kali } (HP lemah, dari mutu.js): tiap tingkat dicicil di peta cadangannya sendiri dengan jatah kecil, yang dekat didahulukan,
 // dan tidak ada yang dipaksa selesai dalam satu bingkai kecuali kameranya benar-benar pindah tempat.
 // Lampu kedua dan seterusnya cuma pembawa peta bayangan; cahayanya dihitung sekali (lihat LAMPU di inti.js).
+const SISA = `if(gugus.w!=1.&&gfSisa<1.){float jr=gugus.w-2.*step(1.5,gugus.w);transformed=gugus.xyz+(transformed-gugus.xyz)*(1.-smoothstep(gfSisa*.996,gfSisa*1.2,jr))*min(pow(gfSisa,-.44),3.4);}
+#include <project_vertex>`;
 const CICIL = 65e3, BANYAK = 40, KALI = 18; // segitiga dan panggilan gambar per bingkai; satu peta paling lama KALI bingkai
 export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   const kosong = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), D = new T.Vector3(...arah).normalize(), kiri = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), D).normalize(), atas = new T.Vector3().crossVectors(D, kiri), TINGGI = 340;
@@ -16,15 +18,18 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   // bahan kedalaman: hanya bentuk dan lubang daunnya
   const dalam = m => { const k = m.userData.bayang ||= `${m.side === T.DoubleSide ? 2 : 0}|${m.alphaTest > 0 && m.map ? m.map.uuid : ''}|${m.name === 'daun' ? 1 : 0}`; let b = bahan.get(k); if (b) return b;
     b = new T.MeshBasicMaterial({ side: T.DoubleSide, fog: false, toneMapped: false, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.6, polygonOffsetUnits: 2 }); if (m.alphaTest > 0 && m.map) { b.map = m.map; b.alphaTest = m.alphaTest * .9; }
-    if (m.name === 'daun') { b.onBeforeCompile = s => { s.uniforms.gfSisa = sisa; s.vertexShader = 'attribute vec4 gugus;uniform float gfSisa;\n' + s.vertexShader.replace('#include <project_vertex>', `if(gugus.w!=1.&&gfSisa<1.){float jr=gugus.w-2.*step(1.5,gugus.w);transformed=gugus.xyz+(transformed-gugus.xyz)*(1.-smoothstep(gfSisa*.996,gfSisa*1.2,jr))*min(pow(gfSisa,-.44),3.4);}
-#include <project_vertex>`); }; b.customProgramCacheKey = () => 'gfbayangdaun'; }
+    if (m.name === 'daun' && !hemat) { // kedalaman memakai shader titik bahan aslinya, jadi bayangan di tanah sama bentuknya dengan tajuk yang dilekuk (atribut lob, daunfoto.js)
+      b.onBeforeCompile = (s, g) => { const f = s.fragmentShader, P = T.ShaderLib.physical; s.vertexShader = P.vertexShader; s.fragmentShader = P.fragmentShader; m.onBeforeCompile.call(m, s, g); s.fragmentShader = f; s.uniforms.jam = { value: 0 }; s.uniforms.gfSisa = sisa;
+        const v = s.vertexShader.replace(/#ifdef USE_INSTANCING\s+if\(gugus\.w[^\n]*\n#endif\s+(?=#include <project_vertex>)/, ''); // pengurangan daun menurut jarak kamera (jarak.js) diganti sisa per tingkat
+        s.vertexShader = (/attribute vec4 gugus/.test(v) ? '' : 'attribute vec4 gugus;') + 'uniform float gfSisa;\n' + v.replace('#include <project_vertex>', SISA); }; b.customProgramCacheKey = () => 'gfbayangdaun2' + m.customProgramCacheKey(); }
+    else if (m.name === 'daun') { b.onBeforeCompile = s => { s.uniforms.gfSisa = sisa; s.vertexShader = 'attribute vec4 gugus;uniform float gfSisa;\n' + s.vertexShader.replace('#include <project_vertex>', SISA); }; b.customProgramCacheKey = () => 'gfbayangdaun'; }
     bahan.set(k, b); return b; };
   const peta = ukuran => { const dt = new T.DepthTexture(ukuran, ukuran, T.UnsignedIntType); dt.compareFunction = T.LessEqualCompare; dt.minFilter = dt.magFilter = T.LinearFilter; return new T.WebGLRenderTarget(ukuran, ukuran, { format: T.RedFormat, type: T.UnsignedByteType, depthTexture: dt, generateMipmaps: false }); };
   const cadangan = new Map(tingkat.map(t => [t.ukuran, null])); // satu peta cadangan per ukuran, dipakai bergantian
   const L = tingkat.map(({ jari, ukuran, geser, rinci, maju = .55 }, i) => {
     const lampu = new T.DirectionalLight(0xffffff, 0); lampu.castShadow = true; lampu.position.copy(D); lampu.name = 'surya' + i;
     const rt = peta(ukuran), k = new T.OrthographicCamera(-jari, jari, jari, -jari, 1, TINGGI * 2), s = lampu.shadow;
-    s.autoUpdate = false; s.needsUpdate = false; s.map = { texture: rt.depthTexture, dispose() {} }; s.mapSize.set(ukuran, ukuran); s.radius = Math.min(2.2, Math.max(1, .046 * ukuran / (jari * 2))); /* tepi bayangan melembut karena udaranya berkabut */ s.normalBias = jari * 2 / ukuran * 1.1 * s.radius ** .6 + .006; s.bias = 0; s.matrix = new T.Matrix4().makeScale(0, 0, 0);
+    s.autoUpdate = false; s.needsUpdate = false; s.map = { texture: rt.depthTexture, dispose() {} }; s.mapSize.set(ukuran, ukuran); s.radius = Math.min(2.2, Math.max(1, .046 * ukuran / (jari * 2))); /* tepi bayangan melembut karena udaranya berkabut */ s.normalBias = jari * 2 / ukuran * 1.1 * s.radius ** .6 + .006; s.bias = 0; s.intensity = .5 / jari; /* titipan untuk inti.js: lebar peta per meter */ s.matrix = new T.Matrix4().makeScale(0, 0, 0);
     return { lampu, rt, k, s, jari, ukuran, geser, rinci, maju, kerja: null, p: new T.Vector3(1e9, 0, 0), kotor: true, siap: false };
   });
 

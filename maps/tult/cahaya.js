@@ -30,7 +30,7 @@ export function langit(x, y, z, o = [0, 0, 0]) {
 export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = false, gerak = false }) {
   const muatLangit = f => new T.TextureLoader().loadAsync(new URL('./langit/' + f, import.meta.url).href), sky = await muatLangit('awan-2k.webp');
   sky.colorSpace = T.SRGBColorSpace; sky.wrapS = T.RepeatWrapping; sky.minFilter = T.LinearMipmapLinearFilter; sky.generateMipmaps = true;
-  siapkan(T, sky, { gerak: gerak ? mutu.gerak || 1024 : 0, hemat: !!mutu.irit }); keadaan.hemat = !!mutu.irit || mutu.nama === 'Ringan'; bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 1;
+  siapkan(T, sky, { gerak: gerak ? mutu.gerak || 1024 : 0, hemat: !!mutu.irit, hp }); keadaan.hemat = !!mutu.irit || mutu.nama === 'Ringan'; keadaan.hp = hp; bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 1;
   scene.fog = new T.FogExp2(0xffffff, .0004); // angkanya tidak dipakai, cuma menyalakan udara di shader (inti.js)
 
   // ---------- kubah langit: fotonya diberi rentang terang penuh dan piringan matahari
