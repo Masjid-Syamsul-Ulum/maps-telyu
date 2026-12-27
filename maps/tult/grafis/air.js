@@ -25,7 +25,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
 		if ( aL2 < 9.0 ) { vec2 aA = aD / max( aL2, .1 ); float n1 = texture2D( gfDerau, vAir.xz / 5.3 - aA * aT * .02 ).x, n2 = texture2D( gfDerau, vAir.zx / 1.9 - aA.yx * aT * .04 + n1 * .3 ).x, n3 = texture2D( gfDerau, vAir.xz / 9.7 + aT * .008 ).x, aRg = aL2 * ( 2.5 - 1.5 * aQ[ i ].z ) - 2.2 * ( n1 - .5 ) - 1.6 * ( n3 - .5 );
 		float aPd = smoothstep( 2.9, .1, aRg ), aGp = smoothstep( .40, .62, n1 * .35 + n2 * .65 - .30 + aPd * .48 ) * step( .001, aPd ), aAl = smoothstep( .055, .0, abs( n1 - .5 + .25 * ( n2 - .5 ) ) ) * smoothstep( 4.6, 1.2, aRg ) * .20; aBuih = max( aBuih, max( aGp * ( .45 + .55 * n2 ), aAl ) ); } } }
 	#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) // gelang yang merambat lebih jauh, terputus-putus oleh angin
-	for ( int i = 0; i < 4; i ++ ) { vec2 aD = vAir.xz - aQ[ i ].xy; float l = length( aD ); if ( l < 26.0 ) { float w = 2.4 * ( texture2D( gfDerau, vAir.xz / 13.0 ).x - .5 ); aR += aD / max( l, .1 ) * aQ[ i ].z * exp( - l * .11 ) * smoothstep( .8, .2, fwidth( l ) ) * .19 * sin( l * 2.7 - aT * 3.1 + w * 3.0 ) * smoothstep( .25, .6, texture2D( gfDerau, vAir.zx / 7.0 ).z ); } }
+	for ( int i = 0; i < 4; i ++ ) { vec2 aD = vAir.xz - aQ[ i ].xy; float l = length( aD ); if ( l < 26.0 ) { float w = 2.4 * ( texture2D( gfDerau, vAir.xz / 13.0 ).x - .5 ); aR += aD / max( l, .1 ) * aQ[ i ].z * exp( - l * .11 ) * smoothstep( .8, .2, fwidth( l ) ) * .13 * sin( l * 2.7 - aT * 3.1 + w * 3.0 ) * smoothstep( .25, .6, texture2D( gfDerau, vAir.zx / 7.0 ).z ); } }
 	#endif
 	}
 	vec3 aN = normalize( vec3( aR.x, 1.0, aR.y ) ); normal = normalize( ( viewMatrix * vec4( aN, 0.0 ) ).xyz );`)
@@ -36,8 +36,8 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
 	#endif
 	aL = mix( aL, aS.rgb, aS.a ); }
 	float aH = pow( max( dot( reflect( - aE, normalize( vec3( aR.x * 1.6, 1.0, aR.y * 1.6 ) ) ), vec3( ${KUNCI.join()} ) ), 0.0 ), 420.0 );
-	#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) // air kolam penuh ganggang: hijau zaitun dari dalam, dan permukaan yang beriak halus memantulkan langit lebih lemah daripada cermin
-	aF *= .62; const vec3 aW0 = vec3( .37, .345, .195 );
+	#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) // air kolam penuh ganggang: hijau zaitun dari dalam, dan permukaan yang beriak halus dari atas memantulkan langit lebih lemah daripada cermin; dari tepi kolam tetap mengilap
+	aF *= mix( 1.0, .62, smoothstep( .10, .34, aE.y ) ); const vec3 aW0 = vec3( .335, .335, .150 );
 	#else
 	const vec3 aW0 = vec3( .43, .40, .27 );
 	#endif
@@ -53,7 +53,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
 	#endif
  outgoingLight = mix( outgoingLight, vec3( .60, .64, .61 ), min( aBuih, 1.0 ) * .80 ); if ( gfWaktu.z > .5 ) diffuseColor.rgb = vec3( 0.0 ); }
 #include <opaque_fragment>`); };
-    const k = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k() + '|gfair9'; m.needsUpdate = true; };
+    const k = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k() + '|gfair11'; m.needsUpdate = true; };
   function cermin(k, y, J) {
     r.getDrawingBufferSize(uk); const w = Math.max(64, Math.round(uk.x * besar)), h = Math.max(64, Math.round(uk.y * besar)); if (!rt || rt.width !== w || rt.height !== h) { rt?.dispose(); rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, generateMipmaps: false }); U.gfCermin.value = rt.texture; }
     // kamera yang sama dilihat dari bawah permukaan
