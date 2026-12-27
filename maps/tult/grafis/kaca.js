@@ -15,10 +15,12 @@ float kK = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 kX
 // Pemandangan di seberang kaca: deretan pohon dan atap sejauh `jauh` meter, dihitung dari letak kaca dan arah pantul, jadi bergeser wajar waktu kamera berpindah.
 // langit = warna langit di arah itu. Semuanya gelombang sinus, tanpa membaca gambar.
 export const GLSL_SEBERANG = `
-vec3 gfSeberang( vec3 P, vec3 R, vec3 langit, float jauh ) {
+// awan di kaca: yang lebih putih dari langit biru dinaikkan, birunya diturunkan, jadi bentuk awannya terbaca
+vec3 gfAwan( vec3 l, float k ) { float p = smoothstep( .62, .94, l.r / max( l.b, 1e-3 ) ); return l * mix( 1.0, mix( .66, 1.42, p ), k ); }
+vec3 gfSeberang( vec3 P, vec3 R, vec3 langit, float jauh, float tinggi ) { // tinggi = kali tinggi tajuk
 	float h = max( length( R.xz ), .08 ), t = R.y / h; vec2 a = R.xz / h, q = P.xz + a * jauh; float y = P.y + t * jauh;
 	float n1 = sin( q.x * .19 + 1.7 * sin( q.y * .11 ) ), n2 = sin( q.y * .23 + 1.4 * sin( q.x * .13 ) + 2.0 ), n3 = sin( q.x * .83 + q.y * .61 + 1.9 * n1 ), n4 = sin( q.y * 2.1 - q.x * 1.7 + 2.0 * n3 + y * 1.3 );
-	float T = 7.6 + 2.6 * n1 * n2 + 1.5 * n2 + .9 * n3 + .35 * n4, sr = .5 + .5 * dot( a, vec2( .448, .894 ) );
+	float T = tinggi * ( 7.6 + 2.6 * n1 * n2 + 1.5 * n2 + .9 * n3 + .35 * n4 ), sr = .5 + .5 * dot( a, vec2( .448, .894 ) );
 	vec3 daun = mix( vec3( .022, .034, .018 ), vec3( .105, .135, .052 ), smoothstep( -.7, 1.1, .8 * n3 * n2 + .5 * n4 + ( y / max( T, 1.0 ) - .55 ) * 1.6 ) ) * mix( 1.25, .55, sr ); // yang membelakangi matahari gelap
 	float gd = smoothstep( .62, .70, n1 * .5 + .5 ) * smoothstep( .35, .5, n2 * .5 + .5 ), Tg = 10.5 + 2.0 * floor( n2 * 2.0 ); // sesekali tembok putih gedung di antara pohon
 	vec3 dd = vec3( .50, .49, .46 ) * mix( 1.1, .45, sr ) * ( .62 + .38 * step( .42, fract( y / 3.4 ) ) );
@@ -48,15 +50,15 @@ float kK = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 kX
 export function kacaBerisi(m) {
   if (m.userData.kaca) return; m.userData.kaca = true; const ringan = keadaan.hemat || keadaan.hp; m.metalness = .12; m.roughness = .05; m.envMapIntensity = 1.1; const lama = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (s, r) => { lama?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_FOG' + (ringan ? RUANG_RINGAN : RUANG) + '\n#endif')
-    .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.specularColor = max( material.specularColor, vec3( ${ringan ? '.062, .066, .07' : '.060, .063, .066'} ) );`) // dua muka kaca memantul, jadi lebih dari 4%
+    .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.specularColor = max( material.specularColor, vec3( ${ringan ? '.062, .066, .07' : '.088, .092, .096'} ) );`) // dua muka kaca memantul, jadi lebih dari 4%
     .replace('#include <lights_fragment_maps>', ringan ? `#include <lights_fragment_maps>
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
 { float kY = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ).y; float kL = dot( radiance, vec3( .3, .6, .1 ) ), kM = smoothstep( .04, .42, kY ); radiance = mix( mix( vec3( kL ) * vec3( .82, 1.04, .94 ), radiance, .25 ) * .14, radiance, kM ); }
 #endif` : `#include <lights_fragment_maps>
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular ) && defined( USE_FOG )
 { vec3 kN = inverseTransformDirection( geometryNormal, viewMatrix ), kP = cameraPosition + vFogArah, kT = normalize( vec3( - kN.z, 0.0, kN.x ) + 1e-5 ); if ( abs( kN.y ) < .5 ) kN = gfLendut( kN, kT, vec2( dot( kP, kT ), kP.y ), vec2( 1.3, 1.55 ) );
-	vec3 kR = reflect( normalize( vFogArah ), kN ); radiance = gfSeberang( kP, kR, gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .02 ), kR.z ) ), 3.0 ), 30.0 ); radiance = mix( radiance, vec3( dot( radiance, vec3( .3, .6, .1 ) ) ), .35 ); }
+	vec3 kR = reflect( normalize( vFogArah ), kN ); radiance = gfSeberang( kP, kR, gfAwan( gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .02 ), kR.z ) ), 1.0 ), 1.0 ), 30.0, 1.9 ); radiance = mix( radiance, vec3( dot( radiance, vec3( .3, .6, .1 ) ) ), .22 ); }
 #endif`);
     if (!ringan) s.fragmentShader = s.fragmentShader.replace('void main() {', `#ifdef USE_FOG${GLSL_SEBERANG}${GLSL_LENDUT}\n#endif\nvoid main() {`); };
-  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca7'); m.needsUpdate = true;
+  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca8'); m.needsUpdate = true;
 }
