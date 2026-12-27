@@ -19,7 +19,7 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
 attribute vec4 gfAcak; attribute float gfSisi; uniform sampler2D gfPeta; uniform highp sampler2D gfTinggi; uniform vec4 gfKotak, gfWaktuR; uniform vec3 gfKam, gfAsal; varying vec3 gfWarna; varying float gfNaik;`).replace('#include <begin_vertex>', `
 float gR = gfAcak.w; vec2 gP = gfKam.xz + mod( gfAcak.xy * gR * 2.0 - gfKam.xz + gR, gR * 2.0 ) - gR; float gJ = distance( gP, gfKam.xz );
 vec2 gU = ( gP - gfKotak.xy ) * gfKotak.z + .5; gU.y = 1.0 - gU.y; vec3 gC = textureLod( gfPeta, gU, 0.0 ).rgb; float gH = ${ATAS} - textureLod( gfTinggi, gU, 0.0 ).r * ${DALAM.toFixed(1)};
-float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.06, .015, gB ) * step( .004, gC.g ) * ( 1.0 - smoothstep( .36, .46, gC.b / max( gC.g, .004 ) ) ); // seberapa hijau tanahnya; hijau yang banyak birunya itu cat lantai
+float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.09, .03, gB ) * step( .004, gC.g ) * ( 1.0 - smoothstep( .36, .46, gC.b / max( gC.g, .004 ) ) ); // seberapa hijau tanahnya; hijau yang banyak birunya itu cat lantai
 // tepi: sepertiga sampai setengah meter di sebelahnya (arahnya acak) bukan hijau, berarti jalan, kanstin, atau setapak. Mesin potong tidak sampai ke situ, jadi rumputnya lebih rapat dan panjang
 float gAt = gfAcak.x * 611.0; vec2 gO = gU + vec2( cos( gAt ), sin( gAt ) ) * ( .28 + .22 * gfAcak.y ) * gfKotak.z; vec3 gCt = textureLod( gfPeta, gO, 0.0 ).rgb; float gTp = gK * ( 1.0 - smoothstep( -.06, .015, ( gCt.g - max( gCt.r, gCt.b ) ) / max( gCt.g, .004 ) ) );
 float gN = sin( gP.x * .37 + 1.7 * sin( gP.y * .23 ) ) * sin( gP.y * .41 + 1.3 * sin( gP.x * .19 ) ) * .5 + .5;
@@ -31,7 +31,7 @@ float gA = fract( gfAcak.z * 91.7 + gfAcak.x * 13.1 ) * 6.283, gM = fract( gfAca
 // kebun kosong di timur parkiran tidak pernah dipotong: ilalang bergerombol setinggi lutut sampai pinggang
 vec2 gD = gP - gfAsal.xz; float gLi = smoothstep( 25.0, 29.0, gD.x ) * ( 1.0 - smoothstep( 120.0, 135.0, gD.x ) ) * smoothstep( 4.0, 10.0, gD.y ) * ( 1.0 - smoothstep( 120.0, 140.0, gD.y ) );
 float gIl = gLi * smoothstep( .50, .86, .55 * gBs + .45 * gBk + .25 * ( gN - .5 ) );
-float gL = ( .040 + .10 * gG * gG * gK + .06 * gM * gM + ( .06 * gLi + .30 * gIl ) * ( .45 + .8 * gM ) ) * gT; // tinggi rumpun, meter
+float gL = ( .040 + .10 * gG * gG * gK + .06 * gM * gM + ( .06 * gLi + .30 * gIl ) * ( .45 + .8 * gM ) ) * gT * mix( .30, 1.0, gK * smoothstep( .05, .40, gG ) ); // tinggi rumpun, meter
 vec3 transformed = position; float gS = position.y; transformed.xz = gQ * transformed.xz * ( .7 + .5 * gM ); transformed.xz *= mix( 1.0, gL * 7.0, smoothstep( 0.0, .3, gS ) ) * step( .001, gT ); transformed.y *= gL;
 vec2 gW = normalize( gfKam.xz - gP + .001 ); gW = vec2( - gW.y, gW.x );
 vec2 angin = vec2( sin( gfWaktuR.x * 1.7 + gP.x * .6 + gP.y * .4 ), cos( gfWaktuR.x * 1.3 + gP.y * .5 ) ) * .35 + vec2( sin( gfWaktuR.x * 3.9 + gP.x * 2.3 ), 0.0 ) * .15;
@@ -40,7 +40,7 @@ transformed.xz += gW * gfSisi * ( .0034 + gJ * .00085 ) * step( .001, gT );
 transformed += vec3( gP.x, gH - .012, gP.y );
 gfNaik = clamp( gS, 0.0, 1.0 ); // pangkal sewarna tanah dan teduh, ujung terang; sebagian helai kering, lebih banyak di rumput pendek
 float gKr = clamp( gM * gM * 1.1 + ( fract( float( gl_VertexID / 7 ) * .618 + gfAcak.z * 13.7 ) - .6 ) * .5 - .3 * gG, 0.0, 1.0 ); vec3 gHl = mix( gC * vec3( .98, 1.0, .82 ), vec3( dot( gC, vec3( .3, .6, .1 ) ) ) * vec3( 1.38, 1.18, .74 ), gKr );
-gfWarna = mix( gC * .90, gHl * vec3( 2.15, 2.5, 1.75 ), smoothstep( 0.0, .9, gfNaik ) ) * ( .70 + .60 * fract( gfAcak.x * 57.3 ) );`);
+gfWarna = mix( gC * .90, gHl * vec3( 2.05, 2.18, 1.62 ), smoothstep( 0.0, .9, gfNaik ) ) * ( .70 + .60 * fract( gfAcak.x * 57.3 ) );`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 gfWarna; varying float gfNaik;').replace('#include <color_fragment>', 'diffuseColor.rgb = gfWarna;')
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
@@ -48,7 +48,7 @@ void RE_Direct_Helai( const in IncidentLight L, const in vec3 P, const in vec3 N
 #undef RE_Direct
 #define RE_Direct RE_Direct_Helai`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= .4; material.specularF90 = .15;')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix( .55, .90, gfNaik ); reflectedLight.indirectSpecular *= .35; // helai saling menutupi langit, seperti tanah di bawahnya'); };
-  m.customProgramCacheKey = () => 'gfrumput13';
+  m.customProgramCacheKey = () => 'gfrumput14';
   const M = new T.Mesh(g, m); M.name = 'rumputgf'; M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; M.raycast = () => {}; scene.add(M);
 
   let px = 1e9, pz = 1e9, kotor = true, lalu = 0;
