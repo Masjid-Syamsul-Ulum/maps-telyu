@@ -151,7 +151,13 @@ if(!pj){float w=fwidth(vNm.y);C*=mix(vec3(1.),vec3(.80,.825,.845),pu*tg*smoothst
 #ifndef HP
 m=nb(ft(11.,q*.23+.31,qx*.23,qy*.23));
 #endif
-f=mix(mix(vec3(dot(f,vec3(.333))),f,.6),vec3(1.),smoothstep(.05,.28,length(fwidth(pf)))*.7);C*=mix(vec3(1.),f*mix(1.,m.g,.38),(lp==15.?.95:.80)*(1.-kc));K=mix(K,r.b,.6);normal=miring(normal,-vViewPosition,pf,lrF(r)*kt*(1.-kc));
+f=mix(mix(vec3(dot(f,vec3(.333))),f,.6),vec3(1.),smoothstep(.05,.28,length(fwidth(pf)))*.7);
+#if defined(HP)||defined(GF_HEMAT)
+C*=mix(vec3(1.),f*mix(1.,m.g,.38),(lp==15.?.95:.80)*(1.-kc));
+#else
+C*=mix(vec3(1.),f*mix(1.,m.g,mix(.38,.14,pu)),(lp==15.?mix(.95,.62,pu):.80)*(1.-kc));
+#endif
+K=mix(K,r.b,.6);normal=miring(normal,-vViewPosition,pf,lrF(r)*kt*(1.-kc));
 #if defined(ANEKA)&&!defined(HP)
 if(kt==1.3)seng(C,normal,-vViewPosition,pf,a.r,b.r);
 #endif
@@ -162,16 +168,20 @@ C=mix(C,vec3(.42,.060,.058)*(.8+.4*a.r),mr*(.25+.13*smoothstep(.45,.9,a.r*.6+b.g
 C=mix(C,C*vec3(.60,.565,.50),dt*(.30+.50*b.r)*pu);
 C*=1.-.08*smoothstep(.38,.62,nyL(C)); // cat putih yang kena hujan bertahun-tahun tidak seputih kertas
 float kk=tg*smoothstep(.75,.0,y+(a.r-.5)*.9-.12);C*=1.-kk*(.25+.45*b.r)*vec3(.72,.66,.86);C=mix(C,vec3(.165,.128,.088),tg*smoothstep(.30,.0,y+(b.r-.5)*.24)*.55);
+#if !defined(HP)&&!defined(GF_HEMAT)
+{ // cipratan hujan: bintik tanah yang makin jarang ke atas, lalu garis lembap gelap persis di pertemuan dengan lantai
+float cp=tg*smoothstep(1.05,.10,y+(a.r-.5)*.5)*smoothstep(.50,.80,b.g*.6+a.g*.4+.30*smoothstep(.7,.05,y));C=mix(C,vec3(.215,.170,.122)*(.8+.4*b.r),cp*.30*pu);C*=1.-tg*.42*smoothstep(.13,.02,y);}
+#endif
 K=mix(K,.95,clamp(ar+kk*.5+dt*.5,0.,1.));K=mix(K,.62,mr*.7);C=mix(C,vec3(nyL(C))*vec3(1.25,.95,.92),mr*.03);
 #ifdef MUKA
-{float g2=smoothstep(.50,.86,b.b*.55+a.b*.30+vJk.z*.22)*tg*(1.-kc);C*=1.-g2*.20*vec3(.95,1.,1.08);C=mix(C,C*vec3(.60,.66,.52),(1.-kc)*tg*smoothstep(.62,.88,a.r*.5+b.r*.3+vJk.z*.25)*smoothstep(2.4,.2,y)*.55);} // tetes hujan dan lumut, beratnya menurut umur gedung
+{float g2=smoothstep(.50,.86,b.b*.55+a.b*.30+vJk.z*.22)*tg*(1.-kc);C*=1.-g2*(.04+.30*tt)*vec3(.95,1.,1.08);C=mix(C,C*vec3(.60,.66,.52),(1.-kc)*tg*smoothstep(.62,.88,a.r*.5+b.r*.3+vJk.z*.25)*smoothstep(1.7,.2,y)*.45);} // tetes hujan dan lumut, beratnya menurut umur gedung
 if(jKaca>0.){C=diffuseColor.rgb;K=mix(.55,.06+.10*b.r,smoothstep(.2,.9,jKaca));L=0.;}else if(kc>.5){C=diffuseColor.rgb*(.86+.2*a.r);K=.8;}
 #elif defined(ASRAMA)
 C=mix(C,vec3(.115,.130,.138),kc);K=mix(K,.07+.10*b.r,kc);L=mix(L,.82,kc);normal=normalize(normal+vec3((a.r-.5)*.03,(b.r-.5)*.02,0.)*kc);
 #endif
 `,
   // genteng dan atap: debu, alur air searah kemiringan, beda tiap gedung
-  atap: `vec3 n=normalize(vNn);if(n.y<0.)n=-n;vec2 h=normalize(n.xz+vec2(1e-4,0.)),pf=vec2(dot(vNw.xz,vec2(-h.y,h.x)),dot(vNw.xz,h)/max(n.y,.25));vec4 a=texture2D(tNy,vNw.xz/17.9+.21),b=texture2D(tNy,vec2(pf.x/3.7,-pf.y/7.3));
+  atap: `vec3 n=normalize(vNn);if(n.y<0.)n=-n;vec2 h=normalize(n.xz+vec2(1e-4,0.)),pf=vec2(dot(vNw.xz,vec2(-h.y,h.x)),dot(vNw.xz,h)/(LAPIS<18.?1.:max(n.y,.25)));vec4 a=texture2D(tNy,vNw.xz/17.9+.21),b=texture2D(tNy,vec2(pf.x/3.7,-pf.y/7.3));
 vec2 q=pf/2.6,qx=dFdx(q),qy=dFdy(q);vec4 t=ft(LAPIS,q,qx,qy),r=ft(LAPIS+1.,q,qx,qy);float jh=smoothstep(.035,.20,length(fwidth(pf)));vec3 f=mix(nb(t),vec3(1.),jh*.85);C*=mix(vec3(dot(f,vec3(.333))),f,.45);C*=1.+jh*((a.g-.5)*.16+(texture2D(tNy,vec2(pf.x/41.,-pf.y/53.)).r-.5)*.34); // dari jauh ubin foto larut, diganti noda besar yang tidak berulang
 normal=miring(normal,-vViewPosition,pf,lrF(r)*1.2);
 C*=1.+(a.r-.5)*.16;if(LAPIS>18.)C=mix(vec3(nyL(C)),C,.70)*1.08;C*=1.-.12*smoothstep(.55,.9,b.b);C=mix(C,vec3(.30,.255,.215)*(.8+.4*b.g),smoothstep(.45,.95,a.b*.35+b.r*.65)*.10);K=r.b;

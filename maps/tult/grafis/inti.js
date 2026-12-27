@@ -60,7 +60,7 @@ float gfTebal( vec3 d, float j, float y0 ) { float k = gfUdara.z, t = d.y * k * 
 const AWAN = `
 	#define GF_AWAN
 	float gfAwan() { vec2 w = ( cameraPosition + vFogArah ).xz; float k = smoothstep( 1.0, 1.4, length( ( w - vec2( -200.0, 190.0 ) ) / vec2( 540.0, 500.0 ) ) ), a = textureLod( gfDerau, w / 5200.0 + .13, 1.0 ).b * .68 + textureLod( gfDerau, w / 1500.0 + .4, 1.0 ).b * .32; return 1.0 - .74 * k * smoothstep( .47, .60, a ); }
-	float gfGumpal( float j ) { vec2 w = ( cameraPosition + vFogArah ).xz; float b = textureLod( gfDerau, w / 3300.0 + .07, 1.0 ).b * .6 + textureLod( gfDerau, w.yx / 1050.0 + .31, 1.0 ).b * .4; return mix( 1.0, .45 + 1.10 * b, smoothstep( 180.0, 700.0, j ) ); }`;
+	float gfGumpal( float j ) { vec2 w = ( cameraPosition + vFogArah ).xz; float b = textureLod( gfDerau, w / 3300.0 + .07, 1.0 ).b * .6 + textureLod( gfDerau, w.yx / 1050.0 + .31, 1.0 ).b * .4; return mix( 1.0, .50 + 1.05 * smoothstep( .28, .74, b ), smoothstep( 160.0, 650.0, j ) ); }`;
 const KABUT_V = [
   ['fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying vec3 vFogArah;'],
   ['fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogArah = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;'],
@@ -102,7 +102,11 @@ gl_FragColor.rgb = max( gl_FragColor.rgb, vec3( 0.0 ) );
 // Tiap ambilan sudah disaring 2 x 2 oleh kartu grafis (sampler2DShadow), jadi 9 ambilan memberi tepi yang lembut. gfPcf untuk peta kendaraan (gerak.js), gfPcfLebar untuk peta bertingkat.
 const BAYANG_PARS = `
 #ifdef GF_DAUN // tajuk menerima matahari sampai sekitar 45 cm ke dalam: gumpalnya tetap terbaca, sela rantingnya gelap
+	#ifdef GF_HEMAT
 	#define GF_MUNDUR .00065
+	#else
+	#define GF_MUNDUR .0010 // titik yang menerima kini ikut dilekuk, jadi perlu mundur sedikit lebih jauh
+	#endif
 #else
 	#define GF_MUNDUR 0.0
 #endif
@@ -129,19 +133,34 @@ const BAYANG_PARS = `
 			#define GF_B( G ) texture( m, vec3( c.xy + ( G ), c.z ) )
 			return texture( m, c ) * .34 + ( GF_B( a ) + GF_B( - a ) + GF_B( b ) + GF_B( - b ) ) * .1215 + ( GF_B( a + b ) + GF_B( a - b ) + GF_B( b - a ) + GF_B( - a - b ) ) * .0435; }
 	#endif
+	#if ! defined( GF_HEMAT ) && NUM_DIR_LIGHT_SHADOWS > 1
+		#define GF_JAUH
+		#define GF_AKHIR ( NUM_DIR_LIGHT_SHADOWS - 1 )
+		// penghalang lebih dari 24 m di arah matahari (menara, gedung tinggi): piringan matahari dan silau debunya membuat tepi bayangannya luntur semeter lebih, bukan segaris.
+		// Dibaca dari peta terluas saja: satu titik petanya sudah selebar seperempat meter, jadi luntur rata tanpa undakan
+		const float GF_DZ = .0353;
+		float gfJauhan() { vec3 c = vDirectionalShadowCoord[ GF_AKHIR ].xyz; vec2 e = abs( c.xy - .5 ); if ( max( e.x, e.y ) > .49 || c.z >= 1.0 || c.z <= GF_DZ ) return 1.0;
+			vec2 r = vec2( 1.15 * directionalLightShadows[ GF_AKHIR ].shadowIntensity ); c.z -= GF_DZ; float a = gfPcfLebar( directionalShadowMap[ GF_AKHIR ], c, r );
+			if ( a > .002 && a < .998 ) a = a * .4 + .33 * gfPcfLebar( directionalShadowMap[ GF_AKHIR ], c, r * .74 ) + .27 * gfPcfLebar( directionalShadowMap[ GF_AKHIR ], c, r * .43 ); // hanya di tepinya: ambilan di sela, supaya lunturnya tidak berundak
+			return a; }
+	#endif
 		float gfTepi( vec3 c ) { vec2 e = abs( c.xy - .5 ) * 2.0; return max( max( e.x, e.y ), step( 1.0, c.z ) + step( c.z, 0.0 ) ); }
 	float gfBayang() {
-		float s = 1.0, w = 1.0, e, lebar = 1.0; vec3 c;
+		float s = 1.0, w = 1.0, e, lebar = 1.0, jh = 1.0; vec3 c;
+		#ifdef GF_JAUH
+		jh = smoothstep( .74, 1.0, gfJauhan() ); if ( jh < .004 ) return 0.0; // lunturnya ke sisi luar saja: di sisi dalam peta yang tajam tetap berkuasa, jadi penghalang dekat di balik menara tidak bocor. Mulai .74 karena titik di dinding digeser menurut normalnya, lebih jauh di peta terluas
+		#endif
 		#ifdef USE_FOG
 		lebar += 2.0 * smoothstep( 35.0, 130.0, length( vFogArah ) ); // dari jauh tepinya melebar: mataharinya terselubung debu, dan sela daun tidak lagi jadi bintik
 		#endif
 		#pragma unroll_loop_start
 		for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
 			c = vDirectionalShadowCoord[ i ].xyz; e = gfTepi( c );
-			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); s -= w * e * ( 1.0 - gfPcfLebar( directionalShadowMap[ i ], vec3( c.xy, c.z - directionalLightShadows[ i ].shadowBias - GF_MUNDUR - ( lebar - 1.0 ) * .0002 ), directionalLightShadows[ i ].shadowRadius * lebar / directionalLightShadows[ i ].shadowMapSize ) ); w *= 1.0 - e; }
+			if ( w > 0.0 && e < 1.0 ) { e = 1.0 - smoothstep( .86, .99, e ); vec2 r = directionalLightShadows[ i ].shadowRadius * lebar / directionalLightShadows[ i ].shadowMapSize; c.z -= directionalLightShadows[ i ].shadowBias + GF_MUNDUR + ( lebar - 1.0 ) * .0002; float g = gfPcfLebar( directionalShadowMap[ i ], c, r );
+				s -= w * e * ( 1.0 - g ); w *= 1.0 - e; }
 		}
 		#pragma unroll_loop_end
-		return s; }
+		return s * jh; }
 #endif`;
 const LAMPU = `#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
 	DirectionalLight directionalLight;
@@ -193,6 +212,8 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false } = {}) {
   for (const [k, a] of DI_DALAM) { if (S[k].search(a) < 0) throw new Error(`grafis: versi Three.js tidak cocok (${k})`); S[k] = S[k].replace(a, v => 'centroid ' + v); }
   ganti(S, 'tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', GLSL_NADA + '\nvec3 CustomToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) { vec3 s = max( color, vec3( 0.0 ) ); return mix( pow( ( s + .055 ) / 1.055, vec3( 2.4 ) ), s / 12.92, vec3( lessThanEqual( s, vec3( .04045 ) ) ) ); } /* pajanan negatif = kebalikan sRGB, jadi keluarannya linear (senada, cahaya.js) */ vec3 c = color * toneMappingExposure; return gfNada( c * ( 1.0 + .42 * exp( -9.0 * dot( c, vec3( .2126, .7152, .0722 ) ) ) ) ); } // tanpa pasca tidak ada mata: teduh diangkat sedikit di sini');
   ganti(S, 'shadowmap_pars_fragment', 'uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[');
+  // tajuk dilekuk di shader (daunfoto.js) dan bayang.js menggambar lekukan yang sama: titik yang menerima bayangan juga harus yang sudah dilekuk
+  if (!hemat) S.worldpos_vertex += '\n#if defined( GF_DAUN ) && defined( USE_SHADOWMAP )\n\tworldPosition.xyz = cameraPosition + ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;\n#endif';
   // HP lemah: 5 dan 4 ambilan, bukan 9. Lebar tepinya hampir sama
   const PARS = hemat ? '\n#define GF_HEMAT' + BAYANG_PARS : BAYANG_PARS;
   S.shadowmap_pars_fragment += PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');

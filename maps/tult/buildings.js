@@ -2,6 +2,7 @@
 // Letak dan ukuran dari pose kamera drone yang dihitung dari rekaman. Tekstur menara dan asrama dilukis di sini; rumah, pohon jauh, dan rincian tanah memakai gambar/ (lihat sekitar.js).
 // Satu bahan = satu draw call. Bahan bertanda userData.pantul memakai peta pantul sendiri (disetel terangnya oleh cahaya.js).
 // selatan: true = pakai bersama ground(T, { selatan: true }) (jalan selatan dan pagar hasil ukur ulang, halaman asrama dari ground.js)
+import { GLSL_SEBERANG } from './grafis/kaca.js';
 import { KENDARAAN } from './kendaraan.js';
 import { SURYA, langit as langitDunia } from './cahaya.js';
 import { blokPadat } from './kota.js';
@@ -86,19 +87,19 @@ export function buildings(T, { aniso = 8, ringkas = aniso < 8, max = 1024, selat
   // gelang podium, dua baris: atas (v .5-1) bersih bernoda samar, bawah (v 0-.5) bernoda air dan kapur; 8 panel tegak
   const tRing = cv(1024, 256, (g, w, h) => { const a = w / 8, H = h / 2;
     for (let i = 0; i < 8; i++) for (const y of [0, H]) { const v = y ? R(217, 229) : R(227, 236); g.fillStyle = css(v - 1, v, v + 3); g.fillRect(i * a, y, a + 1, H); }
-    g.save(); g.beginPath(); g.rect(0, 0, w, H); g.clip(); tabur(g, w, h, kA, 512, 256, .10); for (let i = 0; i < 110; i++) luntur(g, rnd() * w, 0, R(2, 9), R(30, 128), R(.02, .085), rnd() < .5 ? '118,92,84' : '64,66,70'); for (let i = 0; i < 16; i++) luntur(g, rnd() * w, 0, R(20, 60), R(20, 70), R(.02, .06)); g.restore();
-    g.save(); g.beginPath(); g.rect(0, H, w, H); g.clip(); tabur(g, w, h, kA, 512, 256, .14); for (let i = 0; i < 130; i++) { const x = rnd() * w, W = R(3, 22), L = R(24, 126), k = R(.05, .20); for (const [e, f] of [[-1.5, .35], [0, 1], [1.5, .35]]) luntur(g, x + e * 2, H, W, L * (1 - Math.abs(e) * .1), k * f, rnd() < .25 ? '96,84,66' : '62,64,66'); }
+    g.save(); g.beginPath(); g.rect(0, 0, w, H); g.clip(); tabur(g, w, h, kA, 512, 256, .10); for (let i = 0; i < 110; i++) luntur(g, rnd() * w, 0, R(2, 9), R(16, 90), R(.01, .055), rnd() < .5 ? '118,92,84' : '64,66,70'); for (let i = 0; i < 16; i++) luntur(g, rnd() * w, 0, R(20, 60), R(20, 70), R(.01, .03)); g.restore();
+    g.save(); g.beginPath(); g.rect(0, H, w, H); g.clip(); tabur(g, w, h, kA, 512, 256, .14); for (let i = 0; i < 130; i++) { const x = rnd() * w, W = R(3, 22), L = R(16, 104), k = R(.02, .11); for (const [e, f] of [[-1.5, .35], [0, 1], [1.5, .35]]) luntur(g, x + e * 2, H, W, L * (1 - Math.abs(e) * .1), k * f, rnd() < .25 ? '96,84,66' : '62,64,66'); }
     for (let i = 0; i < 46; i++) { const x = rnd() * w, L = R(18, 56), q = g.createLinearGradient(0, h - L, 0, h); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, `rgba(252,252,252,${R(.12, .42)})`); g.fillStyle = q; g.fillRect(x, h - L, R(8, 40), L); } g.fillStyle = 'rgba(70,70,68,.30)'; g.fillRect(0, H, w, 3); g.restore();
     for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(58,60,64,.52)'; g.fillRect(i * a, 0, 2.4, H); g.fillStyle = 'rgba(60,62,66,.12)'; g.fillRect(i * a - 3, 0, 9, H); g.fillStyle = 'rgba(48,50,54,.70)'; g.fillRect(i * a, H, 2.8, H); g.fillStyle = 'rgba(56,58,60,.16)'; g.fillRect(i * a - 4, H, 12, H); } });
   const RB = { v0: .515, v1: .985 }, RK = { v0: .015, v1: .485 }; // baris bersih, baris kotor
   // kaca: 16 lembar x 2 lantai. Warna = pantulan logam bertint; alfa menyimpan "seberapa logam": .6 rangka, .86 pita terang, 1 kaca gelap
   const tKaca = cv(1024, 512, (g, w, h, c) => { const a = w / 16, f = h / 2, L = f * .325;
     for (let j = 0; j < 2; j++) { const y = j * f, H = f - L; g.fillStyle = css(42, 76, 90); g.fillRect(0, y, w, H + 1); g.fillStyle = css(92, 158, 146); g.fillRect(0, y + H, w, L + 1);
-      for (let i = 0; i < 16; i++) { const k = R(-.16, .12); g.fillStyle = k < 0 ? `rgba(0,0,0,${-k})` : `rgba(255,255,255,${k * .6})`; g.fillRect(i * a, y, a, H); const m = R(-.12, .08); g.fillStyle = m < 0 ? `rgba(0,0,0,${-m})` : `rgba(255,255,255,${m})`; g.fillRect(i * a, y + H, a, L); }
+      for (let i = 0; i < 16; i++) { const k = R(-.16, .12) * (ringkas ? 1 : .3); g.fillStyle = k < 0 ? `rgba(0,0,0,${-k})` : `rgba(255,255,255,${k * .6})`; g.fillRect(i * a, y, a, H); const m = R(-.12, .08) * (ringkas ? 1 : .35); /* beda antar lembar datang dari pantulannya, bukan dari petak warna */ g.fillStyle = m < 0 ? `rgba(0,0,0,${-m})` : `rgba(255,255,255,${m})`; g.fillRect(i * a, y + H, a, L); }
       for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '150,170,164' : '16,26,26'},${R(.03, .09)})`; g.fillRect((rnd() * 16 | 0) * a, y + R(0, 60), a, R(30, 110)); }
       g.fillStyle = 'rgba(140,160,156,.24)'; g.fillRect(0, y + H * .52, w, 1.6); g.fillStyle = 'rgba(24,36,35,.62)'; g.fillRect(0, y + H - 1.3, w, 2.6); g.fillRect(0, y - 1.2, w, 2.4); g.fillRect(0, y + f - 1.2, w, 2.4); }
     tabur(g, w, h, kA, 512, 512, .07);
-    for (let i = 0; i < 7; i++) { const x = rnd() * w * .94, y = (rnd() * 2 | 0) * f + R(24, 120); g.save(); g.translate(x, y); g.rotate(-.06); g.fillStyle = `rgba(232,240,236,${R(.35, .8)})`; g.fillRect(0, 0, R(16, 34), 3); g.restore(); } // lampu langit-langit di dalam
+    for (let i = 0; i < 7; i++) { const x = rnd() * w * .94, y = (rnd() * 2 | 0) * f + R(24, 120); g.save(); g.translate(x, y); g.rotate(-.06); g.fillStyle = `rgba(232,240,236,${R(.35, .8) * (ringkas ? 1 : .25)})`; g.fillRect(0, 0, R(16, 34), 3); g.restore(); } // lampu langit-langit di dalam
     for (let i = 0; i < 16; i++) { g.fillStyle = 'rgba(28,42,40,.78)'; g.fillRect(i * a - 1.3, 0, 2.7, h); }
     alfa(g, c, (u, v) => { const x = u * 16 % 1, y = v * 2 % 1; return x < .026 || x > .98 ? .72 : y > .675 ? .86 : 1; }); });
   // kemiringan tiap lembar kaca + gelombang halus; x,y disimpan 16 kali lipat
@@ -525,13 +526,20 @@ void lembarWarna( inout vec3 c, float a ) { if ( a < .8 ) return; vec4 h = lemba
 	float gd = step( .955, h.x ) * step( .33 + .5 * h.y, f.y ) * kasar; c = mix( c, vec3( .075, .125, .125 ), gd * .4 ); c = mix( c, vec3( .10, .15, .15 ), max( rk * .55, lt * .35 ) ); }
 `;
   // alfa peta warna = seberapa logam (.6 rangka .. 1 kaca)
-  const kacaS = o => { const m = std({ vertexColors: true, metalness: 1, envMap: petaPantul, ...o }); m.userData.pantul = true; return beri(m, 'tultkaca3' + o.roughness, s => {
+  const kacaS = o => { const m = std({ vertexColors: true, metalness: 1, envMap: petaPantul, ...o }); m.userData.pantul = true; return beri(m, 'tultkaca4' + o.roughness + (ringkas ? 'r' : ''), s => {
     // kaca dilihat dari bawah memantulkan langit di atas asrama: pita gelap jadi biru kehijauan (f2); dilihat datar ke barat lebih gelap (b24)
     if (o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	#ifdef USE_FOG
 	{ float nk = smoothstep( .02, .30, normalize( vFogArah ).y ), gk = 1.0 - smoothstep( .03, .16, diffuseColor.g ); diffuseColor.rgb = diffuseColor.rgb * mix( vec3( .84, .80, .78 ), mix( vec3( .56, .54, .52 ), vec3( .74, .86, .78 ), gk ), nk ) + ( vec3( .004, .008, .006 ) * nk + vec3( .003, .010, .007 ) * ( 1.0 - nk ) ) * gk; }
 	#endif`); if (!ringkas && o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('void main() {', KACALEMBAR + 'void main() {').replace('#include <color_fragment>', '#include <color_fragment>\n\tlembarWarna( diffuseColor.rgb, sampledDiffuseColor.a );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = lembarMiring( normal );');
-    s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float kacaA = clamp( ( sampledDiffuseColor.a - .6 ) * 2.5, 0.0, 1.0 );\n\tfloat roughnessFactor = mix( .6, roughness, smoothstep( .1, .5, kacaA ) );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * kacaA;'); }); };
+    s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float kacaA = clamp( ( sampledDiffuseColor.a - .6 ) * 2.5, 0.0, 1.0 );\n\tfloat roughnessFactor = mix( .6, roughness, smoothstep( .1, .5, kacaA ) );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * kacaA;');
+    // pantulan: awan yang sama dengan langit di layar, garis cakrawala berpohon, dan kampus di bawahnya dari peta pantul. Lembar yang miring mematahkannya
+    if (!ringkas) s.fragmentShader = s.fragmentShader.replace('void main() {', `#ifdef USE_FOG${GLSL_SEBERANG}\n#endif\nvoid main() {`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.specularColor = max( material.specularColor, vec3( .030, .074, .080 ) * step( .5, kacaA ) );').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+	#if defined( USE_FOG ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+	{ vec3 kR = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ), kP = cameraPosition + vFogArah; vec3 lg = gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .015 ), kR.z ) ), 2.0 );
+	  float dt = dot( lg, vec3( .3, .6, .1 ) ); lg = mix( lg, lg * smoothstep( .30, 1.15, dt ) * 1.5, .55 ); // awan dan biru lebih terpisah di kaca gelap
+	  vec3 jh = gfSeberang( kP, kR, lg, ${o.roughness < .05 ? '95.0' : '34.0'} ); radiance = ${o.roughness < .05 ? 'mix( radiance, jh, smoothstep( -.10, -.02, kR.y ) )' : 'jh'}; }
+	#endif`); }); };
   // dinding lantai dasar menara mundur 2 m di bawah gelang: teduh, makin gelap ke langit-langit
   const teduhS = (m, nama) => beri(m, nama, s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTd = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTd;').replace('#include <aomap_fragment>', `#include <aomap_fragment>

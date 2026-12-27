@@ -31,10 +31,10 @@ void main() {
 	float j = jauhnya( v ); if ( j > 420.0 ) { gl_FragColor = vec4( 1.0, 1.0, j, 1.0 ); return; }
 	vec3 p = letak( v, j ), a = letak( v + vec2( px.x, 0.0 ), jauhnya( v + vec2( px.x, 0.0 ) ) ) - p, a2 = p - letak( v - vec2( px.x, 0.0 ), jauhnya( v - vec2( px.x, 0.0 ) ) ), b = letak( v + vec2( 0.0, px.y ), jauhnya( v + vec2( 0.0, px.y ) ) ) - p, b2 = p - letak( v - vec2( 0.0, px.y ), jauhnya( v - vec2( 0.0, px.y ) ) );
 	vec3 n = normalize( cross( abs( a.z ) < abs( a2.z ) ? a : a2, abs( b.z ) < abs( b2.z ) ? b : b2 ) ); float g = gradien( gl_FragCoord.xy ), g2 = gradien( gl_FragCoord.yx + 17.0 ), s = 0.0;
-	float R = min( .35 + j * .035, 5.0 ), Rp = min( R / ( j * uTan.y * 2.0 ), .16 );
+	float R = min( .45 + j * .045, 7.0 ), Rp = min( R / ( j * uTan.y * 2.0 ), .16 );
 	for ( int i = 0; i < IRIS; i ++ ) { float q = ( float( i ) + g ) * 3.14159265 / float( IRIS ); vec2 e = vec2( cos( q ) * uTan.y / uTan.x, sin( q ) ) * Rp;
 		for ( int k = 0; k < 2; k ++ ) { float h = 0.0; for ( int l = 0; l < LANGKAH; l ++ ) { float t = ( float( l ) + g2 ) / float( LANGKAH ); t = t * t + .02; vec2 u = v + e * t; if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ) break;
-			vec3 d = letak( u, jauhnya( u ) ) - p; float w = length( d ); h = max( h, ( dot( d / w, n ) - .06 - .0012 * j ) * ( 1.0 - smoothstep( .4, 1.0, w / R ) ) ); } s += h; e = - e; } }
+			vec3 d = letak( u, jauhnya( u ) ) - p; float w = length( d ); h = max( h, ( dot( d / w, n ) - .05 - .0008 * j ) * ( 1.0 - smoothstep( .4, 1.0, w / R ) ) ); } s += h; e = - e; } }
 	float o = 1.0 - clamp( s / float( IRIS * 2 ) * 1.35, 0.0, .92 ), t = 1.0;
 	#ifdef SENTUH // bayangan sentuh: celah kecil yang tidak tertangkap peta bayangan
 	if ( j < 60.0 && dot( n, uSurya ) > .05 ) { float pj = .05 + j * .022; for ( int l = 1; l <= 10; l ++ ) { vec3 q = p + n * .004 * j * .1 + uSurya * pj * ( float( l ) - .5 + g ) / 10.0; vec4 c = uProy * vec4( q, 1.0 ); vec2 u = c.xy / c.w * .5 + .5; float d = - q.z - jauhnya( u ); if ( d > .002 * j && d < pj * .7 ) { t = float( l ) / 14.0; break; } } t = mix( t, 1.0, smoothstep( 35.0, 60.0, j ) ); }
@@ -64,7 +64,7 @@ void main() {
 	vec3 c0 = c, n = texture2D( a, v + vec2( 0.0, px.y ) ).rgb, s = texture2D( a, v - vec2( 0.0, px.y ) ).rgb, e = texture2D( a, v + vec2( px.x, 0.0 ) ).rgb, w = texture2D( a, v - vec2( px.x, 0.0 ) ).rgb; // menajamkan di ruang nada supaya tepi terang tidak berpendar
 	vec3 k = gfNada( c ), lo = min( k, min( min( gfNada( n ), gfNada( s ) ), min( gfNada( e ), gfNada( w ) ) ) ), hi = max( k, max( max( gfNada( n ), gfNada( s ) ), max( gfNada( e ), gfNada( w ) ) ) ); vec3 am = sqrt( clamp( min( lo, 1.0 - hi ) / max( hi, vec3( .001 ) ), 0.0, 1.0 ) ) * - .125 * TAJAM; c = clamp( ( c + ( n + s + e + w ) * am ) / ( 1.0 + 4.0 * am ), min( c0, min( min( n, s ), min( e, w ) ) ) * .85, max( c0, max( max( n, s ), max( e, w ) ) ) ); // tidak melewati tetangganya: tanpa batas ini titik di samping kilap jadi hitam atau berwarna
 	#endif
-	float ao = pow( t.x, 1.35 ), l = dot( c, vec3( .2126, .7152, .0722 ) ); c *= mix( ao, 1.0, smoothstep( .8, 3.5, l ) * .55 ) * mix( vec3( 1.0 ), vec3( 1.03, 1.0, .97 ), ( 1.0 - ao ) * .5 ); c *= mix( .62, 1.0, t.y );
+	float ao = pow( t.x, mix( 1.75, 1.25, smoothstep( 20.0, 110.0, j ) ) ), l = dot( c, vec3( .2126, .7152, .0722 ) ); c *= mix( ao, 1.0, smoothstep( .8, 3.5, l ) * .55 ) * mix( vec3( 1.0 ), vec3( 1.03, 1.0, .97 ), ( 1.0 - ao ) * .5 ); c *= mix( .62, 1.0, t.y );
 	c += texture2D( tPendar, v ).rgb * uAtur.y; c += vec3( 1.0, .93, .82 ) * texture2D( tBerkas, v ).r * uBerkas * ( 1.0 - exp( - j / 420.0 ) ); // makin tebal udaranya makin kelihatan
 	vec2 q = ( v - .5 ) * vec2( 1.0, .85 ); c = gfWarnai( gfCahaya( c ) * ( 1.0 - dot( q, q ) * .22 ) ); l = dot( c, vec3( .2126, .7152, .0722 ) ); l *= l;
 	c += ( gradien( gl_FragCoord.xy + fract( uWaktu ) * 61.0 ) - .5 ) * ( .012 * ( 1.0 - l ) + .004 );

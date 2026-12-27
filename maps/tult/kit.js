@@ -19,7 +19,7 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
   const kanvas = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); f(g, w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
   const bintik = (g, w, h, n, a, r0, r1) => { for (let i = 0; i < n; i++) { g.fillStyle = rnd() < .5 ? `rgba(70,68,64,${R(a / 3, a)})` : `rgba(255,255,255,${R(a / 3, a)})`; const x = rnd() * w, y = rnd() * h, r = R(r0, r1); for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { g.beginPath(); g.ellipse(x + dx, y + dy, r, r * R(.5, 1), 0, 0, 7); g.fill(); } } };
   // tembok cat: hampir polos, sedikit noda turun
-  const tTembok = kanvas(256, 256, (g, w, h) => { g.fillStyle = '#f0f0ee'; g.fillRect(0, 0, w, h); bintik(g, w, h, 160, .035, 8, 44); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(86,82,74,${R(.015, .06)})`; g.fillRect(rnd() * w, rnd() * h, R(1, 4), R(20, 110)); } });
+  const tTembok = kanvas(256, 256, (g, w, h) => { g.fillStyle = '#f0f0ee'; g.fillRect(0, 0, w, h); bintik(g, w, h, 160, .035, 8, 44); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(86,82,74,${R(.004, .018)})`; g.fillRect(rnd() * w, rnd() * h, R(1, 4), R(20, 110)); } });
   // genteng: 1 ubin = 2,4 x 2,4 m, delapan baris
   const tGenteng = kanvas(256, 256, (g, w, h) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) { const v = 214 + R(-26, 26) | 0; g.fillStyle = `rgb(${v},${v - 4},${v - 8})`; g.fillRect(i * 25.6, j * 32, 26, 32); }  bintik(g, w, h, 90, .05, 4, 30); });
   // seng gelombang: 1 ubin = 2 x 2 m
@@ -41,12 +41,12 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
   const daerah = (nama, { jauh = 0 } = {}) => {
     const B = {}, ambil = b => B[b] ||= { p: [], n: [], u: [], c: [], i: [] };
     // bidang segi-n cembung; luar = arah normal yang diinginkan. atas = kaki dinding lebih gelap
-    const bidang = (b, P, luar, w, { uv, gelap } = {}) => {
+    const bidang = (b, P, luar, w, { uv, gelap, arah: hadap } = {}) => { // arah = normal tiap sudut, untuk permukaan yang melengkung
       const q = ambil(b), o = q.p.length / 3, m = BAHAN[b][2]; let n = sat(sil(kur(P[1], P[0]), kur(P[2], P[0]))); if (P[3] && Math.hypot(...sil(kur(P[1], P[0]), kur(P[2], P[0]))) < 1e-6) n = sat(sil(kur(P[2], P[0]), kur(P[3], P[0])));
       const balik = n[0] * luar[0] + n[1] * luar[1] + n[2] * luar[2] < 0; if (balik) n = n.map(v => -v);
       const datar = Math.abs(n[1]) > .3, t = datar ? sat([n[1], -n[0], 0]) : sat([-n[2], 0, n[0]]), s = datar ? sat(sil(n, t)) : [0, 1, 0]; // sumbu tekstur
       const ar = datar && Math.hypot(n[0], n[2]) > .05 ? [sat([-n[2], 0, n[0]]), sat(sil(n, sat([-n[2], 0, n[0]])))] : [t, s];
-      P.forEach((v, k) => { q.p.push(...v); q.n.push(...n); const U = uv ? uv[k] : ar.map(a => (a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) / m); q.u.push(U[0], U[1]); const g = gelap && gelap[k] || 1; q.c.push(w[0] * g, w[1] * g, w[2] * g); });
+      P.forEach((v, k) => { q.p.push(...v); q.n.push(...(hadap ? hadap[k] : n)); const U = uv ? uv[k] : ar.map(a => (a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) / m); q.u.push(U[0], U[1]); const g = gelap && gelap[k] || 1; q.c.push(w[0] * g, w[1] * g, w[2] * g); });
       for (let k = 1; k < P.length - 1; k++) balik ? q.i.push(o, o + k + 1, o + k) : q.i.push(o, o + k, o + k + 1);
     };
     const luas = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), arah = p => luas(p) > 0 ? 1 : -1;
