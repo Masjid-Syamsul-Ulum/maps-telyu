@@ -8,6 +8,8 @@ export const JENIS = { payung: { H: 7.741, Rm: 5.051, R: 6.169, y0: 3.989 }, bul
 const N = 9, A = 2880, S = A / 2, NAMA = Object.keys(JENIS), n3 = v => v.toFixed(3), larik = f => `vec4[5](${NAMA.map(k => `vec4(${f(JENIS[k]).map(n3)})`)})`;
 export const K = [[9.2, 5.5], [5, 2.7], [10.6, 6.2], [1.9, .9]]; // tinggi dan jari-jari tajuk pohon asal; 3 = pohon jauh, ukurannya di skala matriksnya
 export const MULAI = 3.6, LEBAR = .3; // jarak ganti, dalam kali jari-jari bola pohon
+// dari ketinggian drone pohon yang di bawah kamera tidak saling menutupi dan fotonya terlihat lembut, jadi jarak gantinya lebih jauh. y = tinggi kamera; rumus yang sama ada di iJauh()
+export const NAIK = .4, naik = y => { const t = Math.min(1, Math.max(0, (y - 10) / 16)); return 1 + NAIK * t * t * (3 - 2 * t); };
 
 // dibuka di pekerja supaya halaman tidak tersendat
 const kerja = `onmessage = async e => { try { const { alamat, A, S } = e.data, buka = async u => { const b = await createImageBitmap(u, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), k = new OffscreenCanvas(b.width, b.height).getContext('2d', { willReadFrequently: true }); k.drawImage(b, 0, 0); b.close(); return k.getImageData(0, 0, k.canvas.width, k.canvas.height).data; };
@@ -20,7 +22,7 @@ export const pilih = (x, z, jn) => { const { sin, floor } = Math, pc = v => v - 
 const UKURAN = `
 	uniform float jam; mat4 iM; float iJ, iU; vec4 iUk; vec2 iS, iK; // iM: matriks pohon tanpa titipan, iUk: H Rm R y0 jenisnya, iS: skala mendatar dan tegak
 	void iSiap() { const vec4 IJ[5] = ${larik(j => [j.H, j.Rm, j.R, j.y0])}; const vec2 IK[4] = vec2[4](${K.map(k => `vec2(${k.map(n3)})`)}); iM = instanceMatrix; iJ = iM[0][3]; iU = iM[1][3]; iK = IK[int(iM[2][3] + .5)]; iM[0][3] = iM[1][3] = iM[2][3] = 0.; iUk = IJ[int(iJ + .5)]; iS.y = iK.x / iUk.x; iS.x = iK.x < 2.2 ? iK.y / iUk.y : clamp(iK.y / iUk.y, .8 * iS.y, 1.38 * iS.y); }
-	float iJauh() { vec2 h = vec2(iK.x * .5, iK.y); mat4 M = modelMatrix * iM; return isOrthographic || iK.x < 2.2 ? 99. : distance(cameraPosition, (M * vec4(0., h.x, 0., 1.)).xyz) / (length(h) * sqrt(max(dot(M[0].xyz, M[0].xyz), max(dot(M[1].xyz, M[1].xyz), dot(M[2].xyz, M[2].xyz))))); }`;
+	float iJauh() { vec2 h = vec2(iK.x * .5, iK.y); mat4 M = modelMatrix * iM; return isOrthographic || iK.x < 2.2 ? 99. : distance(cameraPosition, (M * vec4(0., h.x, 0., 1.)).xyz) / ((1. + ${NAIK.toFixed(2)} * smoothstep(10., 26., cameraPosition.y)) * length(h) * sqrt(max(dot(M[0].xyz, M[0].xyz), max(dot(M[1].xyz, M[1].xyz), dot(M[2].xyz, M[2].xyz))))); }`;
 const TITIK = UKURAN + `
 	varying vec3 iP, iRd; flat varying vec3 iA0, iA1, iA2, iB, iW; flat varying vec4 iG; flat varying vec4 iC; // iC: petak ketiga, jenis, undian
 	vec3 iTitik() { iSiap(); mat4 M = modelMatrix * iM; float j = iJ, u = iU, sx = iS.x, sy = iS.y; vec2 k = iK;
@@ -32,7 +34,7 @@ const TITIK = UKURAN + `
 		vec3 n = vec3(d.x, max(d.y, .0), d.z); n /= abs(n.x) + abs(n.y) + abs(n.z); vec2 e = (vec2(n.x + n.z, n.x - n.z) * .5 + .5) * ${(N - 1).toFixed(1)}, o = clamp(floor(e), 0., ${(N - 2).toFixed(1)}), t = e - o;
 		iG = vec4(o, o + 1.); iC = vec4(o + (t.x > t.y ? vec2(1., 0.) : vec2(0., 1.)), j, u); iW = vec3(1. - max(t.x, t.y), min(t.x, t.y), abs(t.x - t.y)); iW *= iW * iW; iW *= iW; iW /= iW.x + iW.y + iW.z;
 		iW.z = clamp((iJauh() - ${MULAI.toFixed(2)}) / ${(LEBAR / 2).toFixed(3)}, 0., 1.); // bobot ketiga = 1 - dua yang lain, tempatnya dipakai untuk pudar
-		vec3 P = iP * J.z; return vec3(P.x * sx, (P.y + J.w) * sy, P.z * sx); }
+		if (iW.z <= 0.) return vec3(0.); vec3 P = iP * J.z; return vec3(P.x * sx, (P.y + J.w) * sy, P.z * sx); } // yang belum muncul tidak digambar
 `;
 const PETAK = `
 	varying vec3 iP, iRd; flat varying vec3 iA0, iA1, iA2, iB, iW; flat varying vec4 iG; flat varying vec4 iC; uniform highp sampler2DArray iAlfa, iRinci; uniform mat4 projectionMatrix;
@@ -59,7 +61,7 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
 		c *= j < .5 ? vec3(.50, .60, .62) : j < 1.5 ? vec3(.33, .44, .50) : j < 2.5 ? vec3(.68, .62, .48) : j < 3.5 ? vec3(.36, .46, .50) : vec3(.37, .69, .50);
 		c *= mix(vec3(.90, 1., 1.06), vec3(1.16, 1.04, .84), u2 * u2) * (.74 + .52 * u3); return mix(vec3(dot(c, vec3(.3, .6, .1))), c, .80); }
 	// kecrutan di sekitar danau: bunga jingga merah berkumpul di pucuk ranting luar, hanya di sebagian pohon
-	vec3 iBunga(vec3 c, vec3 w, vec3 pohon, float u) { if (distance(pohon.xz, vec2(-385., 312.)) > 130. || fract(u * 13.7) < .82) return c; vec3 g = w / 1.05, o = floor(g); float h = iAcak(o), h2 = fract(h * 91.7), h3 = fract(h * 337.1); vec3 e = g - o - .5 - (vec3(h2, h3, fract(h * 53.9)) - .5) * .5; float pt = iGumpal(w * 23.), k = step(h, .34) * (1. - smoothstep(.17, .25, length(e * vec3(1., 1.35, 1.)) + .07 * pt)) * smoothstep(.45, .7, iLangit); return mix(c, mix(vec3(.42, .035, .012), vec3(.70, .13, .025), clamp(.5 + .6 * pt + .8 * e.y, 0., 1.)), k * .9); }
+	vec3 iBunga(vec3 c, vec3 w, vec3 pohon, float u) { if (distance(pohon.xz, vec2(-385., 312.)) > 130. || fract(u * 13.7) < .75) return c; vec3 g = w / 1.05, o = floor(g); float h = iAcak(o), h2 = fract(h * 91.7), h3 = fract(h * 337.1); vec3 e = g - o - .5 - (vec3(h2, h3, fract(h * 53.9)) - .5) * .5; float pt = iGumpal(w * 23.), k = step(h, .46) * (1. - smoothstep(.21, .31, length(e * vec3(1., 1.35, 1.)) + .07 * pt)) * smoothstep(.45, .7, iLangit); return mix(c, mix(vec3(.42, .035, .012), vec3(.70, .13, .025), clamp(.5 + .6 * pt + .8 * e.y, 0., 1.)), k * .9); }
 	float iButir() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }
 	void iPudar(vec3 w, inout float a) { vec3 ab = pMobil - pKam; float q = dot(w - pKam, ab) / max(dot(ab, ab), .01), t = clamp(q, 0., 1.), r = mix(.7, 2., t), v = max(smoothstep(r * .85, r * 1.1, distance(w, pKam + ab * t)), smoothstep(.92, 1.12, q)); if (v < .995) { float k = floor(v * 4. + iButir()) * .25; if (k < .2) discard; a *= k; } }
 void main() {`)
@@ -111,7 +113,7 @@ void main() {`)
 	#include <lights_fragment_begin>`);
     s.vertexShader = polosM(s.vertexShader); s.fragmentShader = bersama(s.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'tult-impostor10';
+  mat.customProgramCacheKey = () => 'tult-impostor11';
   // peta bayangan: lembar yang sama dilihat dari matahari
   mat.userData.bahanBayang = new T.ShaderMaterial({ uniforms: { iAlfa: u.iAlfa, iRinci: u.iRinci, jam: u.jam }, side: T.DoubleSide, colorWrite: false, vertexShader: TITIK + '\nvoid main() { vec4 p = vec4(iTitik(), 1.); gl_Position = projectionMatrix * modelViewMatrix * iM * p; }',
     fragmentShader: PETAK + `\nvoid main() { float al = 0., hh = 0., s = 0.; for (int i = 0; i < 3; i++) { vec2 g = i == 0 ? iG.xy : i == 1 ? iG.zw : iC.xy; float b = i == 2 ? 1. - iW.x - iW.y : iW[i]; vec3 d, r, y; iArah(g, d, r, y); float t = 1. / min(dot(iRd, d), -.05), h, h0 = -dot(iP, d); float ada; vec2 v = iPetak(g, iP + iRd * h0 * t, r, y, ada), dx = dFdx(v), dy = dFdy(v); if (b < .02) continue;
@@ -123,13 +125,13 @@ void main() {`)
   matDekat.onBeforeCompile = s => { Object.assign(s.uniforms, { jam: u.jam, pKam: u.pKam, pMobil: u.pMobil, iKulit: { value: kulit } });
     s.vertexShader = polosM(s.vertexShader.replace('#include <common>', '#include <common>\n' + UKURAN + '\nattribute vec4 tajuk; varying vec3 iNt, iDn; varying float iLg; flat varying vec3 iD, iB;'))
       .replace('#include <beginnormal_vertex>', 'iSiap(); vec3 objectNormal = normalize(normal / iS.xyx); { mat3 q = mat3(modelMatrix * iM); vec3 l = 1. / vec3(dot(q[0], q[0]), dot(q[1], q[1]), dot(q[2], q[2])); iNt = normalize(q * (tajuk.xyz / iS.xyx * l)); } iLg = tajuk.w; iB = (modelMatrix * vec4(iM[3].xyz, 1.)).xyz; iD = vec3(iJ, iU, clamp((' + (MULAI + LEBAR).toFixed(2) + ' - iJauh()) / ' + (LEBAR / 2).toFixed(3) + ', 0., 1.));')
-      .replace('#include <begin_vertex>', 'vec3 transformed = (position * iUk.z + vec3(0., iUk.w, 0.)) * iS.xyx; { float f = instanceMatrix[3].x * .7 + instanceMatrix[3].z * .9; transformed += .012 * step(uv.x, 1.5) * vec3(sin(jam * 1.7 + f + position.y * 9. + position.x * 7.), sin(jam * 2.3 + position.x * 11. + f), cos(jam * 1.4 + position.z * 9. + f)); } iDn = (modelMatrix * iM * vec4(transformed, 1.)).xyz;');
+      .replace('#include <begin_vertex>', 'vec3 transformed = (position * iUk.z + vec3(0., iUk.w, 0.)) * iS.xyx; { float f = instanceMatrix[3].x * .7 + instanceMatrix[3].z * .9; transformed += .012 * step(uv.x, 1.5) * vec3(sin(jam * 1.7 + f + position.y * 9. + position.x * 7.), sin(jam * 2.3 + position.x * 11. + f), cos(jam * 1.4 + position.z * 9. + f)); if (iD.z <= 0.) transformed = vec3(0.); } iDn = (modelMatrix * iM * vec4(transformed, 1.)).xyz;');
     s.fragmentShader = bersama(s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 iNt, iDn; varying float iLg; flat varying vec3 iD, iB; uniform vec3 pKam, pMobil; float iLangit = 1.; float iButir(); vec3 iRona(vec3 c, float j, float u); void iPudar(vec3 w, inout float a); uniform sampler2D iKulit; ' + ACAK + '\nvec3 iBatang(vec2 q) { q /= vec2(1.7, .42); vec2 k = vec2(.2425, .117), x = dFdx(q) * k, y = dFdy(q) * k; vec3 c = textureGrad(iKulit, vec2(.25375 + abs(fract(q.x * .5) * 2. - 1.) * k.x, .879 + abs(fract(q.y * .5) * 2. - 1.) * k.y), x, y).rgb; float l = dot(c, vec3(.3, .6, .1)); return mix(vec3(1.06, 1., .90), c / max(l, .01), .22) * .058 * pow(l / .085, 1.9); }')
       .replace('#include <map_fragment>', `{ iLangit = iLg; if (vMapUv.x > 1.5) { vec3 b = abs(normalize(vNormal * mat3(viewMatrix))); b.xz = pow(b.xz, vec2(3.)); diffuseColor.rgb = mix(iBatang(iDn.yx + iB.x), iBatang(iDn.yz + iB.z), b.x / (b.x + b.z + .001)) * mix(.75, 1.25, iAcak(floor(iB * 3.))); }
 		else { vec4 c = texture2D(map, vMapUv); vec2 k = vec2(textureSize(map, 0)), x = dFdx(vMapUv) * k, y = dFdy(vMapUv) * k; float l = max(0., .5 * log2(max(dot(x, x), dot(y, y)))); c.a *= 1. + .22 * l; diffuseColor.rgb = iBunga(iRona(c.rgb, iD.x, iD.y), iDn, iB, iD.y); diffuseColor.a = saturate((c.a - .45) / max(fwidth(c.a), .001) + .5); if (diffuseColor.a < .06) discard; }
 		if (iD.z < .995) { float k = floor(iD.z * 4. + iButir()) * .25; if (k < .2) discard; diffuseColor.a *= k; } iPudar(iDn, diffuseColor.a); }`)
       .replace('#include <normal_fragment_maps>', 'if (vMapUv.x < 1.5) { normal = normalize(normal * .55 + (viewMatrix * vec4(iNt, 0.)).xyz); float d = dot(normal, normalize(vViewPosition)); if (d < .05) normal = normalize(normal + normalize(vViewPosition) * (.05 - d)); }')); };
-  matDekat.customProgramCacheKey = () => 'tult-pohondekat10';
+  matDekat.customProgramCacheKey = () => 'tult-pohondekat11';
   // dekat.bin (alat/tanaman/dekat-pohon.py) dimekarkan: tiap daun jadi satu bidang
   const dekat = (() => { const np = new Uint32Array(bin, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, np))), D = new DataView(bin); let o = 4 + np;
     return NAMA.map(nm => { const { daun: n, titik: m, segitiga: t, maks } = h.jenis[nm], V = n * 4 + m, P = new Float32Array(V * 3), Nr = new Int8Array(V * 4), U = new Float32Array(V * 2), C = new Int8Array(V * 4), I = new Uint32Array(n * 6 + t * 3); let v = 0;
@@ -140,7 +142,8 @@ void main() {`)
       for (let i = 0; i < t * 3; i++, o += 2) I[n * 6 + i] = n * 4 + D.getUint16(o, true);
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Nr, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setAttribute('tajuk', new T.BufferAttribute(C, 4, true)); g.setIndex(new T.BufferAttribute(I, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 20); return g; }); })();
   const lembar = new T.BufferGeometry(); lembar.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); lembar.setAttribute('normal', new T.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); lembar.setIndex([0, 1, 2, 0, 2, 3]); lembar.boundingSphere = new T.Sphere(new T.Vector3(), 20);
+  for (const g of [lembar, ...dekat]) g.dispose = () => {}; // dipakai bersama semua daerah: tidak ikut dibuang waktu satu daerah dilepas (daerah.js)
   // pohon jauh (papan pipih, buildings.js) memakai lembar yang sama: tinggi dan lebarnya tetap, lebarnya dijepit supaya daunnya tidak melar
-  const pohonJauh = m => { const A = m.instanceMatrix.array, L = new T.Vector3(); for (let i = 0; i < A.length; i += 16) { if (A[i + 11] || !A[i + 5]) continue; const [j, u] = pilih(A[i + 12], A[i + 14], 3), J = JENIS[NAMA[j]], w = L.set(A[i], A[i + 1], A[i + 2]).length(), h = Math.hypot(A[i + 4], A[i + 5], A[i + 6]), a = K[3][0] / J.H * J.Rm / K[3][1] * h, f = Math.min(1.38 * a, Math.max(.8 * a, w)) / w; for (const k of [0, 1, 2, 8, 9, 10]) A[i + k] *= f; A[i + 3] = j; A[i + 7] = u; A[i + 11] = 3; } m.instanceMatrix.needsUpdate = true; m.instanceColor = null; m.geometry = lembar; m.material = mat; };
-  return { pohonJauh, mat, matDekat, K, MULAI, LEBAR, pilih, lembar, dekat, tekstur: [alfa, warna, rinci, tDaun] };
+  const pohonJauh = m => { m.boundingSphere || m.computeBoundingSphere(); /* sebelum matriksnya dititipi */ const A = m.instanceMatrix.array, L = new T.Vector3(); for (let i = 0; i < A.length; i += 16) { if (A[i + 11] || !A[i + 5]) continue; const [j, u] = pilih(A[i + 12], A[i + 14], 3), J = JENIS[NAMA[j]], w = L.set(A[i], A[i + 1], A[i + 2]).length(), h = Math.hypot(A[i + 4], A[i + 5], A[i + 6]), a = K[3][0] / J.H * J.Rm / K[3][1] * h, f = Math.min(1.38 * a, Math.max(.8 * a, w)) / w; for (const k of [0, 1, 2, 8, 9, 10]) A[i + k] *= f; A[i + 3] = j; A[i + 7] = u; A[i + 11] = 3; } m.instanceMatrix.needsUpdate = true; m.instanceColor = null; m.geometry = lembar; m.material = mat; };
+  return { pohonJauh, mat, matDekat, K, MULAI, LEBAR, naik, pilih, lembar, dekat, tekstur: [alfa, warna, rinci, tDaun] };
 }

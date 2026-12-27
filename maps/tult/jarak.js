@@ -171,7 +171,7 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
   return () => { for (const [L, x] of [[dorong, a.filter(q => !q.pohon).flatMap(q => [q, ...(q.ganti || [])])], [potong, b]]) for (const q of x) { L.splice(L.indexOf(q), 1); batasnya.delete(q.g); q.L?.forEach(t => milik.delete(t.m)); if (q.L) dariNama.delete(q.L[0].m); } for (const m of semua) polos.delete(m); };
   }
 
-  const buatSlotUmum = asli => ({ asli, k: null, p: new T.Vector3().setScalar(1e9), a: new T.Vector3(), pr: 0, E: new WeakMap(), dr: new WeakMap(), te: new WeakMap(), antre: [] }), CICIL = 4, LEBIH = 3.2, MIRING = .2; // bingkai per putaran; meter dan kemiringan yang dilebihkan di tepi pandangan
+  const buatSlotUmum = asli => ({ asli, k: null, p: new T.Vector3().setScalar(1e9), a: new T.Vector3(), pr: 0, E: new WeakMap(), dr: new WeakMap(), te: new WeakMap(), antre: [] }), CICIL = 4, LEBIH = 3.2, MIRING = .2, SUSUL = 1.3; // bingkai per putaran; meter dan kemiringan yang dilebihkan di tepi pandangan; meter yang dilebihkan di jarak ganti pohon, karena daftarnya baru disusun lagi sesudah kamera bergeser
   const slotMata = buatSlotUmum(true), slotSek = buatSlotUmum(false); let slotAktif = null;
   const resetSlot = () => { slotMata.antre.length = slotSek.antre.length = 0; p0.setScalar(1e9); slotMata.p.setScalar(1e9); slotSek.p.setScalar(1e9); };
   pasang(akar); const S = irit && susunIrit();
@@ -195,10 +195,10 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
     else if (!daftar.length) { daftar = sl.antre = [...dorong]; mulaiLagi = true; } // mata yang melaju: dicicil beberapa bingkai supaya kerjanya rata; tepi pandangannya dilebihkan (lebih)
     if (mulaiLagi) { sl.k = k; sl.p.copy(k.position); sl.a.copy(arah); sl.pr = pr; if (sl.asli) { p0.copy(k.position); a0.copy(arah); } }
     let jatah = daftar === sl.antre ? dorong.reduce((n, e) => n + e.n, 0) / CICIL : Infinity;
-    Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes, { x, y, z } = k.position;
+    Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); const B = Fr.planes, { x, y, z } = k.position, naik = imp ? imp.naik(y) : 1;
     while (daftar.length && jatah > 0) { const e = daftar.pop(), { n, pusat, L, dari, buang, daun } = e, st = keadaanUmum(sl, e); jatah -= n; st.versi = e.versi; if (buang && tanpa) { L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], 0)); continue; }
       const kali = daun ? kasar * jauhDaun.value : kasar, isi = L.map(() => 0);
-      for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d * kali / pusat[i * 5 + 4], lebih = R + LEBIH + d * MIRING; let luar = d - R > k.far; /* kamera spion pandangannya pendek */ for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue; if (e.dariJauh && d < R * e.dariJauh || e.sampai && d >= R * e.sampai || e.kaki && d > 40) continue;
+      for (let i = 0; i < n; i++) { const X = pusat[i * 5], Y = pusat[i * 5 + 1], Z = pusat[i * 5 + 2], R = pusat[i * 5 + 3], d = Math.hypot(X - x, Y - y, Z - z), de = d * kali / pusat[i * 5 + 4], lebih = R + LEBIH + d * MIRING; let luar = d - R > k.far; /* kamera spion pandangannya pendek */ for (let j = 0; j < 4; j++) if (B[j].normal.x * X + B[j].normal.y * Y + B[j].normal.z * Z + B[j].constant < -lebih) { luar = true; break; } if (luar) continue; if (e.dariJauh && d < R * e.dariJauh * naik - SUSUL || e.sampai && d >= R * e.sampai * naik + SUSUL || e.kaki && d > 40) continue;
         let t = L.length - (L.dekat ? 2 : 1); if (L.dekat && de < L.dekat + R) t++; else while (t && de < L[t].mulai) t--; if (e.jenis) t = e.jenis[i]; const q = isi[t]++, dst = st.t[t].isi; for (let c = 0; c < dari.length; c++) { const a = dst[c]; if (!a) continue; const s = a.itemSize, A = a.array, S = dari[c]; for (let w = 0, u = q * s, o = i * s; w < s; w++) A[u + w] = S[o + w]; } }
       L.forEach((t, j) => kirim(t, st.t[j].isi, st.t[j], isi[j]));
     }
