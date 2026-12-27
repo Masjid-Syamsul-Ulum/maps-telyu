@@ -1,7 +1,8 @@
 # Bentuk dekat untuk pohon impostor: susunan yang sama dengan susun-pohon.py, tetapi tiap daun jadi satu bidang bergambar dan hanya daun yang kelihatan dari luar yang diambil.
 #   python3 -I alat/tanaman/dekat-pohon.py <folder unduhan> <folder kerja> <folder keluaran> <daun per pohon>
 # Keluaran: dekat.bin (dibaca maps/tult/impostor.js) dan dekat.webp (2 x 2 gambar daun dan kulit, beralfa).
-#   dekat.bin: panjang kepala (uint32), kepala JSON, lalu tiap jenis: daun 15 bait (letak int16 x3, putaran int8 x4, ukuran, nomor gambar, langit, arah tajuk int8 x2), titik kayu 11 bait, indeks uint16
+#   dekat.bin: panjang kepala (uint32), kepala JSON, lalu tiap jenis: daun 15 bait (letak int16 x3, putaran int8 x4, ukuran, nomor gambar, langit, arah tajuk int8 x2) urut dari yang paling lama tampil, titik kayu 11 bait, indeks uint16,
+#   ranting 15 bait (pangkal dan ujung int16 x3, jari-jari pangkal dan ujung, langit) urut dari yang paling besar. Ranting tipis dari model aslinya terlalu berat, jadi gugus daun disambung lagi ke dahan terdekat dengan ranting sederhana.
 import sys, os, json, math, numpy as np
 from PIL import Image, ImageDraw
 D, K, O, NL = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]); G = 56; acak = np.random.default_rng(7)
@@ -55,8 +56,7 @@ def utuh(J, C): # serpihan yang tertinggal sendirian dibuang
     if not len(J): return J
     z = kelompok(J, len(C)); k = np.unique(J); lo, hi = np.full((z.max() + 1, 3), 9.), np.full((z.max() + 1, 3), -9.); np.minimum.at(lo, z[k], C[k]); np.maximum.at(hi, z[k], C[k]); return J[(np.linalg.norm(hi - lo, axis=1) > .3)[z[J[:, 0]]]]
 hasil = {}; isi = []
-def semua(nama, o):
-    info = json.load(open(f'{K}/{nama}/info.json')); n0 = lambda P: (P - np.array([0, info['y0'], 0])) / info['R']; c, u, v, no = (np.concatenate(q) for q in zip(*o.d)); c = n0(c); u = u / info['R']; v = v / info['R']; luas = 4 * np.linalg.norm(np.cross(u, v), axis=1) * .55
+def cahaya(c, luas, gd_di=None): # kerapatan daun per kotak, arah luar tajuk, dan langit yang terlihat; c sudah dalam satuan bola pohon
     ki = lambda p: np.clip(((p * .5 + .5) * G).astype(int), 0, G - 1); q = ki(c); rapat = np.zeros((G,) * 3); np.add.at(rapat, (q[:, 0], q[:, 1], q[:, 2]), luas * .62 * (G / 2) ** 2); rapat = kabur(rapat, 1); g = np.stack(np.gradient(kabur(rapat, 7)), -1) * -1; g /= np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-9)
     m = np.stack(np.meshgrid(*[(np.arange(G) + .5) / G * 2 - 1] * 3, indexing='ij'), -1).reshape(-1, 3); langit = np.zeros(len(m)); jml = 0; buka = np.zeros(len(m))
     for i in range(60):
@@ -64,13 +64,47 @@ def semua(nama, o):
         for w in range(1, 40): p = m + d * (w * 2.4 / G); ada = (np.abs(p) < 1).all(1); z = ki(p); t += rapat[z[:, 0], z[:, 1], z[:, 2]] * 1.2 * ada
         e = np.exp(-.38 * t); buka = np.maximum(buka, np.exp(-.9 * t))
         if i < 40: b = .35 + .65 * y; langit += b * e; jml += b
-    langit = (langit / jml).reshape(rapat.shape); buka = buka.reshape(rapat.shape); gd = g[q[:, 0], q[:, 1], q[:, 2]]; w = ki(c + gd * 1.2 / G); L = langit[w[:, 0], w[:, 1], w[:, 2]]; bk = buka[q[:, 0], q[:, 1], q[:, 2]]
-    b = luas * (.02 + bk) ** 1.5; n = min(NL, len(c)); e = acak.choice(len(c), n, False, b / b.sum()); f = min(1.95, max(1., math.sqrt((luas * bk).sum() / (luas[e] * bk[e]).sum() * .75))); c, u, v, no, L, gd = c[e], u[e] * f, v[e] * f, no[e], L[e], gd[e]
-    us = np.linalg.norm(u, axis=1); X = u / us[:, None]; V = v - X * (v * X).sum(1, keepdims=True); Y = V / np.maximum(np.linalg.norm(V, axis=1, keepdims=True), 1e-9); Z = np.cross(X, Y); M = np.stack([X, Y, Z], -1)
+    langit = (langit / jml).reshape(rapat.shape); buka = buka.reshape(rapat.shape); di = lambda p: langit[tuple(ki(p).T)]; gd = g[q[:, 0], q[:, 1], q[:, 2]]; return gd, di(c + gd * 1.2 / G), buka[q[:, 0], q[:, 1], q[:, 2]], di
+def tulisJenis(nama, info, c, u, v, no, L, gd, PK, IK, R, di):
+    n = len(c); us = np.linalg.norm(u, axis=1); X = u / us[:, None]; V = v - X * (v * X).sum(1, keepdims=True); Y = V / np.maximum(np.linalg.norm(V, axis=1, keepdims=True), 1e-9); Z = np.cross(X, Y); M = np.stack([X, Y, Z], -1)
     # matriks ke putaran
     tr = lambda *k: 1 + k[0] * M[:, 0, 0] + k[1] * M[:, 1, 1] + k[2] * M[:, 2, 2]; qq = np.stack([tr(1, -1, -1), tr(-1, 1, -1), tr(-1, -1, 1), tr(1, 1, 1)], -1); k = qq.argmax(1); a = np.sqrt(np.maximum(qq, 0)) / 2; tanda = np.stack([[np.ones(n), M[:, 0, 1] + M[:, 1, 0], M[:, 0, 2] + M[:, 2, 0], M[:, 2, 1] - M[:, 1, 2]], [M[:, 0, 1] + M[:, 1, 0], np.ones(n), M[:, 1, 2] + M[:, 2, 1], M[:, 0, 2] - M[:, 2, 0]], [M[:, 0, 2] + M[:, 2, 0], M[:, 1, 2] + M[:, 2, 1], np.ones(n), M[:, 1, 0] - M[:, 0, 1]], [M[:, 2, 1] - M[:, 1, 2], M[:, 0, 2] - M[:, 2, 0], M[:, 1, 0] - M[:, 0, 1], np.ones(n)]]) ; Q = a * np.where(tanda[k, :, np.arange(n)] < 0, -1, 1)
-    maks = float(np.percentile(us * 1, 99.5)); us = np.minimum(us, maks); on = gd / np.abs(gd).sum(1, keepdims=True); ox, oy = on[:, 0], on[:, 2]; bw = on[:, 1] < 0; ox, oy = np.where(bw, (1 - np.abs(oy)) * np.where(ox < 0, -1, 1), ox), np.where(bw, (1 - np.abs(ox)) * np.where(oy < 0, -1, 1), oy)
+    maks = float(np.percentile(us * 1, 99.5)); us = np.minimum(us, maks); on = gd / np.maximum(np.abs(gd).sum(1, keepdims=True), 1e-9); ox, oy = on[:, 0], on[:, 2]; bw = on[:, 1] < 0; ox, oy = np.where(bw, (1 - np.abs(oy)) * np.where(ox < 0, -1, 1), ox), np.where(bw, (1 - np.abs(ox)) * np.where(oy < 0, -1, 1), oy)
     urut = acak.permutation(n); T = np.zeros(n, np.dtype([('p', '<i2', 3), ('q', 'i1', 4), ('s', 'u1'), ('n', 'u1'), ('l', 'u1'), ('g', 'i1', 2)])); T['p'] = (np.clip(c, -1, 1) * 32767).round(); T['q'] = (Q * 127).round(); T['s'] = (us / maks * 255).round(); T['n'] = no; T['l'] = (np.clip(L, 0, 1) * 255).round(); T['g'] = np.c_[ox * 127, oy * 127].round(); T = T[urut]
+    TK = np.zeros(len(PK), np.dtype([('p', '<i2', 3), ('n', 'i1', 3), ('l', 'u1'), ('x', 'u1')])); IK = np.asarray(IK).reshape(-1, 3)
+    if len(PK):
+        N = np.zeros_like(PK); fn = np.cross(PK[IK[:, 1]] - PK[IK[:, 0]], PK[IK[:, 2]] - PK[IK[:, 0]])
+        for e in range(3): np.add.at(N, IK[:, e], fn)
+        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12); TK['p'] = (np.clip(PK, -1, 1) * 32767).round(); TK['n'] = (N * 127).round(); TK['l'] = di(PK + N * 1.2 / G) * 255
+    R = np.asarray(R, float).reshape(-1, 8); R = R[np.argsort(-(R[:, 6] + R[:, 7]))]; tr = np.zeros(len(R), np.dtype([('p', '<i2', 6), ('r', 'u1', 2), ('l', 'u1')])); mr = float(R[:, 6:].max()) if len(R) else 1.; tr['p'] = (np.clip(R[:, :6], -1, 1) * 32767).round(); tr['r'] = np.maximum(1, (R[:, 6:] / mr * 255).round()); tr['l'] = di((R[:, :3] + R[:, 3:6]) / 2) * 255 if len(R) else 0
+    print(nama, 'daun', n, 'setengah lebar', round(float(np.median(us)) * info['R'], 3), 'm; kayu', len(PK), len(IK), 'ranting', len(R), flush=True); assert len(PK) < 65536; hasil[nama] = dict(daun=n, titik=len(PK), segitiga=len(IK), maks=maks, ranting=len(R), jari=mr); isi.append(T.tobytes() + TK.tobytes() + IK.astype('<u2').tobytes() + tr.tobytes())
+def sambung(c, PK, info, banyak=1250): # pohon ranting: tiap gugus daun disambung ke dahan atau gugus lain yang terdekat
+    s = .05
+    while True:
+        k = np.unique(((c + 1) / s).astype(int) @ np.array([1, 1 << 10, 1 << 20]), return_inverse=True, return_counts=True); ada = k[2] >= 3
+        if ada.sum() <= banyak: break
+        s *= 1.04
+    i = k[1].reshape(-1); P = np.stack([np.bincount(i, c[:, e]) for e in range(3)], 1) / k[2][:, None]; P = P[ada]; n = len(P); d = np.full(n, 9.); asal = np.zeros(n, int)
+    for a in range(0, n, 200): q = np.linalg.norm(P[a:a + 200, None] - PK[None], axis=2); d[a:a + 200] = q.min(1); asal[a:a + 200] = -1 - q.argmin(1)
+    panjang = np.zeros(n); sudah = np.zeros(n, bool); urut = []; biaya = d.copy()
+    for _ in range(n):
+        j = int(np.where(sudah, 9e9, biaya).argmin()); sudah[j] = True; urut.append(j); panjang[j] = biaya[j]; q = np.linalg.norm(P - P[j], axis=1); b = q + .35 * panjang[j]; m = ~sudah & (b < biaya); biaya[m] = b[m]; asal[m] = j; d[m] = q[m]
+    beban = np.ones(n)
+    for j in urut[::-1]:
+        if asal[j] >= 0: beban[asal[j]] += beban[j]
+    r = lambda b: (.0032 + .0030 * np.sqrt(b)) / info['R']; o = []
+    for j in range(n):
+        a = PK[-1 - asal[j]] if asal[j] < 0 else P[asal[j]]; b = P[j]; l = np.linalg.norm(b - a); t = (a + b) / 2 + acak.normal(size=3) * l * .09; ra, rb = r(beban[j]) * 1.15, r(beban[j]) * .8
+        if l > .05: o += [(*a, *t, ra, (ra + rb) / 2), (*t, *b, (ra + rb) / 2, rb)]
+        else: o.append((*a, *b, ra, rb))
+    return o
+def tanaman(nama, o): # susunan dari tanaman-lain.py: semua helainya dipakai
+    info = json.load(open(f'{K}/{nama}/info.json')); R, y0 = info['R'], np.array([0, info['y0'], 0]); c, u, v = (np.array(q) for q in zip(*o.h)); c = (c - y0) / R; u = u / R; v = v / R; luas = 4 * np.linalg.norm(np.cross(u, v), axis=1) * .5; gd, L, _, di = cahaya(c, luas)
+    PK = (np.concatenate(o.kp) - y0) / R if o.kp else np.zeros((0, 3)); IK = np.concatenate(o.ki) if o.ki else np.zeros((0, 3), int); r = np.array(o.r).reshape(-1, 8).copy(); r[:, :3] = (r[:, :3] - y0) / R; r[:, 3:6] = (r[:, 3:6] - y0) / R; r[:, 6:] /= R; tulisJenis(nama, info, c, u, v, np.array(o.n), L, gd, PK, IK, r, di); hasil[nama]['lipat'] = o.lipat
+def semua(nama, o):
+    info = json.load(open(f'{K}/{nama}/info.json')); n0 = lambda P: (P - np.array([0, info['y0'], 0])) / info['R']; c, u, v, no = (np.concatenate(q) for q in zip(*o.d)); c = n0(c); u = u / info['R']; v = v / info['R']; luas = 4 * np.linalg.norm(np.cross(u, v), axis=1) * .55; gd, L, bk, di = cahaya(c, luas)
+    # yang diambil hanya daun yang kelihatan dari luar, dibesarkan sedikit supaya rapatnya sama
+    b = luas * (.02 + bk) ** 1.5; n = min(NL, len(c)); e = acak.choice(len(c), n, False, b / b.sum()); f = min(1.75, max(1., math.sqrt((luas * bk).sum() / (luas[e] * bk[e]).sum() * .75))); c, u, v, no, L, gd = c[e], u[e] * f, v[e] * f, no[e], L[e], gd[e]
     # kayu: titik yang berdekatan disatukan; ranting pendek dibuang
     VK, IK = [], []; nk = 0
     for P, I, j in o.k:
@@ -81,13 +115,12 @@ def semua(nama, o):
         J = r[I]; J = J[(J[:, 0] != J[:, 1]) & (J[:, 1] != J[:, 2]) & (J[:, 0] != J[:, 2])]; J = J[np.unique(np.sort(J, 1), axis=0, return_index=True)[1]]; m = r.max() + 1; C = np.stack([np.bincount(r, P[:, e], m) / np.bincount(r, minlength=m) for e in range(3)], 1); J = utuh(tertutup(tertutup(tertutup(J, C, sel), C, sel), C, sel), C); pk, J = np.unique(J, return_inverse=True)
         if not len(pk): continue
         VK.append(C[pk]); IK.append(J.reshape(-1, 3) + nk); nk += len(pk)
-    PK, IK = np.concatenate(VK), np.concatenate(IK); N = np.zeros_like(PK); fn = np.cross(PK[IK[:, 1]] - PK[IK[:, 0]], PK[IK[:, 2]] - PK[IK[:, 0]])
-    for e in range(3): np.add.at(N, IK[:, e], fn)
-    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12); w = ki(PK + N * 1.2 / G); TK = np.zeros(len(PK), np.dtype([('p', '<i2', 3), ('n', 'i1', 3), ('l', 'u1'), ('x', 'u1')])); TK['p'] = (np.clip(PK, -1, 1) * 32767).round(); TK['n'] = (N * 127).round(); TK['l'] = langit[w[:, 0], w[:, 1], w[:, 2]] * 255
-    print(nama, 'daun', len(luas), '->', n, 'x', round(f, 2), 'setengah lebar', round(float(np.median(us)) * info['R'], 3), 'm; kayu', len(PK), len(IK), flush=True); assert len(PK) < 65536; hasil[nama] = dict(daun=n, titik=len(PK), segitiga=len(IK), maks=maks); isi.append(T.tobytes() + TK.tobytes() + IK.astype('<u2').tobytes())
+    PK, IK = np.concatenate(VK), np.concatenate(IK); print(nama, len(luas), '->', n, 'x', round(f, 2)); tulisJenis(nama, info, c, u, v, no, L, gd, PK, IK, sambung(c, PK, info), di)
+def tulis(berkas, petak):
+    assert len(petak) < 256; kepala = json.dumps(dict(jenis=hasil, petak=[[round(float(x), 4) for x in p] for p in petak]), separators=(',', ':')).encode(); kepala += b' ' * (-len(kepala) % 4); os.makedirs(O, exist_ok=True); open(f'{O}/{berkas}', 'wb').write(np.uint32(len(kepala)).tobytes() + kepala + b''.join(isi)); print(berkas, os.path.getsize(f'{O}/{berkas}') // 1024, 'KB')
+# ---------- susunan pohon
 for n in ['payung', 'bulat', 'lobus', 'tinggi', 'kerucut']: globals()[n]()
-assert len(petak) < 256; kepala = json.dumps(dict(jenis=hasil, petak=[[round(float(x), 4) for x in p] for p in petak]), separators=(',', ':')).encode(); kepala += b' ' * (-len(kepala) % 4)
-os.makedirs(O, exist_ok=True); open(f'{O}/dekat.bin', 'wb').write(np.uint32(len(kepala)).tobytes() + kepala + b''.join(isi))
+tulis('dekat.bin', petak)
 W = Image.new('RGBA', (1024, 1024))
 for i, a in enumerate(GAMBAR):
     p = [p for p in model(a) if p['j'] == 'daun'][0]; t = Image.open(p['t']).convert('RGB').resize((512, 512), Image.LANCZOS); al = Image.open(p['a']).convert('L').resize((512, 512), Image.LANCZOS); t = np.asarray(t).astype(np.float32); m = np.asarray(al).astype(np.float32)[..., None] / 255
