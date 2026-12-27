@@ -55,7 +55,7 @@ const DIBUANG = [{ denah: [[55.95, -29.3], [57.45, -29.55], [58.95, -20.1], [57.
 
 export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posisi = [0, 0], cahaya = true, rinci = false, siluet = true, bergerak = false, tahap = () => {} }) {
   const langkah = async teks => { tahap(teks); await new Promise(f => setTimeout(f, 30)); };
-  const aniso = hp ? 4 : 16, Q = MUTU[mutu] || MUTU[baku(hp)], hemat = hp || !Q.pasca, maks = hemat ? 512 : 1024, miring = q => Math.min(aniso, q.miring / (hp ? 2 : 1)); // titik layar HP jauh lebih rapat
+  const aniso = hp ? 4 : 16, Q = MUTU[mutu] || MUTU[baku(hp)], hemat = hp || !Q.pasca, maks = hemat ? 512 : 1024, ringkas = hp || !!Q.irit, /* bentuk gedung dan shader yang rinci hanya untuk Tinggi dan Ultra; beda dengan hp, yang juga menentukan jumlah pohon */ miring = q => Math.min(aniso, q.miring / (hp ? 2 : 1)); // titik layar HP jauh lebih rapat
 
   await langkah('Menyiapkan langit…');
   const janjiGambar = muatGambar(T, { aniso }); janjiGambar.catch(() => {});
@@ -73,7 +73,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   pasang('tanah', ground(T, { aniso, miring: miring(Q), max: maks, selatan: true }));
   pasang('detail', detail(T, { aniso, selatan: true }));
   await langkah('Menyusun gedung…'); const gambar = await janjiGambar;
-  pasang('gedung', buildings(T, { aniso, max: hp ? 512 : 720, selatan: true, gambar }));
+  pasang('gedung', buildings(T, { aniso, ringkas, max: hp ? 512 : 720, selatan: true, gambar }));
   if (L) { const { guna, papan } = benda.gedung.userData; akar.add(kota(T, { gambar, guna, papan, hp })); } // hanya pemandangan, tidak ikut alat/ dan GLB
   await langkah('Menanam pohon…');
   await plants.siapkan(); pasang('tanaman', plants(T, { aniso, hemat }));
@@ -97,7 +97,7 @@ export async function muat({ scene, renderer, hp = false, mutu = baku(hp), posis
   const C = cicil(), P = L && !rinci ? panas(T, { renderer, scene, L, C }) : null; C.buru(1);
   const W = await buatDaerah({
     T, akar, hp, rinci, siluet, C, siapkan: P && (g => jalan && P.siapkan(g)), // sebelum ikut() pertama peta bayangannya belum ada; panaskan() yang mengurusnya
-    bekal: { gambar, mobil: async daftar => cars(T, { aniso, daftar, gltf: KENDARAAN && await mobilLengkap() }), K: kit(T, { aniso, hp, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
+    bekal: { gambar, mobil: async daftar => cars(T, { aniso, daftar, gltf: KENDARAAN && await mobilLengkap() }), K: kit(T, { aniso, hp, ringkas, gambar }), lantai: benda.tanah.userData.lantai, tanam: benda.tanaman.userData.tanam, papan: benda.gedung.userData.papan, catat: g => panggang.tambah(g) },
     // satu mesh sekali jalan, supaya bisa dicicil. tampil() dipanggil sesudah grupnya kelihatan
     pasang: async g => { const M = [], lepas = []; g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh) M.push(m); }); for (const m of M) { await C.jeda(); panggang.tambah(m); kotor.tambah(m); if (L) { if (m.name === 'air') { L.air.tambah(m); lepas.push(() => L.air.lepas(m)); } else if (m.name === 'kacagedung') kacaBerisi(m.material); } }
       if (D) for (const m of M) { const G = D.cicil(m); let q; do { await C.jeda(); q = G.next(); } while (!q.done); lepas.push(q.value); }

@@ -11,7 +11,7 @@ import { diKampus } from './kampus.js';
 const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
 import { kumpulan, bahanSekitar, pudar } from './sekitar.js';
 import { petaLingkar, bangunanLingkar, SUKAPURA } from './lingkar.js';
-export function buildings(T, { aniso = 8, max = 1024, selatan = false, gambar } = {}) {
+export function buildings(T, { aniso = 8, ringkas = aniso < 8, max = 1024, selatan = false, gambar } = {}) {
   const RM = kumpulan(T); // rumah dan gedung pengisi, satu mesh satu lembar gambar
   const G = new T.Group(); G.name = 'gedung';
   let seed = 11;
@@ -530,7 +530,7 @@ void lembarWarna( inout vec3 c, float a ) { if ( a < .8 ) return; vec4 h = lemba
     if (o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	#ifdef USE_FOG
 	{ float nk = smoothstep( .02, .30, normalize( vFogArah ).y ), gk = 1.0 - smoothstep( .03, .16, diffuseColor.g ); diffuseColor.rgb = diffuseColor.rgb * mix( vec3( .84, .80, .78 ), mix( vec3( .56, .54, .52 ), vec3( .74, .86, .78 ), gk ), nk ) + ( vec3( .004, .008, .006 ) * nk + vec3( .003, .010, .007 ) * ( 1.0 - nk ) ) * gk; }
-	#endif`); if (!HP && o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('void main() {', KACALEMBAR + 'void main() {').replace('#include <color_fragment>', '#include <color_fragment>\n\tlembarWarna( diffuseColor.rgb, sampledDiffuseColor.a );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = lembarMiring( normal );');
+	#endif`); if (!ringkas && o.roughness < .05) s.fragmentShader = s.fragmentShader.replace('void main() {', KACALEMBAR + 'void main() {').replace('#include <color_fragment>', '#include <color_fragment>\n\tlembarWarna( diffuseColor.rgb, sampledDiffuseColor.a );').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = lembarMiring( normal );');
     s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float kacaA = clamp( ( sampledDiffuseColor.a - .6 ) * 2.5, 0.0, 1.0 );\n\tfloat roughnessFactor = mix( .6, roughness, smoothstep( .1, .5, kacaA ) );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * kacaA;'); }); };
   // dinding lantai dasar menara mundur 2 m di bawah gelang: teduh, makin gelap ke langit-langit
   const teduhS = (m, nama) => beri(m, nama, s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTd = position;');
@@ -565,7 +565,7 @@ void lembarWarna( inout vec3 c, float a ) { if ( a < .8 ) return; vec4 h = lemba
   for (const k of ['lahan']) { const o = pasang(TL, mats.lahan, 'lahandekat', { lempar: false }); o.userData.gelap = true; } pasang(TJ, mats.jauh, 'lahanjauh', { lempar: false, terima: false });
   const mx = new T.Matrix4(), qt = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), v3 = (x, y, z) => new T.Vector3(x, y, z), inst = (g, m, L, nama, cast = true) => { const I = new T.InstancedMesh(g, m, L.length); L.forEach((l, i) => { I.setMatrixAt(i, mx.compose(v3(l[0], l[5] || 0, l[1]), qt.setFromAxisAngle(UP, l[2]), l[3] ? v3(...l[3]) : v3(1, 1, 1))); if (l[4]) I.setColorAt(i, cc.setRGB(...l[4])); }); I.name = nama; I.castShadow = cast; I.receiveShadow = cast; I.computeBoundingSphere(); G.add(I); return I; };
   { const L = DORM.map(([x, z, r, f], i) => { const k = [1, .97, 1.02, .96, .98, 1.03, .97, 1][i % 8]; return [x, z, r + (f ? PI : 0), null, [k, k * (.985 + .02 * (i % 3)), k * (.98 + .02 * (i % 2))]]; }); const lama = inst(geo(D.p), mats.asrama, L.map(l => l.slice(0, 3)), 'asrama'), atap = inst(geo(D.r), mats.genteng, L, 'atapasrama');
-    if (!HP) { // muka dan atap menurut rekaman. Yang lama dipotong sesudah cahaya panggangnya terpasang (dipanggil nyata.js), jadi datanya tetap cocok
+    if (!ringkas) { // muka dan atap menurut rekaman. Yang lama dipotong sesudah cahaya panggangnya terpasang (dipanggil nyata.js), jadi datanya tetap cocok
       const Q = mukaAsrama(T, uR), mm = beri(std({ map: tAsrama, color: new T.Color(.80, .785, .765), vertexColors: true, roughness: .8 }), 'asramamuka1', shaderMuka); mm.userData.muka = true; inst(Q.muka, mm, L.map(l => l.slice(0, 3)), 'asrama').receiveShadow = true; const at = inst(Q.atap, mats.genteng, L, 'atapasrama');
       lama.userData.sesudahPanggang = () => { const g = lama.geometry, P = g.attributes.position, I = g.index, o = []; for (let i = 0; i < I.count; i += 6) { const v = [...new Set([0, 1, 2, 3, 4, 5].map(k => I.getX(i + k)))]; if (!mukaLama(v.map(k => [P.getX(k), P.getY(k), P.getZ(k)]))) for (let k = 0; k < 6; k++) o.push(I.getX(i + k)); } g.setIndex(o); }; atap.userData.sesudahPanggang = () => atap.removeFromParent(); } }
   // normal tidak dibalik di sisi belakang papan: kedua sisi terkena langit
