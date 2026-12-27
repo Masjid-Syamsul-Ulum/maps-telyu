@@ -211,7 +211,7 @@ vec3 s=mix(vec3(.128,.062,.046),vec3(.056,.031,.026),clamp(tua+(lb-.5)*.55*d2+(u
 // petak yang gentengnya pernah diganti, deret keping lepas atau melorot, dan alur lembap memanjang turun
 float p1=fract(sin(dot(vec2(floor(e.x/19.+3.7*fract(sin(floor(br/4.)*9.1)*43.7)),floor(br/4.)+floor(vGd*311.)),vec2(12.99,78.23)))*43758.5),p2=fract(p1*57.31),l2=fract(sin(dot(vec2(floor(e.x/(9.+8.*fract(br*.618))),br+floor(vGd*97.)),vec2(39.3,11.7)))*4375.5);
 s=mix(s,mix(vec3(.180,.092,.066),vec3(.140,.082,.064),p2),step(p1,.05+.13*gu)*.80);s=mix(s,vec3(.036,.024,.022),step(.93-.05*gu,p1)*.55);
-s*=1.+(step(.86,l2)*.42-step(l2,.13)*.34)*mix(.45,1.,d2);s=mix(s,vec3(.016,.012,.011),step(.9925,u)*d*.9);
+s*=1.+(step(.86,l2)*.26-step(l2,.13)*.24)*mix(.45,1.,d2);s=mix(s,vec3(.016,.012,.011),step(.9925,u)*d*.9);
 s*=mix(vec3(1.06,1.0,.95),vec3(.76,.74,.76),smoothstep(.42,.80,texture2D(tNy,vec2(pf.x/9.7+vGd*3.,pf.y/61.+vGd)).r)*(.45+.55*vGd));s*=mix(.80,1.26,gu);s=mix(s,vec3(dot(s,vec3(.333)))*vec3(1.12,.98,.90),.38*vGd);
 s*=1.+.10*d*cos((g.x-.5)*6.283);float tp=abs(g.y-.5)*2.;s*=mix(1.,.62+.55*smoothstep(1.,.55,tp),d2); // bibir tiap baris jatuh gelap
 s=mix(s,vec3(.155,.140,.118),.30*smoothstep(.62,.92,m.r*.5+b.r*.5));s=mix(s,vec3(.050,.044,.036),.55*smoothstep(.66,.90,m.g*.55+a.b*.45)); // debu, lumut kering
