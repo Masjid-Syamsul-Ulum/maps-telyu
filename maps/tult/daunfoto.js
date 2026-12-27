@@ -24,10 +24,10 @@ const PROSEDUR = `
         // ---------- helai hitungan: kartu daun lebar dan halus, helai tunggal yang berbentuk (uv >= 2), serasah di kaki pohon (uv < -1)
         vec2 qK = fract(vMapUv * vec2(8., 4.)); vec2 pS = vec2(vMapUv.x * 4. + 16., (vMapUv.y - .412) * 200.);
         if (vMapUv.x < -1.) { gPro = true; float r = length(pS) / 1.6, d1 = gumpalan(vLain.xyz * 2.3), d2 = gumpalan(vLain.zxy * 9.1 + 2.), hi = acD(floor(pS * 90.)), tb = vHl.y;
-          float a = (1. - r) * 1.5 - .62 + tb * .55 + .42 * d1 + .22 * d2; vec3 tnh = mix(vec3(.056, .043, .027), vec3(.105, .084, .053), .5 + .5 * d2) * (.8 + .4 * hi) * mix(.42, 1., smoothstep(.06, .42, length(pS)));
-          for (int k = 0; k < 2; k++) { float K = float(k); vec2 q = pS / (.105 - .03 * K) + K * 7.7, o = floor(q); float h = acD(o + vLain.w * 31.), an = h * 41., cn = cos(an), sn = sin(an); vec2 l = fract(q) - .5 - (vec2(fract(h * 7.3), fract(h * 13.1)) - .5) * .3; l = mat2(cn, sn, -sn, cn) * l; float s = abs(l.y) - .15 * (1. - l.x * l.x * 7.5), e = max(length(fwidth(q)) * .6, .02), ya = step(h, .30 + .45 * tb - r * .32), cv = ya * clamp(.5 - s / e, 0., 1.);
+          float d3 = gumpalan(vLain.zyx * .9 + 5.), a = (1. - r) * 1.7 - 1.02 + tb * .72 + .85 * d1 * (1. - .5 * r) + .55 * d3 + .50 * d2; vec3 tnh = mix(vec3(.056, .043, .027), vec3(.105, .084, .053), .5 + .5 * d2) * (.8 + .4 * hi) * mix(.42, 1., smoothstep(.06, .42, length(pS)));
+          for (int k = 0; k < 2; k++) { float K = float(k); vec2 q = pS / (.105 - .03 * K) + K * 7.7, o = floor(q); float h = acD(o + vLain.w * 31.), an = h * 41., cn = cos(an), sn = sin(an); vec2 l = fract(q) - .5 - (vec2(fract(h * 7.3), fract(h * 13.1)) - .5) * .3; l = mat2(cn, sn, -sn, cn) * l; float s = abs(l.y) - .15 * (1. - l.x * l.x * 7.5), e = max(length(fwidth(q)) * .6, .02), ya = step(h, .20 + .34 * tb * (1. - r) - r * .10), cv = ya * clamp(.5 - s / e, 0., 1.);
             vec3 w = h * 9.7 - floor(h * 9.7) < .45 ? vec3(.125, .084, .046) : fract(h * 9.7) < .75 ? vec3(.21, .165, .095) : vec3(.11, .125, .045); tnh = mix(tnh, w * (.6 + .8 * fract(h * 29.)) * (1. + l.y * 1.6), cv); a = max(a, cv * smoothstep(1., .6, r + .3 * d1)); }
-          gHl2 = vec4(tnh, clamp(a * 3., 0., 1.)); }
+          gHl2 = vec4(tnh, clamp(a * 1.5, 0., 1.) * smoothstep(1., .75, r)); }
         else if (vMapUv.x > 1.5) { gPro = true; float z = vMapUv.x - 2., w = (vMapUv.y - 2.) * 2. - 1., e = fwidth(w) + .02; gHl = vHl.z; gHl2 = vec4(clamp(.5 - (abs(w) - (1. - z) * sqrt(max(z, 0.)) * 2.6) / e, 0., 1.), gHl, z, w); }
         else if (vHl.x > .01 && (vMapUv.x > .5 || sqrt(length(dxD) * length(dyD)) * vHl.x * 5.8 < .030)) { gPro = true; float S = vHl.x, asp = vMapUv.x < .5 ? .267 : .5, skY = vMapUv.x < .5 ? 4.923 : 4., px = max(sqrt(length(dxD * vec2(8., skY * asp * 2.)) * length(dyD * vec2(8., skY * asp * 2.))) * S, 1e-4), P0 = (vMapUv.x < .5 ? .034 : vMapUv.x < .625 ? .036 : vTaj.z < -.5 ? .034 : .050) * (.85 + .4 * fract(vLain.w * 17.7)), P = P0 * exp2(max(0., floor(log2(px * 1.7 / P0) + 1.))); gSela = smoothstep(.02, .10, px); gTebal = P * (.13 * (1. - smoothstep(.45, .85, vHl.y)) + .20 * gSela); // di dalam tajuk daunnya bertumpuk, jadi langit tidak mengintip lewat lubang jarum; dari jauh sela antar helai menutup supaya tajuk tetap rimbun
           vec2 p = vec2(qK.x, vMapUv.x < .5 ? (fract(vMapUv.y * 4.923) - .5) * asp * 2. : qK.y - .5) * S, n1, n2; vec4 a = rantingan(p, S, S * asp, P, px, vHl.z, n1); gHn = vec3(n1, 1.); if (a.x < .6) { vec2 o = p - vec2(S * .5, 0.); o = (asp < .4 ? mat2(-.978, .208, -.208, -.978) : mat2(-.47, .883, -.883, -.47)) * o; vec4 b = rantingan(o + vec2(S * .5, 0.), S, S * asp, P * 1.08, px, fract(vHl.z + .37), n2); if (b.x > a.x) { a = b; gHn = vec3(n2, .74); } }
@@ -125,13 +125,14 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           vec3 hj = ${hemat ? 'mix(vec3(.62, 1.12, .36), vec3(1.0, 1.08, .34), vLain.w * vLain.w)' : 'mix(vec3(.86, 1.16, .54), vec3(1.10, 1.15, .52), vLain.w) * (vTaj.z < -.5 && vMapUv.x > .5 ? vec3(.92, .86, .84) : vec3(1.))'}; float hijau = smoothstep(.80, .96, diffuseColor.g / max(diffuseColor.r, 1e-3)); c = mix(c, mix(c, hj * dot(c, vec3(.25, .65, .1)), .72), hijau);
           float n = gumpalan(vLain.xyz * 2.1) * .55 + gumpalan(vLain.zxy * 4.9 + 3.) * .45; c *= 1. + ${hemat ? '.55' : '(vTaj.z < -.5 ? .55 : .30)'} * n;
           ${hemat ? '' : `if (vTaj.z > -.5) { // gumpal: puncaknya kena langit, perutnya gelap; tiap jenis dan tiap gumpal warnanya sendiri
-            c *= mix(.54, 1.22, smoothstep(-.85, .80, vTaj.x + .35 * n)) * mix(.60, 1.12, smoothstep(.30, .92, vHl.y + .12 * n)) * (.78 + .44 * vTaj.y) * mix(.80, 1.08, clamp(vTaj.w, 0., 1.));
-            c *= vTaj.z < .5 ? vec3(.96, 1.08, .98) : vTaj.z < 1.5 ? vec3(1.10, 1.42, .84) : vTaj.z < 2.5 ? vec3(1.38, 1.38, 1.06) : vec3(1.16, 1.28, 1.02);
-            float ck = smoothstep(.18, .75, gumpalan(vLain.xyz * .83 + vLain.w * 40.) + .35 * n); c = mix(c, vec3(1.34, 1.02, .62) * dot(c, vec3(.3, .6, .1)), ck * .30); // cabang yang daunnya menua kecokelatan
+            c *= mix(.76, 1.12, smoothstep(-.85, .80, vTaj.x + .35 * n)) * mix(.84, 1.12, smoothstep(.30, .92, vHl.y + .12 * n)) * (.88 + .24 * vTaj.y) * mix(.84, 1.06, clamp(vTaj.w, 0., 1.));
+            c *= vTaj.z < .5 ? vec3(.86, 1.08, .92) : vTaj.z < 1.5 ? vec3(1.00, 1.36, .74) : vTaj.z < 2.5 ? vec3(1.12, 1.26, .92) : vec3(.98, 1.22, .88);
+            float ck = smoothstep(.18, .75, gumpalan(vLain.xyz * .83 + vLain.w * 40.) + .35 * n); c = mix(c, vec3(1.34, 1.02, .62) * dot(c, vec3(.3, .6, .1)), ck * .13); // cabang yang daunnya menua kecokelatan
             float kr = step(.975, fract(vLain.w * 29.3)) * step(.45, vTaj.y); c = mix(c, vec3(1.45, 1.08, .56) * dot(c, vec3(.3, .6, .1)), kr * .8); // beberapa pohon sedang meranggas
           }
-          { // kecrutan berbunga jingga merah di sekitar danau: gerombol kecil di ujung ranting, sebagian kecil pohon
-            float jd = distance(vLain.xz, vec2(-385., 312.)), bg = step(.80, fract(vLain.w * 13.7)) * step(jd, 130.) * step(5., vLain.y); if (bg > 0.) { float k = step(.88, gBunga) * smoothstep(.0, .35, gumpalan(vLain.xyz * 1.3 + 9.) + .25) * clamp(vNormal.y * .5 + .75, 0., 1.); c = mix(c, mix(vec3(.24, .018, .010), vec3(.40, .058, .016), fract(gBunga * 57.)) * (.45 + 1.3 * dot(c, vec3(.33)) / .08), k * bg * .95); } }`}
+          { // kecrutan di sekitar danau: bunganya mangkuk jingga merah seukuran kepalan, berkumpul jadi payung 40 cm di pucuk ranting luar
+            float jd = distance(vLain.xz, vec2(-385., 312.)), bg = step(.78, fract(vLain.w * 13.7)) * step(jd, 130.) * step(5., vLain.y) * smoothstep(.60, .78, vHl.y); if (bg > 0.) { vec3 g = vLain.xyz / .95, o = floor(g); float h = acD(o.xy + o.z * 17.3), h2 = fract(h * 91.7), h3 = fract(h * 337.1); vec3 e = g - o - .5 - (vec3(h2, h3, fract(h * 53.9)) - .5) * .5; float d = length(e * vec3(1., 1.35, 1.)), pt = gumpalan(vLain.xyz * 23.);
+              float k = step(h, .38 + .45 * smoothstep(-.3, .5, gumpalan(vLain.xyz * .7 + vLain.w * 50.))) * (1. - smoothstep(.22, .31, d + .08 * pt)) * smoothstep(-.3, .2, vTaj.x); c = mix(c, mix(vec3(.50, .030, .010), vec3(.80, .115, .018), clamp(.5 + .6 * pt + .8 * e.y, 0., 1.)), k * bg * .96); } }`}
           ${hemat ? '' : `if (gPro) { if (gHl2.y < 0.) c = vec3(.075, .058, .040) * (.6 + .5 * vHl.y); else { // tiap helai: terang, tua, dan kuningnya sendiri; tulang daun pucat; susunan di belakang lebih gelap
             float h = gHl2.y, h2 = fract(h * 5.7), ld = 1. - .45 * gSela; c *= mix(1., .60 + .80 * h2, ld) * (gHn.z > 0. && gHn.z < .9 ? .72 : 1.); float lm = dot(c, vec3(.3, .6, .1)), md = smoothstep(.72, 1., h) * smoothstep(-.2, .7, vTaj.x);
             c = mix(c, vec3(1.22, 1.18, .42) * lm * 1.35, md * .75); c = mix(c, h2 < .5 ? vec3(1.75, 1.02, .42) * lm : vec3(1.7, 1.35, .40) * lm * 1.3, step(fract(h * 31.3), .035)); c *= 1. + .35 * (1. - smoothstep(.0, .12, abs(gHl2.w))) * (1. - gSela); } }`}
@@ -145,7 +146,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           vec3 P = -vViewPosition, a = dFdx(P), b = dFdy(P), F = normalize(cross(a, b)), bp = cross(b, F), ap = cross(F, a); vec2 s0 = dxD, s1 = dyD;
           vec3 tx = bp * s0.x + ap * s1.x, ty = bp * s0.y + ap * s1.y; float sk = inversesqrt(max(max(dot(tx, tx), dot(ty, ty)), 1e-20)); tx *= sk; ty *= sk;
           vec3 q = ${hemat ? '' : `gPro ? vMapUv.x < -1. ? vec3(.5, .5, 0.) : vec3(clamp(gHn.xy * .5 * (1. - .5 * gSela) + .5, 0., 1.), gHl2.y < 0. ? 0. : .62 + .45 * fract(gHl2.y * 9.1)) : `}textureGrad(rinci, uvD, dxD, dyD).xyz; q.xy = q.xy * 2. - 1.; gTembus = q.z * vDaun;${hemat ? '' : ' if (!gPro && vDaun > .5 && vMapUv.x < .25 && vMapUv.y > .406 && vMapUv.y < .5) q.xy += vec2(0., clamp((vMapUv.y - .4537) * 90., -1., 1.) * .5); /* helai sempit terlipat di tulangnya */'} float lembut = 1. - smoothstep(1.5, 4.5, gTingkat);
-          if (vDaun > .5) { vec3 h = normalize(tx * q.x + ty * q.y + F * sqrt(max(.03, 1. - dot(q.xy, q.xy)))); normal = normalize(normal * mix(1.7, .85, lembut) + h); }
+          if (vDaun > .5) { vec3 h = normalize(tx * q.x + ty * q.y + F * sqrt(max(.03, 1. - dot(q.xy, q.xy)))); normal = normalize(normal * ${hemat ? 'mix(1.7, .85, lembut)' : '(vTaj.z > -.5 ? mix(3.4, 1.9, lembut) : mix(1.7, .85, lembut))'} + h); }
           ${hemat ? '' : 'else if (vMapUv.x < -1.) {}\n          '}else normal = normalize(normal + (tx * q.x + ty * q.y) * 1.1 * lembut);
         }`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
@@ -153,7 +154,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
         void RE_Direct_Daun(const in IncidentLight L, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 Nc, const in PhysicalMaterial m, inout ReflectedLight r) {
           float d = dot(N, L.direction), depan = mix(saturate(d), saturate((d + .3) / 1.3), vDaun), searah = saturate(-dot(E, L.direction)); searah *= searah;
           // cahaya yang menembus helai: hijau kekuningan, paling terang kalau melihat ke arah matahari
-          float balik = saturate((.35 - d) / 1.35) * gTembus * (.85 + 1.3 * searah);
+          float balik = saturate((.35 - d) / 1.35) * gTembus * (.85 + ${hemat ? '1.3' : '3.6'} * searah);
           r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * (depan * mix(1., ${hemat ? '.26 + .44' : '.44 + .48'} * depan, vDaun) + balik * vec3(${hemat ? '.42, .44, .17' : '.46, .49, .27'}));
           if (d > 0.) r.directSpecular += d * L.color * BRDF_GGX(L.direction, E, N, m) * mix(.35, .30 * smoothstep(.02, .45, dot(N, E)), vDaun); // helai yang dilihat hampir dari samping tidak memutih
         }
@@ -164,11 +165,13 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
         #if defined( USE_ENVMAP ) && defined( RE_IndirectDiffuse )
           iblIrradiance += getIBLIrradiance( geometryNormal );
         #endif`)
+      // cahaya langit yang memantul antar helai mengisi sela gelap di dalam tajuk
+      .replace('#include <aomap_fragment>', `${hemat ? '' : 'reflectedLight.indirectDiffuse *= 1. + .42 * vDaun;\n'}#include <aomap_fragment>`)
       // sisi atas daun jauh lebih terang daripada sisi bawah yang terlihat dari tanah
       .replace('#include <color_fragment>', `#include <color_fragment>
         float atasnya = dot(normalize(vViewPosition), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
         diffuseColor.rgb *= mix(vec3(1.), mix(mix(vec3(.88, .88, .82), vec3(1.10, 1.10, .98), smoothstep(-.18, .1, atasnya)), vec3(1.32, 1.32, 1.12), smoothstep(.08, .6, atasnya)) * 1.24, vDaun);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, mix(.58, .60, smoothstep(.1, .5, atasnya))) * vec3(1.09, 1.03, .92), vDaun); // zaitun berdebu (sisi bawah helai lebih pucat), dicocokkan dengan warna tajuk di rekaman`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, ${hemat ? 'mix(.58, .60, smoothstep(.1, .5, atasnya))' : '.74'}) * ${hemat ? 'vec3(1.09, 1.03, .92)' : 'vec3(1.00, 1.03, .92)'}, vDaun); // zaitun berdebu (sisi bawah helai lebih pucat), dicocokkan dengan warna tajuk di rekaman`)
       // makin jauh, alfa rata-rata sebuah titik turun; dinaikkan lagi supaya tajuk tidak menipis
       // satu kartu berisi 2 x 2 (daun halus 3 x 3) ranting kecil yang dibolak-balik: daunnya seukuran daun sungguhan tanpa menambah kartu
       .replace('#include <map_fragment>', `uvD = vMapUv; dxD = dFdx(vMapUv); dyD = dFdy(vMapUv);
@@ -203,7 +206,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           #endif
         }`);
   };
-  mat.customProgramCacheKey = () => 'tult-daunfoto38' + (hemat ? 'h' : '');
+  mat.customProgramCacheKey = () => 'tult-daunfoto40' + (hemat ? 'h' : '');
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => { u.jam.value = angin * (performance.now() / 1000 % 4000); if (!diminta) susul(); r.getContext().colorMask(true, true, true, false); }, sesudah = r => r.getContext().colorMask(true, true, true, true);
   return { mat, tex, uniform: u, sebelum, sesudah };

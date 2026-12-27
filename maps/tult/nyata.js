@@ -6,6 +6,7 @@
 
 import { GLSL } from './bahan.js';
 import { SURYA } from './grafis/inti.js';
+import { GLSL_RUMPUT } from './grafis/rumputdekat.js';
 function rng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---------- topeng ubin (dibuat sekali, dipakai bersama)
@@ -87,8 +88,8 @@ float rm=.6;
 #endif
 vec2 su=normalize(vec2(SURYAXZ)),m1=mat2(.71,-.70,.70,.71)*p,e1=mat2(.71,-.70,.70,.71)*su;float h1=texture2D(tNy,m1/10.7).r,g1=texture2D(tNy,(m1+e1*.42)/10.7).r,h2=texture2D(tNy,m1.yx/3.3+.41).r,g2=texture2D(tNy,(m1.yx+e1.yx*.13)/3.3+.41).r,w1=texture2D(tNy,m1/31.+.2).r;
 float l1=clamp((h1-g1)*3.6,-1.,1.),l2=clamp((h2-g2)*3.2,-1.,1.),f2=1.-smoothstep(.05,.30,px),tb=smoothstep(.40,.80,h1*.6+w1*.4);
-C*=1.+rm*(l1*.10+f2*(l2*.40-.20*smoothstep(.45,.10,h2)));
-C=mix(C,C*vec3(.62,.80,.50),rm*tb*.5);C=mix(C,vec3(nyL(C))*vec3(1.42,1.16,.70),rm*smoothstep(.62,.92,h2*.5+(1.-w1)*.5)*.21*(1.-tb));
+float rp=rm>.9?.30:1.;C*=1.+rm*(l1*.10*rp+f2*rp*(l2*.40-.20*smoothstep(.45,.10,h2)));
+C=mix(C,C*vec3(.62,.80,.50),rm*tb*.5);C=mix(C,vec3(nyL(C))*vec3(1.42,1.16,.70),rm*smoothstep(.62,.92,h2*.5+(1.-w1)*.5)*.16*(1.-tb));
 C=mix(C,vec3(.215,.158,.100)*(.7+.6*b.r),rm*smoothstep(.80,.90,(1.-h1)*.55+(1.-w1)*.45)*.20);
 #endif
 }
@@ -225,6 +226,9 @@ s*=1.-.22*smoothstep(0.,.5,gd)*(1.-smoothstep(.5,1.,gd));s=mix(s,tnh,tb); // kak
 s*=1.-.36*z*f;s=mix(s,mix(mix(kering,vec3(.28,.235,.125),.4),muda*vec3(.74,.84,.68),smoothstep(.15,.5,hij))*(1.+.42*l*f),k*.80*mix(.55,1.,f));}
 {vec2 q=p/4.7+.37,e=su/4.7;float h=texture2D(tNy,q).r,t=mix(.66,.55,hij)+.3*tb,w=.06+px*.3,k=smoothstep(t-w,t+w,h),l=clamp((h-texture2D(tNy,q+e*.16).r)*3.,-1.,1.),f=1.-smoothstep(.18,.6,px);s*=1.+f*(k*(.10+.40*l)-.16*(1.-k));s=mix(s,s*vec3(.66,.82,.55),k*f*.35);}
 s*=mix(vec3(1.),nb(t),.8)*(.80+.40*c.g);
+#if !defined(GF_HEMAT)&&!defined(JAUH)
+{vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);rumputDekat(s,p,vd,max(px*.5,sqrt(abs(dFdx(p).x*dFdy(p).y-dFdx(p).y*dFdy(p).x))),clamp(tb*.9,0.,1.));}
+#endif
 C=mix(C,s*clamp(nyL(C)/.13,.72,1.25),vg*.74);
 #ifdef JAUH
 // sawah: tiap petak umurnya sendiri. Lantai kampung (bukan jalan dan atap yang dilukis) gelap di sela rumah
@@ -316,7 +320,7 @@ if(g_L>.5){diffuseColor.rgb=C;roughnessFactor=K;metalnessFactor=L;}else{diffuseC
 #include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
 material.clearcoat*=1.-min(1.,g_Kt*1.45);material.clearcoatRoughness=min(1.,material.clearcoatRoughness+g_Kt*.45);
-#endif`); });
+#endif`); if (!hp && /BERCAK/.test(def) && !/JAUH/.test(def)) s.fragmentShader = sisip(s.fragmentShader, 'void main() {', '#ifndef GF_HEMAT\n' + GLSL_RUMPUT + '#endif\nvoid main() {'); });
   };
   const eMn = { uMn: Mn, tTt: { value: tTm || null }, uTy: { value: 92 } };
   const kotori = m => { m.userData.sesudahPanggang?.(); /* muka asrama yang lama dipotong di sini, buildings.js */ const bn = m.material.name; if (bn === 'daun') { if (m.geometry.attributes.aux) pasang(m, 'daun', ''); return; } if (bn === 'mobil_bodi') { pasang(m, 'mobil', '#define MOBIL'); return; } if (bn === 'mobil_kaca') { pasang(m, 'mobilkaca', '#define MOBIL'); return; }
