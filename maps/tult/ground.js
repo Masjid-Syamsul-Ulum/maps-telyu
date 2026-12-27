@@ -157,7 +157,7 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
   else{tk=SOBEK(smoothstep(.22,.95,n+sd/16.-.45)*.8);C=mix(C,vec3(.235,.182,.112)*f,tk);}C*=1.+.28*smoothstep(8.,14.,sd);C*=sd==13.?vec3(.70,.76,.54):vec3(.84,.91,.62);
   if(sd>14.){vec2 q=vW+vec2(9.,4.);float a1=bh(q/7.3)*.6+bh(q/2.7+3.)*.27+bh(q/.9)*.13,lh=step(21.,vW.y)*step(vW.x,-43.),tn=smoothstep(.47-.05*lh,.60+.10*lh,a1-.13*smoothstep(-34.,-29.,vW.x)+.05-.13*lh+gm*.10*lh+.12*(e.a-.5));
 #ifndef HEMAT
-   if(sd==17.){float dg=99.;for(int i=0;i<8;i++)dg=min(dg,length((vW-GAWANG[i].xy)*vec2(1.,.8))/GAWANG[i].z);tn=clamp(.42*smoothstep(.56,.80,a1+.03)+.95*smoothstep(1.5,.35,dg+(bh(q/1.1)-.5)*.9+(bh(q/.3)-.5)*.4),0.,1.);}
+   if(sd==17.){float dg=99.;for(int i=0;i<8;i++)dg=min(dg,length((vW-GAWANG[i].xy)*vec2(1.,.8))/GAWANG[i].z);tn=clamp(.42*smoothstep(.56,.80,a1+.03)+.98*smoothstep(2.3,.75,dg+(bh(q/1.1)-.5)*.9+(bh(q/.3)-.5)*.4),0.,1.);}
    else{float ks=dot(vW,vec2(.041,.063))+1.4*sin(vW.y*.041+.7)+1.2*sin(vW.x*.053+vW.y*.017+2.),js=abs(fract(ks/3.1416)-.5)*3.1416/.09;tn=max(tn,(1.-smoothstep(.25,1.1,js+(bh(q/1.3)-.5)*.9))*smoothstep(.40,.56,bh(q/17.+5.))*.75);} // jalan pintas terinjak
    tn=SOBEK(tn);
 #endif
@@ -170,7 +170,14 @@ if(K<=1||K==11||K==12){ // batako tulang ikan; cat = lapisan aus di atasnya
  if(K==5)C=mix(vec3(dot(C,vec3(.3,.6,.1))),C,.80-.06*tk);
  if(K==5)C=mix(C,dot(C,vec3(.3,.6,.1))*vec3(.90,1.12,.42),(sd==17.?.25:.58)*(1.-.75*tk))*(.92+(sd==17.?.12:.30)*(e.a-.5)+(sd==17.?.08:.18)*(d.a-.5)); // cokelatnya diredam supaya tidak jingga di sinar sore
 #ifndef HEMAT
- if(K==5){vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);vec3 c0=C;rumputDekat(C,vW,wX,wY,vd,gM,clamp(tk*1.1,0.,1.),gP);if(sd==17.)C=mix(C,c0,.38*smoothstep(.012,.05,gM))*vec3(.88,1.04,.86);nr*=.35; // lapangan yang rajin dipotong lebih rata dan lebih hijau dari halaman lain
+ if(K==5){vec3 vd=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);vec3 c0=C;rumputDekat(C,vW,wX,wY,vd,gM,clamp(tk*1.1,0.,1.),gP);if(sd==17.)C=mix(C,c0,.38*smoothstep(.012,.05,gM))*vec3(.88,1.04,.86);nr*=.35;
+ if(sd==5.){vec2 o5;vec4 t5,r5;keping(P.yx,dX.yx,dY.yx,1.,o5,t5,r5);float a5=bh(vW/7.3+4.),b5=bh(vW/1.9+8.),c5=bh(vW/.43),d5=bh(vW/.15+3.),cl=1.-smoothstep(.34,.58,t5.a); // halaman gedung konvensi: grass-block cokelat berdebu, rumput tipis layu dan hijau tumbuh dari tiap selanya, tidak pernah jadi gerumbul besar
+  vec3 u5=fk(${LT.layu},vW,wX,wY,1.6,1.8,gM),v5=fk(${LT.gulma},vW+4.,wX,wY,1.7,1.8,gM),q5=fk(${LT.kersik},vW,wX,wY,1.3,1.6,gM);
+  vec3 bt=mix(vec3(.150,.122,.100),vec3(.108,.090,.076),hs(o5+9.))*mix(vec3(1.),nb(t5),.8)*mix(1.,rdL(q5),.5)*mix(1.,.45,cl*dkt),kr=mix(rdW(q5,vec3(.287,.235,.139),.120,vec3(1.10,1.,.86)),rdW(u5,vec3(.430,.309,.205),.165,vec3(1.,1.02,.82)),smoothstep(.36,.60,b5*.6+c5*.4))*vec3(.70,.645,.70),hj=rdW(v5,vec3(.240,.223,.081),.098,vec3(1.,1.,.62));hj.g=min(hj.g,hj.r*1.10);
+  float tb=.42*a5+.30*b5+.55*c5+.45*d5+.34*cl;C=mix(bt,kr,smoothstep(.80,1.20,tb+.18*(b5-.5)));C=mix(C,hj,smoothstep(.80,1.14,.55*(1.-a5)+.25*b5+.50*bh(vW/.37+61.)+.40*bh(vW/.13+17.)+.26*cl)*.82);C*=.86+.28*bh(vW/11.+2.);
+  vec2 z=vW/.31,o=floor(z),h=hs2(o+13.),k=hs2(o.yx+71.);if(h.x<.05+.20*smoothstep(.5,.75,bh(vW/4.3+9.))){vec2 g=(fract(z)-.5-(k-.5)*.6)*.31;float a=h.y*6.28,r=.016+.044*k.x*k.x,e=.5+.5*fract(h.x*173.);mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a));vec2 s=m*(g+r*vec2(.22,.30));g=m*g;g.y+=g.x*g.x/r*(k.y-.5)*1.3; // daun gugur: lancip dan melengkung, tulangnya gelap, separuh terlipat, bayangannya jatuh ke batu
+   C*=1.-.5*(1.-smoothstep(-gM*.6,gM*.6,abs(s.y)-r*.62*e*max(0.,1.-s.x*s.x/(r*r))))*step(abs(s.x),r)*min(1.,r*1.2/gM);float w=r*.62*e*max(0.,1.-g.x*g.x/(r*r));vec3 dl=k.y<.3?vec3(.115,.070,.038):k.y<.6?vec3(.20,.115,.055):k.y<.85?vec3(.27,.185,.085):vec3(.33,.275,.17);
+   C=mix(C,dl*(g.y>0.?1.18:.72)*(.75+.5*bh(vW/.011))*mix(.6,1.,smoothstep(.0,.0025+gM*.3,abs(g.y))),(1.-smoothstep(-gM*.4,gM*.6,abs(g.y)-w))*step(abs(g.x),r)*min(1.,r*1.6/gM));}} // lapangan yang rajin dipotong lebih rata dan lebih hijau dari halaman lain
  if(sd>14.){vec2 z=vW/2.3,o=floor(z),h=hs2(o+13.),k=hs2(o.yx+71.);if(h.x<(sd==17.?.42:.16)){vec2 g=(fract(z)-.5-(k-.5)*.8)*2.3;float a=h.y*6.28,r=.035+.085*k.x*k.x;g=mat2(cos(a),sin(a),-sin(a),cos(a))*g;g.y*=1.4+k.y;float m=1.-smoothstep(r-gM*.5,r+gM*.6,length(g));C=mix(C,h.x*41.-floor(h.x*41.)<.45?vec3(.52,.51,.47):vec3(.27,.205,.105),m*min(1.,r*2.2/gM)*.9);}}} // daun kering besar dan sampah kertas tercecer // rumpun, helai, semanggi, dan bunga kecil (grafis/rumputdekat.js)
 #endif
  rg=r.b*1.05;ao=mix(1.,r.a,dkt*(K==5?.6:1.));

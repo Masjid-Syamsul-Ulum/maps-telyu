@@ -57,8 +57,12 @@ export function kacaBerisi(m) {
 #endif` : `#include <lights_fragment_maps>
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular ) && defined( USE_FOG )
 { vec3 kN = inverseTransformDirection( geometryNormal, viewMatrix ), kP = cameraPosition + vFogArah, kT = normalize( vec3( - kN.z, 0.0, kN.x ) + 1e-5 ); if ( abs( kN.y ) < .5 ) kN = gfLendut( kN, kT, vec2( dot( kP, kT ), kP.y ), vec2( 1.3, 1.55 ) );
-	vec3 kR = reflect( normalize( vFogArah ), kN ); radiance = gfSeberang( kP, kR, gfAwan( gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .02 ), kR.z ) ), 1.0 ), 1.0 ), 30.0, 1.9 ); radiance = mix( radiance, vec3( dot( radiance, vec3( .3, .6, .1 ) ) ), .22 ); }
+	vec3 kR = reflect( normalize( vFogArah ), kN ); radiance = gfSeberang( kP, kR, gfAwan( gfAmbilLangit( normalize( vec3( kR.x, max( kR.y, .02 ), kR.z ) ), 1.0 ), 1.0 ), 30.0, 1.9 ); radiance = mix( radiance, vec3( dot( radiance, vec3( .3, .6, .1 ) ) ), .22 );
+	#ifdef KACAFILM // film gelap: pantulannya redup dan hampir tanpa garis siluet, seperti di rekaman gedung konvensi
+	radiance = mix( radiance, vec3( .24, .27, .32 ), .55 ) * .34;
+	#endif
+}
 #endif`);
     if (!ringan) s.fragmentShader = s.fragmentShader.replace('void main() {', `#ifdef USE_FOG${GLSL_SEBERANG}${GLSL_LENDUT}\n#endif\nvoid main() {`); };
-  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca8'); m.needsUpdate = true;
+  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca9'); m.needsUpdate = true;
 }
