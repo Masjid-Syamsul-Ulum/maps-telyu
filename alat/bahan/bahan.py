@@ -6,7 +6,7 @@
 import sys, os, json, subprocess
 import numpy as np
 from PIL import Image
-SEMENTARA = sys.argv[1]; KELUAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../maps/tult/bahan')
+SEMENTARA = sys.argv[1]; KELUAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../maps/telyu/data/bahan')
 UB = 1.2  # kemiringan terbesar, sama dengan SL di ground.js
 # nama -> (aset Poly Haven, penguat kemiringan, mutu warna, mutu rincian)
 DAFTAR = {

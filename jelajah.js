@@ -1,7 +1,7 @@
 // Menjelajahi map dengan jalan kaki atau drone. Tidak tahu apa-apa soal map tertentu: semua datanya dari
 // maps/<nama>/jelajah.js (tempat, batas) dan maps/<nama>/jalur/ (hasil node alat/jalur.mjs <nama>).
 //
-//   const J = await buatJelajah({ T, kamera, kanvas, info: M.jelajah, alamat: './maps/tult/jalur/' });
+//   const J = await buatJelajah({ T, kamera, kanvas, info: M.jelajah, alamat: './maps/telyu/data/jalur/' });
 //   await J.pindah(M.jelajah.tempat[0]);
 //   J.langkah(dt);                    // tiap bingkai, sebelum menggambar
 const MATA = 1.62,

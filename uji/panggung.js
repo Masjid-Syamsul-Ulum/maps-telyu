@@ -60,7 +60,7 @@ async function tenang() {
 async function mulai() {
   const T = await import('three');
   const pilihan = new URLSearchParams(location.search);
-  const M = await import(`../maps/${pilihan.get('map') || 'tult'}/index.js`);
+  const M = await import(`../maps/${pilihan.get('map') || 'telyu'}/index.js`);
   const { buatJelajah } = await import('../jelajah.js');
   const mutu = pilihan.get('mutu') || 'tinggi';
   const hp = pilihan.has('hp');
@@ -78,7 +78,7 @@ async function mulai() {
     kamera,
     kanvas: renderer.domElement,
     info: M.jelajah,
-    alamat: `../maps/${pilihan.get('map') || 'tult'}/jalur/`,
+    alamat: `../maps/${pilihan.get('map') || 'telyu'}/data/jalur/`,
   });
 
   const daerahTermuat = () => map.benda.daerah.children.filter(g => !g.name.startsWith('siluet')).length;

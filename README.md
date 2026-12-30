@@ -8,7 +8,7 @@ Map yang sudah ada:
 
 | Folder | Isi |
 | --- | --- |
-| `maps/tult` | Hampir seluruh kampus: TULT dan parkirannya, asrama putra dan putri, Techno Park, Convention Hall, GKU, Rektorat dan danau, gedung FIT, gerbang depan, sampai bundaran Tel-U |
+| `maps/telyu` | Hampir seluruh kampus: TULT dan parkirannya, asrama putra dan putri, Techno Park, Convention Hall, GKU, Rektorat dan danau, gedung FIT, gerbang depan, sampai bundaran Tel-U |
 
 ## Menjelajah
 
@@ -43,7 +43,7 @@ Semua alamat file relatif, jadi repo ini bisa langsung dipasang: **Settings > Pa
 
 ## Memuat dari proyek lain
 
-Salin folder `maps/tult` ke proyekmu. Map ini dibuat dan dicek dengan Three.js r170, dan proyekmu harus mengenal nama `three` dan `three/addons/`, misalnya lewat import map:
+Salin folder `maps/telyu` ke proyekmu. Map ini dibuat dan dicek dengan Three.js r170, dan proyekmu harus mengenal nama `three` dan `three/addons/`, misalnya lewat import map:
 
 ```html
 <script type="importmap">
@@ -53,7 +53,7 @@ Salin folder `maps/tult` ke proyekmu. Map ini dibuat dan dicek dengan Three.js r
 
 ```js
 import * as THREE from 'three';
-import { muat } from './maps/tult/index.js';
+import { muat } from './maps/telyu/index.js';
 
 const map = await muat({ scene, renderer });
 
@@ -68,7 +68,7 @@ Pilihan untuk `muat()`:
 | Nama | Bawaan | Arti |
 | --- | --- | --- |
 | `hp` | `false` | Versi ringan untuk telepon |
-| `mutu` | menurut `hp` | `'ringan'`, `'tinggi'`, atau `'ultra'`. Isinya di `grafis/mutu.js` |
+| `mutu` | menurut `hp` | `'ringan'`, `'tinggi'`, atau `'ultra'`. Isinya di `tampilan/grafis/mutu.js` |
 | `posisi` | `[0, 0]` | Letak titik nol map di dunia, `[x, z]` |
 | `cahaya` | `true` | `false` = langit, kabut, lampu, dan tone mapping tidak dipasang, kamu atur sendiri |
 | `bergerak` | `false` | `true` = kendaraan milikmu yang berjalan punya bayangan sendiri, lewat `map.bayangan.bergerak()` |
@@ -86,7 +86,7 @@ Yang dikembalikan:
 | `terang(x, z)` | Terang langit di satu titik lantai, untuk meredupkan benda yang lewat di bawah pohon |
 | `cahaya` | Matahari, langit, dan bayangan. `map.cahaya.segarkan()` menggambar ulang bayangan |
 | `ikut(camera, dt, benda)` | Panggil tiap bingkai. `benda` boleh kosong, atau letak kendaraan yang diikuti kamera: daun yang menghalanginya memudar |
-| `gambar(scene, camera, opsi)` | Menggambar satu bingkai lengkap dengan pengolahan akhir. Buat renderer dengan `antialias: false` di mutu Tinggi dan Ultra. `opsi` untuk kabur gerak dan latar lembut, lihat `grafis/lensa.js` |
+| `gambar(scene, camera, opsi)` | Menggambar satu bingkai lengkap dengan pengolahan akhir. Buat renderer dengan `antialias: false` di mutu Tinggi dan Ultra. `opsi` untuk kabur gerak dan latar lembut, lihat `tampilan/grafis/lensa.js` |
 | `bayangan` | Bayangan untuk benda milikmu: `tambah(grup)`, `bergerak(objek)`, `sentuh(objek)`, `goyang()`, `kotor()`. `null` kalau `cahaya: false` |
 | `geser(mesh, i, matriks)` | Memindahkan satu benda berulang, misalnya mobil parkir |
 | `susun(camera, kasar)` | Memilih bentuk jauh dan dekat menurut kamera lain, misalnya kamera spion |
@@ -101,7 +101,7 @@ Perlu diingat:
 - Cahaya dan bayangannya disisipkan ke shader Three.js r170. Versi lain bisa gagal dengan pesan `grafis: versi Three.js tidak cocok`.
 - Foto bahan dan daun ukuran besar, dan langit yang tajam, baru diunduh sesudah gambar pertama tampil. Di mutu Ringan tidak diunduh sama sekali.
 - `ikut()` juga mengatur detail menurut jarak dan memuat daerah di sekitar kamera, jadi panggil tiap bingkai.
-- `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di folder `jalur/`, dan dibaca oleh `jelajah.js` di folder utama.
+- `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di folder `data/jalur/`, dan dibaca oleh `jelajah.js` di folder utama.
 
 ## Satuan dan arah
 
@@ -116,147 +116,202 @@ Satu satuan = satu meter. Y ke atas, lantai parkir di `y = 0`.
 
 Titik nol adalah satu petak parkir yang sengaja dikosongkan.
 
-## Isi map TULT
+## Isi map kampus (`maps/telyu/`)
 
-| File | Benda |
+Satu map berisi seluruh kampus, karena semua tempatnya menyambung. Menara TULT hanya salah satu tempatnya. Kampus lain yang benar-benar terpisah dibuat sebagai folder baru di `maps/`.
+
+```
+maps/telyu/
+├── index.js      menyusun semuanya
+├── jelajah.js    daftar tempat dan batas jalan
+├── tempat/       tult, plaza, danau, asrama, selatan, …
+├── benda/        tanah, tanaman, benda kecil, kendaraan
+├── tampilan/     cahaya, bayangan, bahan, noda, detail menurut jarak
+├── perkakas/     alat bantu bersama
+└── data/         foto, bentuk, jalur pijak, cahaya
+```
+
+| Berkas | Isi |
 | --- | --- |
-| `ground.js` | Aspal, paving, garis parkir, kanstin, lampu jalan: menyusun bagian di `tanah/` secara berurutan |
-| `tanah/denah.js` | Titik jiplakan lahan parkir: pulau, kanstin, deret petak, letak lampu |
-| `tanah/alat.js` | Pengundi, garis halus, kanvas, derau, dan butiran untuk tanah |
-| `tanah/garis.js` | Garis dasar yang dihaluskan, dan alat menggeser atau memotongnya |
-| `tanah/peta.js` | Peta besar lahan: jarak ke kanstin, jejak roda, noda, debu |
-| `tanah/kumpul.js` | Pengumpul bentuk: `datar`, `garis`, `kanstin` |
-| `tanah/permukaan.js` | Jalan, petak, pulau, setapak, dan tepi lahan parkir |
-| `tanah/marka.js` | Garis putih, panah kuning, pelat, dan sambungan ke tanah asrama dan jalan lingkar |
-| `tanah/lampu.js` | Lampu jalan galvanis, tiang bendera, pagar kawat asrama |
-| `tanah/susun.js` | Bahan permukaan dan kanstin, dan penyusun mesh |
-| `tanah/liar.js` | Tanah, jerami, dan rumput liar yang tumpah ke kaki kanstin |
-| `tanah/shader-datar.js` | Shader permukaan datar |
-| `tanah/shader-kanstin.js` | Shader kanstin dan beton cor |
-| `buildings.js` | Pintu masuk bangunan TULT: memanggil bagian di `gedung-tult/` berurutan. Urutannya jangan diubah |
-| `gedung-tult/alat.js` | Pengundi acak, warna, kanvas gambar, dan derau yang dipakai semua bagian TULT |
-| `gedung-tult/pengumpul.js` | Pengumpul segitiga: bidang, kotak, tabung, dinding, dan balok, digabung per bahan |
-| `gedung-tult/tekstur.js` | Gambar panel putih, gelang, kaca, pita jendela, kisi, lembar aneka, dan jaring |
-| `gedung-tult/menara.js` | Menara TULT: dinding lengkung, sirip, mahkota, atap, dan alat pendingin |
-| `gedung-tult/muka-utara.js` | Muka utara menara: kaca hijau, tembok berjendela kecil, dan tulisan nama kampus |
-| `gedung-tult/podium.js` | Podium menara: pita jendela, gelang, teras, lantai dasar, tangga samping, dan kanopi cakram |
-| `gedung-tult/pagar.js` | Pagar jaring di tepi parkiran dan tembok panel di sekelilingnya |
-| `gedung-tult/sekitar-tult.js` | Bangunan kecil di sekitar TULT: gudang, atap seng, pekarangan, dan pos jaga |
-| `gedung-tult/asrama-tekstur.js` | Lembar gambar muka asrama dan genteng metalnya |
-| `gedung-tult/asrama-bentuk.js` | Bentuk satu gedung asrama, dan daftar letak semua gedungnya |
-| `gedung-tult/lahan-tekstur.js` | Peta warna lahan dekat dan rinciannya (rumput, kerikil, bercak) |
-| `gedung-tult/lahan.js` | Bidang lahan dekat, kanstin, dan halaman asrama |
-| `gedung-tult/lahan-jauh.js` | Lahan jauh berbentuk cakram, jalannya, dan peta guna lahan |
-| `gedung-tult/rumah.js` | Rumah dan gedung pengisi di kampung sekitar |
-| `gedung-tult/pohon-jauh.js` | Letak dan papan gambar pohon jauh, semak, dan pisang |
-| `gedung-tult/cakrawala.js` | Gambar siluet pepohonan dan atap di cakrawala |
-| `gedung-tult/pantulan.js` | Peta pantulan kaca menara |
-| `gedung-tult/bahan.js` | Bahan dan shader untuk menara, lahan, dan bidang jauh |
-| `gedung-tult/pasang.js` | Mengubah semua bentuk yang terkumpul menjadi mesh. Nama dan urutannya jangan diubah |
-| `plants.js` | Pohon, semak, rumput, jerami: merangkai isi `tanaman/` menurut urutannya |
-| `tanaman/alat.js` | Undian acak berurutan, hitungan kecil, letak gambar daun, bahan daun |
-| `tanaman/rakit.js` | Perakit bentuk: kartu daun, pipa batang, jalur, teduh, geometri |
-| `tanaman/ketapang.js` | Bentuk ketapang, kaki pohon, normal tajuk |
-| `tanaman/menjari.js` | Bentuk pohon berdaun menjari |
-| `tanaman/perdu.js` | Bentuk perdu bulat telur dan perdu liar |
-| `tanaman/peneduh.js` | Bentuk pohon peneduh bergumpal dan pohon rimba |
-| `tanaman/hias.js` | Bentuk glodokan, pelepah, semak, perdu ungu, mangga, kolom rimbun |
-| `tanaman/tanam.js` | Menanam satu bentuk di daftar letak |
-| `tanaman/letak-pohon.js` | Letak ketapang dan pohon menjari |
-| `tanaman/letak-tepi.js` | Letak perdu dan pohon peneduh di tepi dan latar |
-| `tanaman/satuan.js` | Tanaman yang hanya beberapa batang, digabung ke satu mesh |
-| `tanaman/pulau-data.js` | Garis tepi pulau parkir (data saja) |
-| `tanaman/pulau.js` | Tikar jerami, helai rumput, daun gugur di pulau |
-| `tanaman/tambahan.js` | Pohon dan belukar tambahan dengan undian sendiri |
-| `tanaman/daerah.js` | Tepi jalan lingkar, dan fungsi menanam untuk daerah lain |
-| `detail.js` | Benda kecil di parkiran: merangkai isi `detail/` menurut urutannya |
-| `detail/atlas.js` | Gambar kecil di kanvas: muka rambu, pelat, kembang ban, beton |
-| `detail/alat.js` | Perakit bentuk: pipa, balok, badan, cakram, dan penutup mesh |
-| `detail/skuter.js` | Bentuk skuter listrik |
-| `detail/sepeda.js` | Rak sepeda dan sepeda |
-| `detail/papan.js` | Papan berdiri, batu pemberat, pita kuning hitam |
-| `detail/pagar.js` | Pagar geser, pilar gerbang, pengeras suara |
-| `detail/rambu.js` | Rambu, papan larangan, kerucut |
-| `detail/taman.js` | Portal pipa, lampu taman, hidran, bangku, bak sampah |
-| `detail/parkir-skuter.js` | Letak dan warna skuter parkir |
-| `kendaraan.js` | Saklar mobil dan motor parkir. Sekarang mati: kodenya tetap ada, tidak ditampilkan |
-| `cars.js`, `cars.glb` | 7 mobil parkir |
-| `lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
-| `asrama.js` | Pintu masuk kompleks asrama, isinya di `asrama/` |
-| `asrama/tapak.js` | Letak dan ukuran 12 gedung, asrama putri, kantin, Asrama Park, lapangan, dan gang |
-| `asrama/tanah.js`, `asrama/bangunan.js`, `asrama/pohon.js` | Tanah, bangunan selain gedung asrama, serta letak pohon dan tanah gundul |
-| `asrama/muka.js`, `asrama/muka-*.js` | Muka rinci gedung asrama (Tinggi dan Ultra): ukuran, alat, dinding, atap, tempelan, dan shadernya |
-| `asrama/halaman.js`, `asrama/halaman-*.js` | Isi halaman asrama: alat, bak atap, benda di sekitar gedung, gudang, rumah kecil, dan tempelan |
-| `asrama/apartemen.js` | Muka rinci empat menara apartemen di selatan |
-| `cahaya.js`, `langit/` | Langit, matahari, udara. Terang matahari dan langit diatur di `SKALA` |
-| `bahan.js`, `bahan/` | Foto paving, aspal, beton, rumput, tembok, dan atap, dalam ukuran 512 dan 1024 piksel |
-| `daunfoto.js`, `daun/` | Foto daun, ranting, dan kulit pohon |
-| `impostor.js`, `pohon/` | Pohon asli untuk Tinggi dan Ultra di laptop: dari jauh satu lembar per pohon yang dipotret dari 81 arah, di dekat kamera daunnya satu per satu. Ketapang, perdu plaza, tanaman selokan, belukar, dan rumput tinggi ikut di sini (`kecil*`, `lain.*`). Diunduh belakangan (17 MB); pohon lama tampil dulu. Ringan dan HP tidak mengunduhnya |
-| `grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `lancar.js` (menurunkan gambar sampai dapat 60 bingkai per detik), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
-| `sekitar.js`, `gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
-| `kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
-| `nyata.js` | Debu, noda, lumut, daun kering: menyusun bagian di `nyata/` secara berurutan |
-| `nyata/topeng.js` | Topeng ubin: derau, butiran, garis air, daun gugur |
-| `nyata/rantai.js` | Alat menumpuk lapisan di shader yang sudah ada, dan kepala shader bersama |
-| `nyata/isi.js` | Gabungan isi shader kotoran menurut jenis |
-| `nyata/isi-tanah.js` | Isi shader kotoran tanah, kanstin, beton cor, dan lahan jauh |
-| `nyata/isi-gedung.js` | Isi shader kotoran tiang, dinding, atap, dan kaca |
-| `nyata/isi-benda.js` | Isi shader kotoran daun, benda kecil, motor, dan mobil |
-| `nyata/peta.js` | Peta letak tajuk pohon, kaki kanstin, dan tiang |
-| `nyata/tetes.js` | Peta tetes air di dinding menara dan asrama |
-| `nyata/pasang.js` | Memasang satu jenis kotoran ke bahan sebuah mesh |
-| `nyata/kotori.js` | Memilih jenis kotoran tiap mesh menurut namanya |
-| `nyata/serasah.js` | Daun kering, ranting, dan kerikil |
-| `basemen.js` | Basemen TULT: denahnya dipakai bersama oleh gambar dan jalan kaki (`bawahTanah` di `jelajah.js`) |
-| `basemen-gambar.js`, `basemen-bahan.js`, `basemen-peta.js` | Bentuk basemen, bahannya, dan susunan peta cahayanya. Cahaya lampunya dihitung `node alat/basemen.mjs` ke `panggang/basemen.webp` |
-| `pembatasair.js` | Pembatas jalan plastik merah putih di mulut basemen |
-| `panggang/` | Cahaya langit dan pantulannya yang sudah dihitung. `ruang.js` (kisi 3D) untuk Tinggi dan Ultra, `pakai.js` untuk lantai dan Ringan |
 | `jelajah.js` | Daftar tempat, batas penjelajahan, dan benda mana yang menghalangi |
-| `jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |
-| `daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
-| `plaza.js` | Daerah: plaza, tangga, mulut gedung TULT, parkiran kecil dan gedung utilitas di baratnya |
-| `tengah.js` | Daerah: lapangan bola, Bandung Techno Park, gedung bundar bertugu, kebun, dan kolam |
-| `aula.js` | Daerah: Convention Hall dan gedung kuliah putih di sekitarnya |
-| `gedung.js` | Bentuk gedung kampus yang dipakai beberapa daerah |
-| `danau.js` | Daerah: Gedung Bangkit (rektorat), jalan utama, dua danau, dan pelataran mural |
-| `selatan.js` | Pintu masuk daerah selatan, isinya di `selatan/` |
-| `selatan/denah.js`, `selatan/tanah.js` | Letak dan ukuran tapak, serta permukaan tanah sisi selatan |
-| `selatan/gedung.js`, `selatan/fit.js`, `selatan/fit-atap.js` | Gedung FIT, "Creating the Future", gedung putih, dan perpustakaan |
-| `selatan/depan.js`, `selatan/gerbang.js`, `selatan/lapangan.js`, `selatan/bundaran.js` | Gerbang depan, pos jaga, pagar, lapangan rumput, teduh motor, gerbang tengah, dan bundaran bertugu |
-| `selatan/luar.js` | Di luar pagar: warung, turap sungai, kampung, ruko, dan apartemen |
-| `selatan/mobil.js`, `selatan/pohon.js` | Daftar mobil parkir dan letak pohon sisi selatan |
-| `gku.js` | Daerah: GKU, asrama putri, gelanggang olahraga, Gedung L, dan parkiran di bawah pohon |
-| `motor.js` | Motor parkir yang dipakai beberapa daerah |
-| `kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |
-| `simpang.js` | Persimpangan: memotong kanstin di mulut jalan, membulatkan sudutnya, dan menjaga pohon serta perabot tidak berdiri di badan jalan |
-| `timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
-| `barat.js` | Daerah: jalan barat kampus, dari ujung jalan asrama putri sampai jalan raya |
-| `sukapura.js` | Daerah: Jl. Sukapura di timur kampus, dengan rumah, warung, tiang listrik, dan kebunnya |
-| `kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
-| `rinci.js` | Rincian bangunan kecil: pintu, jendela, pintu gulung, teras, AC, meja, tong sampah. Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama masih perkiraan |
-| `jarak.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung: merangkai isi `jarak/` |
-| `jarak/rapat.js` | Hitungan bentuk: menyatukan titik berdekatan, berbagi penyangga, jarak ganti mobil |
-| `jarak/daun.js` | Tingkat daun pohon dan shader pengurangnya |
-| `jarak/ulang.js` | Pendaftaran benda berulang dan tingkat bentuknya |
-| `jarak/impor.js` | Pohon lama diganti pohon utuh dari `impostor.js` |
-| `jarak/petak.js` | Jaring besar dipecah per petak, segitiga kecil dibuang dari jauh |
-| `jarak/lebur.js` | Mode irit: penggabungan benda yang sama |
-| `jarak/cicil.js` | Memilah mesh satu daerah menurut nama, dan pelepasnya |
-| `jarak/slot.js` | Susunan terpisah untuk kamera utama dan pantulan |
-| `jarak/irit.js` | Susunan yang dicicil untuk Ringan dan HP |
-| `jarak/ikut.js` | Pemilihan tingkat tiap bingkai menurut kamera |
-| `jarak/ubah.js` | Ganti bentuk, geser benda, sederhana (balapan) |
-| `halang.js` | Mutu Ringan: benda yang seluruhnya di balik gedung tidak digambar |
-| `gabung.js` | Menggabung benda kecil yang diam per petak, supaya lebih sedikit panggilan gambar |
-| `siluet/`, `mobil-ringan.bin`, `cars.bin` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `cars.glb` yang dimampatkan |
-| `rekaman/` | Plaza dari footage: `plaza.js` (gambar dan batas kamera), `urut.js` (mengunduh, membuka, dan mengurutkan di Web Worker), `plaza.plz` (isinya) |
 | `index.js` | Menyusun semuanya |
 
-Semua bentuknya dibuat oleh kode, kecuali `rekaman/`. Gambar di `gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Di Tinggi dan Ultra, cahaya di `panggang/` dibaca menurut letaknya di dunia, jadi berlaku untuk semua benda. Di Ringan dan HP, bayangan lembut dicocokkan ke benda lewat nama dan bentuknya. Kalau ada yang tidak cocok, muncul peringatan `panggang:` di console dan benda itu memakai perkiraan.
+### `tempat/`
+
+Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau isinya banyak.
+
+| Berkas | Isi |
+| --- | --- |
+| `tempat/tult/index.js` | Pintu masuk bangunan TULT: memanggil bagian di `tempat/tult/` berurutan. Urutannya jangan diubah |
+| `tempat/tult/alat.js` | Pengundi acak, warna, kanvas gambar, dan derau yang dipakai semua bagian TULT |
+| `tempat/tult/pengumpul.js` | Pengumpul segitiga: bidang, kotak, tabung, dinding, dan balok, digabung per bahan |
+| `tempat/tult/tekstur.js` | Gambar panel putih, gelang, kaca, pita jendela, kisi, lembar aneka, dan jaring |
+| `tempat/tult/menara.js` | Menara TULT: dinding lengkung, sirip, mahkota, atap, dan alat pendingin |
+| `tempat/tult/muka-utara.js` | Muka utara menara: kaca hijau, tembok berjendela kecil, dan tulisan nama kampus |
+| `tempat/tult/podium.js` | Podium menara: pita jendela, gelang, teras, lantai dasar, tangga samping, dan kanopi cakram |
+| `tempat/tult/pagar.js` | Pagar jaring di tepi parkiran dan tembok panel di sekelilingnya |
+| `tempat/tult/sekitar-tult.js` | Bangunan kecil di sekitar TULT: gudang, atap seng, pekarangan, dan pos jaga |
+| `tempat/tult/asrama-tekstur.js` | Lembar gambar muka asrama dan genteng metalnya |
+| `tempat/tult/asrama-bentuk.js` | Bentuk satu gedung asrama, dan daftar letak semua gedungnya |
+| `tempat/tult/lahan-tekstur.js` | Peta warna lahan dekat dan rinciannya (rumput, kerikil, bercak) |
+| `tempat/tult/lahan.js` | Bidang lahan dekat, kanstin, dan halaman asrama |
+| `tempat/tult/lahan-jauh.js` | Lahan jauh berbentuk cakram, jalannya, dan peta guna lahan |
+| `tempat/tult/rumah.js` | Rumah dan gedung pengisi di kampung sekitar |
+| `tempat/tult/pohon-jauh.js` | Letak dan papan gambar pohon jauh, semak, dan pisang |
+| `tempat/tult/cakrawala.js` | Gambar siluet pepohonan dan atap di cakrawala |
+| `tempat/tult/pantulan.js` | Peta pantulan kaca menara |
+| `tempat/tult/bahan.js` | Bahan dan shader untuk menara, lahan, dan bidang jauh |
+| `tempat/tult/pasang.js` | Mengubah semua bentuk yang terkumpul menjadi mesh. Nama dan urutannya jangan diubah |
+| `tempat/lingkar.js` | Jalan lingkar di belakang menara, tembok batas, dan Jl. Sukapura |
+| `tempat/asrama/index.js` | Pintu masuk kompleks asrama, isinya di `tempat/asrama/` |
+| `tempat/asrama/tapak.js` | Letak dan ukuran 12 gedung, asrama putri, kantin, Asrama Park, lapangan, dan gang |
+| `tempat/asrama/tanah.js`, `tempat/asrama/bangunan.js`, `tempat/asrama/pohon.js` | Tanah, bangunan selain gedung asrama, serta letak pohon dan tanah gundul |
+| `tempat/asrama/muka.js`, `tempat/asrama/muka-*.js` | Muka rinci gedung asrama (Tinggi dan Ultra): ukuran, alat, dinding, atap, tempelan, dan shadernya |
+| `tempat/asrama/halaman.js`, `tempat/asrama/halaman-*.js` | Isi halaman asrama: alat, bak atap, benda di sekitar gedung, gudang, rumah kecil, dan tempelan |
+| `tempat/asrama/apartemen.js` | Muka rinci empat menara apartemen di selatan |
+| `tempat/sekitar.js`, `data/gambar/` | Rumah kampung, gudang, dan pohon jauh yang diundi, dengan gambar genteng, tembok, daun, dan tanah hasil olahan dari footage |
+| `tempat/kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
+| `tempat/basemen/denah.js` | Basemen TULT: denahnya dipakai bersama oleh gambar dan jalan kaki (`bawahTanah` di `jelajah.js`) |
+| `tempat/basemen/gambar.js`, `tempat/basemen/bahan.js`, `tempat/basemen/peta.js` | Bentuk basemen, bahannya, dan susunan peta cahayanya. Cahaya lampunya dihitung `node alat/basemen.mjs` ke `data/panggang/basemen.webp` |
+| `tempat/basemen/pembatas-air.js` | Pembatas jalan plastik merah putih di mulut basemen |
+| `tempat/daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
+| `tempat/plaza.js` | Daerah: plaza, tangga, mulut gedung TULT, parkiran kecil dan gedung utilitas di baratnya |
+| `tempat/tengah.js` | Daerah: lapangan bola, Bandung Techno Park, gedung bundar bertugu, kebun, dan kolam |
+| `tempat/aula.js` | Daerah: Convention Hall dan gedung kuliah putih di sekitarnya |
+| `tempat/danau.js` | Daerah: Gedung Bangkit (rektorat), jalan utama, dua danau, dan pelataran mural |
+| `tempat/selatan/index.js` | Pintu masuk daerah selatan, isinya di `tempat/selatan/` |
+| `tempat/selatan/denah.js`, `tempat/selatan/tanah.js` | Letak dan ukuran tapak, serta permukaan tanah sisi selatan |
+| `tempat/selatan/gedung.js`, `tempat/selatan/fit.js`, `tempat/selatan/fit-atap.js` | Gedung FIT, "Creating the Future", gedung putih, dan perpustakaan |
+| `tempat/selatan/depan.js`, `tempat/selatan/gerbang.js`, `tempat/selatan/lapangan.js`, `tempat/selatan/bundaran.js` | Gerbang depan, pos jaga, pagar, lapangan rumput, teduh motor, gerbang tengah, dan bundaran bertugu |
+| `tempat/selatan/luar.js` | Di luar pagar: warung, turap sungai, kampung, ruko, dan apartemen |
+| `tempat/selatan/mobil.js`, `tempat/selatan/pohon.js` | Daftar mobil parkir dan letak pohon sisi selatan |
+| `tempat/gku.js` | Daerah: GKU, asrama putri, gelanggang olahraga, Gedung L, dan parkiran di bawah pohon |
+| `tempat/kampus.js` | Batas daerah kampus dan jalan yang dipakai bersama |
+| `tempat/timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
+| `tempat/barat.js` | Daerah: jalan barat kampus, dari ujung jalan asrama putri sampai jalan raya |
+| `tempat/sukapura.js` | Daerah: Jl. Sukapura di timur kampus, dengan rumah, warung, tiang listrik, dan kebunnya |
+| `tempat/rekaman/`, `data/rekaman/` | Plaza dari footage: `plaza.js` (gambar dan batas kamera), `urut.js` (mengunduh, membuka, dan mengurutkan di Web Worker), `plaza.plz` (isinya) |
+| `tempat/lot-selatan.js` | Rincian lapangan beton selatan dan halaman asrama 12 dan 10: pagar kawat, gudang krem, kios, pagar pipa |
+
+### `benda/`
+
+Benda yang dipakai di banyak tempat.
+
+| Berkas | Isi |
+| --- | --- |
+| `benda/tanah/index.js` | Aspal, paving, garis parkir, kanstin, lampu jalan: menyusun bagian di `benda/tanah/` secara berurutan |
+| `benda/tanah/denah.js` | Titik jiplakan lahan parkir: pulau, kanstin, deret petak, letak lampu |
+| `benda/tanah/alat.js` | Pengundi, garis halus, kanvas, derau, dan butiran untuk tanah |
+| `benda/tanah/garis.js` | Garis dasar yang dihaluskan, dan alat menggeser atau memotongnya |
+| `benda/tanah/peta.js` | Peta besar lahan: jarak ke kanstin, jejak roda, noda, debu |
+| `benda/tanah/kumpul.js` | Pengumpul bentuk: `datar`, `garis`, `kanstin` |
+| `benda/tanah/permukaan.js` | Jalan, petak, pulau, setapak, dan tepi lahan parkir |
+| `benda/tanah/marka.js` | Garis putih, panah kuning, pelat, dan sambungan ke tanah asrama dan jalan lingkar |
+| `benda/tanah/lampu.js` | Lampu jalan galvanis, tiang bendera, pagar kawat asrama |
+| `benda/tanah/susun.js` | Bahan permukaan dan kanstin, dan penyusun mesh |
+| `benda/tanah/liar.js` | Tanah, jerami, dan rumput liar yang tumpah ke kaki kanstin |
+| `benda/tanah/shader-datar.js` | Shader permukaan datar |
+| `benda/tanah/shader-kanstin.js` | Shader kanstin dan beton cor |
+| `benda/tanaman/index.js` | Pohon, semak, rumput, jerami: merangkai isi `benda/tanaman/` menurut urutannya |
+| `benda/tanaman/alat.js` | Undian acak berurutan, hitungan kecil, letak gambar daun, bahan daun |
+| `benda/tanaman/rakit.js` | Perakit bentuk: kartu daun, pipa batang, jalur, teduh, geometri |
+| `benda/tanaman/ketapang.js` | Bentuk ketapang, kaki pohon, normal tajuk |
+| `benda/tanaman/menjari.js` | Bentuk pohon berdaun menjari |
+| `benda/tanaman/perdu.js` | Bentuk perdu bulat telur dan perdu liar |
+| `benda/tanaman/peneduh.js` | Bentuk pohon peneduh bergumpal dan pohon rimba |
+| `benda/tanaman/hias.js` | Bentuk glodokan, pelepah, semak, perdu ungu, mangga, kolom rimbun |
+| `benda/tanaman/tanam.js` | Menanam satu bentuk di daftar letak |
+| `benda/tanaman/letak-pohon.js` | Letak ketapang dan pohon menjari |
+| `benda/tanaman/letak-tepi.js` | Letak perdu dan pohon peneduh di tepi dan latar |
+| `benda/tanaman/satuan.js` | Tanaman yang hanya beberapa batang, digabung ke satu mesh |
+| `benda/tanaman/pulau-data.js` | Garis tepi pulau parkir (data saja) |
+| `benda/tanaman/pulau.js` | Tikar jerami, helai rumput, daun gugur di pulau |
+| `benda/tanaman/tambahan.js` | Pohon dan belukar tambahan dengan undian sendiri |
+| `benda/tanaman/daerah.js` | Tepi jalan lingkar, dan fungsi menanam untuk daerah lain |
+| `benda/detail/index.js` | Benda kecil di parkiran: merangkai isi `benda/detail/` menurut urutannya |
+| `benda/detail/atlas.js` | Gambar kecil di kanvas: muka rambu, pelat, kembang ban, beton |
+| `benda/detail/alat.js` | Perakit bentuk: pipa, balok, badan, cakram, dan penutup mesh |
+| `benda/detail/skuter.js` | Bentuk skuter listrik |
+| `benda/detail/sepeda.js` | Rak sepeda dan sepeda |
+| `benda/detail/papan.js` | Papan berdiri, batu pemberat, pita kuning hitam |
+| `benda/detail/pagar.js` | Pagar geser, pilar gerbang, pengeras suara |
+| `benda/detail/rambu.js` | Rambu, papan larangan, kerucut |
+| `benda/detail/taman.js` | Portal pipa, lampu taman, hidran, bangku, bak sampah |
+| `benda/detail/parkir-skuter.js` | Letak dan warna skuter parkir |
+| `benda/kendaraan.js` | Saklar mobil dan motor parkir. Sekarang mati: kodenya tetap ada, tidak ditampilkan |
+| `benda/mobil.js`, `data/mobil/mobil.glb` | 7 mobil parkir |
+| `benda/motor.js` | Motor parkir yang dipakai beberapa daerah |
+| `benda/tepi.js` | Rumput dan gulma di sepanjang kanstin dan kaki tembok rendah |
+
+### `tampilan/`
+
+Cara semuanya digambar.
+
+| Berkas | Isi |
+| --- | --- |
+| `tampilan/cahaya.js`, `data/langit/` | Langit, matahari, udara. Terang matahari dan langit diatur di `SKALA` |
+| `tampilan/bahan.js`, `data/bahan/` | Foto paving, aspal, beton, rumput, tembok, dan atap, dalam ukuran 512 dan 1024 piksel |
+| `tampilan/daun-foto.js`, `data/daun/` | Foto daun, ranting, dan kulit pohon |
+| `tampilan/impostor.js`, `data/pohon/` | Pohon asli untuk Tinggi dan Ultra di laptop: dari jauh satu lembar per pohon yang dipotret dari 81 arah, di dekat kamera daunnya satu per satu. Ketapang, perdu plaza, tanaman selokan, belukar, dan rumput tinggi ikut di sini (`kecil*`, `lain.*`). Diunduh belakangan (17 MB); pohon lama tampil dulu. Ringan dan HP tidak mengunduhnya |
+| `tampilan/grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `lancar.js` (menurunkan gambar sampai dapat 60 bingkai per detik), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
+| `tampilan/nyata/index.js` | Debu, noda, lumut, daun kering: menyusun bagian di `tampilan/nyata/` secara berurutan |
+| `tampilan/nyata/topeng.js` | Topeng ubin: derau, butiran, garis air, daun gugur |
+| `tampilan/nyata/rantai.js` | Alat menumpuk lapisan di shader yang sudah ada, dan kepala shader bersama |
+| `tampilan/nyata/isi.js` | Gabungan isi shader kotoran menurut jenis |
+| `tampilan/nyata/isi-tanah.js` | Isi shader kotoran tanah, kanstin, beton cor, dan lahan jauh |
+| `tampilan/nyata/isi-gedung.js` | Isi shader kotoran tiang, dinding, atap, dan kaca |
+| `tampilan/nyata/isi-benda.js` | Isi shader kotoran daun, benda kecil, motor, dan mobil |
+| `tampilan/nyata/peta.js` | Peta letak tajuk pohon, kaki kanstin, dan tiang |
+| `tampilan/nyata/tetes.js` | Peta tetes air di dinding menara dan asrama |
+| `tampilan/nyata/pasang.js` | Memasang satu jenis kotoran ke bahan sebuah mesh |
+| `tampilan/nyata/kotori.js` | Memilih jenis kotoran tiap mesh menurut namanya |
+| `tampilan/nyata/serasah.js` | Daun kering, ranting, dan kerikil |
+| `tampilan/jarak/index.js` | Detail menurut jarak untuk pohon, mobil, motor, dan gedung: merangkai isi `tampilan/jarak/` |
+| `tampilan/jarak/rapat.js` | Hitungan bentuk: menyatukan titik berdekatan, berbagi penyangga, jarak ganti mobil |
+| `tampilan/jarak/daun.js` | Tingkat daun pohon dan shader pengurangnya |
+| `tampilan/jarak/ulang.js` | Pendaftaran benda berulang dan tingkat bentuknya |
+| `tampilan/jarak/impor.js` | Pohon lama diganti pohon utuh dari `tampilan/impostor.js` |
+| `tampilan/jarak/petak.js` | Jaring besar dipecah per petak, segitiga kecil dibuang dari jauh |
+| `tampilan/jarak/lebur.js` | Mode irit: penggabungan benda yang sama |
+| `tampilan/jarak/cicil.js` | Memilah mesh satu daerah menurut nama, dan pelepasnya |
+| `tampilan/jarak/slot.js` | Susunan terpisah untuk kamera utama dan pantulan |
+| `tampilan/jarak/irit.js` | Susunan yang dicicil untuk Ringan dan HP |
+| `tampilan/jarak/ikut.js` | Pemilihan tingkat tiap bingkai menurut kamera |
+| `tampilan/jarak/ubah.js` | Ganti bentuk, geser benda, sederhana (balapan) |
+| `tampilan/halang.js` | Mutu Ringan: benda yang seluruhnya di balik gedung tidak digambar |
+| `tampilan/gabung.js` | Menggabung benda kecil yang diam per petak, supaya lebih sedikit panggilan gambar |
+
+### `perkakas/`
+
+Alat bantu yang dipakai bersama.
+
+| Berkas | Isi |
+| --- | --- |
+| `perkakas/gedung.js` | Bentuk gedung kampus yang dipakai beberapa daerah |
+| `perkakas/simpang.js` | Persimpangan: memotong kanstin di mulut jalan, membulatkan sudutnya, dan menjaga pohon serta perabot tidak berdiri di badan jalan |
+| `perkakas/kit.js` | Perkakas membuat gedung dari denah: dinding, jendela, atap, pagar |
+| `perkakas/rinci.js` | Rincian bangunan kecil: pintu, jendela, pintu gulung, teras, AC, meja, tong sampah. Letak pintu dan jendela kantin, TJ Mart, Dormitory Hall, dan kios asrama masih perkiraan |
+| `perkakas/lubang.js` | Membuang bagian mesh di dalam sebuah prisma tegak, misalnya mulut basemen |
+| `perkakas/jaring.js` | Membaca dan menulis berkas bentuk yang padat (`.bin`) |
+| `perkakas/ekspor.js` | Keterangan untuk berkas unduhan GLB |
+
+### `data/`
+
+Berkas yang dimuat map: foto, bentuk, dan hasil hitungan `alat/`.
+
+| Berkas | Isi |
+| --- | --- |
+| `data/panggang/`, `tampilan/panggang/ruang.js`, `tampilan/panggang/pakai.js` | Cahaya langit dan pantulannya yang sudah dihitung. `tampilan/panggang/ruang.js` (kisi 3D) untuk Tinggi dan Ultra, `tampilan/panggang/pakai.js` untuk lantai dan Ringan |
+| `data/jalur/` | Lantai yang bisa dipijak, dihitung oleh `alat/jalur.mjs`. Dipotong per ubin 51 m, diambil waktu pemain mendekat |
+| `data/siluet/`, `data/mobil/` | Dibuat oleh `alat/ringan.mjs`: bentuk daerah dari jauh, mobil ringan untuk pembukaan, dan `data/mobil/mobil.glb` yang dimampatkan |
+| `data/bahan/`, `data/daun/`, `data/pohon/`, `data/gambar/`, `data/langit/` | Foto permukaan, daun, pohon, kampung, dan langit. Yang memuatnya ada di `tampilan/` dan `tempat/sekitar.js` |
+| `data/unduh/` | Keterangan berkas GLB yang bisa diunduh |
+
+Semua bentuknya dibuat oleh kode, kecuali `tempat/rekaman/`. Gambar di `data/gambar/` diolah dari footage drone, sedangkan langit, daun, dan permukaan memakai foto CC0 (lihat Kredit). Rumah warga cuma mirip gayanya, tidak meniru rumah tertentu. Di Tinggi dan Ultra, cahaya di `data/panggang/` dibaca menurut letaknya di dunia, jadi berlaku untuk semua benda. Di Ringan dan HP, bayangan lembut dicocokkan ke benda lewat nama dan bentuknya. Kalau ada yang tidak cocok, muncul peringatan `panggang:` di console dan benda itu memakai perkiraan.
 
 ## Warna dan cahaya
 
-Warnanya mengikuti rekaman di kampus aslinya pada hari kemarau yang berkabut tipis: langit abu sejuk yang memutih ke arah matahari, jalan abu hangat sampai ke tempat teduh, hijau zaitun yang berdebu, cat yang memudar, dan kejauhan yang pelan-pelan larut di udara. Yang diatur sumbernya, bukan lapisan warna di atas gambar: terang matahari dan langit di `SKALA` (`cahaya.js`), warna udara di `gfHambur` dan lengkung nadanya di `gfNada` (`grafis/inti.js`), warna lantai di `ground.js`, dan cat gedung di `pudar` (`sekitar.js`).
+Warnanya mengikuti rekaman di kampus aslinya pada hari kemarau yang berkabut tipis: langit abu sejuk yang memutih ke arah matahari, jalan abu hangat sampai ke tempat teduh, hijau zaitun yang berdebu, cat yang memudar, dan kejauhan yang pelan-pelan larut di udara. Yang diatur sumbernya, bukan lapisan warna di atas gambar: terang matahari dan langit di `SKALA` (`tampilan/cahaya.js`), warna udara di `gfHambur` dan lengkung nadanya di `gfNada` (`tampilan/grafis/inti.js`), warna lantai di `benda/tanah/`, dan cat gedung di `pudar` (`tempat/sekitar.js`).
 
 ## Yang sudah dan belum dicocokkan
 
@@ -273,13 +328,13 @@ Dicocokkan dengan OpenStreetMap dan foto satelit pada 24 Desember 2026:
 
 Masih perkiraan: muka kantin, Asrama Park, Dormitory Hall, kios, letak pohon di selatan, dan semua yang di luar batas jelajah.
 
-Cahaya di `panggang/` dihitung oleh `alat/cahaya.mjs`: cahaya langit yang sampai ke tiap tempat, ditambah pantulan matahari yang berwarna dari tanah, rumput, dan tembok. Jalankan ulang kalau gedung atau pohon berpindah: `npm i --no-save @napi-rs/canvas`, lalu `node alat/cahaya.mjs tult` (perlu `g++`, sekitar 10 menit di 2 inti). Bagian tertentu saja bisa dipilih lewat `TAHAP`, misalnya `TAHAP=kemas`. Yang belum punya alat pembuat cuma `bangunan.webp`, bayangan lembut di tembok gedung untuk Ringan.
+Cahaya di `data/panggang/` dihitung oleh `alat/cahaya.mjs`: cahaya langit yang sampai ke tiap tempat, ditambah pantulan matahari yang berwarna dari tanah, rumput, dan tembok. Jalankan ulang kalau gedung atau pohon berpindah: `npm i --no-save @napi-rs/canvas`, lalu `node alat/cahaya.mjs telyu` (perlu `g++`, sekitar 10 menit di 2 inti). Bagian tertentu saja bisa dipilih lewat `TAHAP`, misalnya `TAHAP=kemas`. Yang belum punya alat pembuat cuma `bangunan.webp`, bayangan lembut di tembok gedung untuk Ringan.
 
 ## Plaza dari footage
 
-`rekaman/plaza.plz` berisi 936.967 percikan Gaussian (letak, ukuran, putaran, warna, kepekatan). Tidak ada bingkai rekaman di dalamnya.
+`data/rekaman/plaza.plz` berisi 936.967 percikan Gaussian (letak, ukuran, putaran, warna, kepekatan). Tidak ada bingkai rekaman di dalamnya.
 
-- Dicocokkan ke denah lewat 10 titik: sudut tembok plaza, belokan pagar tangga, dan sudut kanstin parkiran barat. Selisihnya rata-rata 0,33 m, paling jauh 0,57 m. Angkanya ada di awal `rekaman/plaza.js`.
+- Dicocokkan ke denah lewat 10 titik: sudut tembok plaza, belokan pagar tangga, dan sudut kanstin parkiran barat. Selisihnya rata-rata 0,33 m, paling jauh 0,57 m. Angkanya ada di awal `tempat/rekaman/plaza.js`.
 - Orang, kendaraan, dan bendera dihapus. Yang diperkirakan, bukan terekam: sebagian sisi timur tangga (cerminan sisi barat), rumput di tepi kanstin, tiang bendera, kanstin hitam putih, dan aspal bekas tempat kendaraan. Langitnya warna polos.
 - Kamera dibatasi 10 sampai 33 meter di atas plaza dan paling jauh sekitar 36 meter dari tengahnya, karena di luar itu gambarnya kabur.
 - Kecepatannya di kartu grafis laptop belum diukur. Kalau tersendat, ketajamannya turun sendiri.
@@ -296,7 +351,7 @@ npm run uji                                       # memeriksa tidak ada yang rus
 
 ## Menambah map baru
 
-Buat folder `maps/nama-map` dengan `index.js` yang mengekspor `nama`, `kredit`, `muat()`, serta `jelajah` dan `padat` (contohnya `maps/tult/jelajah.js`). Map itu bisa dibuka di `?map=nama-map`.
+Buat folder `maps/nama-map` dengan `index.js` yang mengekspor `nama`, `kredit`, `muat()`, serta `jelajah` dan `padat` (contohnya `maps/telyu/jelajah.js`). Map itu bisa dibuka di `?map=nama-map`.
 
 Setiap kali bentuk atau batas map berubah, hitung ulang lantai yang bisa dipijak:
 
@@ -324,13 +379,13 @@ Gambar yang diolah dari foto CC0 dibuat ulang dengan Python (`pillow` dan `numpy
 
 | Skrip | Hasil |
 | --- | --- |
-| `alat/bahan/bahan.py` | `bahan/`, sumbernya diunduh sendiri dari Poly Haven |
-| `alat/bahan/tanah.py` | delapan foto tanah di `bahan/1k/` (rumput, gulma, tanah, aspal, beton), sumbernya diunduh sendiri dari ambientCG dan Poly Haven |
-| `alat/tanaman/atlas.py` | `daun/`, sumbernya diunduh dulu dari Poly Haven dan ambientCG |
-| `alat/tanaman/susun-pohon.py`, `potret-pohon.cpp`, `kemas-pohon.py`, `dekat-pohon.py` | `pohon/`, termasuk daun pohon dekat `pohon/dekat*`; sumbernya diunduh dulu dari Poly Haven |
-| `alat/tanaman/tanaman-lain.py` | `pohon/kecil*` dan `pohon/lain.*`: rangka ketapang, perdu, dan rumput disusun menurut rekaman, daunnya dari foto Poly Haven |
+| `alat/bahan/bahan.py` | `data/bahan/`, sumbernya diunduh sendiri dari Poly Haven |
+| `alat/bahan/tanah.py` | delapan foto tanah di `data/bahan/1k/` (rumput, gulma, tanah, aspal, beton), sumbernya diunduh sendiri dari ambientCG dan Poly Haven |
+| `alat/tanaman/atlas.py` | `data/daun/`, sumbernya diunduh dulu dari Poly Haven dan ambientCG |
+| `alat/tanaman/susun-pohon.py`, `potret-pohon.cpp`, `kemas-pohon.py`, `dekat-pohon.py` | `data/pohon/`, termasuk daun pohon dekat `data/pohon/dekat*`; sumbernya diunduh dulu dari Poly Haven |
+| `alat/tanaman/tanaman-lain.py` | `data/pohon/kecil*` dan `data/pohon/lain.*`: rangka ketapang, perdu, dan rumput disusun menurut rekaman, daunnya dari foto Poly Haven |
 | `alat/tanaman/ranting_daun.py` | dipakai dua skrip di atas: merangkai foto helai daun jadi ranting berdaun dan peta arah daunnya (`*-arah.webp`) |
-| `alat/langit/langit.py` | `langit/`, dari berkas HDR 8k di Poly Haven |
+| `alat/langit/langit.py` | `data/langit/`, dari berkas HDR 8k di Poly Haven |
 
 Perlu Node 22.15 ke atas. Kalau ada tempat di daftar yang tertulis `BUNTU`, tempat itu tidak bisa didatangi dari titik mulai.
 
@@ -348,7 +403,7 @@ Berkasnya disimpan di cabang `unduh`, supaya cabang `main` tetap ringan. Cara me
 
 ```bash
 npm i --no-save @napi-rs/canvas gl@10.0.0-rc.3
-node alat/glb.mjs tult          # hasilnya di maps/tult/unduh/
+node alat/glb.mjs telyu          # hasilnya di maps/telyu/unduh/
 ```
 
 Kalau dipakai di tempat lain, cantumkan kredit di bawah ini. Data OpenStreetMap di dalamnya berlisensi ODbL.
@@ -356,13 +411,13 @@ Kalau dipakai di tempat lain, cantumkan kredit di bawah ini. Data OpenStreetMap 
 ## Kredit
 
 - Model mobil, motor, gedung, dan bentuk tanaman: buatan sendiri, dibuat lewat kode.
-- Plaza dari footage di `rekaman/`: disusun dari rekaman drone sendiri. Penggambarnya ditulis sendiri, dengan cara dari makalah *3D Gaussian Splatting* (Kerbl dkk., 2023), tanpa pustaka tambahan.
-- Gambar rumah kampung dan pohon jauh di `gambar/`: diolah dari rekaman drone sendiri.
+- Plaza dari footage di `tempat/rekaman/`: disusun dari rekaman drone sendiri. Penggambarnya ditulis sendiri, dengan cara dari makalah *3D Gaussian Splatting* (Kerbl dkk., 2023), tanpa pustaka tambahan.
+- Gambar rumah kampung dan pohon jauh di `data/gambar/`: diolah dari rekaman drone sendiri.
 - Denah parkiran TULT: rekaman drone sendiri, oleh Tio Haidar. Asalnya dari repo [nyetir](https://github.com/atiohaidar/nyetir).
 - Letak kompleks asrama dan Jl. Sukapura: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
 - Langit dan cahayanya: ["Sunflowers (Pure Sky)"](https://polyhaven.com/a/sunflowers_puresky), Sergej Majboroda dan Jarod Guest, Poly Haven, [CC0](https://polyhaven.com/license). Disiapkan dengan `alat/langit/langit.py`.
 - Foto daun, rumput, dan kulit pohon, semuanya CC0, disusun jadi satu atlas dengan `alat/tanaman/atlas.py`: Poly Haven [Pachira Aquatica 01](https://polyhaven.com/a/pachira_aquatica_01) (Rob Tuytel dan Rico Cilliers), [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) (Rob Tuytel dan Rico Cilliers), [Island Tree 01](https://polyhaven.com/a/island_tree_01) (Rob Tuytel dan Rico Cilliers), [Anthurium Botany 01](https://polyhaven.com/a/anthurium_botany_01) (Rob Tuytel dan Rico Cilliers), [Fern 02](https://polyhaven.com/a/fern_02) (Rob Tuytel dan Rico Cilliers), [Searsia Lucida](https://polyhaven.com/a/searsia_lucida) (James Ray Cock dan Jenelle van Heerden), [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) (Rico Cilliers), [Periwinkle Plant](https://polyhaven.com/a/periwinkle_plant) (Amal Kumar), [Japanese Camphor Bark](https://polyhaven.com/a/japanese_camphor_bark) (Charlotte Baglioni), [Tree Bark 03](https://polyhaven.com/a/tree_bark_03) (Rob Tuytel); ambientCG (Lennart Demes) [LeafSet002](https://ambientcg.com/view?id=LeafSet002), [LeafSet011](https://ambientcg.com/view?id=LeafSet011), [LeafSet013](https://ambientcg.com/view?id=LeafSet013), [LeafSet018](https://ambientcg.com/view?id=LeafSet018), [LeafSet022](https://ambientcg.com/view?id=LeafSet022), [Foliage001](https://ambientcg.com/view?id=Foliage001), [Foliage005](https://ambientcg.com/view?id=Foliage005), [Foliage008](https://ambientcg.com/view?id=Foliage008).
-- Pohon utuh di `maps/tult/pohon/`, semuanya CC0 dari Poly Haven, disusun dan dipotret dengan skrip di `alat/tanaman/`: [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) (Rob Tuytel dan Rico Cilliers), [Island Tree 01](https://polyhaven.com/a/island_tree_01) (Rob Tuytel dan Rico Cilliers), [Island Tree 02](https://polyhaven.com/a/island_tree_02) (Rob Tuytel dan Rico Cilliers), [Tree Small 02](https://polyhaven.com/a/tree_small_02) (Rico Cilliers), [Searsia Burchellii](https://polyhaven.com/a/searsia_burchellii) (James Ray Cock dan Jenelle van Heerden).
+- Pohon utuh di `maps/telyu/data/pohon/`, semuanya CC0 dari Poly Haven, disusun dan dipotret dengan skrip di `alat/tanaman/`: [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) (Rob Tuytel dan Rico Cilliers), [Island Tree 01](https://polyhaven.com/a/island_tree_01) (Rob Tuytel dan Rico Cilliers), [Island Tree 02](https://polyhaven.com/a/island_tree_02) (Rob Tuytel dan Rico Cilliers), [Tree Small 02](https://polyhaven.com/a/tree_small_02) (Rico Cilliers), [Searsia Burchellii](https://polyhaven.com/a/searsia_burchellii) (James Ray Cock dan Jenelle van Heerden).
 - Daun ketapang, perdu, pohon berdaun menjari, belukar, tanaman selokan, dan rumput tinggi di folder yang sama, semuanya CC0 dari Poly Haven, disusun dengan `alat/tanaman/tanaman-lain.py`: [Shrub 01](https://polyhaven.com/a/shrub_01) (Rico Cilliers), [Shrub 02](https://polyhaven.com/a/shrub_02) (Rico Cilliers), [Shrub 04](https://polyhaven.com/a/shrub_04) (Rico Cilliers), [Searsia Lucida](https://polyhaven.com/a/searsia_lucida) (James Ray Cock dan Jenelle van Heerden), [Weed Plant 02](https://polyhaven.com/a/weed_plant_02) (Rob Tuytel dan Rico Cilliers), [Nettle Plant](https://polyhaven.com/a/nettle_plant) (Rob Tuytel dan Rico Cilliers), [Grass Medium 01](https://polyhaven.com/a/grass_medium_01) (Rob Tuytel dan Rico Cilliers).
 - Foto aspal, paving, rumput, tembok, dan atap, semuanya CC0 dari Poly Haven, disiapkan dengan `alat/bahan/bahan.py`: [Herringbone Pavement 03](https://polyhaven.com/a/herringbone_pavement_03) (Rob Tuytel), [Interlocking Concrete Pavers](https://polyhaven.com/a/interlocking_concrete_pavers) (Amal Kumar), [Forest Ground 03](https://polyhaven.com/a/forrest_ground_03) (Rob Tuytel), [Grass Ground](https://polyhaven.com/a/grass_ground) (Charlotte Baglioni), [Asphalt Pit Lane](https://polyhaven.com/a/asphalt_pit_lane) (Dimitrios Savva), [Brushed Concrete 2](https://polyhaven.com/a/brushed_concrete_2) (Dario Barresi, Dimitrios Savva), [Painted Concrete](https://polyhaven.com/a/painted_concrete) (Dario Barresi, Dimitrios Savva), [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) (Amal Kumar), [Corrugated Iron 02](https://polyhaven.com/a/corrugated_iron_02) (Jenelle van Heerden, Sergej Majboroda), [Clay Roof Tiles 03](https://polyhaven.com/a/clay_roof_tiles_03) (Amal Kumar).
 - Foto rumput, gulma, tanah, aspal, dan beton untuk rincian tanah di mutu Tinggi dan Ultra, semuanya CC0, disiapkan dengan `alat/bahan/tanah.py`: ambientCG [Ground037](https://ambientcg.com/a/Ground037), [Ground003](https://ambientcg.com/a/Ground003), [Grass004](https://ambientcg.com/a/Grass004) (Lennart Demes, [lisensi](https://docs.ambientcg.com/license/)); Poly Haven [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01), [Dirty Concrete](https://polyhaven.com/a/dirty_concrete), [Damaged Concrete Floor](https://polyhaven.com/a/damaged_concrete_floor) (Rob Tuytel), dan [Withered Grass](https://polyhaven.com/a/withered_grass) (Charlotte Baglioni).

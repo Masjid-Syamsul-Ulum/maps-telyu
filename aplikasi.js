@@ -2,11 +2,13 @@
 const el = id => document.getElementById(id);
 try {
   // satu map = satu folder di maps/, dibuka dengan ?map=nama-folder
-  const id = new URLSearchParams(location.search).get('map') || 'tult';
+  const NAMA_LAMA = { tult: 'telyu' }; // tautan ?map=tult dari sebelum foldernya diganti nama tetap jalan
+  const diminta = new URLSearchParams(location.search).get('map') || 'telyu';
+  const id = NAMA_LAMA[diminta] || diminta;
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('nama map tidak dikenal');
   // kunjungan pertama: tanya dulu gambarnya, baru unduh three.js dan map. Map tanpa pilihan gambar langsung dibuka
   const [Y, N, G] = await Promise.all(
-      ['layar', 'pilihan', 'lancar'].map(f => import(`./maps/${id}/grafis/${f}.js`)),
+      ['layar', 'pilihan', 'lancar'].map(f => import(`./maps/${id}/tampilan/grafis/${f}.js`)),
     ).catch(() => []),
     I = Y && N.ingatan('mutu'),
     tanya = o => Y.tanya({ ingat: I, contoh: './aset/mutu/', utuh: true, ...o });
@@ -40,7 +42,7 @@ try {
   });
   kamera.far = map.jauh;
 
-  // ---------- kelancaran: ketajaman, lalu mutunya, diturunkan sampai lancar dan dinaikkan lagi kalau longgar (maps/tult/grafis/lancar.js)
+  // ---------- kelancaran: ketajaman, lalu mutunya, diturunkan sampai lancar dan dinaikkan lagi kalau longgar (maps/telyu/tampilan/grafis/lancar.js)
   let pakai = mutu;
   const jaga = G?.penjaga({ mutu, kunci: I.tetap, hp, ingat: 'maps-tingkat' }),
     waktu = G?.pengukur(renderer.getContext(), jaga.kartu),
@@ -48,7 +50,7 @@ try {
     skala = () => jaga?.kini.skala ?? 1;
 
   // berkas GLB untuk diedit di aplikasi lain; keterangannya ditulis oleh alat/glb.mjs
-  fetch(`./maps/${id}/unduh/info.json`)
+  fetch(`./maps/${id}/data/unduh/info.json`)
     .then(r => (r.ok ? r.json() : null))
     .then(u => {
       if (!u) return;
@@ -77,7 +79,7 @@ try {
     kamera,
     kanvas: renderer.domElement,
     info: M.jelajah,
-    alamat: `./maps/${id}/jalur/`,
+    alamat: `./maps/${id}/data/jalur/`,
     saatBatas() {
       const t = performance.now();
       if (t - batasLalu > 4000) kabar('Map-nya baru sampai sini.', 2.5);

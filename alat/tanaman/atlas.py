@@ -1,6 +1,6 @@
 # Atlas tanaman dari foto daun CC0. Tiap helai daun foto dibentuk jadi lembar 3D kecil (melengkung, terlipat, terpuntir), disusun menjadi ranting,
-# lalu digambar dari depan ke atlas: warna + alfa, normal, dan tebal (seberapa mudah cahaya menembus). Letak petak = REG di maps/tult/tanaman/alat.js.
-#   python3 -I alat/tanaman/atlas.py <folder sumber> maps/tult/daun
+# lalu digambar dari depan ke atlas: warna + alfa, normal, dan tebal (seberapa mudah cahaya menembus). Letak petak = REG di maps/telyu/benda/tanaman/alat.js.
+#   python3 -I alat/tanaman/atlas.py <folder sumber> maps/telyu/data/daun
 # Sumber (semuanya CC0): Poly Haven pachira_aquatica_01, jacaranda_tree, island_tree_01, anthurium_botany_01, periwinkle_plant, fern_02, grass_medium_02,
 # searsia_lucida, japanese_camphor_bark, tree_bark_03; ambientCG LeafSet002, 011, 013, 018, 022, Foliage001, 005, 008. Nama berkas: <nama>_C/_A/_N/_D (warna, alfa, normal GL, kering).
 import sys, glob, math

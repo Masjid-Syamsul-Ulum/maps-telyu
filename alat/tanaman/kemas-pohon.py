@@ -1,4 +1,4 @@
-# Mengemas hasil potret-pohon.cpp jadi webp untuk maps/tult/pohon/: warna-s (setengah), alfa (abu-abu, penuh), rinci (setengah ukuran, empat petak abu-abu: arah x, arah y, kedalaman, langit), halus (abu-abu, penuh: terang gelap tiap helai terhadap sekitarnya).
+# Mengemas hasil potret-pohon.cpp jadi webp untuk maps/telyu/data/pohon/: warna-s (setengah), alfa (abu-abu, penuh), rinci (setengah ukuran, empat petak abu-abu: arah x, arah y, kedalaman, langit), halus (abu-abu, penuh: terang gelap tiap helai terhadap sekitarnya).
 #   python3 -I alat/tanaman/kemas-pohon.py <folder kerja> <folder keluaran> <N> <titik per petak> <jenis ...>
 import sys, json, os, numpy as np
 from PIL import Image

@@ -1,10 +1,10 @@
 // Menghitung cahaya ruang: berapa cahaya langit dan pantulan pertama (berwarna) yang sampai ke tiap tempat, dari bentuk map yang sekarang.
-//   node alat/cahaya.mjs tult            (perlu g++ dan npm i --no-save @napi-rs/canvas; sekitar 10 menit di 2 inti)
-//   hasilnya di maps/<nama>/panggang/: ruang-0..7.webp (kisi 3D, Tinggi dan Ultra), tanah.webp (berwarna, Tinggi dan Ultra),
+//   node alat/cahaya.mjs telyu            (perlu g++ dan npm i --no-save @napi-rs/canvas; sekitar 10 menit di 2 inti)
+//   hasilnya di maps/<nama>/data/panggang/: ruang-0..7.webp (kisi 3D, Tinggi dan Ultra), tanah.webp (berwarna, Tinggi dan Ultra),
 //   luas.webp, lot.webp, petak.webp (Ringan juga memakainya), dan panggang.bin/.json (nilai per titik untuk benda yang bentuknya berubah, Ringan)
 // Caranya: semua segitiga ditulis ke satu berkas, lalu alat/cahaya/lacak.cpp menembakkan sinar ke segala arah.
 // Letaknya dihitung di dunia, bukan per mesh, jadi benda yang baru ditambahkan tetap mendapat cahaya yang masuk akal.
-// alat/cahaya/langit.bin = terang langit per arah (32 x 16, linear), diambil dari peta lingkungan di cahaya.js.
+// alat/cahaya/langit.bin = terang langit per arah (32 x 16, linear), diambil dari peta lingkungan di tampilan/cahaya.js.
 import fs from 'node:fs';
 import os from 'node:os';
 import zlib from 'node:zlib';
@@ -12,10 +12,10 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { AKAR } from './rumah.mjs';
 import { createCanvas } from '@napi-rs/canvas';
-const nama = process.argv[2] || 'tult',
+const nama = process.argv[2] || 'telyu',
   TMP = process.env.TMP3D || path.join(os.tmpdir(), 'cahaya-' + nama),
   INTI = process.env.INTI || Math.max(1, os.cpus().length >> 1),
-  dir = path.join(AKAR, 'maps', nama, 'panggang');
+  dir = path.join(AKAR, 'maps', nama, 'data/panggang');
 fs.mkdirSync(TMP, { recursive: true });
 const T = await import('three'),
   M = await import(path.join(AKAR, 'maps', nama, 'index.js')),
@@ -37,7 +37,7 @@ if (tahap.includes('segitiga')) {
   const TANPA =
       /^(helaian|serasah|tikar|gulma|jaring|tulisan|basemendalam|basemenlampu|basementulisan|cakrawala|bendera|pembatasair)/,
     DAUN = /^(ketapang|menjari|perdu|pohon|peneduh|jarang|semak|pisang|belukar|ilalang|lain)/;
-  // warna lantai menurut jenisnya (ground.js), linear
+  // warna lantai menurut jenisnya (benda/tanah/), linear
   const LANTAI = {
     0: [0.14, 0.13, 0.115],
     1: [0.13, 0.12, 0.11],
@@ -157,7 +157,7 @@ if (tahap.includes('segitiga')) {
 }
 if (tahap.includes('titik')) {
   // Ringan: benda yang bentuknya berubah sejak dipanggang dulu, nilainya dihitung per titik
-  const { pakai } = await import(path.join(dir, 'pakai.js')),
+  const { pakai } = await import(path.join(AKAR, 'maps', nama, 'tampilan/panggang/pakai.js')),
     D = [],
     isi = [],
     a = new T.Vector3(),

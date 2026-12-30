@@ -1,9 +1,9 @@
-// Menghitung bagian map yang bisa dipijak dan dilewati, lalu menyimpannya ke maps/<nama>/jalur/:
+// Menghitung bagian map yang bisa dipijak dan dilewati, lalu menyimpannya ke maps/<nama>/data/jalur/:
 // daftar.json (ukuran, daftar ubin, peta ketinggian untuk drone) dan satu berkas per ubin yang diambil waktu pemain mendekat.
 // Jalankan ulang tiap kali bentuk atau batas map berubah:
 //
 //   npm i --no-save @napi-rs/canvas
-//   node alat/jalur.mjs tult
+//   node alat/jalur.mjs telyu
 //
 // Caranya: semua permukaan padat dipotong ke petak 20 cm, dicari lantai yang punya ruang setinggi orang,
 // lalu ditelusuri dari titik mulai. Tempat yang tidak tersambung dari situ dianggap tidak bisa didatangi.
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { createCanvas } from '@napi-rs/canvas';
 import { AKAR } from './rumah.mjs';
 
-const nama = process.argv[2] || 'tult';
+const nama = process.argv[2] || 'telyu';
 const PETAK = 0.2,
   NAIK = 0.35,
   TINGGI = 1.7,
@@ -262,7 +262,7 @@ const ringkas = a => {
 };
 const D = Uint8Array.from(puncak, v => Math.min(255, Math.ceil(v * 2)));
 const UBIN = 256,
-  folder = path.join(AKAR, 'maps', nama, 'jalur'),
+  folder = path.join(AKAR, 'maps', nama, 'data/jalur'),
   ada = [];
 let besar = 0;
 fs.rmSync(folder, { recursive: true, force: true });

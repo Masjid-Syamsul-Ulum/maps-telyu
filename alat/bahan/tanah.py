@@ -4,7 +4,7 @@
 import sys, os, io, subprocess, zipfile
 import numpy as np
 from PIL import Image
-S = sys.argv[1]; KELUAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../maps/tult/bahan/1k')
+S = sys.argv[1]; KELUAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../maps/telyu/data/bahan/1k')
 # nama -> (aset, mutu webp)
 DAFTAR = {'petak': ('Ground037', 62), 'gulma': ('Ground003', 60), 'helai': ('Grass004', 52), 'kersik': ('grass_path_2', 62),
   'aspaludara': ('aerial_asphalt_01', 58), 'cor': ('dirty_concrete', 66), 'nodabeton': ('damaged_concrete_floor', 64), 'layu': ('withered_grass', 54)}

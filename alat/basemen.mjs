@@ -1,14 +1,14 @@
 // Menghitung cahaya basemen TULT: sinar dari tiap lampu TL dan cahaya langit di mulut ramp, dengan bayangan tiang dan
 // balok, lalu tiga kali pantulan antar tembok, lantai, dan plafon.
-// Hasil: maps/tult/panggang/basemen.webp (akar terang; letaknya di maps/tult/basemen-peta.js). Jalankan ulang kalau
+// Hasil: maps/telyu/data/panggang/basemen.webp (akar terang; letaknya di maps/telyu/tempat/basemen/peta.js). Jalankan ulang kalau
 // denah atau lampunya berubah: node alat/basemen.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
-import * as B from '../maps/tult/basemen.js';
-import { LEBAR, TINGGI, MAKS, KUAT, DATAR, RUPA } from '../maps/tult/basemen-peta.js';
+import * as B from '../maps/telyu/tempat/basemen/denah.js';
+import { LEBAR, TINGGI, MAKS, KUAT, DATAR, RUPA } from '../maps/telyu/tempat/basemen/peta.js';
 const {
     PUSAT,
     INTI,
@@ -815,7 +815,7 @@ if (!isMainThread) {
     I.data[i * 4 + 3] = 255;
   }
   g.putImageData(I, 0, 0);
-  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '../maps/tult/panggang/basemen.webp'),
+  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '../maps/telyu/data/panggang/basemen.webp'),
     b = c.toBuffer('image/webp', 90);
   fs.writeFileSync(f, b);
   if (process.env.GAMBAR) fs.writeFileSync(process.env.GAMBAR, c.toBuffer('image/png'));

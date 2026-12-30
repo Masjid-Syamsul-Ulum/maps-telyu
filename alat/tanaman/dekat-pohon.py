@@ -1,6 +1,6 @@
 # Bentuk dekat untuk pohon impostor: susunan yang sama dengan susun-pohon.py, tetapi tiap daun jadi satu bidang bergambar dan hanya daun yang kelihatan dari luar yang diambil.
 #   python3 -I alat/tanaman/dekat-pohon.py <folder unduhan> <folder kerja> <folder keluaran> <daun per pohon>
-# Keluaran: dekat.bin (dibaca maps/tult/impostor.js) dan dekat.webp (2 x 2 gambar daun dan kulit, beralfa).
+# Keluaran: dekat.bin (dibaca maps/telyu/tampilan/impostor.js) dan dekat.webp (2 x 2 gambar daun dan kulit, beralfa).
 #   dekat.bin: panjang kepala (uint32), kepala JSON, lalu tiap jenis: daun 15 bait (letak int16 x3, putaran int8 x4, ukuran, nomor gambar, langit, arah tajuk int8 x2) urut dari yang paling lama tampil, titik kayu 11 bait, indeks uint16,
 #   ranting 15 bait (pangkal dan ujung int16 x3, jari-jari pangkal dan ujung, langit) urut dari yang paling besar. Ranting tipis dari model aslinya terlalu berat, jadi gugus daun disambung lagi ke dahan terdekat dengan ranting sederhana.
 import sys, os, json, math, numpy as np

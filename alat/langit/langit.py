@@ -1,6 +1,6 @@
-# Menyiapkan langit untuk map: python3 -I alat/langit/langit.py <berkas.hdr 8k> maps/tult/langit
+# Menyiapkan langit untuk map: python3 -I alat/langit/langit.py <berkas.hdr 8k> maps/telyu/data/langit
 # Sumber: Poly Haven "Sunflowers (Pure Sky)" (Sergej Majboroda, Jarod Guest), CC0, https://polyhaven.com/a/sunflowers_puresky
-# Hasil, keduanya ditulis lewat lengkung film ACES (dibalik lagi oleh gfBukaLangit di maps/tult/grafis/inti.js, lalu ditutup kabut kemarau di gfLangitKemarau), tanpa cakram matahari:
+# Hasil, keduanya ditulis lewat lengkung film ACES (dibalik lagi oleh gfBukaLangit di maps/telyu/tampilan/grafis/inti.js, lalu ditutup kabut kemarau di gfLangitKemarau), tanpa cakram matahari:
 #   awan-2k.webp   satu bola penuh 2048 x 1024: langit, warna udara, dan pantulan membaca gambar yang sama
 #   awan-6k.webp   tinggi sudut -4..90 derajat saja, 6144 x 1604: hanya untuk langit yang terlihat, menyusul sesudah gambar pertama
 # Matahari di foto ada di 43 derajat; tinggi sudut dipetakan ulang dan arahnya diputar sampai tepat di KUNCI (inti.js), arah cahaya di map.

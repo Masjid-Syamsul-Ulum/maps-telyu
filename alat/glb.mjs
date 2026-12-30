@@ -2,7 +2,7 @@
 // Selalu memakai bentuk lengkap dan semua daerah.
 //
 //   npm i --no-save @napi-rs/canvas gl
-//   node alat/glb.mjs tult             (di server tanpa layar: xvfb-run node alat/glb.mjs tult)
+//   node alat/glb.mjs tult             (di server tanpa layar: xvfb-run node alat/glb.mjs telyu)
 //
 // Yang disesuaikan supaya terbaca di luar halaman ini:
 //   - motif lantai, noda, dan rumput dihitung shader, jadi di sini difoto tegak lurus lalu disimpan sebagai tekstur biasa;
@@ -17,14 +17,14 @@ import { pathToFileURL } from 'node:url';
 import { createCanvas } from '@napi-rs/canvas';
 import { AKAR } from './rumah.mjs';
 import { buatGL } from './layar.mjs';
-const nama = process.argv[2] || 'tult',
+const nama = process.argv[2] || 'telyu',
   F = path.join(AKAR, 'maps', nama),
   url = f => pathToFileURL(path.join(F, f)).href;
 const T = await import('three'),
   M = await import(url('index.js')),
-  { diKompleks } = await import(url('asrama.js')),
-  { DAERAH } = await import(url('daerah.js')),
-  { ekspor = {} } = await import(url('ekspor.js'));
+  { diKompleks } = await import(url('tempat/asrama/index.js')),
+  { DAERAH } = await import(url('tempat/daerah.js')),
+  { ekspor = {} } = await import(url('perkakas/ekspor.js'));
 
 // ---------- penggambar di belakang layar
 const UK = 2048,
@@ -1069,7 +1069,7 @@ kepala.writeUInt32LE(js.length, 12);
 kepala.writeUInt32LE(0x4e4f534a, 16);
 kb.writeUInt32LE(besar, 0);
 kb.writeUInt32LE(0x004e4942, 4);
-const keluar = path.join(F, 'unduh'),
+const keluar = path.join(F, 'data/unduh'),
   berkas = path.join(keluar, ekspor.berkas || `${nama}.glb`);
 fs.mkdirSync(keluar, { recursive: true });
 fs.writeFileSync(berkas, Buffer.concat([kepala, js, kb, ...BIN]));

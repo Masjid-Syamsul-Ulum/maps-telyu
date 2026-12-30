@@ -5,7 +5,7 @@ Bahasa di kode, komentar, dan pesan commit: Indonesia. Penjelasan lengkap ada di
 
 ## Alur kerja
 
-1. Cari berkasnya di tabel "Isi map TULT" di `README.md`. Baca bagian yang perlu saja.
+1. Cari berkasnya di tabel "Isi map kampus" di `README.md`. Baca bagian yang perlu saja.
 2. Ubah, lalu `npm run rapi`.
 3. `npm run uji`. Kalau menyentuh shader, pohon, cahaya, atau `grafis/`, jalankan juga `npm run uji:lengkap`.
 4. Tampilan memang sengaja berubah: periksa daftar perubahannya, lalu `npm run patokan`, dan ikutkan patokannya di commit yang sama.
@@ -13,16 +13,18 @@ Bahasa di kode, komentar, dan pesan commit: Indonesia. Penjelasan lengkap ada di
 
 Waktu mencoba-coba tampilan, potret 1 atau 2 sudut dulu. Render di mesin tanpa kartu grafis adalah bagian yang paling lama.
 
-## Susunan berkas besar
+## Susunan folder
 
-`buildings.js`, `asrama.js`, `selatan.js`, `plants.js`, `detail.js`, `jarak.js`, `ground.js`, dan `nyata.js` hanya pintu masuk. Isinya di folder masing-masing (`gedung-tult/`, `asrama/`, `selatan/`, `tanaman/`, `detail/`, `jarak/`, `tanah/`, `nyata/`), dipanggil berurutan dengan satu objek bersama. Urutannya jangan diubah, karena undian acaknya bersambung.
+`maps/telyu/` berisi seluruh kampus: `tempat/` (tult, plaza, danau, asrama, …), `benda/`, `tampilan/`, `perkakas/`, dan `data/`. Tempat baru ditaruh di `tempat/`; kampus lain yang terpisah jadi folder baru di `maps/`.
+
+Folder yang punya `index.js` (`tempat/tult/`, `tempat/asrama/`, `tempat/selatan/`, `benda/tanah/`, `benda/tanaman/`, `benda/detail/`, `tampilan/nyata/`, `tampilan/jarak/`) dipanggil lewat `index.js` itu, yang menjalankan bagiannya berurutan dengan satu objek bersama. Urutannya jangan diubah, karena undian acaknya bersambung.
 
 ## Yang mudah merusak diam-diam
 
 - **Undian acak berurutan.** Menambah satu panggilan acak di tengah menggeser semua pohon dan benda sesudahnya. Benda baru memakai pengundi sendiri atau undian dari letaknya.
-- **Nama dan urutan mesh.** `panggang/`, `jarak.js`, `nyata.js`, dan `jelajah.js` mencari mesh lewat nama. Urutan pemuatan di `index.js` jangan diubah.
+- **Nama dan urutan mesh.** `tampilan/panggang/`, `tampilan/jarak/`, `tampilan/nyata/`, dan `jelajah.js` mencari mesh lewat nama. Urutan pemuatan di `index.js` jangan diubah.
 - **Shader.** Mengubah isinya harus menaikkan nomor `customProgramCacheKey`. Teks yang dicari `.replace()` harus sama persis.
-- **Pohon gagal dimuat.** Kalau `impostor.js` galat, map diam-diam memakai pohon lama. Periksa peringatan di konsol.
+- **Pohon gagal dimuat.** Kalau `tampilan/impostor.js` galat, map diam-diam memakai pohon lama. Periksa peringatan di konsol.
 - **Mode Ringan dan HP.** Tidak boleh ikut berat atau mengunduh lebih banyak. Rincian mahal dijaga `hp`, `hemat`, `irit`, atau `ringkas`.
 - **Bentuk atau letak yang berubah.** Hitung ulang jalur pijak (`alat/jalur.mjs`), dan kalau besar juga siluet (`alat/ringan.mjs`) dan cahaya (`alat/cahaya.mjs`).
 
@@ -30,7 +32,7 @@ Waktu mencoba-coba tampilan, potret 1 atau 2 sudut dulu. Render di mesin tanpa k
 
 - Aset hanya CC0 atau setara, dan dicatat di bagian Kredit `README.md`.
 - Tidak ada wajah, pelat nomor, atau data pribadi. Foto dan footage acuan tidak dimasukkan ke repo ini.
-- Kendaraan sengaja dimatikan lewat `maps/tult/kendaraan.js`.
+- Kendaraan sengaja dimatikan lewat `maps/telyu/benda/kendaraan.js`.
 
 ## Gaya kode
 

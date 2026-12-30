@@ -1,20 +1,20 @@
 // Membuat berkas bentuk ringan dari bentuk lengkap:
-//   cars.bin            cars.glb yang dimampatkan (disusulkan sesudah map tampil)
-//   mobil-ringan.bin    mobil dengan titik yang dirapatkan, dipakai waktu map baru dibuka
-//   siluet/<daerah>.bin satu mesh per daerah untuk dilihat dari jauh
-// Jalankan ulang tiap kali cars.glb atau isi sebuah daerah berubah:  node alat/ringan.mjs tult
+//   data/mobil/mobil.bin            data/mobil/mobil.glb yang dimampatkan (disusulkan sesudah map tampil)
+//   data/mobil/mobil-ringan.bin    mobil dengan titik yang dirapatkan, dipakai waktu map baru dibuka
+//   data/siluet/<daerah>.bin satu mesh per daerah untuk dilihat dari jauh
+// Jalankan ulang tiap kali data/mobil/mobil.glb atau isi sebuah daerah berubah:  node alat/ringan.mjs telyu
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { AKAR } from './rumah.mjs';
-const nama = process.argv[2] || 'tult',
+const nama = process.argv[2] || 'telyu',
   F = path.join(AKAR, 'maps', nama),
   url = f => pathToFileURL(path.join(F, f)).href;
 const T = await import('three'),
   { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'),
-  { tulis } = await import(url('jaring.js')),
-  { rapatkan } = await import(url('jarak.js'));
+  { tulis } = await import(url('perkakas/jaring.js')),
+  { rapatkan } = await import(url('tampilan/jarak/index.js'));
 const simpan = (f, B) => {
   const z = zlib.deflateSync(B, { level: 9 });
   fs.mkdirSync(path.dirname(path.join(F, f)), { recursive: true });
@@ -26,8 +26,8 @@ const bulat = (d, J) => J.from(d, Math.round),
 
 {
   // mobil
-  const B = fs.readFileSync(path.join(F, 'cars.glb'));
-  simpan('cars.bin', B);
+  const B = fs.readFileSync(path.join(F, 'data/mobil/mobil.glb'));
+  simpan('data/mobil/mobil.bin', B);
   const g = await new GLTFLoader().parseAsync(B.buffer.slice(B.byteOffset, B.byteOffset + B.length), ''),
     L = [];
   let a = 0,
@@ -46,14 +46,14 @@ const bulat = (d, J) => J.from(d, Math.round),
           : { d: v.array, n: v.itemSize, normal: v.normalized };
     L.push({ nama: m.name, atribut: at, indeks: indeks(q.index.array) });
   });
-  simpan('mobil-ringan.bin', tulis(L));
+  simpan('data/mobil/mobil-ringan.bin', tulis(L));
   console.log('segitiga mobil', a, '->', b);
 }
 
 console.warn = () => {};
 const M = await import(url('index.js')),
   map = await M.muat({ scene: new T.Scene(), renderer: { shadowMap: {} }, cahaya: false, rinci: true });
-// warna rata-rata permukaan tanah per jenis (lihat ground.js), linear
+// warna rata-rata permukaan tanah per jenis (lihat benda/tanah/), linear
 const LANTAI = {
   0: [0.125, 0.111, 0.095],
   1: [0.135, 0.117, 0.097],
@@ -67,10 +67,10 @@ const LANTAI = {
   9: [0.231, 0.196, 0.159],
   10: [0.175, 0.242, 0.129],
 };
-// warna rata-rata tiap petak gambar/sekitar.jpg (rumah dan ruko), linear
+// warna rata-rata tiap petak data/gambar/sekitar.jpg (rumah dan ruko), linear
 const PETAK = await (async () => {
   const { loadImage, createCanvas } = await import('@napi-rs/canvas'),
-    im = await loadImage(path.join(F, 'gambar/sekitar.jpg')),
+    im = await loadImage(path.join(F, 'data/gambar/sekitar.jpg')),
     c = createCanvas(4, 5),
     g = c.getContext('2d'),
     kl = createCanvas(im.width, im.height),
@@ -132,6 +132,10 @@ for (const d of map.benda.daerah.children) {
         (m.isInstancedMesh && (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).radius < 1.6)
       )
         continue; // kendaraan dan benda kecil tidak terlihat dari jarak siluet
+      if (!C && m.name !== 'lahan') {
+        console.log('  dilewati, tanpa warna titik:', m.name || m.material?.name);
+        continue; // misalnya air mancur: tembus pandang dan tidak terlihat dari jauh
+      }
       m.isInstancedMesh && m.instanceColor ? m.getColorAt(k, kc) : kc.setRGB(1, 1, 1);
       nm.getNormalMatrix(mx);
       const S = m.name === 'lahan' ? g.attributes.aS : null,
@@ -192,7 +196,7 @@ for (const d of map.benda.daerah.children) {
     });
   }
   simpan(
-    `siluet/${d.name}.bin`,
+    `data/siluet/${d.name}.bin`,
     tulis(L, {
       pusat,
       skala,

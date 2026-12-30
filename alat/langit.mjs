@@ -1,6 +1,6 @@
 // Menghitung peta terang langit di permukaan tanah: seberapa banyak langit yang terlihat dari tiap titik lantai.
-//   node alat/langit.mjs tult luas      seluruh peta, 2,67 piksel per meter
-//   node alat/langit.mjs tult lot       sekitar parkiran TULT, 16 piksel per meter
+//   node alat/langit.mjs telyu luas      seluruh peta, 2,67 piksel per meter
+//   node alat/langit.mjs telyu lot       sekitar parkiran TULT, 16 piksel per meter
 // Caranya: map lengkap diberi bayangan dari banyak arah langit, lalu bayangannya dirata-ratakan.
 // Perlu paket gl dan @napi-rs/canvas, dan layar (misalnya xvfb-run). Jalankan ulang kalau gedung atau pohon berpindah.
 import fs from 'node:fs';
@@ -8,9 +8,9 @@ import path from 'node:path';
 import { AKAR } from './rumah.mjs';
 import { buatGL } from './layar.mjs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-const [nama = 'tult', peta = 'lot'] = process.argv.slice(2),
+const [nama = 'telyu', peta = 'lot'] = process.argv.slice(2),
   N = +(process.env.ARAH || 64),
-  dir = path.join(AKAR, 'maps', nama, 'panggang');
+  dir = path.join(AKAR, 'maps', nama, 'data/panggang');
 const T = await import('three'),
   M = await import(path.join(AKAR, 'maps', nama, 'index.js'));
 const J = JSON.parse(fs.readFileSync(path.join(dir, 'panggang.json')));

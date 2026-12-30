@@ -1,6 +1,5 @@
 lib
-maps/*/panggang/*.json
-maps/*/jalur
+maps/*/data
 uji/patokan
 uji/hasil
 *.json
