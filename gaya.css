@@ -1,0 +1,242 @@
+/* Tampilan halaman situs. Layar pilihan gambar (.tanya) dibuat maps/tult/grafis/layar.js */
+:root {
+  color-scheme: dark;
+  --tinta: #1d2430;
+  --kuning: #f5c518;
+  --a: env(safe-area-inset-top, 0px);
+  --b: env(safe-area-inset-bottom, 0px);
+  --l: env(safe-area-inset-left, 0px);
+  --r: env(safe-area-inset-right, 0px);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #59626f;
+  color: #fff;
+  font:
+    500 16px/1.4 system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+}
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: calc(12px + var(--a)) calc(16px + var(--r)) 40px calc(16px + var(--l));
+  background: linear-gradient(#1d2430b3, #1d243000);
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+h1 {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 800;
+  margin: 0;
+}
+#fps {
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#alat {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+button,
+.tombol {
+  font: inherit;
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tinta);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tombol {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 8px;
+  text-decoration: none;
+}
+button:focus-visible,
+.tombol:focus-visible {
+  outline: 3px solid var(--kuning);
+  outline-offset: 2px;
+}
+#mode {
+  display: flex;
+  background: #1d2430cc;
+  border-radius: 8px;
+  padding: 3px;
+}
+#mode button {
+  min-height: 38px;
+  background: none;
+  color: #fff;
+}
+#mode [aria-pressed='true'] {
+  background: #fff;
+  color: var(--tinta);
+}
+#menu {
+  position: fixed;
+  top: calc(68px + var(--a));
+  right: calc(16px + var(--r));
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100dvh - 84px - var(--a) - var(--b));
+  overflow: auto;
+  padding: 14px;
+  border-radius: 10px;
+  background: #1d2430f0;
+}
+#mutu .tombol,
+#rekaman .tombol {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+#kabar button {
+  display: block;
+  margin: 8px auto 2px;
+}
+#kabar.tampil:has(button) {
+  pointer-events: auto;
+}
+.tanya {
+  --t-latar: var(--tinta);
+  --t-teks: #fff;
+  --t-isi: #c9ced8;
+  --t-kartu: #2a3342;
+  --t-garis: #465064;
+  --t-pilih: #fff;
+  --t-fokus: var(--kuning);
+  --t-tombol: #fff;
+  --t-tombol-teks: var(--tinta);
+  --t-cocok: var(--tinta);
+  --t-cocok-latar: #dfe5ee;
+  --t-sudut: 8px;
+  --t-huruf: system-ui, sans-serif;
+  --t-judul: system-ui, sans-serif;
+  --t-angka: system-ui, sans-serif;
+}
+#tempat {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#tempat button {
+  text-align: left;
+}
+h2 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+#menu p {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+small {
+  font-size: 12px;
+  opacity: 0.85;
+}
+#kabar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(28px + var(--b));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #1d2430d9;
+  text-align: center;
+  font-size: 15px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#kabar.tampil {
+  opacity: 1;
+}
+#tongkat {
+  position: fixed;
+  width: 112px;
+  height: 112px;
+  margin: -56px;
+  border: 2px solid #ffffffb3;
+  border-radius: 50%;
+  background: #1d243040;
+  pointer-events: none;
+}
+#tongkat i {
+  position: absolute;
+  inset: 31px;
+  border-radius: 50%;
+  background: #ffffffd9;
+}
+#terbang {
+  position: fixed;
+  right: calc(18px + var(--r));
+  bottom: calc(96px + var(--b));
+  display: grid;
+  gap: 10px;
+}
+#terbang button {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 14px;
+  background: #ffffffd9;
+  touch-action: none;
+}
+#pesan {
+  position: fixed;
+  inset: 45% 20px auto;
+  text-align: center;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  h1 {
+    font-size: 17px;
+  }
+  button {
+    padding: 4px 12px;
+    font-size: 15px;
+  }
+  #mode button {
+    padding: 4px 10px;
+  }
+  #alat {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #kabar {
+    transition: none;
+  }
+}

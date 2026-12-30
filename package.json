@@ -1,0 +1,20 @@
+{
+  "name": "maps-telyu",
+  "private": true,
+  "type": "module",
+  "description": "Alat bantu pengembangan. Situsnya sendiri tidak perlu dipasang atau dibangun.",
+  "scripts": {
+    "rapi": "prettier --write \"**/*.{js,mjs,css}\"",
+    "uji": "npm run uji:kode && npm run uji:cepat && npm run uji:halaman",
+    "uji:kode": "prettier --check \"**/*.{js,mjs,css}\" && node uji/kode.mjs",
+    "uji:cepat": "node uji/regresi.mjs hp ringan",
+    "uji:lengkap": "node uji/regresi.mjs",
+    "uji:halaman": "node uji/halaman.mjs",
+    "patokan": "node uji/regresi.mjs --simpan"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "playwright": "^1.40.0",
+    "prettier": "^3.0.0"
+  }
+}

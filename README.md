@@ -197,6 +197,16 @@ Cahaya di `panggang/` dihitung oleh `alat/cahaya.mjs`: cahaya langit yang sampai
 - Kamera dibatasi 10 sampai 33 meter di atas plaza dan paling jauh sekitar 36 meter dari tengahnya, karena di luar itu gambarnya kabur.
 - Kecepatannya di kartu grafis laptop belum diukur. Kalau tersendat, ketajamannya turun sendiri.
 
+## Mengubah kode
+
+Panduan singkatnya di `CLAUDE.md` (untuk orang maupun AI), dan ujinya di `uji/README.md`. Halamannya sendiri: `index.html`, `gaya.css`, `aplikasi.js`, dan `jelajah.js`.
+
+```bash
+npm install && npx playwright install chromium   # sekali saja, hanya untuk pengembangan
+npm run rapi                                      # merapikan tulisan
+npm run uji                                       # memeriksa tidak ada yang rusak
+```
+
 ## Menambah map baru
 
 Buat folder `maps/nama-map` dengan `index.js` yang mengekspor `nama`, `kredit`, `muat()`, serta `jelajah` dan `padat` (contohnya `maps/tult/jelajah.js`). Map itu bisa dibuka di `?map=nama-map`.

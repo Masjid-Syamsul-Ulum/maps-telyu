@@ -1,0 +1,68 @@
+{
+  "aplikasi.js": {
+    "baris": 1
+  },
+  "maps/tult/asrama.js": {
+    "berkas": 3265
+  },
+  "maps/tult/basemen-bahan.js": {
+    "baris": 2
+  },
+  "maps/tult/buildings.js": {
+    "baris": 3,
+    "berkas": 6130
+  },
+  "maps/tult/cahaya.js": {
+    "baris": 2
+  },
+  "maps/tult/cars.js": {
+    "baris": 1
+  },
+  "maps/tult/daunfoto.js": {
+    "baris": 18
+  },
+  "maps/tult/detail.js": {
+    "berkas": 1991
+  },
+  "maps/tult/grafis/air.js": {
+    "baris": 2
+  },
+  "maps/tult/grafis/inti.js": {
+    "baris": 8
+  },
+  "maps/tult/grafis/kaca.js": {
+    "baris": 2
+  },
+  "maps/tult/grafis/layar.js": {
+    "baris": 12
+  },
+  "maps/tult/grafis/periksa.js": {
+    "baris": 1
+  },
+  "maps/tult/grafis/rumput.js": {
+    "baris": 3
+  },
+  "maps/tult/ground.js": {
+    "baris": 3,
+    "berkas": 3336
+  },
+  "maps/tult/impostor.js": {
+    "baris": 12
+  },
+  "maps/tult/index.js": {
+    "baris": 1
+  },
+  "maps/tult/jarak.js": {
+    "berkas": 1878
+  },
+  "maps/tult/nyata.js": {
+    "baris": 4,
+    "berkas": 1649
+  },
+  "maps/tult/plants.js": {
+    "berkas": 3070
+  },
+  "maps/tult/selatan.js": {
+    "berkas": 1935
+  }
+}

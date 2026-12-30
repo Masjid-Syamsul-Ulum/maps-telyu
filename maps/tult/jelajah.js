@@ -1,17 +1,98 @@
 // Data untuk menjelajahi map TULT. Koordinat dunia: titik nol = petak parkir kosong, [x, z] dalam meter.
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs tult
 import { bawah } from './basemen.js';
-const JARI = .28, KELILING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * JARI, Math.sin(i * Math.PI / 4) * JARI]);
+const JARI = 0.28,
+  KELILING = Array.from({ length: 8 }, (_, i) => [
+    Math.cos((i * Math.PI) / 4) * JARI,
+    Math.sin((i * Math.PI) / 4) * JARI,
+  ]);
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
-  batas: [[-216, -209], [-103, -210], [-37, -131], [-31, -108], [4, -108], [4, -118], [72, -134], [90, -134], [92, -75], [96, -75], [96, -67], [92, -67], [93, -32], [58, -25.5], [30, -19], [20, 8], [10, 30], [6, 48], [34, 56], [30, 74], [31, 77], [50, 200], [64, 310], [82, 455], [83, 490], [96, 514], [103, 587], [100, 624], [67, 644], [19, 633], [-29, 616], [-109, 577], [-176, 560], [-262, 574], [-300, 584], [-326, 604], [-346, 594], [-394, 548], [-450, 498], [-482, 472], [-530, 451], [-592, 448], [-638, 396], [-662, 392], [-662, 56], [-512, 56], [-510, -22], [-300, -22], [-216, -14]],
+  batas: [
+    [-216, -209],
+    [-103, -210],
+    [-37, -131],
+    [-31, -108],
+    [4, -108],
+    [4, -118],
+    [72, -134],
+    [90, -134],
+    [92, -75],
+    [96, -75],
+    [96, -67],
+    [92, -67],
+    [93, -32],
+    [58, -25.5],
+    [30, -19],
+    [20, 8],
+    [10, 30],
+    [6, 48],
+    [34, 56],
+    [30, 74],
+    [31, 77],
+    [50, 200],
+    [64, 310],
+    [82, 455],
+    [83, 490],
+    [96, 514],
+    [103, 587],
+    [100, 624],
+    [67, 644],
+    [19, 633],
+    [-29, 616],
+    [-109, 577],
+    [-176, 560],
+    [-262, 574],
+    [-300, 584],
+    [-326, 604],
+    [-346, 594],
+    [-394, 548],
+    [-450, 498],
+    [-482, 472],
+    [-530, 451],
+    [-592, 448],
+    [-638, 396],
+    [-662, 392],
+    [-662, 56],
+    [-512, 56],
+    [-510, -22],
+    [-300, -22],
+    [-216, -14],
+  ],
   mulai: [[0, 0]],
-  // lantai di bawah tanah tidak muat di data jalur (jalur/ hanya sampai -0,48 m), jadi dibaca langsung dari denah basemennya. undefined = pakai data jalur, null = tertutup
-  bawahTanah: (x, z, y) => { if (y > -.3) return undefined; const X = x + 11.85, Z = z + 4.6, h = bawah(X, Z); return h === undefined || h === null || KELILING.some(([a, b]) => bawah(X + a, Z + b) === null) ? h === undefined ? undefined : null : h; },
+  // lantai di bawah tanah tidak muat di data jalur (jalur/ hanya sampai -0,48 m), jadi dibaca langsung dari denah
+  // basemennya. undefined = pakai data jalur, null = tertutup
+  bawahTanah: (x, z, y) => {
+    if (y > -0.3) return undefined;
+    const X = x + 11.85,
+      Z = z + 4.6,
+      h = bawah(X, Z);
+    return h === undefined || h === null || KELILING.some(([a, b]) => bawah(X + a, Z + b) === null)
+      ? h === undefined
+        ? undefined
+        : null
+      : h;
+  },
   // daerah terbang boleh lebih luas, karena dari atas benda di sekitarnya sudah pantas dilihat
-  batasDrone: [[-235, -220], [-40, -220], [100, -150], [100, -20], [76, 0], [76, 98], [20, 280], [-90, 420], [-370, 470], [-600, 470], [-600, 150], [-530, 150], [-530, -50], [-235, -50]],
+  batasDrone: [
+    [-235, -220],
+    [-40, -220],
+    [100, -150],
+    [100, -20],
+    [76, 0],
+    [76, 98],
+    [20, 280],
+    [-90, 420],
+    [-370, 470],
+    [-600, 470],
+    [-600, 150],
+    [-530, 150],
+    [-530, -50],
+    [-235, -50],
+  ],
   tinggiDrone: 125,
-  // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat kompas (0 utara, 90 timur, 180 selatan, 270 barat)
+  // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat
+  // kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
     { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
     { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
@@ -47,10 +128,19 @@ export const jelajah = {
 //   maks    abaikan segitiga yang seluruhnya di atas ketinggian ini
 //   drone   ikut menghalangi drone
 //   benam   air dan kain tenda: tidak bisa dipijak dari sisi mana pun
-const kulit = (g, I) => { const u = g.attributes.uv, x = u.getX(I[0]) * 2048, y = u.getY(I[0]) * 1024; return (x > 512 && x < 1024 && y > 896) || (x > 1536 && y > 768 && y < 896); }; // batang, bukan daun
-const daerahnya = m => { for (let g = m.parent; g; g = g.parent) if (g.name === 'daerah') return true; return false; };
+const kulit = (g, I) => {
+  const u = g.attributes.uv,
+    x = u.getX(I[0]) * 2048,
+    y = u.getY(I[0]) * 1024;
+  return (x > 512 && x < 1024 && y > 896) || (x > 1536 && y > 768 && y < 896);
+}; // batang, bukan daun
+const daerahnya = m => {
+  for (let g = m.parent; g; g = g.parent) if (g.name === 'daerah') return true;
+  return false;
+};
 export function padat(mesh) {
-  const grup = mesh.parent.name, n = mesh.name;
+  const grup = mesh.parent.name,
+    n = mesh.name;
   if (grup === 'tanah') return n === 'bendera' ? null : {};
   if (grup === 'basemen') return /^basemen(luar|dalam)$/.test(n) ? {} : null;
   if (grup === 'detail' || grup === 'pembatas') return {};
@@ -58,7 +148,12 @@ export function padat(mesh) {
   if (grup === 'gedung') return /jauh$|pisang|cakrawala/.test(n) ? null : { drone: n !== 'lahandekat' };
   if (n === 'air') return { benam: true };
   if (n === 'tenda') return { benam: true, drone: true }; // kain tenda jangan bisa dipanjat
-  if (daerahnya(mesh)) return /^(siluet|tulisan)$|tikar/.test(n) ? null : mesh.geometry.attributes.aux ? { saring: kulit, maks: .9 } : { drone: true };
-  if (grup === 'tanaman') return /tikar|helaian/.test(n) ? null : /^perdu/.test(n) ? {} : { saring: kulit, maks: .9 };
+  if (daerahnya(mesh))
+    return /^(siluet|tulisan)$|tikar/.test(n)
+      ? null
+      : mesh.geometry.attributes.aux
+        ? { saring: kulit, maks: 0.9 }
+        : { drone: true };
+  if (grup === 'tanaman') return /tikar|helaian/.test(n) ? null : /^perdu/.test(n) ? {} : { saring: kulit, maks: 0.9 };
   return null;
 }

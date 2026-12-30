@@ -1,0 +1,8 @@
+lib
+maps/*/panggang/*.json
+maps/*/jalur
+uji/patokan
+uji/hasil
+*.json
+*.html
+*.md

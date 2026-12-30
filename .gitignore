@@ -1,3 +1,6 @@
 node_modules
 *.glb.tmp
 maps/*/unduh/*.glb
+package-lock.json
+uji/hasil
+.claude/worktrees

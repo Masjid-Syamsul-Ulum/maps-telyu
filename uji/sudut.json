@@ -1,0 +1,12 @@
+[
+  { "id": "plaza", "drone": [-40, 16, -20], "arahDrone": 325, "jalan": [-17, -62], "arah": 5, "tunduk": 6, "mode": "drone", "di": ["ultra", "tinggi", "ringan", "hp"] },
+  { "id": "asrama", "drone": [-12, 22, -6], "arahDrone": 220, "jalan": [-69, -46], "arah": 90, "tunduk": -16, "mode": "drone", "di": ["ultra", "hp"] },
+  { "id": "asrama-putri", "drone": [-480, 50, 60], "arahDrone": 60, "jalan": [-330, 50.5], "arah": 292, "tunduk": -16, "mode": "drone", "di": ["ultra", "ringan"] },
+  { "id": "danau", "drone": [-350, 26, 385], "arahDrone": 240, "jalan": [-410, 307], "arah": 70, "tunduk": -14, "mode": "drone", "di": ["ultra", "tinggi", "hp"] },
+  { "id": "gedung-fit", "drone": [-318, 34, 520], "arahDrone": 235, "jalan": [-360, 478], "arah": 230, "tunduk": -14, "mode": "drone", "di": ["ultra", "ringan"] },
+  { "id": "convention-hall", "drone": [-140, 30, 330], "arahDrone": 308, "jalan": [-179, 292], "arah": 237, "mode": "jalan", "di": ["ultra", "hp"] },
+  { "id": "tangga-tult", "drone": [-26, 9, -50], "arahDrone": 38, "jalan": [9.4, -67.4], "tinggi": 7, "arah": 200, "tunduk": 4, "mode": "jalan", "di": ["tinggi", "ringan"] },
+  { "id": "basemen", "drone": [40.9, 12, -13.7], "arahDrone": 298, "jalan": [50.2, -29], "arah": 265, "mode": "jalan", "di": ["tinggi", "hp"] },
+  { "id": "sukapura", "drone": [110, 48, 330], "arahDrone": 40, "jalan": [34, 262], "arah": 84, "tunduk": -16, "mode": "jalan", "di": ["tinggi", "hp"] },
+  { "id": "jalan-barat", "drone": [-600, 40, 130], "arahDrone": 235, "jalan": [-641.5, 210], "arah": 90, "tunduk": -16, "mode": "drone", "di": ["tinggi", "ringan"] }
+]
