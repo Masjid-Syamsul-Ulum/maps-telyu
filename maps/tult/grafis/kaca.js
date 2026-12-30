@@ -72,7 +72,8 @@ export const GLSL_LENDUT = `
     vec2 i = floor( u / lembar ), f = u / lembar - i - .5;
     float h = fract( sin( dot( i, vec2( 12.99, 78.23 ) ) + dot( floor( n.xz * 3.0 ), vec2( 3.7, 9.1 ) ) ) * 43758.5 ),
       g = fract( h * 57.31 ), j = fract( h * 193.7 );
-    return normalize( n + k * ( ( h - .5 ) * .060 + f.x * ( g - .3 ) * .050 + .004 * sin( u.y * 3.1 + h * 6.0 ) ) + vec3( 0.0, 1.0, 0.0 ) * ( ( g - .5 ) * .062 + f.y * ( j - .3 ) * .040 + .004 * sin( u.x * 2.7 + g * 6.0 ) ) );
+    return normalize( n + k * ( ( h - .5 ) * .060 + f.x * ( g - .3 ) * .050 + .004 * sin( u.y * 3.1 + h * 6.0 ) )
+      + vec3( 0.0, 1.0, 0.0 ) * ( ( g - .5 ) * .062 + f.y * ( j - .3 ) * .040 + .004 * sin( u.x * 2.7 + g * 6.0 ) ) );
   }`;
 const RUANG = `
   {
@@ -146,7 +147,8 @@ export function kacaBerisi(m) {
       )
       .replace(
         '#include <lights_physical_fragment>',
-        `#include <lights_physical_fragment>\nmaterial.specularColor = max( material.specularColor, vec3( ${ringan ? '.062, .066, .07' : '.088, .092, .096'} ) );`,
+        `#include <lights_physical_fragment>
+          material.specularColor = max( material.specularColor, vec3( ${ringan ? '.062, .066, .07' : '.088, .092, .096'} ) );`,
       ) // dua muka kaca memantul, jadi lebih dari 4%
       .replace(
         '#include <lights_fragment_maps>',

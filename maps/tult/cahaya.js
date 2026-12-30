@@ -146,7 +146,10 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
                 ? ''
                 : `{ // gunung di sekeliling cekungan Bandung, samar di balik udara: lebih tinggi di selatan, lebih rendah di utara
           float a = atan( d.z, d.x ), h = .030 + .034 * smoothstep( -.2, .9, - d.x ) + .012 * smoothstep( .3, 1.0,
-            d.x ), g = h * ( .52 + .30 * sin( a * 3.0 + 1.1 ) * sin( a * 5.0 + .4 ) + .16 * sin( a * 11.0 + 2.0 * sin( a * 4.0 ) ) + .06 * sin( a * 37.0 + 3.0 * sin( a * 9.0 ) ) + .02 * sin( a * 131.0 ) ), g2 = h * .62 * ( .5 + .34 * sin( a * 4.0 + 2.6 ) + .18 * sin( a * 13.0 + .8 ) + .05 * sin( a * 53.0 ) );
+            d.x ), g = h * ( .52 + .30 * sin( a * 3.0 + 1.1 ) * sin( a * 5.0 + .4 ) + .16 * sin( a * 11.0
+              + 2.0 * sin( a * 4.0 ) ) + .06 * sin( a * 37.0 + 3.0 * sin( a * 9.0 ) )
+              + .02 * sin( a * 131.0 ) ), g2 = h * .62 * ( .5 + .34 * sin( a * 4.0 + 2.6 ) + .18 * sin( a * 13.0
+              + .8 ) + .05 * sin( a * 53.0 ) );
           vec3 u = gfWarnaUdara( d, 9.0 );
           c = mix( c, u * vec3( .80, .84, .90 ), .42 * smoothstep( -.004, .026, d.y ) * smoothstep( .0007, - .0007,
             d.y - g ) );
@@ -306,7 +309,9 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
     get pasca() {
       return P;
     },
-    /* turun ke ringan di tengah jalan: pengolahannya diperas, bukan dibuang. Tanpa kanvas linear semua bahan harus disusun ulang sekaligus, dan gambarnya membeku berdetik-detik */ get ringkas() {
+    // turun ke ringan di tengah jalan: pengolahannya diperas, bukan dibuang. Tanpa kanvas linear semua bahan harus
+    // disusun ulang sekaligus, dan gambarnya membeku berdetik-detik
+    get ringkas() {
       return ringkas;
     },
     hemat() {

@@ -97,7 +97,8 @@ try {
     const d = J.mode === 'drone';
     return hp
       ? `Geser di kiri layar untuk ${d ? 'terbang' : 'jalan, dorong penuh untuk lari'}. Geser di kanan untuk menoleh.`
-      : `W A S D untuk ${d ? 'terbang, E naik, Q turun, Shift lebih cepat' : 'jalan, Shift untuk lari'}. Klik layar untuk menoleh pakai mouse, Esc untuk melepas.`;
+      : `W A S D untuk ${d ? 'terbang, E naik, Q turun, Shift lebih cepat' : 'jalan, Shift untuk lari'}. ` +
+          'Klik layar untuk menoleh pakai mouse, Esc untuk melepas.';
   };
   const ukur = () => {
     const P = map.cahaya?.pasca,

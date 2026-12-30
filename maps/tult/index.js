@@ -38,7 +38,9 @@ export { MUTU, baku } from './grafis/mutu.js';
 
 export const nama = 'Telkom University';
 export const kredit =
-  'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · Langit: Sunflowers (Pure Sky), Sergej Majboroda dan Jarod Guest, Poly Haven, CC0 · Pohon, foto daun, kulit pohon, tanah, tembok, dan atap: Poly Haven dan ambientCG, CC0';
+  'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · ' +
+  'Langit: Sunflowers (Pure Sky), Sergej Majboroda dan Jarod Guest, Poly Haven, CC0 · ' +
+  'Pohon, foto daun, kulit pohon, tanah, tembok, dan atap: Poly Haven dan ambientCG, CC0';
 
 // tempat yang juga bisa dilihat langsung dari rekaman drone. Modul dan berkasnya diambil hanya waktu dibuka
 export const rekaman = { nama: 'Plaza dari footage', isi: '10 MB', muat: () => import('./rekaman/plaza.js') };

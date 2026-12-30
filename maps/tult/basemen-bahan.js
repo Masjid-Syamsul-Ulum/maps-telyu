@@ -255,7 +255,18 @@ export function buatBahan(T, { tS, cahaya, aniso }) {
 // cabangnya dilewati. dalam = isi kabin: cahayanya cuma lewat jendela
 const GLSL_KENA = `
 uniform vec2 bmNol;uniform float bmNyala;${BERSAMA}
-float bmDirect(vec3 o,vec3 n){vec2 x=o.xz-vec2(0.,${f(PUSAT)});float k=floor(atan(x.x,x.y)/${f((Math.PI * 2) / BAGI)}),e=0.;for(int j=0;j<2;j++){float q=(k+float(j))*${f((Math.PI * 2) / BAGI)};vec2 c=vec2(sin(q),cos(q)),a=vec2(c.y,-c.x),b=c*${f((JALUR[0] + JALUR[1]) / 2)};b+=a*clamp(dot(x-b,a),-.75,.75);vec3 v=vec3(b.x-x.x,${f(PLAFON - 0.24)}-o.y,b.y-x.y);float d2=dot(v,v),w=max(1.-d2/60.,0.);e+=max(dot(n,v)/sqrt(d2)*.92+.08,0.)*w*w/(d2+.35);}return e*${f(KUAT)};}`,
+float bmDirect(vec3 o,vec3 n){vec2 x=o.xz-vec2(0.,${f(PUSAT)});
+  float k=floor(atan(x.x,x.y)/${f((Math.PI * 2) / BAGI)}),e=0.;
+  for(int j=0;j<2;j++){
+    float q=(k+float(j))*${f((Math.PI * 2) / BAGI)};
+    vec2 c=vec2(sin(q),cos(q)),a=vec2(c.y,-c.x),b=c*${f((JALUR[0] + JALUR[1]) / 2)};
+    b+=a*clamp(dot(x-b,a),-.75,.75);
+    vec3 v=vec3(b.x-x.x,${f(PLAFON - 0.24)}-o.y,b.y-x.y);
+    float d2=dot(v,v),w=max(1.-d2/60.,0.);
+    e+=max(dot(n,v)/sqrt(d2)*.92+.08,0.)*w*w/(d2+.35);
+  }
+  return e*${f(KUAT)};
+}`,
   kena = dalam => `
     if(bmNyala>0.){
       vec3 bw=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;
@@ -265,7 +276,9 @@ float bmDirect(vec3 o,vec3 n){vec2 x=o.xz-vec2(0.,${f(PUSAT)});float k=floor(ata
         vec3 bo=vec3(bq.x,min(bw.y,${f(PLAFON - 0.3)}),bq.y),bn=inverseTransformDirection(geometryNormal,viewMatrix);
         bn.xz=bmArah(bn.xz);
         float siang=.9*exp((min(bq.y,37.)-33.5)/3.4);
-        vec3 E=vec3(1.,.985,.95)*(mix(.10,.20,bn.y*.5+.5)+bmDirect(bo,bn)*${dalam ? '.30' : '1.'})+vec3(.86,.95,1.05)*siang*${dalam ? '.5' : '1.'};${dalam ? 'E*=.62;' : ''}
+        vec3 E=vec3(1.,.985,.95)*(mix(.10,.20,bn.y*.5+.5)+bmDirect(bo,bn)*${
+          dalam ? '.30' : '1.'
+        })+vec3(.86,.95,1.05)*siang*${dalam ? '.5' : '1.'};${dalam ? 'E*=.62;' : ''}
         reflectedLight.directDiffuse*=1.-bg;
         reflectedLight.directSpecular*=1.-bg;
         irradiance*=1.-bg;

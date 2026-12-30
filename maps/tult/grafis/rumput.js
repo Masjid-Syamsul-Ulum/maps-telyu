@@ -118,7 +118,8 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
           float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.09, .03, gB ) * step( .004,
             gC.g ) * ( 1.0 - smoothstep( .36, .46, gC.b / max( gC.g, .004 ) ) ) * ( 1.0 - smoothstep( .26, .36,
             gC.r ) );
-          // tepi: sepertiga sampai setengah meter di sebelahnya (arahnya acak) bukan hijau, berarti jalan, kanstin, atau setapak. Mesin potong tidak sampai ke situ, jadi rumputnya lebih rapat dan panjang
+          // tepi: sepertiga sampai setengah meter di sebelahnya (arahnya acak) bukan hijau, berarti jalan, kanstin,
+          // atau setapak. Mesin potong tidak sampai ke situ, jadi rumputnya lebih rapat dan panjang
           float gAt = gfAcak.x * 611.0;
           vec2 gO = gU + vec2( cos( gAt ), sin( gAt ) ) * ( .28 + .22 * gfAcak.y ) * gfKotak.z;
           vec3 gCt = textureLod( gfPeta, gO, 0.0 ).rgb;
@@ -136,7 +137,9 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
           }
           float gN = sin( gP.x * .37 + 1.7 * sin( gP.y * .23 ) ) * sin( gP.y * .41 + 1.3 * sin( gP.x * .19 ) ) * .5 + .5;
           // gerombol 7 m dan 1,5 m: rumput tinggi, rumput pendek, dan sela gundul
-          float gBs = .5 + .5 * sin( gP.x * .31 + 1.9 * sin( gP.y * .23 ) + .6 ) * sin( gP.y * .37 + 1.7 * sin( gP.x * .19 ) ), gBk = .5 + .5 * sin( gP.x * 1.9 + 2.0 * sin( gP.y * 1.1 ) ) * sin( gP.y * 2.3 + 1.5 * sin( gP.x * .9 ) );
+          float gBs = .5 + .5 * sin( gP.x * .31 + 1.9 * sin( gP.y * .23 ) + .6 ) * sin( gP.y * .37
+            + 1.7 * sin( gP.x * .19 ) ), gBk = .5 + .5 * sin( gP.x * 1.9
+            + 2.0 * sin( gP.y * 1.1 ) ) * sin( gP.y * 2.3 + 1.5 * sin( gP.x * .9 ) );
           float gG = clamp( .26 + .48 * gBs + .50 * ( gBk - .42 ) + .25 * ( gN - .5 ) + .32 * gTp, 0.0, 1.0 );
           // tumbuh atau tidak; memendek pelan sampai batas jangkauannya
           float gT = step( gfAcak.z, gK * mix( .85, 1.4, gG ) * ( 1.0 + gTp ) + .04 * step( .5,
@@ -170,7 +173,9 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
           transformed += vec3( gP.x, gH - .004, gP.y );
           // pangkal sewarna tanah dan teduh, ujung terang; sebagian helai kering, lebih banyak di rumput pendek
           gfNaik = clamp( gS, 0.0, 1.0 );
-          float gKr = clamp( gM * gM * 1.1 + ( fract( float( gl_VertexID / 7 ) * .618 + gfAcak.z * 13.7 ) - .6 ) * .5 - .3 * gG + .45 * smoothstep( .52, .18, gG ), 0.0, 1.0 ) * ( 1.0 - .55 * gLi );
+          float gKr = clamp( gM * gM * 1.1 + ( fract( float( gl_VertexID / 7 ) * .618
+            + gfAcak.z * 13.7 ) - .6 ) * .5 - .3 * gG + .45 * smoothstep( .52, .18, gG ), 0.0, 1.0 ) * ( 1.0 - .55
+            * gLi );
           gKr = mix( gKr, .35 + .65 * step( .08, fract( gM * 5.3 + gBk ) ), gJr );
           vec3 gHl = mix( gC * mix( vec3( 1.16, 1.0, .80 ), vec3( .84, 1.02, 1.05 ),
             fract( gfAcak.x * 23.7 ) ) * vec3( .98, 1.0, .82 ), vec3( dot( gC, vec3( .3, .6, .1 ) ) ) * vec3( 1.38,

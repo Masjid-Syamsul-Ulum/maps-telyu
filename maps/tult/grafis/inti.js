@@ -60,7 +60,8 @@ export const GLSL_LANGIT = `
   float gfSinar( vec3 d ) {
     return max( dot( d, gfPusat ), 0.0 );
   }
-  // cahaya yang dihamburkan debu dan uap kemarau: abu sejuk kalau membelakangi matahari, krem lalu putih ke arahnya. Tepat di cakrawala lebih redup, karena di situ udaranya paling tebal
+  // cahaya yang dihamburkan debu dan uap kemarau: abu sejuk kalau membelakangi matahari, krem lalu putih ke arahnya.
+  // Tepat di cakrawala lebih redup, karena di situ udaranya paling tebal
   vec3 gfHambur( vec3 d ) {
     float s = gfSinar( d ), m = .5 + .5 * dot( normalize( d.xz + 1e-5 ), normalize( gfPusat.xz ) ),
       k = smoothstep( - .01, .09, d.y );
@@ -98,13 +99,15 @@ export const GLSL_LANGIT = `
     return gfHambur( normalize( vec3( d.x, 0.0, d.z ) ) ) * mix( .64, 1.0, smoothstep( .1, 2.2, t ) );
   }
   // tebal udara antara kamera dan titik sejauh j; d.y = kemiringan pandangan
+  // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah
+  // mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
   float gfTebal( vec3 d, float j, float y0 ) {
     float k = gfUdara.z, t = d.y * k * j, r = exp( - clamp( ( y0 - gfUdara.w ) * k, -1.0,
       40.0 ) ) * ( abs( t ) > 1e-3 ? ( 1.0 - exp( - clamp( t, -40.0, 40.0 ) ) ) / t : 1.0 );
     j *= j / ( j + 45.0 ); // udara di dekat kamera tetap bening
     float q = max( j - 450.0, 0.0 ) * .001;
     return j * ( gfUdara.x * ( 1.0 + j * .00062 ) + gfUdara.y * min( r, 3.0 ) * j / ( j + 60.0 ) ) + .9 * q * q;
-  }`; // lewat 420 m menebal cepat: kampung di cakrawala larut seperti di foto, yang dekat tetap jernih. Kabut rendah mulai pelan: puluhan meter pertama tetap jernih, teduh di bawah pohon tidak memutih
+  }`;
 
 // bayangan awan di hamparan luar kampus, dan kabut yang bergumpal: dua hal yang membuat kejauhan tidak rata
 const AWAN = `
@@ -172,7 +175,8 @@ const UDARA = `
 #ifndef STANDARD
   float gfBatas = 5.0;
 #endif
-  // 5 sudah putih penuh; lebih dari itu satu contoh MSAA saja cukup untuk memutihkan seluruh pikselnya. Di lipatan mobil batasnya 1,4 (terang, belum putih): segitiganya cuma mengisi sebagian piksel
+  // 5 sudah putih penuh; lebih dari itu satu contoh MSAA saja cukup untuk memutihkan seluruh pikselnya. Di lipatan
+  // mobil batasnya 1,4 (terang, belum putih): segitiganya cuma mengisi sebagian piksel
   gl_FragColor.rgb *= min( 1.0, gfBatas / max( max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ), 1e-4 ) );
 #ifdef USE_FOG
   {
@@ -227,18 +231,21 @@ const BAYANG_PARS = `
     + w1.y * ( w0.x * GF_A( o0.x, o1.y ) + w1.x * GF_A( o1.x, o1.y ) + w2.x * GF_A( o2.x, o1.y ) )
     + w2.y * ( w0.x * GF_A( o0.x, o2.y ) + w1.x * GF_A( o1.x, o2.y ) + w2.x * GF_A( o2.x, o2.y ) ) ) / 144.0;
   }
-  // tepi yang dilebarkan r titik peta. Rumus di atas cuma bersambung kalau jaraknya tepat satu titik; dilebarkan, bayangan daun di bodi mobil pecah jadi kotak-kotak.
+  // tepi yang dilebarkan r titik peta. Rumus di atas cuma bersambung kalau jaraknya tepat satu titik; dilebarkan,
+  // bayangan daun di bodi mobil pecah jadi kotak-kotak.
   // Di sini 9 ambilannya ikut bergeser bersama titiknya, dan kisinya dimiringkan (1 banding 3) supaya tepi yang lurus tetap luntur rata. Lebarnya sama
   float gfPcfLebar( sampler2DShadow m, vec3 c, vec2 r ) {
     vec2 a = vec2( .9487, .3162 ) * 1.7 * r, b = vec2( - .3162, .9487 ) * 1.7 * r;
 #define GF_B( G ) texture( m, vec3( c.xy + ( G ), c.z ) )
-    return texture( m, c ) * .34 + ( GF_B( a ) + GF_B( - a ) + GF_B( b ) + GF_B( - b ) ) * .1215 + ( GF_B( a + b ) + GF_B( a - b ) + GF_B( b - a ) + GF_B( - a - b ) ) * .0435;
+    return texture( m, c ) * .34 + ( GF_B( a ) + GF_B( - a ) + GF_B( b ) + GF_B( - b ) ) * .1215 + ( GF_B( a + b )
+      + GF_B( a - b ) + GF_B( b - a ) + GF_B( - a - b ) ) * .0435;
   }
 #endif
 #if ! defined( GF_HEMAT ) && ! defined( GF_HP ) && NUM_DIR_LIGHT_SHADOWS > 1
 #define GF_JAUH
 #define GF_AKHIR ( NUM_DIR_LIGHT_SHADOWS - 1 )
-  // penghalang lebih dari 24 m di arah matahari (menara, gedung tinggi): piringan matahari dan silau debunya membuat tepi bayangannya luntur semeter lebih, bukan segaris.
+  // penghalang lebih dari 24 m di arah matahari (menara, gedung tinggi): piringan matahari dan silau debunya membuat
+  // tepi bayangannya luntur semeter lebih, bukan segaris.
   // Dibaca dari peta terluas saja: satu titik petanya sudah selebar seperempat meter, jadi luntur rata tanpa undakan
   const float GF_DZ = .0353;
   float gfJauhan() {
@@ -262,7 +269,8 @@ const BAYANG_PARS = `
     float s = 1.0, w = 1.0, e, lebar = 1.0, jh = 1.0;
     vec3 c;
 #ifdef GF_JAUH
-    // lunturnya ke sisi luar saja: di sisi dalam peta yang tajam tetap berkuasa, jadi penghalang dekat di balik menara tidak bocor. Mulai .74 karena titik di dinding digeser menurut normalnya, lebih jauh di peta terluas
+    // lunturnya ke sisi luar saja: di sisi dalam peta yang tajam tetap berkuasa, jadi penghalang dekat di balik
+    // menara tidak bocor. Mulai .74 karena titik di dinding digeser menurut normalnya, lebih jauh di peta terluas
     jh = smoothstep( .74, 1.0, gfJauhan() );
     if ( jh < .004 ) return 0.0;
 #endif
@@ -413,7 +421,9 @@ const RUANG_PARS = `
   void gfCahayaRuang( vec3 w, vec3 n, vec3 r, out vec3 difus, out float kilap ) {
     vec3 p = w + n * vec3( 1.25, .8, 1.25 );
     vec2 u = ( p.xz - gfRuangK.xy ) * gfRuangK.zw, e = min( u, 1.0 - u );
-    float s = clamp( log( max( p.y, .05 ) * ${(1 / KISI.dasar).toFixed(4)} + 1.0 ) * ${(1 / Math.log(KISI.laju)).toFixed(4)}, .5, ${(KISI.y - 0.5).toFixed(1)} ) * ${(1 / KISI.y / 2).toFixed(6)};
+    float s = clamp( log( max( p.y, .05 ) * ${(1 / KISI.dasar).toFixed(4)}
+      + 1.0 ) * ${(1 / Math.log(KISI.laju)).toFixed(4)}, .5, ${(KISI.y - 0.5).toFixed(1)} )
+      * ${(1 / KISI.y / 2).toFixed(6)};
     // pantulan ketiga dan seterusnya: tembok putih yang teduh di antara gedung asrama tidak pernah segelap hitungan dua pantulan
     vec4 a = textureLod( gfRuangT, vec3( u, s ), 0.0 ), b = textureLod( gfRuangT, vec3( u, s + .5 ), 0.0 );
     a *= a * 2.0;
