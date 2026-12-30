@@ -140,7 +140,9 @@ function bahanMobil(T, pohon) {
         f=f*f*(3.-2.*f);
         return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);
       }
-      // pohon dan bangunan di sekeliling parkiran, yang tidak ada di gambar langit: x untuk dasar cat yang kabur, y untuk lapis bening dan kaca yang tajam. Tanahnya juga lebih gelap, karena yang dekat adalah teduh mobil itu sendiri
+      // pohon dan bangunan di sekeliling parkiran, yang tidak ada di gambar langit: x untuk dasar cat yang kabur, y
+      // untuk lapis bening dan kaca yang tajam. Tanahnya juga lebih gelap, karena yang dekat adalah teduh mobil itu
+      // sendiri
       vec2 garisPohon(vec3 r,float am){
         float a=atan(r.z,r.x),h=.17+.06*sin(a*3.+.6)+.03*sin(a*7.+2.),n=ns(vec2(a*11.,r.y*14.));
         vec2 k=smoothstep(vec2(h+.11,h+.07+n*.05),vec2(h-.11,h-.05+n*.05),vec2(r.y))*mix(.88,.72,smoothstep(.03,-.12,

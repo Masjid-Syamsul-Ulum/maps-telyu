@@ -13,8 +13,15 @@ export const BEBAN = {
   ultra: { lapis: 23, juta: 3.4, rasio: 2, titik: 3.7e6 },
 };
 const CUKUP = { tinggi: 15, ultra: 10.5 }; // paling lama (ms) supaya masih ada sisa untuk 60 gambar per detik
-const LEMAH =
-  /\bHD Graphics\b|UHD Graphics|\bGMA\b|Mali-(4|T|G[1-5]\d\b)|Adreno \(TM\) ([2-5]\d\d|6[0-2]\d)\b|PowerVR|VideoCore|GeForce (8|9)\d00|GeForce (GT )?[2-7][1-4]0M?\b|Radeon(\(TM\))? (HD|R[2-5])\b/i;
+const LEMAH = new RegExp(
+  [
+    /\bHD Graphics\b|UHD Graphics|\bGMA\b|Mali-(4|T|G[1-5]\d\b)|Adreno \(TM\) ([2-5]\d\d|6[0-2]\d)\b|PowerVR|VideoCore|GeForce (8|9)\d00/,
+    /GeForce (GT )?[2-7][1-4]0M?\b|Radeon(\(TM\))? (HD|R[2-5])\b/,
+  ]
+    .map(r => r.source)
+    .join('|'),
+  'i',
+);
 const MENYATU =
   /Intel(?!.*\bArc\b)|Radeon(\(TM\)|™)? (Vega )?Graphics|Vega \d+ |Radeon(\(TM\)|™)? \d{3}M\b|Adreno|Mali|PowerVR/i;
 const KUAT = /\bRTX\b|GTX 1[06]\d0|Radeon(\(TM\)|™)? (RX|Pro)\b|\bArc\b|Apple M\d/i; // kalau hasilnya lambat, kemungkinan besar kartunya masih tidur

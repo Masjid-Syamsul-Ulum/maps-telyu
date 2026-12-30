@@ -75,9 +75,39 @@ const PENUH = 0.8,
   SEDANG = [0, 1].map(i => PENUH * (SISA[i] / 1.12) ** (-1 / TURUN[i]));
 
 // dibuka di pekerja supaya halaman tidak tersendat
-const kerja = `onmessage = async e => { try { const { alamat, A, S } = e.data, buka = async u => { const b = await createImageBitmap(u, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), k = new OffscreenCanvas(b.width, b.height).getContext('2d', { willReadFrequently: true }); k.drawImage(b, 0, 0); b.close(); return k.getImageData(0, 0, k.canvas.width, k.canvas.height).data; };
-	const alfa = new Uint8Array(A * A * 2); for (const k of [0, 1]) { const a = await buka(alamat[k ? 3 : 0]); for (let i = 0; i < A * A; i++) alfa[i * 2 + k] = a[i * 4]; } const w = new Uint8Array((await buka(alamat[1])).buffer), r = await buka(alamat[2]), c = new Uint8Array(S * S * 4);
-	for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o += 4) { const i = (y * A + x) * 4, j = ((y + S) * A + x) * 4; c[o] = r[i]; c[o + 1] = r[i + S * 4]; c[o + 2] = r[j]; c[o + 3] = r[j + S * 4]; } postMessage({ alfa, w, c }, [alfa.buffer, w.buffer, c.buffer]); } catch (x) { postMessage({ galat: String(x) }); } };`;
+const kerja = `
+  onmessage = async e => {
+    try {
+      const { alamat, A, S } = e.data,
+        buka = async u => {
+          const b = await createImageBitmap(u, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }),
+            k = new OffscreenCanvas(b.width, b.height).getContext('2d', { willReadFrequently: true });
+          k.drawImage(b, 0, 0);
+          b.close();
+          return k.getImageData(0, 0, k.canvas.width, k.canvas.height).data;
+        };
+      const alfa = new Uint8Array(A * A * 2);
+      for (const k of [0, 1]) {
+        const a = await buka(alamat[k ? 3 : 0]);
+        for (let i = 0; i < A * A; i++) alfa[i * 2 + k] = a[i * 4];
+      }
+      const w = new Uint8Array((await buka(alamat[1])).buffer),
+        r = await buka(alamat[2]),
+        c = new Uint8Array(S * S * 4);
+      for (let y = 0, o = 0; y < S; y++)
+        for (let x = 0; x < S; x++, o += 4) {
+          const i = (y * A + x) * 4,
+            j = ((y + S) * A + x) * 4;
+          c[o] = r[i];
+          c[o + 1] = r[i + S * 4];
+          c[o + 2] = r[j];
+          c[o + 3] = r[j + S * 4];
+        }
+      postMessage({ alfa, w, c }, [alfa.buffer, w.buffer, c.buffer]);
+    } catch (x) {
+      postMessage({ galat: String(x) });
+    }
+  };`;
 
 // jenis bergerombol seperti di kampus: bulat gelap paling banyak, payung lebar, yang tinggi dan yang meruncing menyela
 export const pilih = (x, z, jn) => {
@@ -120,7 +150,9 @@ const UKURAN = `
   float iJauh() {
     vec2 h = vec2(iK.x * .5, iK.y);
     mat4 M = modelMatrix * iM;
-    return isOrthographic || iPj ? 99. : distance(cameraPosition, (M * vec4(0., h.x, 0., 1.)).xyz) / (iF * (1. + ${NAIK.toFixed(2)} * smoothstep(10., 26., cameraPosition.y)) * length(h) * sqrt(max(dot(M[0].xyz, M[0].xyz), max(dot(M[1].xyz, M[1].xyz), dot(M[2].xyz, M[2].xyz)))));
+    return isOrthographic || iPj ? 99. : distance(cameraPosition, (M * vec4(0., h.x, 0., 1.)).xyz) / (iF * (1.
+      + ${NAIK.toFixed(2)} * smoothstep(10., 26., cameraPosition.y)) * length(h) * sqrt(max(dot(M[0].xyz, M[0].xyz),
+      max(dot(M[1].xyz, M[1].xyz), dot(M[2].xyz, M[2].xyz)))));
   }`;
 const TITIK =
   UKURAN +
@@ -199,7 +231,8 @@ const PANGKAS = `
     return iSisi(e, k, u) + kasar > 0. || iGel(e * vec3(3.1, 4.6, 3.1) + u * 61.) + kasar > mix(1.3, .60,
       k) && rh + max(0., e.y) > .5;
   }
-  // untuk lembar: hanya garis luarnya yang dipangkas (q titik di bidang tengah), tepinya sekasar daun; lubang di tengah tajuk akan tembus ke tanah, jadi tidak dibuat
+  // untuk lembar: hanya garis luarnya yang dipangkas (q titik di bidang tengah), tepinya sekasar daun; lubang di
+  // tengah tajuk akan tembus ke tanah, jadi tidak dibuat
   float iTepi(vec3 q, float rm, float j, float u) {
     float k = iKuat(j);
     if (k == 0.) return 1.;
@@ -354,7 +387,8 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
               u3) : u4 < .55 ? vec3(.68, 1.0, .50) * .86 : u4 < .93 ? vec3(.86, 1.18, .50) : vec3(1.24, 1.08, .50);
             return mix(c, l4 * w4, u4 < .55 && u4 >= .28 ? .55 : .66);
           }
-          // kecrutan di sekitar danau: bunga jingga merah. Hanya beberapa tajuk yang berbunga, bergerombol tidak rata di pucuk yang kena matahari; b = letak rantingnya (dekat) atau titik itu sendiri (jauh)
+          // kecrutan di sekitar danau: bunga jingga merah. Hanya beberapa tajuk yang berbunga, bergerombol tidak rata
+          // di pucuk yang kena matahari; b = letak rantingnya (dekat) atau titik itu sendiri (jauh)
           vec3 iBunga(vec3 c, vec3 w, vec3 b, vec3 pohon, float u) {
             if (distance(pohon.xz, vec2(-385., 312.)) > 130. || fract(u * 13.7) < .86) return c;
             float rumpun = iGumpal(b * vec3(.95, .8, .95) + u * 50.) + .35 * iGumpal(b * 2.9), buka = smoothstep(.50,
@@ -390,7 +424,8 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
             const in vec3 Nc, const in PhysicalMaterial m, inout ReflectedLight r) {
             float d = dot(N, L.direction), depan = saturate((d + .35) / 1.35), searah = saturate(-dot(E, L.direction)),
               buka = mix(.30, 1.10, smoothstep(.08, .66, iLangit));
-            r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * buka * (depan * (.55 + .45 * depan) + saturate((.45 - d) / 1.45) * (.22 + 1.6 * searah * searah) * vec3(.62, .66, .25));
+            r.directDiffuse += L.color * RECIPROCAL_PI * m.diffuseColor * buka * (depan * (.55 + .45 * depan)
+              + saturate((.45 - d) / 1.45) * (.22 + 1.6 * searah * searah) * vec3(.62, .66, .25));
             if (d > 0.) r.directSpecular += d * L.color * BRDF_GGX(L.direction, E, N, m) * iKilap * buka;
           }
 #undef RE_Direct
@@ -398,7 +433,8 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
       )
       .replace(
         '#include <lights_physical_fragment>',
-        '#include <lights_physical_fragment>\n material.specularF90 = iKilap < .2 ? .10 : .3; /* daun pohon besar disinari per gumpal: kilap di sudut landai akan memutihkan segumpal sekaligus */',
+        // daun pohon besar disinari per gumpal: kilap di sudut landai akan memutihkan segumpal sekaligus
+        '#include <lights_physical_fragment>\n material.specularF90 = iKilap < .2 ? .10 : .3;',
       )
       .replace(
         '#include <lights_fragment_maps>',
@@ -505,7 +541,8 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
             float px = .7 * length(fwidth(iP)) * ${(A / N / 2).toFixed(1)} * iL.w; // titik gambar per titik layar
             float dk = 1. - smoothstep(.55, 1.45, px);
             if (iC.z < .5) dk = max(dk, .8 * (1. - smoothstep(.9, 1.9, px)));
-            /* daun majemuk peneduh payung dipecah jadi helai kecil selama helainya masih lebih besar dari satu titik layar, sesudah itu berkerlip */ vec2 hd = vec2(.5, 1.);
+            // daun majemuk peneduh payung dipecah jadi helai kecil selama helainya masih lebih besar dari satu titik layar, sesudah itu berkerlip
+            vec2 hd = vec2(.5, 1.);
             if (dk > 0. && iC.z < 11.5) {
               hd = iHelai(qD * vec2(length(iA0), length(iA1)) * (iC.z > 4.5 ? 1.8 : 1.));
               al = mix(al, al + (hd.x - .55) * .75 * smoothstep(.02, .3, al) * (1. - smoothstep(.75, 1., al)), dk);
@@ -529,7 +566,8 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
       .replace(
         'void main() {',
         `
-          // helai yang lebih kecil dari satu titik gambar, hanya untuk pohon yang tampil lebih besar daripada fotonya: q meter di bidang pandang. Hasil: tertutup helai, terang helai
+          // helai yang lebih kecil dari satu titik gambar, hanya untuk pohon yang tampil lebih besar daripada
+          // fotonya: q meter di bidang pandang. Hasil: tertutup helai, terang helai
           vec2 iHelai(vec2 q) {
             vec2 a = q / .105, o = floor(a), f = a - o, z = vec2(0., .32);
             float atas = -1.;
@@ -685,7 +723,10 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
               /* pohon yang dibesarkan: helainya tidak ikut membesar */ if (iJd > 8.5 && iJd < 9.5) {
                 vec3 q = pusat.xyz;
                 letak = q + (letak - q) * mix(1., .70, iTp);
-                /* daunnya kecil-kecil, bukan gumpalan lebar */ letak.xz += iTp * q.xz * (.20 * sin(q.y * 5.3 + iU * 41.) + .17 * sin(atan(q.z, q.x) * 3. + q.y * 3.1 + iU * 73.) * smoothstep(.05, .25, length(q.xz)) + .10 * sin(atan(q.z, q.x) * 5. - q.y * 7. + iU * 19.) * smoothstep(.05, .25, length(q.xz)));
+                // daunnya kecil-kecil, bukan gumpalan lebar
+                letak.xz += iTp * q.xz * (.20 * sin(q.y * 5.3 + iU * 41.) + .17 * sin(atan(q.z, q.x) * 3. + q.y * 3.1
+                  + iU * 73.) * smoothstep(.05, .25, length(q.xz)) + .10 * sin(atan(q.z, q.x) * 5. - q.y * 7.
+                  + iU * 19.) * smoothstep(.05, .25, length(q.xz)));
                 letak.y += iTp * q.y * .10 * sin(atan(q.z, q.x) * 2. + iU * 57.);
               }
               /* tiap perdu berpunuk dan berceruk sendiri, tidak ada yang bulat telur persis */ if (iPangkas(pusat.xyz,
@@ -787,7 +828,8 @@ export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
                   c.a *= 1. + sela * l;
                   /* luas daunnya tetap sama di tingkat gambar yang kecil */ c.rgb *= mix(vec3(1.), mix(vec3(.82, .86,
                     .90), vec3(1.20, 1.13, 1.0),
-                    iD.x < 4.5 ? .25 + .5 * h : h) * (iD.x < 4.5 ? .93 + .14 * iAcak(floor(iG * 23.) + 7.) : .86 + .28 * iAcak(floor(iG * 23.) + 7.)), iD.x > 8.5 && iD.x < 9.5 ? .55 : 1.);
+                    iD.x < 4.5 ? .25 + .5 * h : h) * (iD.x < 4.5 ? .93 + .14 * iAcak(floor(iG * 23.) + 7.) : .86
+                      + .28 * iAcak(floor(iG * 23.) + 7.)), iD.x > 8.5 && iD.x < 9.5 ? .55 : 1.);
                   diffuseColor.rgb = iPucuk(iBunga(iRona(c.rgb, iD.x, iD.y), iDn, iG, iB, iD.y), iG, iD.x, iD.y);
                   diffuseColor.a = saturate((c.a - .46) / max(1.35 * fwidth(c.a), .001) + .5);
                   if (diffuseColor.a < .06) discard;

@@ -76,7 +76,8 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
               2.2 ).xy - .5 ) + ( texture2D( gfDerau, vec2( aW.y, - aW.x ) / 2.9 + aT * vec2( - .026, .021 ),
               2.2 ).xy - .5 ) * .8 + ( texture2D( gfDerau, aO * aW.yx / 1.13 + aT * vec2( .04, - .05 ),
               .3 ).xy - .5 ) * .6 * exp( - aJ * .02 ) ) * .34;
-#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) // riak angin selebar telapak sampai lengan, bergerombol di petak yang kena angin; petak lain hampir tenang
+                // riak angin selebar telapak sampai lengan, bergerombol di petak yang kena angin; petak lain hampir tenang
+#if ! defined( GF_HEMAT ) && ! defined( GF_HP )
             float aAn = smoothstep( .36, .64, texture2D( gfDerau, vAir.xz / 53.0 + aT * vec2( .003,
               .002 ) ).z * .6 + texture2D( gfDerau, vAir.zx / 17.0 - aT * .004 ).z * .4 );
             {
@@ -146,7 +147,8 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
               if ( gfCerminAda > .5 ) {
                 aU = clamp( aU, .003, .997 );
                 vec4 aS = texture2D( gfCermin, aU );
-#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) // muka air yang beriak memantulkan sederet tempat di atas dan di bawah titik cerminnya: pantulannya memanjang tegak dan pecah
+                // muka air yang beriak memantulkan sederet tempat di atas dan di bawah titik cerminnya: pantulannya memanjang tegak dan pecah
+#if ! defined( GF_HEMAT ) && ! defined( GF_HP )
                 {
                   float aLb = ( .007 + .017 * aAn ) * ( 1.0 + 6.0 * abs( aR.y ) );
                   aS *= .22;
@@ -161,7 +163,9 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
                 aL = mix( aL, aS.rgb, aS.a );
               }
               float aH = pow( max( dot( reflect( - aE, normalize( vec3( aR.x * 1.6, 1.0, aR.y * 1.6 ) ) ), vec3( ${KUNCI.join()} ) ), 0.0 ), 420.0 );
-#if ! defined( GF_HEMAT ) && ! defined( GF_HP ) // air kolam penuh ganggang: hijau zaitun dari dalam, dan permukaan yang beriak halus dari atas memantulkan langit lebih lemah daripada cermin; dari tepi kolam tetap mengilap
+                // air kolam penuh ganggang: hijau zaitun dari dalam, dan permukaan yang beriak halus dari atas
+                // memantulkan langit lebih lemah daripada cermin; dari tepi kolam tetap mengilap
+#if ! defined( GF_HEMAT ) && ! defined( GF_HP )
               aF *= mix( 1.0, .62, smoothstep( .10, .34, aE.y ) );
               const vec3 aW0 = vec3( .335, .335, .150 );
 #else
