@@ -59,6 +59,8 @@ async function catat(mutu) {
   }
   const shader = await halaman.evaluate(() => UJI.shader());
   await halaman.close();
+  if (konsol.some(k => /CONTEXT_LOST/.test(k)))
+    throw new Error('kartu grafis kehabisan memori, tutup program lain lalu ulangi');
   return { konsol: [...new Set(konsol)].sort(), biaya, shader, mesh, gambar };
 }
 
@@ -141,34 +143,37 @@ async function bandingkan(mutu, kini) {
 }
 
 let gagal = 0;
-await Promise.all(
-  (dipilih.length ? dipilih : Object.keys(MUTU)).map(async mutu => {
-    try {
-      const kini = await catat(mutu);
-      if (simpan) {
-        fs.mkdirSync(PATOKAN, { recursive: true });
-        const { gambar, ...data } = kini;
-        for (const [id, g] of Object.entries(gambar)) tulisGambar(berkasGambar(mutu, id), g);
-        fs.writeFileSync(path.join(PATOKAN, `${mutu}.json`), JSON.stringify(data, null, 1) + '\n');
-        console.log(`${mutu}: patokan disimpan`);
-        return;
-      }
-      const L = await bandingkan(mutu, kini);
-      if (L.length) gagal++;
-      console.log(
-        L.length
-          ? `${mutu}: ${L.length} perubahan\n${L.slice(0, 40)
-              .map(x => '  - ' + x)
-              .join('\n')}`
-          : `${mutu}: sama dengan patokan`,
-      );
-      if (L.length > 40) console.log(`  … dan ${L.length - 40} lagi`);
-    } catch (e) {
-      gagal++;
-      console.log(`${mutu}: gagal dijalankan, ${e.message}`);
+const periksa = async mutu => {
+  try {
+    const kini = await catat(mutu);
+    if (simpan) {
+      fs.mkdirSync(PATOKAN, { recursive: true });
+      const { gambar, ...data } = kini;
+      for (const [id, g] of Object.entries(gambar)) tulisGambar(berkasGambar(mutu, id), g);
+      fs.writeFileSync(path.join(PATOKAN, `${mutu}.json`), JSON.stringify(data, null, 1) + '\n');
+      console.log(`${mutu}: patokan disimpan`);
+      return;
     }
-  }),
-);
+    const L = await bandingkan(mutu, kini);
+    if (L.length) gagal++;
+    console.log(
+      L.length
+        ? `${mutu}: ${L.length} perubahan\n${L.slice(0, 40)
+            .map(x => '  - ' + x)
+            .join('\n')}`
+        : `${mutu}: sama dengan patokan`,
+    );
+    if (L.length > 40) console.log(`  … dan ${L.length - 40} lagi`);
+  } catch (e) {
+    gagal++;
+    console.log(`${mutu}: gagal dijalankan, ${e.message}`);
+  }
+};
+
+// Tinggi dan Ultra memakai banyak memori, jadi bergantian. Ringan dan HP bisa bersamaan
+const urut = dipilih.length ? dipilih : Object.keys(MUTU);
+await Promise.all(urut.filter(m => m === 'ringan' || m === 'hp').map(periksa));
+for (const mutu of urut.filter(m => m === 'tinggi' || m === 'ultra')) await periksa(mutu);
 await browser.close();
 server.tutup();
 process.exit(gagal ? 1 : 0);

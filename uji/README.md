@@ -8,7 +8,7 @@ Memastikan perubahan tidak merusak bagian lain. Sekali saja di awal: `npm instal
 | `npm run uji:cepat` | map di mutu Ringan dan HP dibanding patokan | sekitar 1 menit |
 | `npm run uji:halaman` | halaman situs dibuka di ukuran laptop dan HP, tombol dan pindah tempat | sekitar 1 menit |
 | `npm run uji` | ketiganya | 2 sampai 3 menit |
-| `npm run uji:lengkap` | semua mutu, termasuk Tinggi dan Ultra | 6 sampai 8 menit |
+| `npm run uji:lengkap` | semua mutu, termasuk Tinggi dan Ultra | 6 sampai 10 menit, butuh memori kosong sekitar 6 GB |
 
 ## Cara membaca hasil regresi
 
@@ -28,5 +28,5 @@ Jumlah segitiga di mode Ringan dan HP boleh bergeser sampai 12%, karena benda di
 | `kode.mjs`, `regresi.mjs`, `halaman.mjs` | ketiga ujinya |
 | `panggung.html`, `panggung.js` | halaman yang membuka map dan mencatat isinya, waktunya dibekukan supaya hasilnya tetap |
 | `sudut.json` | tempat yang dipotret, dan di mutu apa saja |
-| `boleh-panjang.json` | berkas lama yang belum dipecah. Isinya hanya boleh berkurang |
+| `boleh-panjang.json` | pengecualian batas panjang berkas. Sekarang kosong, sebaiknya tetap begitu |
 | `patokan/` | keadaan yang dianggap benar. Gambarnya hasil render map ini, bukan foto |

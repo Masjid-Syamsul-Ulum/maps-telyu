@@ -13,6 +13,10 @@ Bahasa di kode, komentar, dan pesan commit: Indonesia. Penjelasan lengkap ada di
 
 Waktu mencoba-coba tampilan, potret 1 atau 2 sudut dulu. Render di mesin tanpa kartu grafis adalah bagian yang paling lama.
 
+## Susunan berkas besar
+
+`buildings.js`, `asrama.js`, `selatan.js`, `plants.js`, `detail.js`, `jarak.js`, `ground.js`, dan `nyata.js` hanya pintu masuk. Isinya di folder masing-masing (`gedung-tult/`, `asrama/`, `selatan/`, `tanaman/`, `detail/`, `jarak/`, `tanah/`, `nyata/`), dipanggil berurutan dengan satu objek bersama. Urutannya jangan diubah, karena undian acaknya bersambung.
+
 ## Yang mudah merusak diam-diam
 
 - **Undian acak berurutan.** Menambah satu panggilan acak di tengah menggeser semua pohon dan benda sesudahnya. Benda baru memakai pengundi sendiri atau undian dari letaknya.
@@ -30,6 +34,6 @@ Waktu mencoba-coba tampilan, potret 1 atau 2 sudut dulu. Render di mesin tanpa k
 
 ## Gaya kode
 
-- Satu berkas paling panjang 1.500 baris, satu baris paling panjang 160 huruf. `uji/kode.mjs` memeriksanya.
+- Satu berkas paling panjang 1.500 baris (usahakan di bawah 800), satu baris paling panjang 160 huruf. `uji/kode.mjs` memeriksanya.
 - Berkas baru diawali komentar: isinya apa, dan cara memakainya.
 - Komentar menjelaskan alasan, bukan mengulang kodenya.
