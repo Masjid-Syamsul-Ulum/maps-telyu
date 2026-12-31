@@ -193,7 +193,9 @@ export async function masjid(K, D, F, T) {
     {
       const f = t0 > 0 ? m.B : m.T,
         ujung = Math.abs(f.titik(0)[0] - msu(u0 > 0 ? 18 : -18, t0 > 0 ? 11 : -11)[0]) < 0.01;
-      f(ujung ? 0 : 2.6, ujung ? 4.4 : 7, 0, DAK, BATU, { b: 'tembok' });
+      // yang rinci sudah menutup ujung selasarnya sendiri sampai 16,6 m (balkon di masjid-salat.js)
+      const l = rinci ? 1.42 : 4.4;
+      f(ujung ? 0 : 7 - l, ujung ? l : 7, 0, DAK, BATU, { b: 'tembok' });
     }
     D.plat(petak(u0, u0 + 7, t0, t0 + 7), DAK, BETON);
     genting.tepiMenara(u0, t0, HS);

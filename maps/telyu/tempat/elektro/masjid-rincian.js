@@ -290,11 +290,13 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       for (let i = 1; i < 6; i++) {
         const v = LT - ((LT - 0.05) / 6) * i,
           d = 0.32 * i;
+        // pijakannya cokelat abu, bibirnya tetap krem (foto 950)
+        kotak(16.8 + d - 0.32, 16.8 + d - 0.045, 0.25, 5.25, v, v + 0.006, '#a99d8e');
         // garis hitam menyambung dengan garis lantai di t 5,05, 3,10, dan 1,15
-        for (const e of [-5.15, -3.2, -1.25]) p.kotak(c + e - 0.085, c + e + 0.085, 0, v + 0.004, d + 0.004, '#26221f');
+        for (const e of [-5.15, -3.2, -1.25]) p.kotak(c + e - 0.085, c + e + 0.085, 0, v + 0.01, d + 0.004, '#26221f');
         // tiga alur tipis penahan licin di bibir pijakan
-        for (const o of [0.05, 0.075, 0.1])
-          p.kotak(c - 5.25, c - 0.25, v - 0.01, v + 0.003, 0.008, '#5b5047', { mulai: d - o });
+        for (const o of [0.075, 0.1, 0.125])
+          p.kotak(c - 5.25, c - 0.25, v - 0.01, v + 0.009, 0.008, '#5b5047', { mulai: d - o });
       }
     // tepi atap di luar kisi; plafon dan lantai yang rinci digambar masjid-teras.js
     D.plat(petak(17, 29.7, -12.9, 12.9), 3.83, '#9a5f3f', { turun: true, b: hp ? 'tembok' : 'bilah' });

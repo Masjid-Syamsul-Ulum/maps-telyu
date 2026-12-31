@@ -445,12 +445,18 @@ export function teras({ D, F, msu, titik3, undi, S }) {
         blok(0.29, 13.28, 14.02, 3.76, 4.06, KAYU, kepala);
         const [x, , z] = titik3(...f(e, 14.02), 0);
         S.batang([...f(e, 13.84), 3.12], [...f(e, 14.02), 3.12], 0.04, cat('#5a5f62'));
-        for (const [r0, y0, y1, r1] of [
-          [0.08, 2.98, 3.03, 0.13],
-          [0.13, 3.03, 3.16, 0.14],
-          [0.14, 3.16, 3.28, 0.05],
-        ])
-          D.tabung(x, z, r0, y0, y1, '#f7f4ea', { n: 12, r1, b: 'catdalam' });
+        const m = 8,
+          k = f => -1.2 + (2.75 * f) / m; // bola yang bawahnya terpotong dudukan
+        for (let i = 0; i < m; i++)
+          D.tabung(
+            x,
+            z,
+            0.14 * Math.cos(k(i)),
+            3.14 + 0.14 * Math.sin(k(i)),
+            3.14 + 0.14 * Math.sin(k(i + 1)),
+            '#f7f4ea',
+            { n: 18, r1: 0.14 * Math.cos(k(i + 1)), b: 'catdalam', tutup: false },
+          );
       }
   }
 

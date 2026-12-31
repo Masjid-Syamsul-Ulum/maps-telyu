@@ -143,7 +143,7 @@ export function sekat({ LT, R, sisi, kotakS, bidang, rona }) {
         datar(s0, s1, v);
         // papan tebal penutup rel di sisi ruang salat, lebih lebar dari pintunya
         kotakS(q, s0 - 0.75, s1 + 0.75, d - 0.17, d - 0.06, y0 + 2.12, y0 + 2.42, [1.05, 0.72, 0.6], { ...kayu, serat: 's' }); // prettier-ignore
-      } else datar(s0, s1, y0 + 0.03, 0.03);
+      } else datar(s0, s1, y0 + 0.02, 0.04); // rapat ke lantai, supaya cermin lantai tidak mengintip lewat bawahnya
       for (const [t, jenis] of p.slice(p[1] === 'pintu' ? 2 : 1)) {
         const z = Math.min(y0 + t, y1 - 0.08);
         isi(s0, s1, v + 0.02, z - 0.02, jenis);
