@@ -26,7 +26,8 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
     const palang = (a, b) => D.balok(F.L3(f, ...a), F.L3(f, ...b), 0.06, '#7c3f27');
     palang([u - e, 0.06, v], [u + e, 0.06, v]);
     palang([u - e, 0.06, v0 + 0.08], [u + e, 0.06, v0 + 0.08]);
-    for (const a of w > 1 ? [-e, -w * 0.17, w * 0.17, e] : [-e, e]) palang([u + a, 0.06, v0 + 0.05], [u + a, 0.06, v]);
+    for (const a of w > 1 ? [-e, -w * 0.17, w * 0.17, e] : [-e, e])
+      f.kotak(u + a - 0.03, u + a + 0.03, v0 + 0.05, v, 0.09, '#7c3f27');
   }
 
   // SUCI ditulis di lantai, terbaca dari arah luar tempat suci
@@ -47,7 +48,7 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
     if (hp) return;
     for (const u of [-5.4, 0, 5.4]) lantai(u, 18.68, 1, '#5a4a45', 0.162, 1.1, 0.3);
     for (const u of [-10, -3.4, 3.4, 10]) lantai(u, 42.05, 1, '#cfd6c9', 0.145);
-    for (const t of [24, 32, 40]) lantai(-13.2, t, 3, '#cfd6c9', 0.145);
+    for (const t of [26, 34.8, 39.2]) lantai(-13.2, t, 3, '#cfd6c9', 0.145);
   }
 
   // tempat wudu: dinding luar, dua ruang di balik panel kayu, dan lajur depan yang menghadap aula
@@ -151,7 +152,7 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
     if (!hp) for (const x of [1.95, 2.5]) lapis(papan, x - 0.16, x + 0.16, 1.7, 2.02, '#1f2224', 0.02);
     // lajur ubin jingga dan alas karet di antara aula dan tempat wudu
     kotak(14.1, 14.65, a - 0.2, b + 0.2, 0.02, 0.15, '#a8694a');
-    if (!hp) for (let i = 0; i < 3; i++) kotak(13.1, 14, 28 + i * 1.45, 29.3 + i * 1.45, 0.14, 0.16, '#26282a');
+    if (!hp) for (let i = 0; i < 3; i++) kotak(13.1, 14, 28.4 + i * 1.35, 29.7 + i * 1.35, 0.14, 0.16, '#26282a');
     // atapnya miring, tebal di tepi, berlangit-langit kayu berlampu
     const o = D.geser(p, 1.3);
     D.plat(o, H, KAYU, { turun: true, b: hp ? 'tembok' : 'bilah' });
@@ -162,10 +163,11 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
         kotak(u - 0.12, u + 0.12, t - 0.12, t + 0.12, H - 0.04, H, '#fffaf0', { bawah: true });
     // bedeng tanaman berpembatas batu di kaki dinding utara
     kotak(u1 + 1.15, u1 + 1.3, t0, t1 - 1, 0, 0.2, '#97928a');
+    kotak(u1, u1 + 1.15, t0, t1 - 1, 0, 0.08, '#4a3a2c');
     if (hp) return;
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 25; i++) {
       const [x, , z] = titik3(u1 + 0.5 + 0.3 * undi(i, 41), t0 + 0.6 + i * 0.56, 0);
-      semai(x, z, 0, 9, 0.5 + 0.2 * undi(i, 42));
+      semai(x, z, 0.08, 9, 0.5 + 0.2 * undi(i, 42));
     }
   }
   // gantungan siku dari besi hitam, dilihat dari depan seperti segitiga

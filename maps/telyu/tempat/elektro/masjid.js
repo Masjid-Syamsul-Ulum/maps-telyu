@@ -122,11 +122,39 @@ export async function masjid(K, D, F, T) {
         f.N,
         C(kaca, 0.7 + 0.6 * undi(u, v0, f.L)),
       );
-    q.forEach((a, i) => {
-      const b = q[(i + 1) % 5];
-      if (hp && !i) return;
-      D.balok(F.L3(f, a[0], tonjol / 2, a[1]), F.L3(f, b[0], tonjol / 2, b[1]), tebal, warna, { h: tonjol + 0.04 });
-    });
+    // tepi luar dan dalam lis bertemu di garis bagi sudutnya, jadi bahu dan puncaknya rapat dan sejajar dinding
+    const tepian = r =>
+        q.map((p, i) => {
+          const [e, g] = [q[(i + 4) % 5], q[(i + 1) % 5]].map((o, k) => {
+            const [x, y] = k ? [o[0] - p[0], o[1] - p[1]] : [p[0] - o[0], p[1] - o[1]],
+              l = Math.hypot(x, y);
+            return [y / l, -x / l];
+          });
+          const k = r / (1 + e[0] * g[0] + e[1] * g[1]);
+          return [p[0] + (e[0] + g[0]) * k, p[1] + (e[1] + g[1]) * k];
+        }),
+      [L, I] = [tepian(tebal / 2), tepian(-tebal / 2)],
+      d = tonjol + 0.02,
+      w3 = C(warna),
+      balik = f.N.map(v => -v),
+      muka4 = (P, N) =>
+        D.bidang(
+          'tembok',
+          P.map(([p, m]) => F.L3(f, p[0], m, p[1])),
+          N,
+          w3,
+        );
+    for (let i = hp ? 1 : 0; i < 5; i++) {
+      const j = (i + 1) % 5,
+        [x0, , z0] = F.L3(f, 0, 0, 0),
+        [x1, , z1] = F.L3(f, 1, 0, 0),
+        [a, b] = [q[j][0] - q[i][0], q[j][1] - q[i][1]],
+        N = [(x1 - x0) * b, -a, (z1 - z0) * b];
+      muka4([[L[i], d], [L[j], d], [I[j], d], [I[i], d]], f.N); // prettier-ignore
+      muka4([[L[i], -0.02], [L[j], -0.02], [L[j], d], [L[i], d]], N); // prettier-ignore
+      muka4([[I[i], -0.02], [I[j], -0.02], [I[j], d], [I[i], d]], N.map(v => -v)); // prettier-ignore
+      if (!kaca) muka4([[L[i], -0.02], [L[j], -0.02], [I[j], -0.02], [I[i], -0.02]], balik); // prettier-ignore
+    }
   };
   const jendelakecil = (f, u, V) => {
     for (const v of V) {

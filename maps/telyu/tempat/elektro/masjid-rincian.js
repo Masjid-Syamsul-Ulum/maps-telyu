@@ -220,7 +220,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       for (let i = 1; i < 6; i++) {
         const v = LT - ((LT - 0.05) / 6) * i,
           d = 0.32 * i;
-        for (const e of [-3.9, 0, 3.9]) p.kotak(c + e - 0.11, c + e + 0.11, 0, v + 0.004, d + 0.004, '#26221f');
+        for (const e of [-3.9, 0, 3.9]) p.kotak(c + e - 0.09, c + e + 0.09, 0, v + 0.004, d + 0.004, '#26221f');
         p.kotak(c - 7.8, c + 7.8, v - 0.012, v + 0.006, 0.08, '#8d8270', { mulai: d - 0.075 });
       }
     // lantai ubin terang bergaris gelap
@@ -228,8 +228,8 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
     // plafon bilah kayu dibagi balok krem, dengan bidang turun di tengahnya
     D.plat(petak(17, 29.7, -12.9, 12.9), 3.83, '#9a5f3f', { turun: true, b: hp ? 'tembok' : 'bilah' });
     if (hp) return;
-    // garis hitam searah, menyambung dengan garis di undakan
-    for (let i = -5; i <= 5; i++) kotak(18.2, 28, i * 1.95 - 0.07, i * 1.95 + 0.07, 0.056, 0.059, '#26221f');
+    // garis hitam searah, menyambung dengan garis di undakan yang sumbunya di t = -0,1
+    for (let i = -5; i <= 5; i++) kotak(18.2, 28, i * 1.95 - 0.19, i * 1.95 - 0.01, 0.056, 0.059, '#26221f');
     for (const t of [-7.3, 0, 7.3]) kotak(17, 27.8, t - 0.12, t + 0.12, 3.62, 3.83, '#d9d2c2', { bawah: true });
     for (const t of [-3.65, 3.65]) kotak(20.5, 25.5, t - 2.3, t + 2.3, 3.7, 3.83, '#a4684a', { bawah: true });
   }
