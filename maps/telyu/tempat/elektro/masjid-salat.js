@@ -11,6 +11,9 @@ import { bahanMihrab, mihrab, RELUNG } from './masjid-mihrab.js';
 import { bahanTeras, papanPlafon } from './masjid-teras.js';
 const alamat = f => new URL('../../data/dalam/' + f, import.meta.url).href;
 
+// yang hanya tampak di dalam ruang salat, tidak diunduh untuk game
+const lewati = new Set();
+
 // foto kayu menyusul sesudah map terbuka; sebelum itu (dan di alat/) warnanya rata-rata foto yang sama
 function foto(T, nama, rata, srgb = true) {
   const k = document.createElement('canvas');
@@ -22,7 +25,7 @@ function foto(T, nama, rata, srgb = true) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   if (srgb) t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 16;
-  if (typeof createImageBitmap === 'function' && typeof Image === 'function')
+  if (!lewati.has(nama) && typeof createImageBitmap === 'function' && typeof Image === 'function')
     new T.TextureLoader()
       .loadAsync(alamat(nama))
       .then(b => {
@@ -37,6 +40,7 @@ function foto(T, nama, rata, srgb = true) {
 export function bahanSalat(T, K) {
   if (K.BAHAN.catdalam) return;
   tanpaRuang(!!K.luarSaja);
+  if (K.luarSaja) for (const f of ['rambat', 'rumput', 'sajadah']) lewati.add(f + '.webp');
   const std = o => new T.MeshStandardMaterial({ vertexColors: true, ...o }),
     kayu = foto(T, 'kayu.webp', [109, 50, 16]);
   K.BAHAN.catdalam = ['catdalam', bahanDalam(T, std({ roughness: 0.7 }), { cat: 1 }), 1];

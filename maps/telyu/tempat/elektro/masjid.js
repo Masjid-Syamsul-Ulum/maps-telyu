@@ -195,7 +195,7 @@ export async function masjid(K, D, F, T) {
       const f = t0 > 0 ? m.B : m.T,
         ujung = Math.abs(f.titik(0)[0] - msu(u0 > 0 ? 18 : -18, t0 > 0 ? 11 : -11)[0]) < 0.01;
       // yang rinci sudah menutup ujung selasarnya sendiri sampai 16,6 m (balkon di masjid-salat.js)
-      const l = rinci ? 1.42 : 4.4;
+      const l = rinci && !K.luarSaja ? 1.42 : 4.4;
       f(ujung ? 0 : 7 - l, ujung ? l : 7, 0, DAK, BATU, { b: 'tembok' });
       // sisi yang menghadap utara dan selatan juga: dari dinding ruang sampai sudut menaranya. Tanpa ini bagian dalam menara terbuka
       const g = u0 > 0 ? m.S : m.U,
