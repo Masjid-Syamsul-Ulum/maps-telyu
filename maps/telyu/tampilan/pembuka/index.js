@@ -203,7 +203,7 @@ export function pembuka({ hp = false, langsung = false } = {}) {
     langkah() {
       // waktunya sendiri: di perangkat yang tersendat, turunnya tetap selesai sekitar 3 detik
       const kini = performance.now();
-      lama += Math.min(0.4, (kini - (lalu || kini)) / 1000);
+      lama += Math.min(1.5, (kini - (lalu || kini)) / 1000);
       lalu = kini;
       bingkai++;
       if (keadaan === 'tunggu') {
@@ -222,7 +222,7 @@ export function pembuka({ hp = false, langsung = false } = {}) {
         pindah('buka');
       } else if (keadaan === 'buka') {
         pasangAwal();
-        if (!(terbuka || lama > (tenang || !adaGaris ? 0.6 : 5))) return;
+        if (!(terbuka || lama > (tenang || !adaGaris ? 0.6 : 4))) return;
         kanvas?.remove();
         if (pernah && !tenang) return berangkat();
         mulai.hidden = false;

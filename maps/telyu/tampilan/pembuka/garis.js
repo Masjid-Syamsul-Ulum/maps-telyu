@@ -197,7 +197,8 @@ export async function buatGaris(kanvas, { hp = false, tenang = false } = {}) {
     /** Satu bingkai. ms = waktu dari requestAnimationFrame. */
     langkah(ms) {
       // tersendat lama tidak melompat: lanjut dari yang terakhir terlihat
-      const dt = Math.min(0.05, Math.max(0, (ms - (lalu || ms)) / 1000));
+      const asli = Math.max(0, (ms - (lalu || ms)) / 1000),
+        dt = Math.min(0.05, asli);
       lalu = ms;
       waktu += dt;
       if (banyak) {
@@ -210,7 +211,7 @@ export async function buatGaris(kanvas, { hp = false, tenang = false } = {}) {
           maju = Math.min(batas, maju + cepatnya * dt);
         }
       }
-      if (lama) terbuka += dt;
+      if (lama) terbuka += Math.min(0.4, asli); // di perangkat lemah tetap selesai pada waktunya, bukan jadi gerak lambat
       // tidak ada yang berubah: tidak digambar lagi, kartu grafisnya dipakai menyiapkan map
       const kini = [maju.toFixed(4), terbuka, kanvas.width, kanvas.height, banyak].join();
       if (kini === terakhir) return;
