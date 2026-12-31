@@ -27,7 +27,7 @@ import { nyata } from './tampilan/nyata/index.js';
 import { jeramiPucat } from './benda/tepi.js';
 import { kota } from './tempat/kota.js';
 import { lubangi } from './perkakas/lubang.js';
-import { LUBANG, luarTampak, tepiRamp } from './tempat/basemen/denah.js';
+import { LUBANG, diMulut, luarTampak, tepiRamp } from './tempat/basemen/denah.js';
 import { basemen, muatCahaya, pembatasBasemen } from './tempat/basemen/gambar.js';
 import { jarak, rapatkan, MOBIL } from './tampilan/jarak/index.js';
 import { cicil, panas } from './tampilan/grafis/panas.js';
@@ -380,6 +380,7 @@ export async function muat({
       a = akar.position;
     if (p.y - a.y > Math.min(0, tinggiLereng(p.x - a.x, p.z - a.z)) || (k.parent && k.parent !== adeganUtama))
       return [];
+    if (diMulut(p.x - a.x, p.z - a.z)) return [];
     if (luarTampak(p.x - a.x, p.y - a.y, p.z - a.z)) {
       k.updateMatrixWorld();
       pandang.setFromProjectionMatrix(layarM.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse));

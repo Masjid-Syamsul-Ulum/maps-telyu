@@ -36,13 +36,14 @@ const {
     const a = ((i + 0.5) * PI2) / BAGI;
     return [Math.sin(a), Math.cos(a)];
   });
-const LORONG = [MASUK, KELUAR],
+// lajur masuk dan keluar satu lorong: di antaranya hanya median rendah yang tidak menahan cahaya
+const LORONG = [[MASUK[0], KELUAR[1]]],
   MULUT = LORONG.map(([a, b]) => muka((a + b) / 2) - 0.35),
   YB = PLAFON - 0.3,
   LB = 0.18;
 
 // ---------- satu sinar. H = [jenis, p, y, q, nomor]; jenis: 0 langit 1 lantai 2 plafon 3 tembok luar 4 inti 5 tiang
-// 6 balok samping 7 balok bawah 8 tembok ramp 9 ujung tembok tengah 10 lantai atau tembok ramp yang kena langit
+// 6 balok samping 7 balok bawah 8 tembok ramp 10 lantai atau tembok ramp yang kena langit
 const H = [0, 0, 0, 0, 0];
 const catat = (k, p, y, q, n) => {
   H[0] = k;
@@ -54,7 +55,7 @@ const catat = (k, p, y, q, n) => {
 function sinar(p, y, q, dp, dy, dq, jauh = 1e9) {
   let lor = -1,
     sisa = jauh;
-  if (Math.hypot(p, q - PUSAT) > TEPI - 1e-6 && q > 0) lor = p < 7.2 ? 0 : 1;
+  if (Math.hypot(p, q - PUSAT) > TEPI - 1e-6 && q > 0) lor = 0;
   for (let putar = 0; putar < 5; putar++) {
     if (lor < 0) {
       let t = sisa,
@@ -106,25 +107,6 @@ function sinar(p, y, q, dp, dy, dq, jauh = 1e9) {
           n = i;
         }
       }
-      if (dq !== 0) {
-        u = (HIDUNG - q) / dq;
-        if (u > 1e-5 && u < t && dq > 0) {
-          const a = p + dp * u;
-          if (a > MASUK[1] && a < KELUAR[0]) {
-            t = u;
-            k = 9;
-          }
-        }
-      }
-      if (dp !== 0)
-        for (const w of [MASUK[1], KELUAR[0]]) {
-          u = (w - p) / dp;
-          if (u > 1e-5 && u < t && q + dq * u > HIDUNG) {
-            t = u;
-            k = 8;
-            n = w === MASUK[1] ? 1 : 2;
-          }
-        }
       if (y > YB || y + dy * t > YB)
         for (let i = 0; i < BAGI; i++) {
           const [s, c] = BK[i],
@@ -178,14 +160,14 @@ function sinar(p, y, q, dp, dy, dq, jauh = 1e9) {
       if (u < t) {
         t = Math.max(0, u);
         k = 8;
-        n = lor * 2 + 1;
+        n = 3;
       }
     } else if (dp < -1e-9) {
       u = (a - p) / dp;
       if (u < t) {
         t = Math.max(0, u);
         k = 8;
-        n = lor * 2;
+        n = 0;
       }
     }
     if (dq < 0) {
@@ -310,7 +292,7 @@ function langsung(p, y, q, n) {
       if (k <= 0) continue;
       const x = (u * l.d[0] + w * l.d[1]) / d,
         up = -v / d /* arah sinar keluar lampu: positif = ke atas */,
-        f = up > 0 ? Math.max(0, 0.42 * (1 - up * 2.2)) : 1;
+        f = up > 0 ? Math.max(0, 0.6 * (1 - up * 0.9)) : 1;
       if (!f) continue;
       if (halang(p, y, q, P, Y, Q)) continue;
       e += (f * Math.sqrt(1 - Math.min(1, x * x)) * k) / dd / m;
@@ -318,16 +300,16 @@ function langsung(p, y, q, n) {
   }
   return e * KUAT;
 }
-const tembokKe = y => (y < 0.92 ? 0.11 : y < 1.04 ? 0.1 : 0.52);
+const tembokKe = y => (y > 2.12 && y < 2.36 ? 0.05 : 0.62);
 
 // ---------- petak-petak peta: letak(u, v 0..1) -> [p, y, q, np, ny, nq]
 const kutub = (r, a) => [r * Math.sin(a), PUSAT + r * Math.cos(a)],
   dorong = (p, q) => {
     let r = Math.hypot(p, q - PUSAT);
-    if (r > TEPI - 0.03 && !(q > 0 && ((p > MASUK[0] && p < MASUK[1]) || (p > KELUAR[0] && p < KELUAR[1])))) {
+    if (r > TEPI - 0.03 && !(q > 0 && p > MASUK[0] && p < KELUAR[1])) {
       if (q > 14 && p > 1.4 && p < 13) {
         // dekat ramp: geser ke lorong terdekat
-        const D = [MASUK[0] + 0.03, MASUK[1] - 0.03, KELUAR[0] + 0.03, KELUAR[1] - 0.03],
+        const D = [MASUK[0] + 0.03, KELUAR[1] - 0.03],
           m = D.reduce((x, y) => (Math.abs(y - p) < Math.abs(x - p) ? y : x));
         return [m, q];
       }
@@ -338,10 +320,6 @@ const kutub = (r, a) => [r * Math.sin(a), PUSAT + r * Math.cos(a)],
       const k = (INTI + 0.03) / (r || 1);
       p *= k;
       q = PUSAT + (q - PUSAT) * k;
-    }
-    if (q > HIDUNG - 0.02 && p > MASUK[1] - 0.03 && p < KELUAR[0] + 0.03) {
-      if (q < HIDUNG + 0.12 && Math.abs(p - 7.2) < 0.2) q = HIDUNG - 0.03;
-      else p = p < 7.2 ? MASUK[1] - 0.03 : KELUAR[0] + 0.03;
     }
     for (let i = 0; i < NT; i++) {
       const a = p - TP[i],
@@ -393,7 +371,7 @@ PETAK.push({
       }
     return [p, y - 0.012, q, 0, -1, 0];
   },
-  albedo: () => 0.32,
+  albedo: () => 0.6,
 });
 for (const g of ['luar0', 'luar1', 'inti']) {
   const { kotak, a0, a1, r, arah } = RUPA[g];
@@ -434,7 +412,7 @@ RUPA.tiang.forEach(({ kotak }, i) =>
         c = Math.cos(a);
       return [TP[i] + (RT + 0.012) * s, Y0 + 0.02 + v * (DALAM + PLAFON - 0.04), TQ[i] + (RT + 0.012) * c, s, 0, c];
     },
-    albedo: () => 0.3,
+    albedo: () => 0.5,
   }),
 );
 RUPA.balok.forEach(({ kotak }, i) =>
@@ -449,7 +427,7 @@ RUPA.balok.forEach(({ kotak }, i) =>
         w = (LB + 0.012) * e;
       return [r * s + w * c, YB + 0.02 + v * 0.26, PUSAT + r * c - w * s, c * e, 0, -s * e];
     },
-    albedo: () => 0.32,
+    albedo: () => 0.6,
   }),
 );
 PETAK.push({
@@ -457,7 +435,7 @@ PETAK.push({
   kasar: [3, 6],
   halus: 2,
   letak: (u, v) => [MASUK[1] + 0.02 + u * 0.56, Y0 + 0.02 + v * 2.64, HIDUNG - 0.015, 0, 0, -1],
-  albedo: () => 0.3,
+  albedo: () => 0.5,
 });
 const NL = PETAK.length,
   iLuar = 2,

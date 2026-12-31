@@ -177,6 +177,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/kota.js` | Kota dan pohon di kejauhan sampai cakrawala, diundi. Hanya pemandangan, tidak ikut ke berkas GLB |
 | `tempat/basemen/denah.js` | Basemen TULT: denahnya dipakai bersama oleh gambar dan jalan kaki (`bawahTanah` di `jelajah.js`) |
 | `tempat/basemen/gambar.js`, `tempat/basemen/bahan.js`, `tempat/basemen/peta.js` | Bentuk basemen, bahannya, dan susunan peta cahayanya. Cahaya lampunya dihitung `node alat/basemen.mjs` ke `data/panggang/basemen.webp` |
+| `tempat/basemen/rincian.js` | Rincian basemen dari foto: median dan trotoar ramp, tiang bermahkota merah, balok melingkar, tutup got, lobi tangga, tanda EXIT |
 | `tempat/basemen/pembatas-air.js` | Pembatas jalan plastik merah putih di mulut basemen |
 | `tempat/daerah.js` | Daftar daerah yang dimuat saat dibutuhkan, dan cara menambahnya |
 | `tempat/plaza.js` | Daerah: plaza, tangga, mulut gedung TULT, parkiran kecil dan gedung utilitas di baratnya |
