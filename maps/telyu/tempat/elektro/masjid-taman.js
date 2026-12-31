@@ -2,18 +2,27 @@
 //   bahanTaman(T, K, foto)   bahan daunnya; dipanggil bahanTeras di masjid-teras.js
 //   const E = taman({ D, msu, titik3, undi });  E.barat();  E.plaza();  E.hamparan(b, u0, u1, t0, t1, y, tinggi)
 // Jenis dan letaknya dari foto halaman. Gambar daunnya buatan sendiri, lihat alat/bahan/taman.py. HP dan Ringan tidak memuatnya.
+// daun di foto lebih kelabu daripada gambarnya (perbandingan merah, hijau, dan birunya diukur di foto 653, 661, dan 669)
+export const PUDAR = T => new T.Color(1.3, 0.98, 2.6);
+
 export function bahanTaman(T, K, foto) {
   // tanpa kilap: hamparan daun sungguhan tidak memutih waktu dilihat rata melawan matahari
   const std = o =>
     new T.MeshPhysicalMaterial({ vertexColors: true, specularIntensity: 0, roughness: 1, envMapIntensity: 0, ...o });
   K.BAHAN.helaian = [
     'helaian',
-    std({ map: foto(T, 'helaian.webp', [84, 122, 52]), alphaTest: 0.4, side: T.DoubleSide, roughness: 0.85 }),
+    std({
+      color: PUDAR(T),
+      map: foto(T, 'helaian.webp', [84, 122, 52]),
+      alphaTest: 0.4,
+      side: T.DoubleSide,
+      roughness: 0.85,
+    }),
     1,
   ];
-  K.BAHAN.rimbun = ['rimbun', std({ map: foto(T, 'rimbun.webp', [66, 104, 36]) }), 1.5];
+  K.BAHAN.rimbun = ['rimbun', std({ color: PUDAR(T), map: foto(T, 'rimbun.webp', [66, 104, 36]) }), 1.5];
   K.BAHAN.kerikil = ['kerikil', std({ map: foto(T, 'kerikil.webp', [112, 108, 100]) }), 1.5];
-  K.BAHAN.rumpun = ['rumpun', std({ map: foto(T, 'rumpun.webp', [48, 76, 34]) }), 1.3];
+  K.BAHAN.rumpun = ['rumpun', std({ color: new T.Color(1.4, 1, 1.7), map: foto(T, 'rumpun.webp', [48, 76, 34]) }), 1.3];
 }
 
 export function taman({ D, titik3, undi }) {

@@ -114,7 +114,14 @@ export function bahanTeras(T, K, foto) {
   ];
   K.BAHAN.dauntaman = [
     'dauntaman',
-    std({ map: K.BAHAN.daundalam[1].map, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.95, envMapIntensity: 0.5 }),
+    std({
+      color: new T.Color(1.15, 1, 1.7),
+      map: K.BAHAN.daundalam[1].map,
+      alphaTest: 0.45,
+      side: T.DoubleSide,
+      roughness: 0.95,
+      envMapIntensity: 0.5,
+    }),
     1,
   ];
   bahanTaman(T, K, foto);

@@ -17,7 +17,7 @@ export function bahanWudu(T, K) {
   };
   K.BAHAN.granitwudu = [
     'granitwudu',
-    std({ map: ubin(T, 2, [222, 222, 224], 'rgba(150,150,154,.5)', 0.045), roughness: 0.2 }),
+    std({ map: ubin(T, 2, [222, 222, 224], 'rgba(150,150,154,.5)', 0.014, false, 0.07), roughness: 0.2 }),
     1.2,
   ];
   K.BAHAN.papanterang = [
@@ -76,7 +76,16 @@ export function undakanAula({ F, S, LT }) {
     ])
       S.bidang([[u, t, 0], [u, e, 0], [u, e, q], [u, t, p]], [s, 0, 0], BATU, 'granitwudu', [[0, 0], [1.6, 0], [1.6, 0.3], [0, 1]]); // prettier-ignore
     S.bidang([[a, e, 0], [b, e, 0], [b, e, q], [a, e, q]], [0, 0, 1], BATU, 'granitwudu', [[0, 0], [0.25, 0], [0.25, 0.3], [0, 0.3]]); // prettier-ignore
-    S.batang([(a + b) / 2, t, p + 0.02], [(a + b) / 2, e + 0.04, q + 0.02], 0.38, cat('#7d7370'), 'granitwudu', 0.045);
+    S.batang(
+      [(a + b) / 2, t, p + 0.02],
+      [(a + b) / 2, e + 0.04, q + 0.02],
+      0.38,
+      cat('#7d7370'),
+      'granitwudu',
+      0.014,
+      false,
+      0.07,
+    );
   }
   const P = [
     [u0, 18.09],
