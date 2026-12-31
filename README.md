@@ -203,6 +203,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/elektro/masjid-dalam.js` | Bagian dalam ruang salat: lantai kayu, dinding kiblat, dan balkon lantai dua |
 | `tempat/elektro/masjid-rincian.js` | Rincian masjid: sekat kayu berkisi, lantai batu dan plafon selasar, loker, undakan serambi, lampu dan sekat aula |
 | `tempat/elektro/masjid-luar.js` | Bagian luar masjid: tempat wudu yang bisa dimasuki, kaki dan kisi jendela runcing, tulisan batas suci |
+| `tempat/elektro/masjid-atap.js` | Atap masjid dari foto udara: genteng dua tingkat yang belang, dak beton, kaca limas, tandon |
 | `tempat/gsg/index.js` | Pintu masuk Gedung H (Gedung Serba Guna) dan halamannya, isinya di `tempat/gsg/` (`denah.js`, `depan.js`, `belakang.js`, `noda.js`, `tanaman.js`, `bahan.js`) |
 | `tempat/sukapura.js` | Daerah: Jl. Sukapura di timur kampus, dengan rumah, warung, tiang listrik, dan kebunnya |
 | `tempat/rekaman/`, `data/rekaman/` | Plaza dari footage: `plaza.js` (gambar dan batas kamera), `urut.js` (mengunduh, membuka, dan mengurutkan di Web Worker), `plaza.plz` (isinya) |

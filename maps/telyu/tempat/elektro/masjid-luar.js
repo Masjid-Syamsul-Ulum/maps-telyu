@@ -7,6 +7,9 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
   // lis tegak jendela turun melewati ambangnya; di dalam kaca ada kusen coklat dan kisi kayu di puncaknya
   function jendela(f, u, w, v0, vb, vp, kaki) {
     for (const s of [-1, 1]) f.kotak(u + s * (w / 2) - 0.06, u + s * (w / 2) + 0.06, kaki, v0, 0.14, '#e6e2d6');
+    // kepala lis lebih tebal sampai sedikit di bawah bahu, lalu mengecil
+    for (const s of [-1, 1])
+      f.kotak(u + s * (w / 2 + 0.03) - 0.08, u + s * (w / 2 + 0.03) + 0.08, vb - 0.5, vb, 0.2, '#e6e2d6');
     const v = vb - 0.22,
       e = w / 2 - 0.05,
       q = [

@@ -7,6 +7,7 @@
 import { ruangSalat } from './masjid-dalam.js';
 import { rincian } from './masjid-rincian.js';
 import { luar } from './masjid-luar.js';
+import { atap, DAK } from './masjid-atap.js';
 import { msu, petakMsu as petak, SETAPAK_MSU } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
 const PUTAR = 0.3661,
@@ -69,6 +70,8 @@ function parket(T, hp) {
   t.anisotropy = hp ? 2 : 8;
   return new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.38, envMapIntensity: 0.4 });
 }
+
+const BETON = '#a29f94';
 
 export async function masjid(K, D, F, T) {
   const hp = K.ringkas;
@@ -144,7 +147,7 @@ export async function masjid(K, D, F, T) {
           N,
           w3,
         );
-    for (let i = hp ? 1 : 0; i < 5; i++) {
+    for (let i = hp || kaca ? 1 : 0; i < 5; i++) {
       const j = (i + 1) % 5,
         [x0, , z0] = F.L3(f, 0, 0, 0),
         [x1, , z1] = F.L3(f, 1, 0, 0),
@@ -168,7 +171,8 @@ export async function masjid(K, D, F, T) {
   const HS = 10.7,
     LT = 1; // tinggi menara sudut dan lantai (enam anak tangga dari serambi)
   const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi }),
-    tepi = luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai: isi.semai });
+    tepi = luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai: isi.semai }),
+    genting = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU });
   for (const [u0, t0] of [
     [11, -18],
     [11, 11],
@@ -176,8 +180,9 @@ export async function masjid(K, D, F, T) {
     [-18, 11],
   ]) {
     const m = muka(u0, u0 + 7, t0, t0 + 7);
-    kotak(u0, u0 + 7, t0, t0 + 7, 0, HS, BATU);
-    kotak(u0 + 0.35, u0 + 6.65, t0 + 0.35, t0 + 6.65, HS, HS + 0.02, '#8b8983');
+    kotak(u0, u0 + 7, t0, t0 + 7, 0, DAK, BATU, { atap: false });
+    D.plat(petak(u0, u0 + 7, t0, t0 + 7), DAK, BETON);
+    genting.tepiMenara(u0, t0, HS);
     for (const n of ['B', 'U', 'T', 'S']) {
       const luar = { B: t0 < 0, T: t0 > 0, U: u0 > 0, S: u0 < 0 }[n],
         f = m[n];
@@ -238,8 +243,8 @@ export async function masjid(K, D, F, T) {
       runcing(f, m, 1.35, 5.1, 6.6, 7.6);
       for (const e of [-1.45, 1.45]) runcing(f, m + e, 0.8, 5.1, 6.1, 6.8);
       if (hp) continue;
-      tepi.jendela(f, m, 1.35, 5.1, 6.6, 7.6, 4.72);
-      for (const e of [-1.45, 1.45]) tepi.jendela(f, m + e, 0.8, 5.1, 6.1, 6.8, 4.9);
+      tepi.jendela(f, m, 1.35, 5.1, 6.6, 7.6, 4.42);
+      for (const e of [-1.45, 1.45]) tepi.jendela(f, m + e, 0.8, 5.1, 6.1, 6.8, 4.75);
     }
     F.kolom(
       f,
@@ -311,7 +316,9 @@ export async function masjid(K, D, F, T) {
       N = y => arah(a, y, b);
     for (const [d0, d1, y0, y1, w, bh, ny] of [
       [16.6, 20.4, EV + 0.45, EV, KAYU, 'tembok', -9],
-      [12, 20.4, 10.4, EV + TV, '#77493c', 'genteng', 2],
+      // atasnya dak beton datar, lalu bibir miring yang dicat
+      [16.6, 19.2, DAK, DAK, BETON, 'tembok', 9],
+      [19.2, 20.4, DAK, EV + TV, LIS, 'tembok', 2],
     ])
       D.bidang(bh, [q(-12.6, d0, y0), q(12.6, d0, y0), q(12.6, d1, y1), q(-12.6, d1, y1)], N(ny), C(w));
     D.bidang(
@@ -323,7 +330,7 @@ export async function masjid(K, D, F, T) {
     for (const s of [-12.6, 12.6])
       D.bidang(
         'tembok',
-        [q(s, 16.6, EV + 0.45), q(s, 20.4, EV), q(s, 20.4, EV + TV), q(s, 16.6, 9.8)],
+        [q(s, 16.6, EV + 0.45), q(s, 20.4, EV), q(s, 20.4, EV + TV), q(s, 19.2, DAK), q(s, 16.6, DAK)],
         arah(b ? Math.sign(s) : 0, 0, a ? Math.sign(s) : 0),
         C(LIS),
       );
@@ -341,12 +348,12 @@ export async function masjid(K, D, F, T) {
         );
   }
   // atap tengah bertingkat, puncaknya bertiang kecil
-  D.dinding(petak(-16.8, 16.8, -17, 16.8), 8.9, 9.7, BATU);
-  D.plat(petak(-16.8, 16.8, -17, 16.8), 9.7, '#7c7a75');
-  kotak(-12, 12, -12, 12, 9.7, 11, GADING, { atap: false });
-  D.limas(petak(-12, 12, -12, 12), 11, 4.6, '#7d4738', { lebih: 1.5, bawah: KAYU });
-  D.tabung(...msu(0, 0), 0.09, 15.4, 18, '#b9b4a4', { n: 6, r1: 0.03 });
-  if (!hp) D.tabung(...msu(14.5, 14.5), 0.62, HS, HS + 1.35, '#b7462f', { n: 12 }); // tandon jingga di sudut timur laut
+  D.dinding(petak(-16.8, 16.8, -17, 16.8), 8.9, DAK, BATU);
+  D.plat(petak(-16.8, 16.8, -17, 16.8), DAK, BETON);
+  genting.tengah();
+  genting.kiblat();
+  genting.tandon();
+  if (!hp) D.tabung(...msu(16.2, 16.2), 0.62, DAK, DAK + 1.6, '#b7462f', { n: 12 }); // tandon jingga di sudut timur laut
 
   // ---------- dinding kiblat: tiga panel biru abu dipisah celah gelap, dan pintu VIP berkanopi lengkung ----------
   await K.jeda();
@@ -541,7 +548,8 @@ export async function masjid(K, D, F, T) {
     kotak(u0, u0 + 0.2, t0, t1, 0, H, w, { atap: false });
     kotak(u1 - 0.2, u1, t0 + 3, t1, 0, H, w, { atap: false });
     kotak(u0, u1, t1 - 0.2, t1, 0, H, '#3b3f40', { atap: false });
-    kotak(u0, u1, t1, t1 + 0.05, 0, H, '#d9dbd6', { atap: false }); // sisi luarnya putih
+    kotak(u0, u1, t1, t1 + 0.05, 0, H, '#bfc4c1', { atap: false }); // sisi luarnya panel abu bersambungan
+    if (!hp) for (let u = 1.3; u < 9.5; u += 1.3) m.T(u - 0.012, u + 0.012, 0, H, '#7d8381', { maju: 0.06 });
     m.S(1, 4.2, 1.1, 2.4, GELAP, { maju: 0.04 });
     for (let i = 0; i < (hp ? 1 : 4); i++) m.S(1, 4.2, 2.45 + i * 0.2, 2.6 + i * 0.2, KAYU, { maju: 0.05 });
     for (const u of [u0 + 0.25, -26.4, -23, u1 - 0.25])
@@ -550,6 +558,7 @@ export async function masjid(K, D, F, T) {
     D.plat(o, H, KAYU, { turun: true });
     D.dinding(o, H, H + 0.75, '#a3adb0');
     D.plat(o, H + 0.75, '#8b8e8d');
+    genting.seng(lembar, u0 - 0.9, u1 + 1.1, t0 - 1.4, t1 + 0.35, H + 0.75);
     kotak(-28.4, -21.4, -15.6, -14.9, 0.32, 1.35, F.cat('#855640'));
     kotak(-28.5, -21.3, -15.7, -14.8, 1.35, 1.43, '#c9c4b6');
   }
