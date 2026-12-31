@@ -137,7 +137,7 @@ export async function masjid(K, D, F, T) {
 
   // ---------- ruang utama: empat sudut batu krem, di antaranya dinding biru abu berjendela runcing dan serambi terbuka ----------
   const HS = 10.7,
-    LT = 0.75; // tinggi menara sudut dan lantai
+    LT = 1; // tinggi menara sudut dan lantai (enam anak tangga dari serambi)
   const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi });
   for (const [u0, t0] of [
     [11, -18],
@@ -161,6 +161,15 @@ export async function masjid(K, D, F, T) {
         for (let u = 1.2; u < f.L - 0.3; u += 1.2) f(u - 0.01, u + 0.01, 0.6, HS, '#b5a583', { maju: 0.012 });
         // kaki dinding lembap dan berlumut
         for (let i = 0; i < 7; i++) f(i, i + 1, 0, 0.25 + 0.7 * undi(i, u0, t0, f.N[0]), '#a08d69', { maju: 0.02 });
+      }
+      // kaki dinding batu dengan jendela kecil berderet, di bawah lantai ruang
+      if (t0 > 0) {
+        f(0, f.L, 0, LT, '#6f6d67', { b: hp ? 'tembok' : 'batukali', maju: 0.05 });
+        f(0, f.L, LT, LT + 0.08, '#a9a59a', { maju: 0.06 });
+        for (let u = 0.8; u < f.L - 0.6; u += 1.35) {
+          f(u - 0.06, u + 0.66, 0.32, 0.88, '#c3c1b9', { maju: 0.06 });
+          f(u, u + 0.6, 0.38, 0.82, GELAP, { maju: 0.07 });
+        }
       }
       // jendelanya dekat ke sisi yang bersambung dengan dinding tengah
       const kanan = { B: u0 > 0, U: t0 > 0, T: u0 < 0, S: t0 < 0 }[n];
@@ -231,16 +240,18 @@ export async function masjid(K, D, F, T) {
           p(u - 0.1, u + 0.1, LT + 0.6, LT + 0.8, GELAP, { maju: 0.03 });
         }
     }
-    // undakan: di utara dan timur selebar serambi, di selatan sempit
-    const w = n === 'S' ? 2.6 : 7.8;
-    for (let i = 0; i < 4; i++)
+    // undakan selebar serambi: enam anak tangga di utara, lima di timur; yang selatan ada di isi.tangga
+    if (n === 'S') continue;
+    const N = n === 'U' ? 6 : 5,
+      dasar = n === 'U' ? 0.05 : 0.14;
+    for (let i = 1; i < N; i++)
       p.kotak(
-        cp - w,
-        cp + w,
+        cp - 7.8,
+        cp + 7.8,
         0,
-        LT - 0.15 * (i + 1),
-        0.34 * (i + 1),
-        n === 'U' ? '#cdbfa6' : i % 2 ? '#a89d8d' : '#b3a897',
+        LT - ((LT - dasar) / N) * i,
+        0.32 * i,
+        n === 'U' ? '#cdbfa6' : i % 2 ? '#5d5552' : '#4d4644',
         { mulai: 0 },
       );
   }
@@ -352,7 +363,7 @@ export async function masjid(K, D, F, T) {
 
   // ---------- serambi utara: dinding kisi bintang berlubang runcing di bawah atap datar berlangit-langit kayu ----------
   await K.jeda();
-  kotak(17, 28, -11, 11, 0, 0.14, '#b9b4a8');
+  kotak(17, 28, -11, 11, 0, 0.05, '#b9b4a8');
   D.plat(petak(16.9, 29.8, -13, 13), 3.85, KAYU, { turun: true });
   D.dinding(petak(16.9, 29.8, -13, 13), 3.85, 4.6, LIS);
   D.plat(petak(16.9, 29.8, -13, 13), 4.6, '#8f9290');
@@ -647,7 +658,7 @@ export function tanahMasjid({ datar, garis, kanstin }) {
   datar(7, 3, petak(-20, -17, -14, 18), 0.026, beton);
   datar(7, 3, petak(-29.6, -19.6, -24.8, -22), 0.03, beton);
   datar(7, 3, petak(-4.6, 4.6, -25, -23), 0.03, beton);
-  datar(7, 3, petak(-41.4, -27.4, 0.5, 2.6), 0.033, beton);
+  datar(7, 3, petak(-41.4, -37, -1.3, 2.6), 0.033, beton);
   datar(9, 3, petak(20.2, 28, -29, -11), 0.034, { a: 0.366, o: msu(20.2, -29) });
   datar(9, 3, petak(28, 30.4, -13, 13), 0.034, { a: 0.366, o: msu(20.2, -29) });
   for (const [a, b] of [
