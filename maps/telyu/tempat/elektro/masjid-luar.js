@@ -97,17 +97,17 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
     }
     // sisi dalam: ubin abu, dengan jendela terang di atas roster
     const g = muka(u1 - 0.2, u1, t0 + 0.2, t1 - 0.2).S;
-    lapis(g, 0, g.L, Y, H, UBIN);
+    lapis(g, 0, g.L, Y, H, UBIN, 0.05); // dinding sepanjang ini bergeser 2 cm dari mukanya, jadi harus lebih maju
     for (const c of [2.6, 5.4, 9.7, 12.5]) {
-      lapis(g, c - 1.1, c + 1.1, 1.95, 3.15, '#eef3f0', 0.03);
-      lapis(g, c - 1.1, c + 1.1, 0.75, 1.75, '#9c5530', 0.03);
+      lapis(g, c - 1.1, c + 1.1, 1.95, 3.15, '#eef3f0', 0.065);
+      lapis(g, c - 1.1, c + 1.1, 0.75, 1.75, '#9c5530', 0.065);
       if (hp) continue;
-      for (const v of [1.92, 2.55, 3.18]) g.kotak(c - 1.13, c + 1.13, v - 0.03, v + 0.03, 0.06, '#c4ccd0');
-      for (let i = 0; i < 5; i++) g.kotak(c - 1.13 + i * 0.55, c - 1.07 + i * 0.55, 1.92, 3.18, 0.06, '#c4ccd0');
+      for (const v of [1.92, 2.55, 3.18]) g.kotak(c - 1.13, c + 1.13, v - 0.03, v + 0.03, 0.1, '#c4ccd0');
+      for (let i = 0; i < 5; i++) g.kotak(c - 1.13 + i * 0.55, c - 1.07 + i * 0.55, 1.92, 3.18, 0.1, '#c4ccd0');
       for (let i = 0; i < 7; i++)
         for (let j = 0; j < 4; j++) {
           const x = c - 0.98 + i * 0.3 + (j % 2) * 0.08;
-          lapis(g, x, x + 0.13, 0.82 + j * 0.24, 0.95 + j * 0.24, '#e7c9a0', 0.045);
+          lapis(g, x, x + 0.13, 0.82 + j * 0.24, 0.95 + j * 0.24, '#e7c9a0', 0.08);
         }
     }
     // dinding ujung dan sekat tengah, juga abu dengan beberapa ubin lebih terang
