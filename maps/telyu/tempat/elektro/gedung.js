@@ -1,5 +1,6 @@
 // Bangunan lingkar Fakultas Elektro: gedung C sampai G, N, O, P, Student Center, kantin, los, dan masjid. Dipanggil index.js.
-import { GEDUNG, PI, kot, S, LORONG, LOS, MASJID, PENDOPO, PUSAT, PARKIR, PMOTOR, TOKO } from './denah.js';
+import { GEDUNG, PI, kot, S, LORONG, LOS, PENDOPO, PUSAT, PARKIR, PMOTOR, TOKO } from './denah.js';
+import { masjid } from './masjid.js';
 import { rinci } from '../../perkakas/rinci.js';
 import { fasad, undi } from '../../perkakas/fasad.js';
 import { JALAN } from '../kampus.js';
@@ -870,29 +871,8 @@ export async function bangunan(K, T) {
     F.sisi(p).forEach(f => F.jendela(f, 0.4, f.L - 0.4, 1, 2, { bagi: 2, kusen: '#e3e5e2' }));
     D.limas(p, 2.5, 0.9, '#c9c8c1', { b: 'seng', lebih: 0.8 });
   }
-  // masjid: dinding berkisi, serambi keliling, atap limas bertingkat
   await K.jeda();
-  {
-    const H = 9.6,
-      d = D.geser(MASJID, -4);
-    D.dinding(d, 0, H, '#dcd8cc');
-    F.sisi(d).forEach(f => {
-      for (const y of [0.6, 5.2]) F.jajar(f, 7, 2.3, y, y + 3.3, { bagi: 3, baris: [3, 1], kusen: '#8a6b4a' });
-    });
-    F.sisi(MASJID).forEach(g => {
-      for (let k = 0; k <= 7; k++) {
-        const u = Math.min(g.L - 0.3, Math.max(0.3, (k * g.L) / 7));
-        g.kotak(u - 0.3, u + 0.3, 0, 4.6, 0.3, '#c9c3b4', { mulai: -0.4 });
-      }
-    });
-    atap(MASJID, 4.6, { masuk: 4, naik: 1.6, lebih: 1.4, w: '#8c4a35', lis: '#d6d2c6' });
-    D.limas(d, H, 9.5, '#8c4a35', { lebih: 1.6 });
-    const c = [-675.8, 409.5];
-    D.tabung(...c, 0.16, 18.4, 21.6, '#c9b26a', { n: 7, r1: 0.03 });
-    D.kotak(-706, 398, 3, 3, 0, 23, 0.37, '#dcd8cc');
-    D.kotak(-706, 398, 3.8, 3.8, 18, 18.6, 0.37, '#c9c3b4', { bawah: true });
-    D.limas(D.sudut(-706, 398, 3, 3, 0.37), 23, 4.2, '#8c4a35', { lebih: 0.4 });
-  }
+  await masjid(K, D, F, T);
   // pendopo joglo dan pagar batu bergaya candi di depannya
   await K.jeda();
   D.kotak(-866.7, 206, 18, 16, 0, 0.75, 0.02, '#d8c48c');
