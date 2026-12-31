@@ -209,6 +209,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/elektro/masjid-taman.js` | Taman masjid untuk Tinggi dan Ultra: hamparan daun rapat, pakis, pakis sarang burung, dan puring merah di plaza dan kaki dinding kiblat |
 | `tempat/elektro/masjid-sekat.js` | Sekat kayu berkaca di antara ruang salat dan selasar dan di tepi balkon: susunan petak per bentang dari foto, pintu geser, dan kisi |
 | `tempat/elektro/masjid-selasar.js` | Isi selasar masjid untuk Tinggi dan Ultra: muka kantor berkaca hitam, loker, papan pengumuman, dan lemari kayu |
+| `tempat/elektro/masjid-wudu.js` | Tempat wudu untuk Tinggi dan Ultra: granit mengilap, roster bata tembus, papan berkeran, rak siku, dan alas karet |
 | `tempat/elektro/masjid-vip.js` | Gerbang VIP dan dinding kiblat dari luar untuk Tinggi dan Ultra: sayap melengkung, tiang marmer jingga, ubin teras, dan cat mengelupas |
 | `tempat/elektro/masjid-rincian.js` | Rincian masjid: sekat kayu berkisi, lantai batu dan plafon selasar, loker, undakan serambi, lampu dan sekat aula |
 | `tempat/elektro/masjid-luar.js` | Bagian luar masjid: tempat wudu yang bisa dimasuki, kaki dan kisi jendela runcing, tulisan batas suci |

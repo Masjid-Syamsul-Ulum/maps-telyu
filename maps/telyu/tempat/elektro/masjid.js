@@ -7,6 +7,7 @@
 import { ruangSalat } from './masjid-dalam.js';
 import { salat, bahanSalat } from './masjid-salat.js';
 import { rincian } from './masjid-rincian.js';
+import { wudu as isiWudu } from './masjid-wudu.js';
 import { selasar as isiSelasar } from './masjid-selasar.js';
 import { vip } from './masjid-vip.js';
 import { teras } from './masjid-teras.js';
@@ -602,7 +603,8 @@ export async function masjid(K, D, F, T) {
 
   // ---------- tempat wudu di timur laut: ujungnya batu krem, sisi panjangnya hijau abu dengan kaca blok dan roster bata ----------
   await K.jeda();
-  tepi.wudu({ BATU, KAYU, LIS });
+  if (rinci) isiWudu({ D, F, S: rinci, kotak, petak, undi, semai: isi.semai, titik3, BATU, KAYU, LIS });
+  else tepi.wudu({ BATU, KAYU, LIS });
 
   // ---------- paviliun di barat daya: atap datar bertepi abu, tiang miring ke luar, meja panjang berhias roster ----------
   await K.jeda();

@@ -306,15 +306,24 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   function aula() {
     // loker dan papan sekat di kaki tiang, lampu gantung, alas karet, dan tulisan batas suci
     for (const s of [-1, 1]) {
-      for (const [i, w] of [
-        [0, '#b06a48'],
-        [2, '#c79a8c'],
-        [4, '#b06a48'],
+      // papan partisi sepasang di tiap kaki tiang; ada yang bata dan ada yang merah muda pucat (foto 895)
+      for (const [i, w, v] of [
+        [0, '#b06a48', '#c9a596'],
+        [2, '#c9a596', '#c9a596'],
+        [4, '#b06a48', '#b06a48'],
       ]) {
         const t = 19.4 + i * 4.4,
           u = s * 11.2;
-        kotak(u - 0.04, u + 0.04, t - 1.15, t - 0.25, 0.14, 1.35, w);
-        kotak(u - 0.04, u + 0.04, t + 0.25, t + 1.15, 0.14, 1.35, w);
+        for (const [k, c] of [
+          [-1, w],
+          [1, v],
+        ]) {
+          const [p, q] = [t + k * 0.25, t + k * 1.42].sort((x, y) => x - y);
+          kotak(u - 0.03, u + 0.03, p, q, 0.17, 1.42, c);
+          if (hp) continue;
+          for (const x of [p, q - 0.03]) kotak(u - 0.036, u + 0.036, x, x + 0.03, 0.17, 1.42, '#9d8577');
+          for (const y of [0.17, 1.39]) kotak(u - 0.036, u + 0.036, p, q, y, y + 0.03, '#9d8577');
+        }
       }
       const kaki = kotakKaki(s * 6, 25.5);
       for (const f of hp ? [kaki.B] : Object.values(kaki)) loker(f, 0.02, f.L - 0.02, 0.14, 1.95, 0.02);
@@ -328,7 +337,6 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         D.tabung(x, z, 0.36, y, y + 0.22, '#cfd2cf', { n: 12, r1: 0.1 });
         D.tabung(x, z, 0.12, y - 0.1, y + 0.02, '#fdf8e6', { n: 8 });
       }
-    for (let i = 0; i < 5; i++) kotak(12.1, 13.1, 27.6 + i * 1.7, 29.1 + i * 1.7, 0.14, 0.158, '#2b2a28');
     // garis ubin krem di tepi timur, di luar garis ini alas kaki dipakai
     kotak(-13.6, 13.6, 42.4, 42.7, 0.14, 0.152, '#d8cfb8');
   }

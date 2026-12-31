@@ -6,6 +6,7 @@
 // Bentuk dan warnanya dari foto 360. Letak pot dan daun kira-kira. Gambar lantainya dibuat alat/bahan/teras.py.
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { bahanVip } from './masjid-vip.js';
+import { bahanWudu } from './masjid-wudu.js';
 import { bahanTaman, taman } from './masjid-taman.js';
 import { undi as acak } from '../../perkakas/fasad.js';
 
@@ -118,6 +119,7 @@ export function bahanTeras(T, K, foto) {
   ];
   bahanTaman(T, K, foto);
   bahanVip(T, K);
+  bahanWudu(T, K);
 }
 
 export function teras({ D, F, msu, titik3, undi, S }) {

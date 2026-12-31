@@ -54,7 +54,7 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
     for (const t of [26, 34.8, 39.2]) lantai(-13.2, t, 3, '#cfd6c9', 0.145);
   }
 
-  // tempat wudu: dinding luar, dua ruang di balik panel kayu, dan lajur depan yang menghadap aula
+  // tempat wudu untuk HP dan Ringan (yang rinci di masjid-wudu.js): dinding luar, dua ruang di balik panel kayu, dan lajur depan yang menghadap aula
   function wudu({ BATU, KAYU, LIS }) {
     const [u0, u1, t0, t1] = [15.6, 20.6, 27, 42.5],
       [a, b] = [32.4, 38.2], // bukaan ke aula

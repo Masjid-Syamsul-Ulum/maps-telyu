@@ -7,7 +7,7 @@ import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { undi as acak } from '../../perkakas/fasad.js';
 
 // ubin bercorak dari hitungan: n x n ubin segambar, warna dasar w, bercak lembut, dan nat
-function ubin(T, n, w, nat, kuat, memanjang) {
+export function ubin(T, n, w, nat, kuat, memanjang) {
   const N = 512,
     k = document.createElement('canvas');
   k.width = k.height = N;
