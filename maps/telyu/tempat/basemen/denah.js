@@ -142,6 +142,14 @@ const menonjol = (p, q) => {
 // setinggi apa undakan (trotoar ramp dan teras lobi) dari jalan di sampingnya; 0 = jalan
 export const naikDi = (p, q) =>
   diRamp(p, q) ? (diTrotoar(p, q) ? NAIK : 0) : Math.abs(p) < TERAS.p && q > 0 && q < TERAS.q ? TERAS.naik : 0;
+// persis seperti yang digambar (untuk mobil): lantai ramp selebar lajurnya saja, sebelum trotoarnya mulai masih lantai rata; jalur dalam
+// trotoar 3 cm lebih rendah dari kanstinnya, dan tidak ikut naik bersama aspal di mulut ramp. rata = jalannya saja, tanpa undakan
+const dasarMobil = (p, q, rata = false) => {
+  if (!diRamp(p, q)) return -DALAM + (rata ? 0 : naikDi(p, q));
+  const tepi = Math.min(p - MASUK[0], KELUAR[1] - p);
+  if (tepi < TROTOAR && !diTrotoar(p, q)) return -DALAM;
+  return rata || !diTrotoar(p, q) ? lantai(q, p) : lantai(q) + (tepi < TROTOAR - 0.16 ? NAIK - 0.03 : NAIK);
+};
 export const dasar = (p, q) => (diRamp(p, q) ? lantai(q, p) : -DALAM) + naikDi(p, q);
 // kotak denah yang memuat seluruh basemen: [x0, z0, x1, z1]
 export const KOTAK = (() => {
@@ -166,13 +174,13 @@ export function bawah(x, z, mobil = false) {
   if (luarKotak(x, z)) return undefined;
   const [p, q] = keSetempat(x, z);
   if (!diDalam(p, q)) return keBatas(p, q) < TB ? null : undefined;
-  return padat(p, q) || (mobil && menonjol(p, q)) ? null : dasar(p, q);
+  return padat(p, q) || (mobil && menonjol(p, q)) ? null : mobil ? dasarMobil(p, q) : dasar(p, q);
 }
 // rata = tinggi jalannya saja, tanpa undakan: di game ban memanjat undakannya sendiri, seperti kanstin di jalan
 export const tinggiLantai = (x, z, rata = false) => {
   if (luarKotak(x, z)) return undefined;
   const [p, q] = keSetempat(x, z);
-  return diDalam(p, q) ? dasar(p, q) - (rata ? naikDi(p, q) : 0) : undefined;
+  return diDalam(p, q) ? (rata ? dasarMobil(p, q, true) : dasar(p, q)) : undefined;
 };
 // setinggi apa kamera boleh naik; di luar mulut batasnya hilang pelan-pelan supaya kameranya tidak melompat
 export const batasKamera = (x, z) => {
