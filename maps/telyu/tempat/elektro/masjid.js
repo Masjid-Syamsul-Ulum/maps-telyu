@@ -200,7 +200,8 @@ export async function masjid(K, D, F, T) {
       g = dalam[n],
       p = pinggir[n],
       c = f.L / 2,
-      cp = p.L / 2;
+      cp = p.L / 2,
+      cg = n === 'U' ? 13.6 : n === 'S' ? 17 : g.L / 2; // sumbu pintu: sisi U dan S lebih panjang ke barat
     // empat kelompok jendela: satu lebar tinggi diapit dua yang ramping
     for (let i = 0; i < 4; i++) {
       const m = c - 8.25 + i * 5.5;
@@ -227,8 +228,8 @@ export async function masjid(K, D, F, T) {
       [-10.95, -1.7],
       [1.7, 10.95],
     ])
-      isi.sekatKayu(g, g.L / 2 + a, g.L / 2 + b, LT + 0.02, 4.05);
-    g.kotak(g.L / 2 - 1.7, g.L / 2 + 1.7, LT + 2.5, 4.05, 0.05, '#6b3b28', { mulai: -0.05 });
+      isi.sekatKayu(g, cg + a, cg + b, LT + 0.02, 4.05);
+    g.kotak(cg - 1.7, cg + 1.7, LT + 2.5, 4.05, 0.05, '#6b3b28', { mulai: -0.05 });
     // tembok sandaran berlubang kotak, terbuka di tengah untuk tangga
     for (const [a, b] of [
       [-10.6, n === 'S' ? -2.8 : -8],
@@ -410,7 +411,7 @@ export async function masjid(K, D, F, T) {
       [m, vp],
     ]);
     runcing(f, m, w, v0, vb, vp, { warna: '#eceae3', tebal: 0.1, tonjol: 0.1, kaca: null });
-    f.kotak(a, b, 0.1, v0, 0.22, GADING, { mulai: -0.2 });
+    f.kotak(a, b, 0, v0, 0.22, GADING, { mulai: -0.2 });
     f.kotak(a, b, v1, 3.85, 0.22, GADING, { mulai: -0.2 });
   };
   const ser = muka(17, 28, -11, 11);
@@ -427,7 +428,11 @@ export async function masjid(K, D, F, T) {
   }
   if (!hp)
     for (let t = -9; t <= 9; t += 3.6) {
-      for (const u of [23, 28.9]) D.tabung(...msu(u, t), 0.1, 3.82, 3.86, '#f0ead9', { n: 8 });
+      for (const u of [23, 28.9]) {
+        // di bawah bidang plafon yang turun, atau di plafon biasa
+        const y = u < 25 && Math.abs(t) > 1.35 && Math.abs(t) < 5.95 ? 3.7 : 3.83;
+        kotak(u - 0.09, u + 0.09, t - 0.09, t + 0.09, y - 0.04, y, '#f0ead9', { bawah: true });
+      }
     }
 
   // ---------- aula timur: atap lengkung rangka baja, tengahnya lembar tembus cahaya kejinggaan ----------

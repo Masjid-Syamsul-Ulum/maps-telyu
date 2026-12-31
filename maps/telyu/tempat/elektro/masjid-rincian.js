@@ -186,20 +186,19 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
           [-15.1, s],
           [s, 15.1],
         ]) {
-          const [x, , z] = titik3(u, t, 0);
-          D.tabung(x, z, 0.14, 3.99, 4.06, '#d8cfbd', { n: 10 });
-          D.tabung(x, z, 0.09, 3.985, 3.99, '#fff6dd', { n: 8 });
+          kotak(u - 0.13, u + 0.13, t - 0.13, t + 0.13, 3.99, 4.06, '#d8cfbd', { bawah: true });
+          kotak(u - 0.09, u + 0.09, t - 0.09, t + 0.09, 3.98, 3.99, '#fff6dd', { bawah: true });
         }
       }
     const utara = muka(-13.6, 13.6, -17, 13.6).U,
       timur = muka(-13.6, 13.6, -17, 13.6).T;
-    loker(utara, utara.L - 5.2, utara.L - 3.4, LT, LT + 1.55, 0.38);
+    loker(utara, utara.L - 8, utara.L - 6.2, LT, LT + 1.55, 0.38);
     // rak sepatu kayu dan meja kecil di samping pintu timur
     timur.kotak(timur.L / 2 + 2.2, timur.L / 2 + 3.2, LT, LT + 0.75, 0.42, '#9a6a44', { mulai: 0.06 });
     if (!hp) timur(timur.L / 2 + 2.35, timur.L / 2 + 3.05, LT + 0.85, LT + 1.6, '#23262a', { maju: 0.1 });
     // kantor di ujung barat selasar selatan: kaca gelap berbingkai hitam, papan nama putih di atasnya
     const k = muka(-18, -11, -18, -11).T,
-      [a, b] = [k.L - 4.4, k.L - 1.5];
+      [a, b] = [k.L - 5.6, k.L - 2.7];
     F.dindingkaca(k, a, b, LT + 0.05, 3.1, {
       kolom: 4,
       baris: 2,
@@ -222,7 +221,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         const v = LT - ((LT - 0.05) / 6) * i,
           d = 0.32 * i;
         for (const e of [-3.9, 0, 3.9]) p.kotak(c + e - 0.11, c + e + 0.11, 0, v + 0.004, d + 0.004, '#26221f');
-        p.kotak(c - 7.8, c + 7.8, v - 0.012, v + 0.006, d - 0.06, '#8d8270', { mulai: d - 0.075 });
+        p.kotak(c - 7.8, c + 7.8, v - 0.012, v + 0.006, 0.08, '#8d8270', { mulai: d - 0.075 });
       }
     // lantai ubin terang bergaris gelap
     D.plat(petak(18.2, 28, -11, 11), 0.056, '#cfcac0');
@@ -256,7 +255,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       for (const t of [23.8, 30.5, 37.2]) {
         const [x, , z] = titik3(u, t, 0),
           y = 5.6 + (u ? 0 : 1.5);
-        D.tabung(x, z, 0.02, y + 0.2, y + 1.6, '#4c4f50', { n: 5, tutup: false });
+        D.tabung(x, z, 0.02, y + 0.2, y + (u ? 1.4 : 1.6), '#4c4f50', { n: 5, tutup: false });
         D.tabung(x, z, 0.36, y, y + 0.22, '#cfd2cf', { n: 12, r1: 0.1 });
         D.tabung(x, z, 0.12, y - 0.1, y + 0.02, '#fdf8e6', { n: 8 });
       }
@@ -289,7 +288,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         D.balok(P(a), P(b), 0.025, '#77766f');
       }
       // pengeras suara kecil di bawahnya
-      q.kotak(u - 0.12, u + 0.12, 3.6, 3.95, 0.86, '#9b9d9b', { mulai: 0.6 });
+      q.kotak(u - 0.12, u + 0.12, 3.6, 3.95, 0.26, '#9b9d9b', { mulai: 0.6 });
     }
     // papan waktu salat menyala merah di balok selatan
     kotak(-11, -10.92, -1.1, 1.1, 4.25, 4.6, '#1a1210');
@@ -334,8 +333,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       }
     if (hp) return;
     for (const t of [-9, -5.6, -1.5, 2.6, 6.7]) {
-      const [x, , z] = titik3(13.8, t, 0);
-      D.tabung(x, z, 0.14, 7.84, 7.9, '#fdf9ea', { n: 10 });
+      kotak(13.66, 13.94, t - 0.14, t + 0.14, 7.84, 7.9, '#fdf9ea', { bawah: true });
     }
   }
 
@@ -387,7 +385,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       D.balok(q(-23.6, t0, Y0(-23.6) + h), q(atas, t0, LT + h), 0.045, '#d5d8d6');
     for (const u of [-23.6, -21, atas]) D.balok(q(u, t0, Y0(u)), q(u, t0, Y0(u) + 0.85), 0.045, '#d5d8d6');
     // tangga samping berdinding batu, turun dari bordes ke taman duduk
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < 4; i++)
       kotak(atas, atas + 1.35, -2.6 - 0.32 * (i + 1), -2.6, 0, LT - 0.19 * (i + 1), i % 2 ? '#c4b9ae' : '#b9aea3');
     for (const u of [atas - 0.2, atas + 1.35]) {
       const lebar = 0.2,
@@ -400,6 +398,17 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
           hp ? 'tembok' : 'batukali',
           [P(e, -4.5, 0), P(e, -2.6, 0), P(e, -2.6, LT + 0.75), P(e, -4.5, 0.75)],
           [0.934 * s, 0, 0.358 * s],
+          C('#77746d'),
+        );
+      // kedua ujungnya ditutup supaya dinding tidak tembus pandang
+      for (const [t, h, s] of [
+        [-4.5, 0.75, -1],
+        [-2.6, LT + 0.75, 1],
+      ])
+        D.bidang(
+          hp ? 'tembok' : 'batukali',
+          [P(0, t, 0), P(lebar, t, 0), P(lebar, t, h), P(0, t, h)],
+          arahTimur(s),
           C('#77746d'),
         );
       D.balok(P(0.1, -4.55, 0.76), P(0.1, -2.6, LT + 0.76), 0.28, '#8c908d', { h: 0.1 });
