@@ -3,7 +3,7 @@
 import { bahanDaun } from '../../tampilan/daun-foto.js';
 
 export function alatTanaman(bekal) {
-  const { T, aniso, hemat } = bekal;
+  const { T, aniso, hemat, enteng } = bekal;
   bekal.seed = -1538871920; // menyambung dari versi yang masih menggambar atlasnya sendiri, supaya letak semua pohon (dan peta tabrakan) tidak bergeser
   const rnd = () => {
     bekal.seed = (bekal.seed + 0x6d2b79f5) | 0;
@@ -62,7 +62,7 @@ export function alatTanaman(bekal) {
     REG['gugur' + i] = [i * 128, 416, 128, 96];
     if (i < 4) REG['jari' + i] = [1024 + i * 256, 0, 256, 256];
   }
-  const { mat, sebelum, sesudah, uniform } = bahanDaun(T, { aniso, hemat });
+  const { mat, sebelum, sesudah, uniform } = bahanDaun(T, { aniso, hemat, enteng });
 
   return { V, cos, sin, REG, AW, AH, jepit, UP, PI, R, rnd, sebelum, sesudah, mat, acak, derau, uniform };
 }

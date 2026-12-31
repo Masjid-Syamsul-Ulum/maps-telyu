@@ -6,7 +6,8 @@ import { POT } from './denah.js';
 // (kiri), noda tembok (kanan).
 // Dilukis di sini, 50 titik per meter (HP 25); letak = [x0, z0] sudut halaman
 export const NODA = { x0: -839.1, z0: 201.7, w: 580, h: 2010 };
-export function lukisNoda(T, hp) {
+// Dicicil: sekali jalan ia menahan HP lebih dari sepersepuluh detik
+async function lukisNoda(T, hp, jeda) {
   const s = hp ? 0.5 : 1,
     c = document.createElement('canvas');
   c.width = 1024 * s;
@@ -42,7 +43,8 @@ export function lukisNoda(T, hp) {
     g.fillStyle = q;
     g.fillRect(0, 0, NODA.w, NODA.h);
   } // teduh dan kusam sepanjang hari, paling gelap di sekitar payung
-  for (let i = 0; i < 46; i++)
+  for (let i = 0; i < 46; i++) {
+    await jeda();
     gerombol(
       u(i, 201, 0, NODA.w),
       u(i, 202, 0, NODA.h),
@@ -52,6 +54,7 @@ export function lukisNoda(T, hp) {
       i + 300,
       7,
     );
+  }
   for (let i = 0; i < 40; i++)
     awan(u(i, 401, 170, 360), u(i, 402, 60, NODA.h - 60), u(i, 403, 26, 70), '156,142,114', 0.18); // jalur yang sering diinjak tetap terang
   // lumut dan kerak hitam: bercak bertepi tegas yang lebat di tempat teduh (payung, pot, kaki teras), bukan awan rata
@@ -78,11 +81,13 @@ export function lukisNoda(T, hp) {
           ? POT[i % 7].map((v, j) => v + 2.6 * (undi(i, 482 + j) - 0.5))
           : [-827.6 + 0.8 * undi(i, 484), 203 + 37 * undi(i, 485)];
     bercak(X(x), Y(z), u(i, 486, 22, 62), i % 3 ? '44,48,20' : '30,27,17', i);
+    await jeda();
   }
   for (const [i, [x, z]] of POT.entries()) {
     gerombol(X(x), Y(z), 100, '44,56,20', 0.24, i, 14);
     awan(X(x), Y(z), 78, '18,16,11', 0.75);
   }
+  await jeda();
   for (let i = 0; i < 26; i++)
     gerombol(NODA.w - u(i, 205, 0, 60), u(i, 206, 0, NODA.h), 34, '38,46,22', 0.2, i + 60, 6); // lumut di kaki teras
   {
@@ -99,6 +104,7 @@ export function lukisNoda(T, hp) {
     [-829.6, 213],
   ])
     awan(X(x), Y(z), 70, '20,18,13', 0.4);
+  await jeda();
   g.lineCap = 'round';
   for (let i = 0; i < 9; i++) {
     let x = u(i, 211, 60, 520),
@@ -128,13 +134,16 @@ export function lukisNoda(T, hp) {
     g.restore();
   };
   for (let i = 0; i < 620; i++) {
+    if (i % 40 === 0) await jeda();
     const [x, z] = POT[i % POT.length],
       a = u(i, 235, 0, 6.3),
       r = 55 + 190 * undi(i, 236) ** 1.6;
     helai(X(x) + Math.cos(a) * r, Y(z) + Math.sin(a) * r * 1.2, i);
   }
-  for (let i = 0; i < 260; i++)
+  for (let i = 0; i < 260; i++) {
+    if (i % 40 === 0) await jeda();
     helai(i % 2 ? u(i, 237, 10, 46) : NODA.w - u(i, 237, 4, 34), u(i, 238, 0, NODA.h), i + 700);
+  }
   g.globalCompositeOperation = 'destination-out';
   for (const [a, b] of [
     [0, 70],
@@ -151,6 +160,7 @@ export function lukisNoda(T, hp) {
     } // ujungnya memudar, tidak berhenti sebagai garis
   g.restore();
   // kotak kanan: 0 bekas air di bawah ambang jendela, 1 percikan tanah di kaki tembok, 2 debu di pertemuan genteng, 3 lambang kursi roda
+  await jeda();
   g.save();
   g.beginPath();
   g.rect(600, 0, 420, 500);
@@ -166,6 +176,7 @@ export function lukisNoda(T, hp) {
     g.fillRect(x, 0, w, h);
   }
   g.restore();
+  await jeda();
   g.save();
   g.beginPath();
   g.rect(600, 520, 420, 300);
@@ -221,6 +232,7 @@ export function lukisNoda(T, hp) {
     g.fillRect(598, y0, 424, 128);
     for (let j = 0; j < 7; j++)
       for (let i = 0; i < 26; i++) {
+        if (i % 13 === 0) await jeda();
         const k = b * 1000 + j * 40 + i,
           x = 594 + i * 17 + (j % 2) * 8.5 + u(k, 281, -0.8, 0.8),
           y = y0 + j * 21.3 - 21 + u(k, 282, -1.2, 1.2),
@@ -248,6 +260,7 @@ export function lukisNoda(T, hp) {
         g.fillStyle = 'rgba(20,12,8,.34)';
         g.fillRect(x, y, 17, 5);
       }
+    await jeda();
     for (let i = 0; i < 26; i++)
       gerombol(
         u(i, 291 + b, 600, 1020),
@@ -268,6 +281,7 @@ export function lukisNoda(T, hp) {
     g.restore();
   }
   // cat tembok krem yang masih bersih, hanya beda terang yang lebar: nodanya ditempel terpisah di tempat yang ada sebabnya
+  await jeda();
   g.save();
   g.beginPath();
   g.rect(596, 1590, 428, 458);
@@ -294,6 +308,11 @@ export function lukisNoda(T, hp) {
     polygonOffsetUnits: -1,
   }); // sisi depan saja, jadi lantainya tidak ikut membuat bayangan
 }
+
+// Dipanggil tempat/daerah.js sebelum daerahnya disusun (belakang.js memakai K.BAHAN.noda). Gambarnya disimpan, jadi sekali saja
+export const siapkanNoda = async (K, T) => {
+  K.BAHAN.noda ||= ['nodahalaman', await lukisNoda(T, K.ringkas, K.jeda), 1];
+};
 
 // huruf tebal bulat: tiap goresan = garis patah dalam kotak 1 x 1,3
 export const GORES = (() => {

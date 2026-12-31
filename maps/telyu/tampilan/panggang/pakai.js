@@ -2,9 +2,12 @@
 //   const P = await pakai(T, { scene: akar, dunia: akar, hp, ruang });   // sesudah semua benda diam terpasang
 // ruang = cahaya ruang dari ruang.js (Tinggi dan Ultra di laptop): benda selain tanah sudah diurus tampilan/grafis/inti.js
 // menurut letaknya, jadi di sini tinggal tanahnya.
+// enteng = mutu "Super ringan": rumus yang lebih pendek (enteng.js).
+// tunggu: false = cahaya ruang menyusul, map tidak menunggunya.
 // Yang diredupkan hanya cahaya lingkungan (rata dan kilap); matahari langsung tetap urusan peta bayangan.
 // Tidak menambah draw call. Mesh yang bentuknya sudah berubah sejak dipanggang dikenali dari tandanya dan memakai cara cadangan.
 import { GLSL_LERENG, kerutLereng } from '../lereng-gambar.js';
+import { F_ENTENG } from './enteng.js';
 import { LERENG } from '../../perkakas/lereng.js';
 const RM = 1.3,
   buka = s => s * s * RM;
@@ -64,14 +67,21 @@ export async function pakai(
     dunia = null,
     cahaya = null,
     ruang = null,
+    tunggu = true,
+    enteng = false,
     dasar = new URL('../../data/panggang/', import.meta.url).href,
     kuat = 1,
   } = {},
 ) {
+  const DASAR_F = enteng ? F_ENTENG : GLSL_F;
   let kaya = false;
   if (ruang)
     try {
-      kaya = await ruang.siap;
+      if (tunggu) kaya = await ruang.siap;
+      else {
+        kaya = true;
+        ruang.siap.catch(e => console.warn('cahaya ruang gagal dimuat:', e.message));
+      }
     } catch (e) {
       console.warn('cahaya ruang gagal dimuat, memakai yang sederhana:', e.message);
     }
@@ -304,9 +314,9 @@ export async function pakai(
       f = f.replace(
         '#include <lights_physical_pars_fragment>',
         '#include <lights_physical_pars_fragment>\n' +
-          (kaya ? GLSL_F.replace('matahari*=smoothstep(.03,.38,y);', '') : GLSL_F),
+          (kaya ? DASAR_F.replace('matahari*=smoothstep(.03,.38,y);', '') : DASAR_F),
       ); // peta bayangan dan cahaya ruang sudah memuat pohonnya: bercak matahari di bawah tajuk tidak perlu diredupkan lagi
-      if (!f.includes('vec3 pgTanah(')) f = f.replace('void main() {', GLSL_F + 'void main() {');
+      if (!f.includes('vec3 pgTanah(')) f = f.replace('void main() {', DASAR_F + 'void main() {');
       f =
         GLSL_U +
         (cara === 'tanah' ? '' : (cara === 'atlas' ? 'centroid ' : '') + 'varying vec4 vPg;') +
@@ -327,7 +337,7 @@ export async function pakai(
       );
       s.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => k0 + '|pg2-' + cara;
+    m.customProgramCacheKey = () => k0 + '|pg2-' + cara + (enteng ? 'e' : '');
     m.needsUpdate = true;
   };
   // ---------- semua mesh

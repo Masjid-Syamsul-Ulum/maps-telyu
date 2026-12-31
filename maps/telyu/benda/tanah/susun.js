@@ -2,6 +2,7 @@
 // Dipakai untuk lahan parkir, tumpahan tanah (liar.js), dan lantai daerah lain (G.userData.lantai).
 import { AO_ISI, KV_DEK, KV_ISI, KF_DEK, KF_ISI, NORMAL_KANSTIN } from './shader-kanstin.js';
 import { VERT_DEK, VERT_ISI, FRAG_DEK, FRAG_ISI } from './shader-datar.js';
+import { pasangEnteng, FRAG_ENTENG_DEK, FRAG_ENTENG, KF_ENTENG_DEK, KF_ENTENG } from './shader-enteng.js';
 import { gulmaTepi } from '../tepi.js';
 import { petaLereng } from '../../tampilan/lereng-gambar.js';
 
@@ -22,7 +23,7 @@ const pasang = (m, vd, vi, fd, fi, nm, uni, key, hemat) => {
 };
 
 // F32 = pembuat atribut, dipakai juga untuk lampu
-export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, G, wadah }) {
+export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, enteng = false, G, wadah }) {
   // ---------- bahan dan mesh
   const uni = {
       tS: FB.tS,
@@ -32,28 +33,26 @@ export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, G, wadah }) {
       ...(petaLereng() ? { tLereng: { value: petaLereng() } } : {}),
     },
     F32 = (a, n) => new T.Float32BufferAttribute(a, n);
-  const BL = pasang(
-      new T.MeshStandardMaterial({ roughness: 1, metalness: 0, side: T.DoubleSide }),
-      VERT_DEK,
-      VERT_ISI,
-      FRAG_DEK,
-      FRAG_ISI,
-      '#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',
-      uni,
-      'tultlahan17',
-      max < 1024,
-    ),
-    BK = pasang(
-      new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
-      KV_DEK,
-      KV_ISI,
-      KF_DEK,
-      KF_ISI,
-      NORMAL_KANSTIN,
-      uni,
-      'tultkanstin4',
-    );
+  const lahan = opsi => new T.MeshStandardMaterial({ metalness: 0, side: T.DoubleSide, ...opsi }),
+    kanstin = opsi => new T.MeshStandardMaterial({ metalness: 0, ...opsi });
+  const BL = enteng
+      ? pasangEnteng(lahan({ roughness: 0.93 }), VERT_DEK, VERT_ISI, FRAG_ENTENG_DEK, FRAG_ENTENG, uni, 'tultlahane1')
+      : pasang(
+          lahan({ roughness: 1 }),
+          VERT_DEK,
+          VERT_ISI,
+          FRAG_DEK,
+          FRAG_ISI,
+          '#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',
+          uni,
+          'tultlahan17',
+          max < 1024,
+        ),
+    BK = enteng
+      ? pasangEnteng(kanstin({ roughness: 0.8 }), KV_DEK, KV_ISI, KF_ENTENG_DEK, KF_ENTENG, uni, 'tultkanstine1')
+      : pasang(kanstin({ roughness: 1 }), KV_DEK, KV_ISI, KF_DEK, KF_ISI, NORMAL_KANSTIN, uni, 'tultkanstin4');
   G.userData.hemat = ya => {
+    if (enteng) return;
     ya ||= max < 1024;
     if (ya === !!BL.defines.HEMAT) return;
     if (ya) BL.defines.HEMAT = 1;

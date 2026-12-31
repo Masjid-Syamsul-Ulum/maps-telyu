@@ -1,6 +1,7 @@
 // Vegetasi parkiran TULT. Satuan meter; X kanan, Z ke bawah peta, Y ke atas.
 // Semua tanaman memakai satu atlas foto dan satu material (tampilan/daun-foto.js).
 // hemat: true = untuk telepon, helai rumput pendek dikurangi (tajuk dan tikar jerami tetap)
+// enteng: true = shader daun yang paling sederhana (mutu "Super ringan")
 // Berkas ini hanya merangkai; isinya di benda/tanaman/. Semua bagian berbagi satu objek bekal, dan urutannya tidak boleh ditukar
 // karena undian acaknya berurutan.
 import { siapkan } from '../../tampilan/daun-foto.js';
@@ -23,10 +24,10 @@ import { untukDaerah } from './daerah.js';
 
 export { susurPagar } from './barat.js';
 
-export function plants(T, { aniso = 8, hemat = false } = {}) {
+export function plants(T, { aniso = 8, hemat = false, enteng = false } = {}) {
   const G = new T.Group();
   G.name = 'tanaman';
-  const bekal = { T, G, aniso, hemat };
+  const bekal = { T, G, aniso, hemat, enteng };
   const tambah = bagian => Object.assign(bekal, bagian(bekal));
   tambah(alatTanaman);
   tambah(perakit);

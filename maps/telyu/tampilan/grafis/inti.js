@@ -5,13 +5,14 @@
 // jadi cukup mengubah angkanya di sini.
 import { KISI } from '../panggang/ruang.js';
 import { petaLereng, letakLereng } from '../lereng-gambar.js';
+import { BAYANG_SUPER, UDARA_SUPER, pasangSuper } from './super.js';
 export const SURYA = [0.448, 0, 0.894]; // arah matahari (mendatar)
 export const KUNCI = [0.393, 0.485, 0.781]; // arah cahaya matahari: 29 derajat di atas cakrawala
 export const PUSAT = [0.393, 0.485, 0.781]; // piringan matahari di gambar langit, sama dengan arah cahayanya
 
 // diisi cahaya(): modul pemandangan (tempat/kota.js) tahu perlu menambah benda atau tidak. dekat = [mesh, jarak]: benda
 // kecil yang disembunyikan tampilan/cahaya.js bila kamera jauh
-export const keadaan = { hemat: false, hp: false, dekat: [] };
+export const keadaan = { hemat: false, hp: false, enteng: false, dekat: [] };
 export const bersama = {
   gfWaktu: { value: new Float32Array([0, 0, 0, 1]) }, // x detik, y angin, z 1 = tulis warna asli saja (peta rumput), w kekasaran dekat
   gfUdara: { value: new Float32Array([0.00042, 0.0006, 1 / 45, 0]) }, // x kabut rata, y kabut rendah, z laju menipis ke atas, w tinggi dasar
@@ -358,7 +359,7 @@ function derau(T, N = 512) {
     [64, 0.55],
     [128, 0.5],
     [256, 0.42],
-  ]) {
+  ].filter(([f]) => f < N)) {
     const g = new Float32Array(f * f).map(q);
     for (let y = 0, i = 0; y < N; y++) {
       const v = (y / N) * f,
@@ -485,9 +486,14 @@ const ganti = (S, k, a, b) => {
   if (!S[k].includes(a)) throw new Error(`grafis: versi Three.js tidak cocok (${k})`);
   S[k] = S[k].replace(a, () => b);
 };
-export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false, ruang = null } = {}) {
+// awan = bayangan awan dan kabut bergumpal di kejauhan. enteng = mutu "Super ringan" (super.js)
+export function siapkan(
+  T,
+  gambarLangit,
+  { gerak = 0, hemat = false, hp = false, ruang = null, awan = !hemat, enteng = false } = {},
+) {
   const S = T.ShaderChunk,
-    gfDerau = { value: derau(T) };
+    gfDerau = { value: derau(T, enteng ? 64 : 512) };
   gambarLangit.clone = function () {
     return this;
   }; // satu gambar untuk semua bahan, jangan diunggah berulang
@@ -512,11 +518,16 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false,
   if (S.__grafis) return;
   S.__grafis = true;
   for (const [k, a, b] of KABUT_V) ganti(S, k, a, b);
-  if (!hemat) S.fog_pars_fragment = S.fog_pars_fragment.replace(GLSL_LANGIT, () => GLSL_LANGIT + AWAN);
+  if (awan) S.fog_pars_fragment = S.fog_pars_fragment.replace(GLSL_LANGIT, () => GLSL_LANGIT + AWAN);
   S.fog_fragment = '';
-  S.normal_fragment_maps += RINCI;
-  S.opaque_fragment += UDARA;
-  S.lights_fragment_end += (ruang ? RUANG : '') + LIPATAN;
+  if (enteng) {
+    S.opaque_fragment += UDARA_SUPER;
+    pasangSuper(S, ganti);
+  } else {
+    S.normal_fragment_maps += RINCI;
+    S.opaque_fragment += UDARA;
+    S.lights_fragment_end += (ruang ? RUANG : '') + LIPATAN;
+  }
   for (const [k, a] of DI_DALAM) {
     if (S[k].search(a) < 0) throw new Error(`grafis: versi Three.js tidak cocok (${k})`);
     S[k] = S[k].replace(a, v => 'centroid ' + v);
@@ -553,7 +564,8 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false,
 #endif`;
   // HP lemah: 5 dan 4 ambilan, bukan 9. Lebar tepinya hampir sama
   // HP yang memilih Tinggi tidak membayar ambilan tambahan untuk bayangan menara
-  const PARS = (hemat ? '\n#define GF_HEMAT' : '') + (hp ? '\n#define GF_HP' : '') + BAYANG_PARS;
+  const PARS =
+    (hemat ? '\n#define GF_HEMAT' : '') + (hp ? '\n#define GF_HP' : '') + (enteng ? BAYANG_SUPER : BAYANG_PARS);
   if (ruang) S.lights_physical_pars_fragment += RUANG_PARS;
   S.shadowmap_pars_fragment += PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
   const L = S.lights_fragment_begin,

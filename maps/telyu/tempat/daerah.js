@@ -24,7 +24,13 @@ export const DAERAH = [
   { nama: 'tengah', benih: -505796825, judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
   { nama: 'timur', benih: -697033737, judul: 'Timur TULT', ambil: () => import('./timur.js') },
   { nama: 'barat', benih: 1290467713, judul: 'Jalan barat kampus', ambil: () => import('./barat.js') },
-  { nama: 'elektro', benih: 912604377, judul: 'Lingkar Fakultas Elektro', ambil: () => import('./elektro/index.js') },
+  {
+    nama: 'elektro',
+    benih: 912604377,
+    judul: 'Lingkar Fakultas Elektro',
+    ambil: () => import('./elektro/index.js'),
+    siapkan: async (K, T) => (await import('./gsg/noda.js')).siapkanNoda(K, T), // gambar yang berat, dilukis dicicil
+  },
   { nama: 'sukapura', benih: 1733902145, judul: 'Jl. Sukapura', ambil: () => import('./sukapura.js') },
 ];
 const DEKAT = [150, 260],
@@ -47,6 +53,7 @@ export async function buatDaerah({
   rinci = false,
   siluet = true,
   naik = null,
+  gagal = null,
 }) {
   const grup = new T.Group(),
     jeda = C.jeda,
@@ -65,6 +72,8 @@ export async function buatDaerah({
         .then(async () => {
           await C.napas();
           bekal.K.benih(d.benih);
+          C.tahap(d.nama + ': menyusun');
+          await d.siapkan?.(bekal.K, T);
           return M.bangun({
             T,
             hp,
@@ -129,10 +138,11 @@ export async function buatDaerah({
     };
     bahan.customProgramCacheKey = () => 'siluet2';
   }
+  const folderSiluet = typeof siluet === 'string' ? siluet : new URL('../data/siluet/', import.meta.url).href;
   if (siluet)
     await Promise.all(
       DAERAH.map(async d => {
-        const S = await baca(T, new URL(`../data/siluet/${d.nama}.bin`, import.meta.url).href),
+        const S = await baca(T, new URL(d.nama + '.bin', folderSiluet).href),
           g = new T.Group();
         g.name = 'siluet-' + d.nama;
         for (const m of S.mesh) {
@@ -171,21 +181,28 @@ export async function buatDaerah({
               g.visible = false;
               grup.add(g);
               q.g.userData.baru = g;
+              C.tahap(q.d.nama + ': memasang');
               const p = await pasang(g);
               q.lepas = p.lepas;
+              C.tahap(q.d.nama + ': mengirim ke kartu grafis');
               await siapkan?.(g);
               await C.napas();
+              C.tahap(q.d.nama + ': menampilkan');
               q.isi = { g, lepas: p.lepas };
               q.lepas = null;
               q.kali = 0;
               g.visible = true;
               q.g.visible = false;
               p.tampil();
+              C.selesai();
+              C.tahap(null);
               if (!C.terburu) lama = Math.max(lama, (performance.now() - q.sejak) / 1000);
             })),
       )
       .catch(e => {
         console.warn('daerah gagal dimuat:', q.d.nama, e);
+        C.tahap(null);
+        gagal?.(q.d.nama, e);
         const g = q.g.userData.baru;
         try {
           q.lepas?.();

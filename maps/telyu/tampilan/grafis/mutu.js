@@ -87,3 +87,36 @@ export const MUTU = {
   },
 };
 export const baku = hp => (hp ? 'ringan' : 'tinggi');
+// Mutu "Super ringan" milik game (Nyetir). enteng = hitungan tiap titik layar diganti yang paling sederhana (super.js).
+// MUTU.super bisa dipakai seperti yang lain, tetapi sengaja tidak ikut terhitung di Object.keys(MUTU): situs ini belum
+// menawarkannya. Yang menawarkannya memakai urutan TINGKAT
+Object.defineProperty(MUTU, 'super', {
+  value: {
+    nama: 'Super ringan',
+    enteng: true,
+    gerak: 512,
+    bayang: [
+      { jari: 34, ukuran: 1024, geser: 11, rinci: 2 },
+      { jari: 200, ukuran: 512, geser: 70, rinci: 3, maju: 0.2 },
+    ],
+    pasca: false,
+    rumput: 0,
+    cermin: 0,
+    rinciDekat: 0,
+    jarak: 0.34,
+    daun: 0.3,
+    rasio: 1.25,
+    miring: 2,
+    irit: {
+      geser: 2,
+      sudut: 0.1,
+      buah: 500,
+      jauh: 850,
+      petak: 7000,
+      bayang: { cicil: 8e3, banyak: 6, kali: 20 },
+      selGerak: 0.1,
+    },
+  },
+});
+export const TINGKAT = ['super', ...Object.keys(MUTU)]; // dari yang paling ringan
+export const hematkah = mutu => !!MUTU[mutu]?.irit; // ringan dan super ringan

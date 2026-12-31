@@ -6,7 +6,9 @@
 // Dipakai lewat ruangGlsl di tampilan/grafis/inti.js. Ringan dan HP tidak mengunduhnya.
 // tinggi lapis k = dasar * (laju^(k + .5) - 1) meter
 export const KISI = { x: 398, z: 440, y: 12, dasar: 4, laju: 1.3, kotak: [-680, -214, 796, 880] };
-export function ruang(T) {
+// Sebelum datanya datang isinya satu titik yang nisbahnya kira-kira satu, jadi boleh dipakai menggambar tanpa menunggu siap.
+// cicil = membukanya sambil memberi jeda, untuk halaman yang sudah bergerak (game)
+export function ruang(T, { cicil = false } = {}) {
   const { x: X, z: Z, y: Y } = KISI,
     diam = t => {
       t.clone = function () {
@@ -14,16 +16,21 @@ export function ruang(T) {
       };
       return t;
     };
-  const isi = diam(new T.Data3DTexture(new Uint8Array(8).fill(180), 1, 1, 2));
+  const isi = diam(new T.Data3DTexture(new Uint8Array([180, 180, 180, 180, 180, 180, 128, 128]), 1, 1, 2));
   isi.format = T.RGBAFormat;
   isi.minFilter = isi.magFilter = T.LinearFilter;
   isi.unpackAlignment = 1;
   isi.needsUpdate = true;
-  const tanah = diam(new T.Texture());
+  const titik = document.createElement('canvas');
+  titik.width = titik.height = 1;
+  titik.getContext('2d').fillStyle = 'rgb(224,224,224)';
+  titik.getContext('2d').fillRect(0, 0, 1, 1);
+  const tanah = diam(new T.Texture(titik));
   tanah.flipY = false;
   tanah.colorSpace = T.NoColorSpace;
   tanah.minFilter = T.LinearMipmapLinearFilter;
   tanah.anisotropy = 8;
+  tanah.needsUpdate = true;
   const gambar = async f => {
     const r = await fetch(new URL('../../data/panggang/' + f, import.meta.url));
     if (!r.ok) throw new Error(f + ' ' + r.status);
@@ -41,6 +48,7 @@ export function ruang(T) {
         g.drawImage(b, 0, 0);
         b.close?.();
         for (let y = 0; y < Y; y++) {
+          if (cicil) await new Promise(f => setTimeout(f, 8));
           const p = g.getImageData((y % 4) * X, (y >> 2) * Z, X, Z).data;
           let o = ((k >> 2) * Y + y) * X * Z * 4 + (k & 3);
           for (let i = 0; i < p.length; i += 4, o += 4) d[o] = p[i];

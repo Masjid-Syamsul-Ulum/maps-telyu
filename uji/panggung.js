@@ -70,9 +70,10 @@ async function mulai() {
   renderer.setSize(innerWidth, innerHeight);
   document.body.append(renderer.domElement);
 
+  const opsi = JSON.parse(pilihan.get('opsi') || '{}'); // pilihan muat() lain, misalnya {"permainan":true}
   const adegan = new T.Scene();
   const kamera = new T.PerspectiveCamera(60, innerWidth / innerHeight, 0.15, 3200);
-  const map = await M.muat({ scene: adegan, renderer, hp, mutu });
+  const map = await M.muat({ scene: adegan, renderer, hp, mutu, ...opsi });
   const J = await buatJelajah({
     T,
     kamera,
