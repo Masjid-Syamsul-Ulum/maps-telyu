@@ -69,7 +69,7 @@ export async function cahaya(
     Ru = kaya ? muatRuang(T, { cicil: permainan, tunda }) : null;
   siapkan(T, sky, {
     ruang: Ru,
-    dalam: Ru ? siapDalam(T) : '',
+    dalam: Ru && !permainan ? siapDalam(T) : '',
     gerak: gerak ? mutu.gerak || 1024 : 0,
     hemat: !!mutu.irit,
     hp,
@@ -235,16 +235,17 @@ export async function cahaya(
     : null;
   const A = air(T, { renderer: r, scene, besar: mutu.cermin, sembunyi: () => [G?.mesh, akar.getObjectByName('kota')] });
 
-  // bagian dalam masjid, hanya kalau cahaya ruangnya juga dipakai (Tinggi dan Ultra di komputer)
-  const Dl = Ru
-    ? dalam(T, {
-        renderer: r,
-        scene,
-        akar,
-        besar: mutu.cermin,
-        sembunyi: () => [G?.mesh, akar.getObjectByName('kota')],
-      })
-    : null;
+  // bagian dalam masjid, hanya kalau cahaya ruangnya juga dipakai (Tinggi dan Ultra di komputer). Game tidak masuk ke sana
+  const Dl =
+    Ru && !permainan
+      ? dalam(T, {
+          renderer: r,
+          scene,
+          akar,
+          besar: mutu.cermin,
+          sembunyi: () => [G?.mesh, akar.getObjectByName('kota')],
+        })
+      : null;
 
   // pajanan otomatis: makin banyak langit (dan makin ke matahari) makin gelap lahannya, seperti kamera drone di
   // rekaman. Dari ketinggian langitnya lebih luas, jadi turun lagi; tanpa pasca tidak ada mata, turunnya lebih banyak

@@ -22,6 +22,7 @@ import {
   TIANGMULUT,
   TERAS,
   KOTAKPADAT,
+  KAKIMEDIAN,
   kutub,
   tepiDi,
   lantai,
@@ -393,7 +394,7 @@ EXIT.uv = [0, 896, 256, 984];
 // barikade plastik merah: satu di kaki median, tiga berderet di ujung atasnya
 export const barikade = () =>
   [
-    [HIDUNG - 0.75, 0.25, 0.9],
+    [KAKIMEDIAN.q, KAKIMEDIAN.geser, KAKIMEDIAN.l],
     [37.6, 0, 0.95],
     [38.65, 0.03, 0.95],
     [39.7, -0.03, 0.95],
@@ -402,5 +403,5 @@ export const barikade = () =>
       y = i ? lantai(q) + MEDIAN - 0.02 : -DALAM,
       [a, b] = keDenah(TENGAH, q + 1),
       [c, d] = keDenah(TENGAH, q);
-    return { x, y, z, arah: Math.atan2(d - b, a - c) + (i ? geser : 0.5), k: 0, l };
+    return { x, y, z, arah: Math.atan2(d - b, a - c) + (i ? geser : KAKIMEDIAN.putar), k: 0, l };
   });

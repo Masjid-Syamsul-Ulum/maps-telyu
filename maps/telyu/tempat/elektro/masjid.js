@@ -4,7 +4,7 @@
 //   tanahMasjid({ datar, garis, kanstin })   halaman, dipanggil tanah.js
 //   kebunMasjid(terpakai, hp)        pohon dan semak, dipanggil pohon.js
 // Letak ditulis sebagai [u, t]: meter ke utara dan ke timur dari pusat masjid (lihat msu di denah.js).
-import { ruangSalat } from './masjid-dalam.js';
+import { ruangSalat, ruangTampak } from './masjid-dalam.js';
 import { salat, bahanSalat } from './masjid-salat.js';
 import { rincian } from './masjid-rincian.js';
 import { luar } from './masjid-luar.js';
@@ -75,10 +75,11 @@ function parket(T, hp) {
 const BETON = '#a29f94';
 
 export async function masjid(K, D, F, T) {
-  const hp = K.ringkas;
+  const hp = K.ringkas,
+    polos = hp || K.luarSaja; // game: isi ruang salat tidak dibuat dan bahan cerminnya tidak dimuat, yang tampak dari luar sama
   K.BAHAN.kisi ||= ['kisi', kisi(T, hp), 0.95];
   K.BAHAN.parket ||= ['parket', parket(T, hp), 1.2];
-  if (!hp) bahanSalat(T, K);
+  if (!polos) bahanSalat(T, K);
   // kotak di koordinat setempat, dan mukanya: B barat, U utara, T timur, S selatan
   const kotak = (u0, u1, t0, t1, y0, y1, w, o) =>
       D.kotak(...msu((u0 + u1) / 2, (t0 + t1) / 2), u1 - u0, t1 - t0, y0, y1, PUTAR, w, o),
@@ -172,7 +173,7 @@ export async function masjid(K, D, F, T) {
   // ---------- ruang utama: empat sudut batu krem, di antaranya dinding biru abu berjendela runcing dan serambi terbuka ----------
   const HS = 10.7,
     LT = 1; // tinggi menara sudut dan lantai (enam anak tangga dari serambi)
-  const rinci = hp ? null : salat({ D, F, LT, msu, titik3, undi });
+  const rinci = polos ? null : salat({ D, F, LT, msu, titik3, undi });
   const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi }),
     tepi = luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai: isi.semai }),
     genting = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU });
@@ -309,6 +310,7 @@ export async function masjid(K, D, F, T) {
   if (rinci) rinci.alih(isi.selasar);
   else isi.selasar();
   if (rinci) rinci.ruang();
+  else if (K.luarSaja) ruangTampak({ D, F, LT, msu, petak });
   else ruangSalat({ hp, D, F, LT, C, rinci: isi, msu, petak, kotak, titik3, runcing, undi });
   await K.jeda();
   // tritisan lebar berlangit-langit kayu di antara menara sudut

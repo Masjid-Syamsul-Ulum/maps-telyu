@@ -35,6 +35,8 @@ export const TERAS = { p: 2.7, q: PUSAT + 11.7, naik: 0.16 },
     [2.75, 3.4, 5.6, 7.5],
     [3.5, 4.1, 6.2, 6.8],
   ];
+// barikade plastik di kaki median: geser dan q letaknya, l panjangnya, putar miringnya dari arah ramp
+export const KAKIMEDIAN = { geser: 0.25, q: 20.85, l: 0.9, putar: 0.5 };
 export const LUAR = [2, 12.4],
   HIDUNG = 21.6,
   PI2 = Math.PI * 2,
@@ -113,10 +115,34 @@ const padat = (p, q) => {
   if (KOTAKPADAT.some(([a, b, c, d]) => p > a && p < b && q > c && q < d)) return true;
   return r >= TEPI || r < INTI || TIANG.some(([a, b]) => (p - a) ** 2 + (q - b) ** 2 < RT * RT);
 };
-export const dasar = (p, q) =>
-  diRamp(p, q)
-    ? lantai(q, p) + (diTrotoar(p, q) ? NAIK : 0)
-    : -DALAM + (Math.abs(p) < TERAS.p && q > 0 && q < TERAS.q ? TERAS.naik : 0);
+// benda yang menonjol dari tembok atau berdiri sendiri: tiang separuh di tembok luar, kotak hidran, muka lobi lift, sandaran rendah
+// di trotoar ramp, dan barikade di kaki median. Orang yang berjalan menembusnya sedikit, bodi mobil tidak boleh
+const menonjol = (p, q) => {
+  const r = jari(p, q);
+  if (diRamp(p, q) && r >= TEPI) return q < TIANGMULUT[2] && (p < MASUK[0] + 0.13 || p >= KELUAR[1] - 0.13);
+  if (r > TEPI - 0.4) {
+    const a = Math.atan2(p, q - PUSAT),
+      [u, v] = kutub(TEPI, ((Math.floor((a / PI2) * BAGI) + 0.5) * PI2) / BAGI);
+    if (Math.hypot(p - u, q - v) < 0.36 && !(v > 14 && u > -0.8 && u < 15)) return true;
+    return [1.77, 3.34, 4.91].some(h => {
+      const [s, t] = kutub(1, h).map((w, i) => w - (i ? PUSAT : 0));
+      return p * s + (q - PUSAT) * t > TEPI - 0.23 && Math.abs(p * t - (q - PUSAT) * s) < 0.38;
+    });
+  }
+  if (r < INTI + 0.5) {
+    const [u, v] = [p, q - PUSAT];
+    return Math.max(Math.abs(u), -v) < INTI + 0.15 && Math.min(Math.abs(u), Math.abs(v)) < 2.5;
+  }
+  const { geser, q: q0, l, putar } = KAKIMEDIAN,
+    [u, v] = [p - (MASUK[1] + KELUAR[0]) / 2 - geser, q - q0],
+    [c, s] = [Math.cos(putar), Math.sin(putar)];
+  if (p > 3.4 && p < 3.63 && q > 6.9 && q < 7.42) return true; // dua tabung pemadam di samping tiang lobi
+  return Math.abs(v * c + u * s) < l / 2 && Math.abs(u * c - v * s) < 0.25;
+};
+// setinggi apa undakan (trotoar ramp dan teras lobi) dari jalan di sampingnya; 0 = jalan
+export const naikDi = (p, q) =>
+  diRamp(p, q) ? (diTrotoar(p, q) ? NAIK : 0) : Math.abs(p) < TERAS.p && q > 0 && q < TERAS.q ? TERAS.naik : 0;
+export const dasar = (p, q) => (diRamp(p, q) ? lantai(q, p) : -DALAM) + naikDi(p, q);
 // kotak denah yang memuat seluruh basemen: [x0, z0, x1, z1]
 export const KOTAK = (() => {
   const R = TEPI + 0.3,
@@ -134,17 +160,19 @@ export const KOTAK = (() => {
   ];
 })();
 const luarKotak = (x, z) => x < KOTAK[0] || x > KOTAK[2] || z < KOTAK[1] || z > KOTAK[3];
-// x, z di koordinat denah. undefined = bukan daerah basemen, null = tembok, tiang, atau pembatas, angka = tinggi lantainya
-export function bawah(x, z) {
+// x, z di koordinat denah. undefined = bukan daerah basemen, null = tembok, tiang, atau pembatas, angka = tinggi lantainya.
+// mobil = true: benda yang menonjol juga menghalangi (dipakai game)
+export function bawah(x, z, mobil = false) {
   if (luarKotak(x, z)) return undefined;
   const [p, q] = keSetempat(x, z);
   if (!diDalam(p, q)) return keBatas(p, q) < TB ? null : undefined;
-  return padat(p, q) ? null : dasar(p, q);
+  return padat(p, q) || (mobil && menonjol(p, q)) ? null : dasar(p, q);
 }
-export const tinggiLantai = (x, z) => {
+// rata = tinggi jalannya saja, tanpa undakan: di game ban memanjat undakannya sendiri, seperti kanstin di jalan
+export const tinggiLantai = (x, z, rata = false) => {
   if (luarKotak(x, z)) return undefined;
   const [p, q] = keSetempat(x, z);
-  return diDalam(p, q) ? dasar(p, q) : undefined;
+  return diDalam(p, q) ? dasar(p, q) - (rata ? naikDi(p, q) : 0) : undefined;
 };
 // setinggi apa kamera boleh naik; di luar mulut batasnya hilang pelan-pelan supaya kameranya tidak melompat
 export const batasKamera = (x, z) => {

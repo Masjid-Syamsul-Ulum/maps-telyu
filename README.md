@@ -114,7 +114,7 @@ Game Nyetir menyalin `maps/telyu/` dari sini apa adanya. Bentuk, warna, dan leta
 | Nama | Bawaan | Arti |
 | --- | --- | --- |
 | `mutu: 'super'` | - | Super ringan untuk HP lemah: hitungan tiap titik layar diganti yang paling sederhana (`tampilan/grafis/super.js`, `benda/tanah/shader-enteng.js`, `tampilan/panggang/enteng.js`). Situs ini belum menawarkannya |
-| `permainan` | `false` | `true` = foto tanah 1k, cahaya ruang, dan pohon foto tidak diunduh sendiri. Halamannya yang memintanya lewat `map.perkaya()`, satu bagian tiap panggilan. `map.perkaya(false)` menghentikan unduhan yang sedang berjalan, dan `map.sisaBerat` berisi nama yang belum |
+| `permainan` | `false` | `true` = foto tanah 1k, cahaya ruang, dan pohon foto tidak diunduh sendiri. Halamannya yang memintanya lewat `map.perkaya()`, satu bagian tiap panggilan. `map.perkaya(false)` menghentikan unduhan yang sedang berjalan, dan `map.sisaBerat` berisi nama yang belum. Isi ruang salat masjid, cermin lantainya, dan cahaya ruang rapatnya juga tidak dibuat atau diunduh: hanya yang kelihatan lewat pintu dari halaman (`ruangTampak` di `tempat/elektro/masjid-dalam.js`). Di HP dan Ringan lantai basemen memakai noda yang lebih murah |
 | `kendaraan` | `false` | `true` = mobil dan motor parkir tampil. Ikut menentukan undian dan jalur |
 | `siluet` | `true` | Boleh diisi alamat folder siluet milik game (dengan garis miring di ujung), hasil `node alat/ringan.mjs telyu --kendaraan`. Per 31 Desember 2026 hasilnya sama persis dengan yang bawaan, jadi belum perlu diisi |
 | `rincian` | `true` | Yang berat di Tinggi dan Ultra laptop. `false` = mati semua, atau per bagian: `gedung` (bentuk dan kaca rinci), `tanah` (foto 1k, rumput dekat, gulma), `ruang` (cahaya ruang 2,5 MB), `pohon` (pohon foto 17 MB) |
@@ -132,7 +132,7 @@ Yang dibaca game langsung, jadi jangan diganti nama atau dipindah tanpa mengubah
 - `index.js`: `muat`, `MUTU`, `baku`, dan semua isi yang dikembalikan `muat()`. Grup akarnya bernama `tult`.
 - `tampilan/grafis/`: `MUTU`, `TINGKAT`, `baku`, `hematkah` (`mutu.js`); `penjaga`, `pengukur`, `TANGGA` (`lancar.js`); `ingatan`, `kabarTurun` (`pilihan.js`); `ukur`, `nilai` (`periksa.js`).
 - `benda/mobil.js`: `cars`, `PARKED`. `perkakas/jaring.js`: `mekarkan`, `baca`. `tampilan/jarak/index.js`: `rapatkan`. `tampilan/lereng-gambar.js`: `buatPengangkat`.
-- `perkakas/lereng.js`: `tinggiLereng`, `landaiLereng`, `LERENG`. `tempat/basemen/denah.js` seluruhnya, `tempat/basemen/pembatas-air.js`: `pembatasAir`, `PANJANG`.
+- `perkakas/lereng.js`: `tinggiLereng`, `landaiLereng`, `LERENG`. `tempat/basemen/denah.js` seluruhnya (`bawah(x, z, true)` = dengan benda yang menonjol dari tembok, `tinggiLantai(x, z, true)` dan `naikDi` = jalan dan undakannya dipisah), `tempat/basemen/pembatas-air.js`: `pembatasAir`, `PANJANG`.
 - Nama mesh `kota`, `skuter`, `siluet*`, `mobil_*`, dan `mobil_bayangan`.
 
 ## Satuan dan arah

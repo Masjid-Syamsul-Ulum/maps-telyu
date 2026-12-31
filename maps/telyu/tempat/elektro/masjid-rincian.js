@@ -29,7 +29,7 @@ function anyam(T) {
 }
 
 // ubin batu hitam mengilap 30 x 60 cm dengan urat putih tipis
-function batuHitam(T, undi) {
+function batuHitam(T, undi, cermin) {
   const n = 512,
     k = document.createElement('canvas');
   k.width = k.height = n;
@@ -55,10 +55,8 @@ function batuHitam(T, undi) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
-  return bahanDalam(T, new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3 }), {
-    lantai: 1,
-    kasar: 0.02,
-  });
+  const m = new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3 });
+  return cermin ? bahanDalam(T, m, { lantai: 1, kasar: 0.02 }) : m;
 }
 
 // pasangan batu kali: bongkah tak beraturan dengan sela gelap
@@ -96,7 +94,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   if (!hp) {
     K.BAHAN.anyam ||= ['anyam', anyam(T), 0.16];
     K.BAHAN.batukali ||= ['batukali', batuKali(T, undi), 1.2];
-    K.BAHAN.batuhitam ||= ['batuhitam', batuHitam(T, undi), 2.4];
+    K.BAHAN.batuhitam ||= ['batuhitam', batuHitam(T, undi, !K.luarSaja), 2.4];
   }
   const KISI = hp ? 'kisi' : 'anyam',
     skala = hp ? 0.5 : 0.16;

@@ -230,7 +230,13 @@ export async function muat({
 
   pasang(
     'basemen',
-    basemen(T, { aniso: miring(Q), hp, tS: benda.tanah.userData.bahan.tS, cahaya: await cahayaBasemen }),
+    basemen(T, {
+      aniso: miring(Q),
+      hp,
+      hemat: permainan && (hp || !!Q.irit),
+      tS: benda.tanah.userData.bahan.tS,
+      cahaya: await cahayaBasemen,
+    }),
   );
   {
     const g = new T.Group(),
@@ -270,7 +276,7 @@ export async function muat({
     bekal: {
       gambar,
       mobil: async daftar => cars(T, { aniso, daftar, gltf: KENDARAAN && (await mobilLengkap()) }),
-      K: kit(T, { aniso, hp, ringkas, gambar }),
+      K: kit(T, { aniso, hp, ringkas, gambar, luarSaja: permainan }),
       lantai: benda.tanah.userData.lantai,
       tanam: benda.tanaman.userData.tanam,
       papan: benda.gedung.userData.papan,
