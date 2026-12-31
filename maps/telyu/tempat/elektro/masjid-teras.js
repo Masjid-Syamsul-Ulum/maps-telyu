@@ -331,6 +331,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     // plafon kayu 3,68 m, tiga petak di antara balok krem; di tengah tiap petak ada bidang yang naik, berlis kayu lebih terang
     const [U0, U1, Y, N] = [17.05, 27.8, 3.68, 3.8],
       KREM = cat('#ddd6c6'),
+      BALOK = KREM.map(v => v * 1.5), // secerah kayu di sebelahnya, yang warnanya juga dikalikan
       kayu = [1.2, 0.62, 0.4],
       papan = (u0, u1, t0, t1, y, k) =>
         S.kotak(u0, u1, t0, t1, y, y + 0.02, kayu.map(v => v * k), { b: 'bilahdalam', serat: 'u', muka: 'y', m: 1.2 }); // prettier-ignore
@@ -352,8 +353,8 @@ export function teras({ D, F, msu, titik3, undi, S }) {
       for (const u of [21, 24]) S.lampu(u, c, N, 0.1, 34);
       for (const u of [18.4, 26.6]) S.lampu(u, c + 1.2 * (undi(i, u) - 0.5), Y, 0.09, 30);
     }
-    for (const t of [-3.65, 3.65, -10.9, 10.9]) S.kotak(U0, U1, t - 0.11, t + 0.11, Y - 0.16, Y + 0.05, KREM);
-    S.kotak(U0 - 0.05, U0, -11, 11, Y - 0.1, 3.84, KREM);
+    for (const t of [-3.65, 3.65, -10.9, 10.9]) S.kotak(U0, U1, t - 0.11, t + 0.11, Y - 0.16, Y + 0.05, BALOK);
+    S.kotak(U0 - 0.05, U0, -11, 11, Y - 0.1, 3.84, BALOK);
   }
 
   // pipi batu gelap bertutup krem di kedua sisi tangga utara
@@ -433,6 +434,17 @@ export function teras({ D, F, msu, titik3, undi, S }) {
           b: 'kayudalam',
           serat: p === f.t ? 'u' : 't',
         });
+      }
+    // tiang luar selasar: krem, bagian bawahnya bercat abu (foto 930), muka yang menghadap selasar biru abu
+    for (const e of [-10.8, -5.5, 0, 5.5, 10.8])
+      for (const p of Object.values(f)) {
+        const [A, B] = [p(e - 0.252, 16.5), p(e + 0.252, 16.78)],
+          [u0, u1, t0, t1] = [Math.min(A[0], B[0]), Math.max(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[1], B[1])],
+          dalam = p === f.t ? 't' : p === f.u ? 'u' : 'U',
+          sisi = p === f.t ? 'uU' : 'tT';
+        S.kotak(u0, u1, t0, t1, 1.95, 4.05, cat('#ddd6c6'), { muka: sisi });
+        S.kotak(u0, u1, t0, t1, 1, 1.95, cat('#747b80'), { muka: sisi });
+        S.kotak(u0, u1, t0, t1, 1, 4.05, cat('#66717a'), { muka: dalam });
       }
     for (const e of [-5.5, 0, 5.5])
       for (const f of [(s, d) => [d, s], (s, d) => [s, d], (s, d) => [-d, s]]) {
