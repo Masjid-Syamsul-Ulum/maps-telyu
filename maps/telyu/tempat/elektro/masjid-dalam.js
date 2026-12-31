@@ -37,6 +37,9 @@ export function ruangSalat({ hp, D, F, LT, C, msu, petak, kotak, titik3, runcing
         k = 0.5 + undi(i, 3);
       q(a, a + 0.24, v, v + 0.2, [0.05 * k, 0.16 * k, 0.035 * k], { maju: -0.17 + 0.0015 * i });
     }
+  // sisi dalam dua menara sudut
+  polos(dari(R - 0.04, B, R - 0.04, -11), 0, -11 - B, LT, 8.3, '#c9bfad');
+  polos(dari(0.04 - R, -11, 0.04 - R, B), 0, -11 - B, LT, 8.3, '#c9bfad');
   // panel putih melengkung ke dalam ruang, bertiang abu
   for (const [a, b] of [
     [0.3, 4.3],

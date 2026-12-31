@@ -82,17 +82,23 @@ export function pasca(T, { renderer: r, mutu }) {
   const mTeduh = bahan(
     `${DALAM} varying vec2 v;
       uniform vec2 px;
+      // di setengah ukuran layar titiknya jatuh persis di batas piksel, dan kedalaman yang terbaca bisa dari kiri atau kanannya:
+      // dinding miring jadi bergaris atau hitam. Karena itu selalu dibaca dari tengah piksel
+      vec2 tengah( vec2 u ) {
+        return ( floor( u / px + .01 ) + .5 ) * px;
+      }
       uniform vec3 uSurya;
       uniform mat4 uProy;
       void main() {
-        float j = jauhnya( v );
+        vec2 v0 = tengah( v );
+        float j = jauhnya( v0 );
         if ( j > 420.0 ) {
           gl_FragColor = vec4( 1.0, 1.0, j, 1.0 );
           return;
         }
-        vec3 p = letak( v, j ), a = letak( v + vec2( px.x, 0.0 ), jauhnya( v + vec2( px.x, 0.0 ) ) ) - p,
-          a2 = p - letak( v - vec2( px.x, 0.0 ), jauhnya( v - vec2( px.x, 0.0 ) ) ), b = letak( v + vec2( 0.0, px.y ),
-          jauhnya( v + vec2( 0.0, px.y ) ) ) - p, b2 = p - letak( v - vec2( 0.0, px.y ), jauhnya( v - vec2( 0.0,
+        vec3 p = letak( v0, j ), a = letak( v0 + vec2( px.x, 0.0 ), jauhnya( v0 + vec2( px.x, 0.0 ) ) ) - p,
+          a2 = p - letak( v0 - vec2( px.x, 0.0 ), jauhnya( v0 - vec2( px.x, 0.0 ) ) ), b = letak( v0 + vec2( 0.0, px.y ),
+          jauhnya( v0 + vec2( 0.0, px.y ) ) ) - p, b2 = p - letak( v0 - vec2( 0.0, px.y ), jauhnya( v0 - vec2( 0.0,
           px.y ) ) );
         vec3 n = normalize( cross( abs( a.z ) < abs( a2.z ) ? a : a2, abs( b.z ) < abs( b2.z ) ? b : b2 ) );
         float g = gradien( gl_FragCoord.xy ), g2 = gradien( gl_FragCoord.yx + 17.0 ), s = 0.0;
@@ -105,7 +111,8 @@ export function pasca(T, { renderer: r, mutu }) {
             for ( int l = 0; l < LANGKAH; l ++ ) {
               float t = ( float( l ) + g2 ) / float( LANGKAH );
               t = t * t + .02;
-              vec2 u = v + e * t;
+              vec2 u = tengah( v0 + e * t );
+              if ( u == v0 ) continue;
               if ( u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ) break;
               vec3 d = letak( u, jauhnya( u ) ) - p;
               float w = length( d );
