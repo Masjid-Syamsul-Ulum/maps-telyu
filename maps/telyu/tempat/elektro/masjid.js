@@ -365,19 +365,31 @@ export async function masjid(K, D, F, T) {
   // ---------- dinding kiblat: tiga panel biru abu dipisah celah gelap, dan pintu VIP berkanopi lengkung ----------
   await K.jeda();
   const wb = muka(-11, 11, -17, 0).B;
-  wb(0, 22, 0, 10.2, '#30363a', { b: 'tembok', maju: 0.02 });
+  // ruang imam dan pintunya menembus dinding ini (tertutup gerbang VIP dari luar), jadi di Tinggi dan Ultra diberi lubang
+  const LB = [7.34, 13.16, LT, 3.98],
+    potong = (a, b, y1) =>
+      rinci && a < LB[0] && b > LB[1]
+        ? [
+            [a, LB[0], 0, y1],
+            [LB[1], b, 0, y1],
+            [LB[0], LB[1], 0, LB[2]],
+            [LB[0], LB[1], LB[3], y1],
+          ]
+        : [[a, b, 0, y1]];
+  for (const q of potong(0, 22, 10.2)) wb(...q, '#30363a', { b: 'tembok', maju: 0.02 });
   D.plat(petak(-11, 11, -17.7, -16.8), 10.25, BIRU);
   for (const [a, b] of [
     [0.75, 6.4],
     [7.2, 14.8],
     [15.6, 21.25],
   ]) {
-    wb.kotak(a, b, 0, 10.25, 0.75, BIRU);
+    for (const q of potong(a, b, 10.25)) wb.kotak(...q, 0.75, BIRU);
     if (!hp)
       for (let u = a; u < b - 0.1; u += 0.94) {
         const h = undi(u, 7);
         wb(u, Math.min(b, u + 0.95), 0, 0.2 + 0.55 * h, '#a1937a', { maju: 0.765 });
-        if (h > 0.6) wb(u + 0.2, u + 0.3 + 0.4 * h, 1 + 5 * h, 1.2 + 5.6 * h, '#c3cbcb', { maju: 0.765 }); // cat mengelupas
+        if (h > 0.6 && !(rinci && u > LB[0] - 0.8 && u < LB[1] && 5 * h < 3))
+          wb(u + 0.2, u + 0.3 + 0.4 * h, 1 + 5 * h, 1.2 + 5.6 * h, '#c3cbcb', { maju: 0.765 }); // cat mengelupas
       }
   }
   if (!hp)

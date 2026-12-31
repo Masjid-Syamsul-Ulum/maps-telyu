@@ -86,8 +86,8 @@ function tembokCat(m) {
         vec4 a = texture2D( gfDerau, cU * vec2( .16, .11 ) + .3 ), b = texture2D( gfDerau, cU * vec2( .53, .21 ) + .7 );
         vec4 c = texture2D( gfDerau, cU * 3.7 );
         float kusam = exp( - max( cQ.y - 1.0, 0.0 ) * 1.7 ) * step( .9, cQ.y );
-        diffuseColor.rgb *= 1.0 + ( a.z - .5 ) * .13 + ( b.z - .5 ) * .07 + ( c.z - .5 ) * .05 * cJ;
-        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( .86, .82, .74 ), kusam * smoothstep( .3, .75, b.z + a.z * .4 ) );
+        diffuseColor.rgb *= 1.0 + ( a.z - .5 ) * .045 + ( b.z - .5 ) * .03 + ( c.z - .5 ) * .06 * cJ;
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( .9, .87, .8 ), kusam * smoothstep( .3, .75, b.z + a.z * .4 ) );
         vec3 miring = vec3( c.x - .5, c.y - .5, c.x - c.y ) * .07 * cJ + vec3( b.x - .5, 0.0, b.y - .5 ) * .03;
         normal = normalize( normal + ( viewMatrix * vec4( miring, 0.0 ) ).xyz );
       }
@@ -96,7 +96,7 @@ function tembokCat(m) {
     );
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gfcat1';
+  m.customProgramCacheKey = () => k() + '|gfcat2';
   return m;
 }
 // lantai: pantulannya tajam di dekat kaki benda dan makin kabur untuk yang tinggi, seperti kayu berpernis yang sudah lama dipakai
@@ -118,7 +118,15 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
         `#include <common>
           uniform sampler2D gfLantaiT, gfLantaiZ;
           uniform mat4 gfLantaiM, gfLantaiV;
-          uniform vec4 gfLantaiB, gfLantaiS;`,
+          uniform vec4 gfLantaiB, gfLantaiS;
+          // seberapa jauh benda di titik cermin u dari lantainya: 0 menempel, 1 jauh sekali
+          float gfLantaiJauh( vec2 u, float d ) {
+            u = clamp( u, .002, .998 );
+            vec2 t = ( u * 2.0 - 1.0 ) / gfLantaiB.zw;
+            float n = texture2D( gfLantaiZ, u ).r * 2.0 - 1.0 - gfLantaiB.x * t.y - gfLantaiB.y, z = gfLantaiS.z / ( abs( n ) < 1e-6 ? 1e-6 : n );
+            if ( z < 0.0 || z > 200.0 ) z = 200.0;
+            return clamp( 1.0 - max( d, .01 ) / z, .01, 1.0 );
+          }`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -128,29 +136,31 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
           vec3 lN = inverseTransformDirection( normal, viewMatrix );
           vec4 lC = gfLantaiM * vec4( lP, 1.0 );
           vec2 lU = lC.xy / lC.w * .5 + .5;
-          float lZ = - ( gfLantaiV * vec4( lP, 1.0 ) ).z, lJ = length( vFogArah );
+          float lZ = - ( gfLantaiV * vec4( lP, 1.0 ) ).z;
           // papan yang dipasang tangan tidak pernah rata benar: pantulannya bergelombang pelan dan patah di tiap bilah
           vec2 lG = ( texture2D( gfDerau, lP.xz / 3.1 ).xy - .5 ) * .016 + ( texture2D( gfDerau, lP.zx / .83 ).xy - .5 ) * .006 + lN.xz * .12;
           vec2 lB = lG * vec2( .55, 1.5 );
-          // jarak benda yang terpantul, dibaca dari kedalaman cermin
-          float lH = 1.0;
-          for ( int i = 0; i < 2; i ++ ) {
-            vec2 u = clamp( lU + lB * lH / ( lH + lJ ), .002, .998 ), t = ( u * 2.0 - 1.0 ) / vec2( gfLantaiB.z, gfLantaiB.w );
-            float z = texture2D( gfLantaiZ, u ).r;
-            float n = z * 2.0 - 1.0 - gfLantaiB.x * t.y - gfLantaiB.y;
-            z = gfLantaiS.z / ( abs( n ) < 1e-6 ? 1e-6 : n );
-            if ( z < 0.0 || z > 200.0 ) z = 200.0;
-            lH = clamp( ( z / max( lZ, .01 ) - 1.0 ) * lJ, .02, 60.0 );
+          // jarak benda yang terpantul, dibaca dari kedalaman cermin di beberapa titik lalu dirata-rata: kalau hanya satu titik, tepi
+          // pantulannya bergerigi di batas benda dekat dan jauh
+          float lK = .5;
+          for ( int j = 0; j < 2; j ++ ) {
+            float n = 0.0;
+            for ( int i = 0; i < 9; i ++ ) {
+              float a = float( i ) * 2.3999632, q = sqrt( float( i ) / 9.0 ) * KASAR * lK * 1.4;
+              n += gfLantaiJauh( lU + lB * lK + vec2( cos( a ), sin( a ) * 3.6 ) * q, lZ );
+            }
+            lK = n / 9.0;
           }
-          float lK = lH / ( lH + lJ ), lR = KASAR * lK * gfLantaiS.y, lo = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) );
+          float lR = KASAR * lK * gfLantaiS.y;
           vec2 lA = lU + lB * lK;
-          float lL = max( log2( lR * .45 ), 0.0 );
+          // tanpa undian per titik layar: bintiknya kelihatan. Celah antar ambilan ditutup tingkat gambar yang lebih kecil
+          float lL = max( log2( lR * 1.25 ), 0.0 );
           // dijumlah sesudah diredam, supaya tepi jendela yang menyilaukan tetap lembut
           vec3 lS = vec3( 0.0 );
           float lW = 0.0;
-          for ( int i = 0; i < 20; i ++ ) {
-            float e = ( float( i ) + lo ) / 20.0, a = ( float( i ) + lo ) * 2.3999632, q = sqrt( e ), w = exp( - e * 1.6 );
-            vec2 u = clamp( lA + vec2( cos( a ) * .9, sin( a ) * 3.6 ) * q * KASAR * lK, .002, .998 );
+          for ( int i = 0; i < 28; i ++ ) {
+            float e = ( float( i ) + .5 ) / 28.0, a = float( i ) * 2.3999632, q = sqrt( e ), w = exp( - e * 2.2 );
+            vec2 u = clamp( lA + vec2( cos( a ) * .9, sin( a ) * 3.8 ) * q * KASAR * lK, .002, .998 );
             vec3 c = textureLod( gfLantaiT, u, lL ).rgb;
             lS += c / ( 1.0 + dot( c, vec3( .3 ) ) ) * w;
             lW += w;
@@ -168,7 +178,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
       .replaceAll('LAPIS', lantai.toFixed(2));
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gflantai1' + lantai + kasar;
+  m.customProgramCacheKey = () => k() + '|gflantai3' + lantai + kasar;
   return m;
 }
 
@@ -306,7 +316,9 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       if (y < 0.8 || y > 9) return 0;
       const s = Math.max(Math.abs(u), Math.abs(v)),
         q = Math.min(1, Math.max(0, (18.6 - s) / 3.5));
-      return q * q * (3 - 2 * q);
+      // di dalam ruang imam mata menyesuaikan lagi, seperti kamera ponsel
+      const imam = Math.abs(u) < 2.2 && v < -13.6 ? Math.min(1, (-13.6 - v) / 2) : 0;
+      return Math.max(q * q * (3 - 2 * q), imam) * (1 + 0.45 * imam);
     },
     get siap() {
       return muat;

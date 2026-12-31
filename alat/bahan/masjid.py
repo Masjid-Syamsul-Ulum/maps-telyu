@@ -30,12 +30,12 @@ def sel(im, warna):
 der = nd.gaussian_filter(np.random.default_rng(3).normal(size=(S, S)), 7); der /= der.std()
 polos = lambda w: lambda g, d, c: np.array(w) * g[..., None]
 def belang(g, d, c):  # daun hijau tua bertepi krem kekuningan
-    t = np.clip((d - .24 - .09 * der) / .1, 0, 1)[..., None]
-    return (np.array([.80, .82, .50]) * (1 - t) + np.array([.17, .30, .13]) * t) * g[..., None] ** .8
+    t = np.clip((d - .13 - .07 * der) / .2, 0, 1)[..., None]
+    return (np.array([.66, .72, .40]) * (1 - t) + np.array([.24, .38, .19]) * t) * g[..., None] ** .8
 L18, L14, L4, L10, L15, L23 = [helai(*v) for v in (('LeafSet018',), ('LeafSet014',), ('LeafSet004',), ('LeafSet010',), ('LeafSet015',), ('LeafSet023', 90))]
 print([len(v) for v in (L18, L14, L4, L10, L15, L23)])
 isi = [(L18[0], belang), (L18[1], belang), (L14[1], belang), (L23[0], belang),
-       (L4[1], polos([.20, .33, .17])), (L4[4], polos([.16, .28, .15])), (L18[2], polos([.23, .36, .18])), (L23[2], polos([.26, .40, .19])),
+       (L4[1], polos([.24, .36, .20])), (L4[4], polos([.21, .33, .18])), (L18[2], polos([.23, .36, .18])), (L23[2], polos([.26, .40, .19])),
        (L10[0], polos([.36, .58, .13])), (L10[1], polos([.30, .52, .14])), (L10[2], polos([.40, .62, .15])), (L10[3], polos([.30, .50, .12])),
        (L10[0], polos([.90, .25, .08])), (L10[1], polos([.94, .31, .10])), (L10[2], polos([.84, .19, .07])), (L15[0], polos([.80, .42, .38]))]
 at = np.zeros((4 * S, 4 * S, 4))

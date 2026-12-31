@@ -39,6 +39,7 @@ export function bahanSalat(T, K) {
   K.BAHAN.catdalam = ['catdalam', bahanDalam(T, std({ roughness: 0.7 }), { cat: 1 }), 1];
   K.BAHAN.besidalam = ['besidalam', bahanDalam(T, std({ roughness: 0.42, metalness: 0.3 })), 1];
   K.BAHAN.kayudalam = ['kayudalam', bahanDalam(T, std({ map: kayu, roughness: 0.42 })), 2.4];
+  K.BAHAN.kayupernis = ['kayupernis', bahanDalam(T, std({ map: kayu, roughness: 0.2 })), 2.4];
   K.BAHAN.lantaikayu = [
     'lantaikayu',
     bahanDalam(
