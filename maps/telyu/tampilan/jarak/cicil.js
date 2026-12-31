@@ -47,9 +47,9 @@ export function cicilJarak(bekal) {
   // selesai diunduh; impostor() melewati daerah yang masih disusun (bekal.dulu = yang sudah ada sebelumnya). Jadi susunan
   // pohonnya selalu sama, tidak tergantung mana yang datang lebih dulu
   function* cicil(...M) {
-    const dulu = (bekal.dulu = new Set(dorong)),
-      lepas = [];
-    let beres = false;
+    const lepas = [];
+    let dulu = (bekal.dulu = new Set(dorong)),
+      beres = false;
     try {
       for (const m of M) lepas.push(yield* susun(m));
       if (bekal.imp) {
@@ -60,12 +60,13 @@ export function cicilJarak(bekal) {
       return () => lepas.forEach(f => f());
     } finally {
       if (bekal.dulu === dulu) bekal.dulu = null;
+      dulu = null; // jangan ikut tertahan oleh pelepasnya: daerah lain yang sudah dibuang jadi tidak lepas dari memori
       if (!beres) lepas.forEach(f => f());
     }
   }
   function* susun(grup) {
-    const semua = [],
-      dulu = new Set(dorong),
+    const semua = [];
+    let dulu = new Set(dorong),
       dulunya = new Set(potong);
     grup.updateWorldMatrix(true, true);
     /* induk daerah yang baru dimuat belum tentu sudah di letaknya */ grup.traverse(o => {
@@ -233,6 +234,7 @@ export function cicilJarak(bekal) {
     }
     const a = dorong.filter(e => !dulu.has(e)),
       b = potong.filter(e => !dulunya.has(e));
+    dulu = dulunya = null; // sama seperti di cicil()
     bekal.resetSlot();
     return () => {
       for (const [L, x] of [

@@ -4,7 +4,7 @@ import { rantai, akhir, VERT, FR, FOTO, sisip } from './rantai.js';
 import { ISI } from './isi.js';
 import { GLSL_FOTO, GLSL_RUMPUT } from '../grafis/rumputdekat.js';
 import { SURYA } from '../grafis/inti.js';
-import { GLSL_LERENG, kerutLereng } from '../lereng-gambar.js';
+import { GLSL_LERENG, kerutLereng, petaLereng } from '../lereng-gambar.js';
 
 // pasang(mesh, jenis, #define tambahan, uniform tambahan)
 export function siapkanPasang(T, { hp, uni }) {
@@ -56,7 +56,8 @@ export function siapkanPasang(T, { hp, uni }) {
             `#include <begin_vertex>
               {
                 float q=aK.x;
-                transformed.y*=1.+.085*sin(q*.83+aK.w*11.)+.055*sin(q*2.3+aK.w*5.);
+                float t=transformed.y${petaLereng() ? '-lereng(transformed.xz)' : ''}; // tinggi di atas tanahnya, juga di jalan yang miring
+                transformed.y+=t*(.085*sin(q*.83+aK.w*11.)+.055*sin(q*2.3+aK.w*5.));
                 vec2 a=vec2(sin(q*.61+aK.w*7.)+.6*sin(q*1.7),cos(q*.53+aK.w*3.)+.6*sin(q*2.1+1.));
                 transformed.xz+=a*.011;
               }`,

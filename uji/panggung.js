@@ -104,9 +104,10 @@ async function mulai() {
     kamera.fov = mode === 'drone' ? 50 : 62;
     kamera.updateProjectionMatrix();
     await putar(14, 15);
-    for (let i = 0, lalu = -1; i < 60; i++) {
+    // selesai kalau dua detik tidak ada daerah yang bertambah atau sedang disusun
+    for (let i = 0, lalu = -1, diam = 0; i < 600 && diam < 8; i++) {
       const n = daerahTermuat();
-      if (n === lalu && i > 3) break;
+      diam = n === lalu && !map.muatan.kini ? diam + 1 : 0;
       lalu = n;
       await putar(1, 250);
     }
