@@ -35,7 +35,7 @@ if (tahap.includes('segitiga')) {
   A.position.set(0, 0, 0);
   A.updateMatrixWorld(true);
   const TANPA =
-      /^(helaian|serasah|tikar|gulma|jaring|tulisan|basemendalam|basemenlampu|basementulisan|cakrawala|bendera|pembatasair)/,
+      /^(helaian|kacabening|serasah|tikar|gulma|jaring|tulisan|basemendalam|basemenlampu|basementulisan|cakrawala|bendera|pembatasair)/,
     DAUN = /^(ketapang|menjari|perdu|pohon|peneduh|jarang|semak|pisang|belukar|ilalang|lain)/;
   // warna lantai menurut jenisnya (benda/tanah/), linear
   const LANTAI = {

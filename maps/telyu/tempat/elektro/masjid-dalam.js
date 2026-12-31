@@ -1,25 +1,19 @@
 // Ruang salat Masjid Syamsul Ulum, dilihat dari dalam: lantai kayu, dinding kiblat putih dengan mihrab hijau, dan balkon
 // lantai dua. Dari foto 360 di dalam masjid. Dipanggil masjid.js dengan alat gambarnya: ruangSalat({ D, F, msu, … }).
 export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, runcing, undi }) {
-  const R = 11.05,
+  const R = 13.6,
     B = -16.55,
     PL = 9,
     dari = (u0, t0, u1, t1) => F.depan(msu(u0, t0), msu(u1, t1)),
     ABU = '#7d8990',
     PUTIH = '#d3d6d4';
   D.plat(petak(-R, R, B, R), LT + 0.012, '#a3521a', { b: 'parket' });
-  for (const q of [
-    [R, 13.6, -11, 11],
-    [-13.6, -R, -11, 11],
-    [-R, R, R, 13.6],
-  ])
-    D.plat(petak(...q), LT + 0.012, '#a3521a', { b: 'parket' });
   D.plat(petak(-R, R, B, R), PL, '#74392a', { turun: true });
   if (!hp) {
-    for (let u = -10; u <= 10; u += 2) D.balok(titik3(u, B, PL - 0.1), titik3(u, R, PL - 0.1), 0.16, '#5c2b20');
-    for (let t = -15; t <= 10; t += 2) D.balok(titik3(-R, t, PL - 0.12), titik3(R, t, PL - 0.12), 0.16, '#5c2b20');
+    for (let u = -12; u <= 12; u += 2) D.balok(titik3(u, B, PL - 0.1), titik3(u, R, PL - 0.1), 0.16, '#5c2b20');
+    for (let t = -15; t <= 12; t += 2) D.balok(titik3(-R, t, PL - 0.12), titik3(R, t, PL - 0.12), 0.16, '#5c2b20');
   }
-  for (const u of [-7, 0, 7])
+  for (const u of [-8.2, 0, 8.2])
     for (const t of [-11, -3, 5])
       kotak(u - 0.25, u + 0.25, t - 0.25, t + 0.25, PL - 0.24, PL - 0.2, '#fffdf2', { bawah: true });
   const q = dari(-R, B, R, B),
@@ -40,12 +34,16 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
   // sisi dalam dua menara sudut
   polos(dari(R - 0.04, B, R - 0.04, -11), 0, -11 - B, LT, 8.3, '#c9bfad');
   polos(dari(0.04 - R, -11, 0.04 - R, B), 0, -11 - B, LT, 8.3, '#c9bfad');
+  polos(dari(R - 0.04, 11, R - 0.04, R), 0, R - 11, LT, 8.3, '#c9bfad');
+  polos(dari(0.04 - R, R, 0.04 - R, 11), 0, R - 11, LT, 8.3, '#c9bfad');
+  polos(dari(R, R - 0.04, 11, R - 0.04), 0, R - 11, LT, 8.3, '#c9bfad');
+  polos(dari(-11, R - 0.04, -R, R - 0.04), 0, R - 11, LT, 8.3, '#c9bfad');
   // panel putih melengkung ke dalam ruang, bertiang abu
   for (const [a, b] of [
-    [0.3, 4.3],
-    [4.9, 8.6],
-    [q.L - 8.6, q.L - 4.9],
-    [q.L - 4.3, q.L - 0.3],
+    [0.35, 5.1],
+    [5.8, 11.1],
+    [q.L - 11.1, q.L - 5.8],
+    [q.L - 5.1, q.L - 0.35],
   ]) {
     const n = hp ? 3 : 8,
       e = i => 0.12 + 0.5 * Math.sin((Math.PI * i) / n),
@@ -68,14 +66,18 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
       PUTIH,
     );
   }
-  F.kolom(q, [0.15, 4.6, 8.9, q.L - 8.9, q.L - 4.6, q.L - 0.15], LT, 8.3, { lebar: 0.42, tonjol: 0.4, warna: ABU });
+  F.kolom(q, [0.15, 5.45, 11.35, q.L - 11.35, q.L - 5.45, q.L - 0.15], LT, 8.3, {
+    lebar: 0.42,
+    tonjol: 0.4,
+    warna: ABU,
+  });
   // balkon tiga sisi. Kebanyakan terbuka: selatan berpagar besi tipis, timur berpagar kayu berkain kuning; hanya ujung utara
   // dekat dinding kiblat yang disekat bingkai kayu berkaca
   const W = 16.45;
   for (const [sisi, f, g] of [
-    ['U', dari(R, -11, R, R), dari(W, -11, W, 11)],
-    ['S', dari(-R, R, -R, -11), dari(-W, 11, -W, -11)],
-    ['T', dari(R, R, -R, R), dari(W, W, -W, W)],
+    ['U', dari(R, -11, R, 11), dari(W, -11, W, 11)],
+    ['S', dari(-R, 11, -R, -11), dari(-W, 11, -W, -11)],
+    ['T', dari(11, R, -11, R), dari(W, W, -W, W)],
   ]) {
     const L = f.L,
       m = g.L / 2;
@@ -129,6 +131,6 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
   rinci.ruang(q);
   rinci.balkon();
   // pembatas kayu saf wanita di sudut tenggara
-  kotak(-10.8, -3.2, 5.9, 6, LT, LT + 1.25, '#5c3324');
-  kotak(-3.3, -3.2, 6, 10.8, LT, LT + 1.25, '#5c3324');
+  kotak(-13.3, -5.7, 5.9, 6, LT, LT + 1.25, '#5c3324');
+  kotak(-5.8, -5.7, 6, 13.2, LT, LT + 1.25, '#5c3324');
 }

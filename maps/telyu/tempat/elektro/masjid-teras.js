@@ -432,7 +432,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
           serat: p === f.t ? 'u' : 't',
         });
       }
-    for (const e of [-5.5, 5.5])
+    for (const e of [-5.5, 0, 5.5])
       for (const f of [(s, d) => [d, s], (s, d) => [s, d], (s, d) => [-d, s]]) {
         const blok = (r, d0, d1, y0, y1, w, o) => {
             const [A, B] = [f(e - r, d0), f(e + r, d1)],

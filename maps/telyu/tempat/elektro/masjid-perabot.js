@@ -22,8 +22,8 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
       });
     }
   };
-  for (const s of [-1, 1]) for (const t of [-5.25, 5.25]) bola(s * (R - 0.47), t, 3.7);
-  for (const u of [-5.25, 5.25]) bola(u, R - 0.47, 3.7);
+  for (const s of [-1, 1]) for (const t of [-5.5, 5.5]) bola(s * (R - 0.47), t, 3.7);
+  for (const u of [-5.5, 5.5]) bola(u, R - 0.47, 3.7);
 
   // kipas langit-langit: daunnya sedikit miring, dan tiap kipas berhenti di sudut yang berbeda
   for (const [u, t, w0] of [
@@ -53,7 +53,7 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
   // kipas dinding hitam di balok balkon
   for (const [u, t, n] of [
     [0.4, R - 0.32, [0, -1]],
-    [-R + 0.32, 2.7, [1, 0]],
+    [-R + 0.32, -2.7, [1, 0]],
     [R - 0.32, -2.6, [-1, 0]],
   ]) {
     const y = 4.28,
@@ -83,7 +83,7 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
 
   // kaligrafi bundar dari besi di panel cembung. Lafaznya tidak terbaca di foto, jadi hanya cincin dan jalinannya
   for (const s of [-1, 1]) {
-    const u = s * 4.3,
+    const u = s * 5.1,
       t = B + 0.76,
       y = 6.2,
       P = (a, q) => [u + q * Math.cos(a), t, y + q * Math.sin(a)];
@@ -113,10 +113,10 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
   }
   // rak mushaf rendah di kaki tiang kiblat
   for (const [u, l] of [
-    [6.45, 0.5],
-    [-6.45, 0.5],
-    [10.4, 0.62],
-    [-10.4, 0.62],
+    [8.15, 0.5],
+    [-8.15, 0.5],
+    [12.75, 0.62],
+    [-12.75, 0.62],
   ]) {
     const t = B + 0.68;
     for (const e of [-l, l - 0.03])
@@ -170,20 +170,20 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
       for (const q of [g, h]) batang([...q, LT + 0.012], [...q, LT + 1.32], 0.045, [0.5, 0.4, 0.4], 'kayudalam');
     }
   };
-  lipat([-10.4, 5.75], [-3.1, 6.0], 5);
-  lipat([-3.05, 6.1], [-3.2, 10.6], 3);
+  lipat([-13, 5.75], [-5.7, 6.0], 5);
+  lipat([-5.65, 6.1], [-5.8, 13], 5);
   // mimbar kecil hitam dan pengeras suara berdiri dekat pintu selatan
-  kotak(-10.3, -9.75, 1.95, 2.45, LT + 0.012, LT + 1.12, cat('#22262a'));
-  kotak(-10.35, -9.7, 1.9, 2.5, LT + 1.12, LT + 1.16, cat('#2c3135'));
-  kotak(-10.25, -9.85, -3.3, -2.95, LT + 0.012, LT + 0.95, HITAM);
+  kotak(-12.7, -12.15, 1.95, 2.45, LT + 0.012, LT + 1.12, cat('#22262a'));
+  kotak(-12.75, -12.1, 1.9, 2.5, LT + 1.12, LT + 1.16, cat('#2c3135'));
+  kotak(-12.65, -12.25, -3.3, -2.95, LT + 0.012, LT + 0.95, HITAM);
   // papan berjalan merah di balok balkon selatan: titik-titik menyala, isinya tidak terbaca di foto
-  kotak(-R + 0.06, -R + 0.13, -1.25, 1.25, 4.1, 4.42, HITAM);
+  kotak(-R + 0.06, -R + 0.13, 1.5, 4, 4.1, 4.42, HITAM);
   for (let i = 0; i < 74; i++)
     for (let j = 0; j < 7; j++) {
       const huruf = Math.floor(i / 6),
         tepi = i % 6;
       if (tepi === 5 || undi(huruf, 3) < 0.12 || undi(huruf, tepi, j) < 0.42) continue;
-      const t = 1.18 - i * 0.032,
+      const t = 3.93 - i * 0.032,
         y = 4.16 + j * 0.032;
       bidang(
         [

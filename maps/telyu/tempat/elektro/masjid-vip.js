@@ -3,6 +3,7 @@
 //   bahanVip(T, K)   dipanggil bahanTeras di masjid-teras.js
 //   const V = vip({ D, F, S, C, titik3, undi });  V.gerbang(depan);  V.dinding(f, a, b, maju);  V.kaki(f, a, b, h0, h1, warna, maju)
 // Bentuknya dari foto 669, 673, dan 677.
+import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { undi as acak } from '../../perkakas/fasad.js';
 
 // ubin bercorak dari hitungan: n x n ubin segambar, warna dasar w, bercak lembut, dan nat
@@ -50,6 +51,12 @@ function ubin(T, n, w, nat, kuat, memanjang) {
 
 export function bahanVip(T, K) {
   const std = o => new T.MeshStandardMaterial({ vertexColors: true, ...o });
+  // kaca kantor yang gelap: hanya memantulkan sekitarnya
+  K.BAHAN.kacahitam = [
+    'kacahitam',
+    bahanDalam(T, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.06 })),
+    1,
+  ];
   K.BAHAN.marmerjingga = [
     'marmerjingga',
     std({ map: ubin(T, 2, [206, 142, 96], 'rgba(120,80,55,.8)', 0.07), roughness: 0.32 }),

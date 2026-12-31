@@ -28,34 +28,89 @@ function anyam(T) {
   return new T.MeshStandardMaterial({ map: t, vertexColors: true, alphaTest: 0.4, roughness: 0.6, side: T.DoubleSide });
 }
 
-// ubin batu hitam mengilap 30 x 60 cm dengan urat putih tipis
+// ubin batu hitam mengilap 30 x 60 cm: rona tiap ubin berlainan, urat putih bercabang, bercak kusam, dan garis kuning pendek di nat
 function batuHitam(T, undi) {
-  const n = 512,
+  const n = 1024,
+    L = n / 4,
+    H = n / 8,
     k = document.createElement('canvas');
   k.width = k.height = n;
   const g = k.getContext('2d');
-  for (let j = 0; j < 8; j++)
-    for (let i = -1; i < 4; i++) {
-      const v = 120 + 70 * undi(i & 3, j, 4),
-        x = i * 128 + (j % 2) * 64;
-      g.fillStyle = `rgb(${v | 0},${(v * 0.97) | 0},${(v * 0.97) | 0})`;
-      g.fillRect(x, j * 64, 126.5, 62.5);
-      // di sebagian ubin ada urat kuning kecoklatan di sepanjang sisinya
-      if (undi(i & 3, j, 11) > 0.8) {
-        g.fillStyle = 'rgba(214,176,104,.75)';
-        g.fillRect(x + 6 + 40 * undi(i & 3, j, 12), j * 64 + 58, 30 + 40 * undi(i & 3, j, 13), 3.4);
-      }
-      g.strokeStyle = 'rgba(255,250,240,.32)';
-      g.lineWidth = 1;
-      if (undi(i & 3, j, 6) > 0.45) {
-        const a = undi(i & 3, j, 7) * 120,
-          b = undi(i & 3, j, 8) * 120;
-        g.beginPath();
-        g.moveTo(x + a, j * 64);
-        g.quadraticCurveTo(x + 60, j * 64 + 30, x + b, j * 64 + 62);
+  g.fillStyle = '#262423';
+  g.fillRect(0, 0, n, n);
+  // urat patah-patah dari (x, y) ke arah a, kadang bercabang
+  const urat = (x, y, a, panjang, tebal, terang, benih, cabang) => {
+    g.strokeStyle = `rgba(255,248,236,${terang})`;
+    g.lineWidth = tebal;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let q = 0; q * 11 < panjang; q++) {
+      a += (undi(q, benih, 31) - 0.5) * 1.1;
+      x += 11 * Math.cos(a);
+      y += 11 * Math.sin(a);
+      g.lineTo(x, y);
+      if (cabang && undi(q, benih, 32) > 0.8) {
         g.stroke();
+        urat(
+          x,
+          y,
+          a + (undi(q, benih, 33) > 0.5 ? 0.9 : -0.9),
+          panjang * 0.4,
+          tebal * 0.7,
+          terang * 0.8,
+          benih + q + 1,
+          0,
+        );
+        g.strokeStyle = `rgba(255,248,236,${terang})`;
+        g.lineWidth = tebal;
+        g.beginPath();
+        g.moveTo(x, y);
       }
     }
+    g.stroke();
+  };
+  for (let j = 0; j < 8; j++)
+    for (let i = 0; i < 4; i++)
+      for (const s of j % 2 && i === 3 ? [0, -n] : [0]) {
+        const m = (a, b = 0) => undi(i + 4 * b, j, a),
+          v = 74 + 52 * m(4),
+          x = i * L + (j % 2) * (L / 2) + s,
+          y = j * H;
+        g.save();
+        g.beginPath();
+        g.rect(x + 1, y + 1, L - 2.4, H - 2.4);
+        g.clip();
+        g.fillStyle = `rgb(${v | 0},${(v * (0.95 + 0.04 * m(5))) | 0},${(v * (0.93 + 0.07 * m(6))) | 0})`;
+        g.fillRect(x, y, L, H);
+        for (let q = 0; q < 26; q++) {
+          const r = 8 + 46 * m(14, q),
+            [a, b] = [x + L * m(15, q), y + H * m(16, q)],
+            w = g.createRadialGradient(a, b, 0, a, b, r);
+          w.addColorStop(0, m(17, q) > 0.45 ? 'rgba(230,222,210,.1)' : 'rgba(20,16,16,.2)');
+          w.addColorStop(1, 'rgba(120,115,110,0)');
+          g.fillStyle = w;
+          g.fillRect(a - r, b - r, 2 * r, 2 * r);
+        }
+        for (let q = 0; q < 1 + 4 * m(18); q++) {
+          const p = 40 + 170 * m(19, q),
+            c = 0.3 + 0.55 * m(22, q) ** 2;
+          urat(
+            x + L * m(20, q),
+            y + H * m(21, q),
+            6.28 * m(23, q),
+            p,
+            0.8 + 1.3 * m(24, q),
+            c,
+            i + 9 * j + 50 * q,
+            m(25, q) > 0.5,
+          );
+        }
+        if (m(11) > 0.72) {
+          g.fillStyle = 'rgba(222,186,112,.8)';
+          g.fillRect(x + 12 + 80 * m(12), y + H - 9, 60 + 90 * m(13), 6);
+        }
+        g.restore();
+      }
   const t = new T.CanvasTexture(k);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
@@ -204,27 +259,15 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       [-16.75, -13.6, -11, 11],
       [-11, 11, 13.6, 16.75],
     ]) {
-      D.plat(petak(...q), LT + 0.014, hp ? '#35312f' : '#4a4443', { b: hp ? 'tembok' : 'batuhitam' });
+      D.plat(petak(...q), LT + 0.014, hp ? '#35312f' : '#8a807d', { b: hp ? 'tembok' : 'batuhitam' });
       if (hp) D.plat(petak(...q), 4.06, '#7b4029', { turun: true, b: 'tembok' }); // yang rinci di masjid-teras.js
     }
-    if (!hp)
-      for (let i = 0; i < 6; i++) {
-        const s = -9.2 + i * 3.7;
-        for (const [u, t] of [
-          [15.1, s],
-          [-15.1, s],
-          [s, 15.1],
-        ]) {
-          kotak(u - 0.13, u + 0.13, t - 0.13, t + 0.13, 3.99, 4.06, '#d8cfbd', { bawah: true });
-          kotak(u - 0.09, u + 0.09, t - 0.09, t + 0.09, 3.98, 3.99, '#fff6dd', { bawah: true });
-        }
-      }
+    if (!hp) return; // selebihnya di masjid-selasar.js
     const utara = muka(-13.6, 13.6, -17, 13.6).U,
       timur = muka(-13.6, 13.6, -17, 13.6).T;
     loker(utara, utara.L - 8, utara.L - 6.2, LT, LT + 1.55, 0.38);
     // rak sepatu kayu dan meja kecil di samping pintu timur
     timur.kotak(timur.L / 2 + 2.2, timur.L / 2 + 3.2, LT, LT + 0.75, 0.42, '#9a6a44', { mulai: 0.06 });
-    if (!hp) timur(timur.L / 2 + 2.35, timur.L / 2 + 3.05, LT + 0.85, LT + 1.6, '#23262a', { maju: 0.1 });
     // kantor di ujung barat selasar selatan: kaca gelap berbingkai hitam, papan nama putih di atasnya
     const k = muka(-18, -11, -18, -11).T,
       [a, b] = [k.L - 5.6, k.L - 2.7];
@@ -237,8 +280,6 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       tonjol: 0.05,
     });
     k(a, b, 3.1, 4.05, '#eceee9', { maju: 0.05 });
-    if (!hp)
-      F.tulis(k, a + 0.5, b - 0.5, 3.35, 3.75, { teks: ['KANTOR DKM'], warna: '#2f8a5b', tebal: 700 }, { titik: 90 });
   }
 
   function serambi() {
@@ -298,7 +339,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   function ruang(q) {
     const c = q.L / 2;
     for (const s of [-1, 1]) {
-      const u = c + s * 4.3,
+      const u = c + s * 5.3,
         n = hp ? 8 : 20,
         d = 0.66;
       for (let i = 0; i < n; i++) {
@@ -317,10 +358,10 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       q.kotak(u - 0.12, u + 0.12, 3.6, 3.95, 0.26, '#9b9d9b', { mulai: 0.6 });
     }
     // papan waktu salat menyala merah di balok selatan
-    kotak(-11, -10.92, -1.1, 1.1, 4.25, 4.6, '#1a1210');
-    kotak(-10.92, -10.905, -1, 1, 4.33, 4.52, '#ff2a1c');
-    for (const s of [-1, 1]) for (const t of [-5.1, 5.1]) bola(s * 10.55, t, 3.75);
-    for (const u of [-5.1, 5.1]) bola(u, 10.55, 3.75);
+    kotak(-13.55, -13.47, -1.1, 1.1, 4.25, 4.6, '#1a1210');
+    kotak(-13.47, -13.455, -1, 1, 4.33, 4.52, '#ff2a1c');
+    for (const s of [-1, 1]) for (const t of [-5.1, 5.1]) bola(s * 13.1, t, 3.75);
+    for (const u of [-5.1, 5.1]) bola(u, 13.1, 3.75);
     if (hp) return;
     for (const [u, t] of [
       [0, -7],
@@ -346,7 +387,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   function balkon() {
     for (const t of [-10.9, -3.75])
       for (const s of [-1, 1]) {
-        const f = F.depan(...[11.2, 16.4].map(u => titik3(u, t, 0)).map(([x, , z]) => [x, z])),
+        const f = F.depan(...[13.8, 16.4].map(u => titik3(u, t, 0)).map(([x, , z]) => [x, z])),
           g = s > 0 ? f : F.depan(f.titik(f.L), f.titik(0));
         F.dindingkaca(g, 0.02, g.L - 0.02, 4.82, 7.9, {
           kolom: hp ? 2 : 4,
@@ -359,7 +400,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       }
     if (hp) return;
     for (const t of [-9, -5.6, -1.5, 2.6, 6.7]) {
-      kotak(13.66, 13.94, t - 0.14, t + 0.14, 7.84, 7.9, '#fdf9ea', { bawah: true });
+      kotak(15, 15.28, t - 0.14, t + 0.14, 7.84, 7.9, '#fdf9ea', { bawah: true });
     }
   }
 

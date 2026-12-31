@@ -206,17 +206,17 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     s.holes.push(new T.Path(P.map(v => new T.Vector2(...v))));
     return new T.ShapeGeometry(s);
   };
-  const R = 11.05,
+  const R = 13.6,
     S = 16.75; // selasar batu hitam di balik sekat ikut memantul
   // kaki panel cembung di dinding kiblat (lengkungnya sama dengan kiblat() di masjid-salat.js): lantai di baliknya ikut ditutup
-  const kiblat = [[-10.75, -6.75], [-6.15, -2.45], [2.45, 6.15], [6.75, 10.75]].flatMap(([a, b]) =>
+  const kiblat = [[-13.2, -8.55], [-7.75, -2.45], [2.45, 7.75], [8.55, 13.2]].flatMap(([a, b]) =>
     [...Array(11).keys()].map(i => [a + ((b - a) * i) / 10, -16.52 + 0.1 + 0.62 * Math.sin((Math.PI * i) / 10) ** 0.8]),
   ); // prettier-ignore
   const bentuk = {
     // prettier-ignore
     ruang: lubangi([
-      [-R + 0.05, -16.5], ...kiblat, [R - 0.05, -16.5], [R - 0.05, -11], [S, -11], [S, 11], [R, 11],
-      [R, S], [-R, S], [-R, 11], [-S, 11], [-S, -11], [-R + 0.05, -11],
+      [-16.2, -16.5], ...kiblat, [16.2, -16.5], [16.2, -11], [S, -11], [S, 11], [R - 0.05, 11], [R - 0.05, R - 0.05],
+      [11, R - 0.05], [11, S], [-11, S], [-11, R - 0.05], [-R + 0.05, R - 0.05], [-R + 0.05, 11], [-S, 11], [-S, -11], [-16.2, -11],
     ]),
     serambi: lubangi([[18.1, -11.1], [28.1, -11.1], [28.1, 11.1], [18.1, 11.1]]), // prettier-ignore
   };

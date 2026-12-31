@@ -7,6 +7,7 @@
 import { ruangSalat } from './masjid-dalam.js';
 import { salat, bahanSalat } from './masjid-salat.js';
 import { rincian } from './masjid-rincian.js';
+import { selasar as isiSelasar } from './masjid-selasar.js';
 import { vip } from './masjid-vip.js';
 import { teras } from './masjid-teras.js';
 import { luar } from './masjid-luar.js';
@@ -187,14 +188,20 @@ export async function masjid(K, D, F, T) {
     [-18, 11],
   ]) {
     const m = muka(u0, u0 + 7, t0, t0 + 7);
-    kotak(u0, u0 + 7, t0, t0 + 7, 0, DAK, BATU, { atap: false });
+    // sisi yang menghadap ruang salat dibuka: di sana dindingnya digambar bersama ruangnya, di garis 13,6 m
+    D.dinding(petak(u0, u0 + 7, t0, t0 + 7), 0, DAK, BATU, { lewat: [t0 > 0 ? 0 : 2, u0 > 0 ? 3 : 1] });
+    {
+      const f = t0 > 0 ? m.B : m.T,
+        ujung = Math.abs(f.titik(0)[0] - msu(u0 > 0 ? 18 : -18, t0 > 0 ? 11 : -11)[0]) < 0.01;
+      f(ujung ? 0 : 2.6, ujung ? 4.4 : 7, 0, DAK, BATU, { b: 'tembok' });
+    }
     D.plat(petak(u0, u0 + 7, t0, t0 + 7), DAK, BETON);
     genting.tepiMenara(u0, t0, HS);
     for (const n of ['B', 'U', 'T', 'S']) {
       const luar = { B: t0 < 0, T: t0 > 0, U: u0 > 0, S: u0 < 0 }[n],
         f = m[n];
       if (!luar) {
-        jendelakecil(f, n === 'B' || n === 'T' ? 3.5 : 3.5, [8.9]);
+        if (n === 'B' || n === 'T') jendelakecil(f, 3.5, [8.9]);
         continue;
       }
       if (!hp) {
@@ -229,9 +236,9 @@ export async function masjid(K, D, F, T) {
   kotak(-16.8, 16.8, -17, 16.8, 0, LT, '#a9a59a');
   D.dinding(petak(-16.6, 16.6, -17, 16.6), 4.1, 8.9, BIRU, { lewat: [0] });
   for (const q of [
-    [11, 16.6, -11, 11],
-    [-16.6, -11, -11, 11],
-    [-11, 11, 11, 16.6],
+    [13.7, 16.6, -11, 11],
+    [-16.6, -13.7, -11, 11],
+    [-11, 11, 13.7, 16.6],
   ])
     D.plat(petak(...q), 4.1, KAYU, { turun: true });
   const badan = muka(-16.6, 16.6, -17, 16.6),
@@ -277,8 +284,8 @@ export async function masjid(K, D, F, T) {
       [-10.95, -1.7],
       [1.7, 10.95],
     ])
-      rinci ? rinci.sekat(n, a, b) : isi.sekatKayu(g, cg + a, cg + b, LT + 0.02, 4.05);
-    if (rinci) rinci.palang(n);
+      if (!rinci) isi.sekatKayu(g, cg + a, cg + b, LT + 0.02, 4.05);
+    if (rinci) rinci.sekat(n);
     else g.kotak(cg - 1.7, cg + 1.7, LT + 2.5, 4.05, 0.05, '#6b3b28', { mulai: -0.05 });
     // f.kotak tidak bermuka belakang: sisi yang menghadap ruang salat dibuat sendiri
     if (!rinci)
@@ -467,6 +474,7 @@ export async function masjid(K, D, F, T) {
   halamannya?.serambi();
   halamannya?.pipi();
   halamannya?.tiang();
+  if (rinci) isiSelasar({ F, S: rinci, undi, LT });
   if (rinci) rinci.alih(isi.serambi);
   else isi.serambi();
   const SK = hp ? 0.95 : 0.4; // satu pola kisi, meter
