@@ -139,7 +139,9 @@ async function bandingkan(mutu, kini) {
       tulisGambar(path.join(HASIL, `${mutu}-${id}-beda.png`), g.peta);
     }
   }
-  return L;
+  // yang bisa berarti kerusakan ditaruh di atas; daftar bentuk dan shader biasanya panjang dan menutupinya
+  const biasa = x => /^(bentuk berubah|shader)/.test(x);
+  return [...L.filter(x => !biasa(x)), ...L.filter(biasa)];
 }
 
 let gagal = 0;

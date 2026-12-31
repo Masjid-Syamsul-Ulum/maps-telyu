@@ -196,6 +196,24 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     tex = null;
   letak.fill(0);
   U.gfLantaiS.value[3] = 0;
+  // penutup di sekeliling lantai, hanya untuk cermin. Kamera cermin ada di bawah lantai, jadi tanpa ini ia mengintip lewat bawah
+  // kaki dinding, dan langit di sana ikut terpantul jadi garis putih. Bentuk lubangnya sama dengan lantai() di masjid-salat.js
+  const R = 11.05,
+    S = 13.6,
+    s = new T.Shape([[-150, -150], [150, -150], [150, 150], [-150, 150]].map(v => new T.Vector2(...v))); // prettier-ignore
+  s.holes.push(
+    new T.Path(
+      [[-R, -16.55], [R, -16.55], [R, -11], [S, -11], [S, 11], [R, 11], [R, S], [-R, S], [-R, 11], [-S, 11], [-S, -11], [-R, -11]] // prettier-ignore
+        .map(v => new T.Vector2(...v)),
+    ),
+  );
+  const penutup = new T.Mesh(
+    new T.ShapeGeometry(s),
+    new T.MeshBasicMaterial({ color: '#6b5a4c', side: T.DoubleSide, fog: false }),
+  );
+  penutup.name = 'penutupcermin';
+  penutup.visible = penutup.matrixAutoUpdate = false;
+  scene.add(penutup);
   // letak kamera di sumbu masjid
   const setempat = k => {
     const x = k.position.x - akar.position.x - DALAM.pusat[0],
@@ -273,8 +291,20 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     e[14] = v4.w;
     U.gfLantaiB.value.set([e[6], -e[10], e[0], e[5]]);
     U.gfLantaiS.value.set([w, h, e[14], 1]);
-    const tutup = [...sembunyi()].filter(o => o?.visible);
+    // yang terpantul lewat pintu dan jendela cukup halamannya: kota, danau, dan TULT tidak ikut dicerminkan
+    const jauh = [],
+      pilah = o => {
+        for (const c of o.children)
+          if (c.name === 'elektro' || /^(lahan|cakrawala|siluet)/.test(c.name)) continue;
+          else if (c.isMesh) jauh.push(c);
+          else pilah(c);
+      };
+    pilah(akar);
+    const tutup = [...sembunyi(), ...jauh].filter(o => o?.visible);
     for (const o of tutup) o.visible = false;
+    const [ax, az] = [akar.position.x + DALAM.pusat[0], akar.position.z + DALAM.pusat[1]];
+    penutup.matrix.set(DALAM.U[0], DALAM.T[0], 0, ax, 0, 0, 1, y + 0.004, DALAM.U[1], DALAM.T[1], 0, az, 0, 0, 0, 1);
+    penutup.matrixWorldNeedsUpdate = penutup.visible = true;
     const rt0 = r.getRenderTarget(),
       nada = r.toneMapping,
       cc = r.getClearColor(new T.Color()),
@@ -295,6 +325,7 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     r.setClearColor(cc, ca);
     r.toneMapping = nada;
     for (const o of tutup) o.visible = true;
+    penutup.visible = false;
   }
   return {
     ikut(k, J) {
@@ -326,6 +357,7 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     matikan() {
       besar = 0;
       U.gfLantaiS.value[3] = 0;
+      scene.remove(penutup);
       rt?.depthTexture?.dispose();
       rt?.dispose();
       rt = null;
