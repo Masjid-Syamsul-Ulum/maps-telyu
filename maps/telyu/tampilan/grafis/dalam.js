@@ -210,13 +210,13 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     S = 16.75; // selasar batu hitam di balik sekat ikut memantul
   // kaki panel cembung di dinding kiblat (lengkungnya sama dengan kiblat() di masjid-salat.js): lantai di baliknya ikut ditutup
   const kiblat = [[-13.2, -8.55], [-7.75, -2.45], [2.45, 7.75], [8.55, 13.2]].flatMap(([a, b]) =>
-    [...Array(11).keys()].map(i => [a + ((b - a) * i) / 10, -16.52 + 0.1 + 0.62 * Math.sin((Math.PI * i) / 10) ** 0.8]),
+    [...Array(11).keys()].map(i => [a + ((b - a) * i) / 10, -11.27 + 0.1 + 0.62 * Math.sin((Math.PI * i) / 10) ** 0.8]),
   ); // prettier-ignore
   const bentuk = {
     // prettier-ignore
     ruang: lubangi([
-      [-16.2, -16.5], ...kiblat, [16.2, -16.5], [16.2, -11], [S, -11], [S, 11], [R - 0.05, 11], [R - 0.05, R - 0.05],
-      [11, R - 0.05], [11, S], [-11, S], [-11, R - 0.05], [-R + 0.05, R - 0.05], [-R + 0.05, 11], [-S, 11], [-S, -11], [-16.2, -11],
+      [-R + 0.05, -11.25], ...kiblat, [R - 0.05, -11.25], [R - 0.05, -11], [S, -11], [S, 11], [R - 0.05, 11], [R - 0.05, R - 0.05],
+      [11, R - 0.05], [11, S], [-11, S], [-11, R - 0.05], [-R + 0.05, R - 0.05], [-R + 0.05, 11], [-S, 11], [-S, -11], [-R + 0.05, -11],
     ]),
     serambi: lubangi([[18.1, -11.1], [28.1, -11.1], [28.1, 11.1], [18.1, 11.1]]), // prettier-ignore
   };
@@ -366,7 +366,7 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       const s = Math.max(Math.abs(u), Math.abs(v)),
         q = Math.min(1, Math.max(0, (18.6 - s) / 3.5));
       // di dalam ruang imam mata menyesuaikan lagi, seperti kamera ponsel
-      const imam = Math.abs(u) < 2.2 && v < -13.6 ? Math.min(1, (-13.6 - v) / 2) : 0;
+      const imam = Math.abs(u) < 2.2 && v < -8.35 ? Math.min(1, (-8.35 - v) / 2) : 0;
       // serambi beratap rendah: terbuka penuh sesudah 2,5 m masuk dari kisinya
       const e = Math.min(1, Math.max(0, Math.min(28 - u, u - 14, 11 - Math.abs(v)) / 2.5)) * (y < 3.8 ? 0.85 : 0);
       return Math.max(q * q * (3 - 2 * q), e * e * (3 - 2 * e), imam) * (1 + 0.45 * imam);

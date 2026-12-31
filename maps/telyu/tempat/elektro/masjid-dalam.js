@@ -2,7 +2,7 @@
 // lantai dua. Dari foto 360 di dalam masjid. Dipanggil masjid.js dengan alat gambarnya: ruangSalat({ D, F, msu, … }).
 export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, runcing, undi }) {
   const R = 13.6,
-    B = -16.55,
+    B = -11.3,
     PL = 9,
     dari = (u0, t0, u1, t1) => F.depan(msu(u0, t0), msu(u1, t1)),
     ABU = '#7d8990',
@@ -11,10 +11,10 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
   D.plat(petak(-R, R, B, R), PL, '#74392a', { turun: true });
   if (!hp) {
     for (let u = -12; u <= 12; u += 2) D.balok(titik3(u, B, PL - 0.1), titik3(u, R, PL - 0.1), 0.16, '#5c2b20');
-    for (let t = -15; t <= 12; t += 2) D.balok(titik3(-R, t, PL - 0.12), titik3(R, t, PL - 0.12), 0.16, '#5c2b20');
+    for (let t = -10; t <= 12; t += 2) D.balok(titik3(-R, t, PL - 0.12), titik3(R, t, PL - 0.12), 0.16, '#5c2b20');
   }
   for (const u of [-8.2, 0, 8.2])
-    for (const t of [-11, -3, 5])
+    for (const t of [-8, 0, 8])
       kotak(u - 0.25, u + 0.25, t - 0.25, t + 0.25, PL - 0.24, PL - 0.2, '#fffdf2', { bawah: true });
   const q = dari(-R, B, R, B),
     c = q.L / 2,

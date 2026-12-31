@@ -42,7 +42,13 @@ int main(int c, char **v) { string dir = v[1]; INTI = atoi(v[3]); { FILE *f = fo
     bagi(n, 256, [&](size_t a, size_t b) { static thread_local int x; (void)x; for (size_t i = a; i < b; i++) { int x = i % NU, z = i / NU % NT, y = i / NU / NT; Acak q{(unsigned)((i * 7 + p) * 2654435761u) | 1}; for (int k = 0; k < 6; k++) q(); V s[6] = {}, l[6] = {}; int dl = 0; const V A[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
         auto titik = [&] { return keDunia({U0 + (x + .15f + .7f * q()) * (U1 - U0) / NU, (y + .15f + .7f * q()) * Y1 / NY, T0 + (z + .15f + .7f * q()) * (T1 - T0) / NT}); }; float put = q() * 6.28f;
         for (int k = 0; k < M; k++) { float h = 1 - 2 * (k + q()) / M, f = k * 2.3999632f + put, r = sqrtf(max(0.f, 1 - h * h)); V D{cosf(f) * r, h, sinf(f) * r}; V w = radians(titik(), arahDunia(D), q); if (balik_) { dl++; continue; } float m = max(w.x, max(w.y, w.z)); if (m > 6) w = w * (6 / m); for (int e = 0; e < 6; e++) { float g = dot(D, A[e]); if (g > 0) s[e] = s[e] + w * g; } }
-        sah[i] = dl < M * .3f; if (sah[i]) for (int k = 0; k < 4; k++) lampu(titik(), l, q); for (int e = 0; e < 6; e++) d[(size_t)e * n + i] = s[e] * (4 * PI / max(1, M - dl)) + l[e] * .25f; } }, "dalam");
+        float U = U0 + (x + .5f) * (U1 - U0) / NU, Z = T0 + (z + .5f) * (T1 - T0) / NT, Y = (y + .5f) * Y1 / NY;
+        // ruang kosong di balik dinding kiblat gelap, jadi tidak boleh ikut mewarnai muka dindingnya
+        bool kosong = fabsf(U) < 13.4f && Z > -16.9f && Z < -11.3f && (Y > 4.1f || fabsf(U) > 5);
+        // begitu juga rongga di balik panel cembungnya (masjid-salat.js: kiblat)
+        for (int e = 0; e < 2; e++) { float a0 = e ? 8.55f : 2.45f, a1 = e ? 13.2f : 7.75f, f = (fabsf(U) - a0) / (a1 - a0); if (f > 0 && f < 1 && Y < 7.5f && Z < -11.2f + .62f * powf(sinf(PI * f), .8f) + .03f && Z > -12) kosong = true; }
+        if (fabsf(U) < 2.5f && Y > 4.1f && Y < 8.3f && Z < -10.6f && Z > -16) kosong = true;
+        sah[i] = !kosong && dl < M * .3f; if (sah[i]) for (int k = 0; k < 4; k++) lampu(titik(), l, q); for (int e = 0; e < 6; e++) d[(size_t)e * n + i] = s[e] * (4 * PI / max(1, M - dl)) + l[e] * .25f; } }, "dalam");
     // sel yang berada di dalam tembok diisi dari tetangganya
     size_t ks = 0; for (auto q : sah) ks += !q; for (int u = 0; u < 5; u++) { auto s2 = sah; for (size_t i = 0; i < n; i++) if (!sah[i]) { int x = i % NU, z = i / NU % NT, y = i / NU / NT; V s[6] = {}; float W = 0; for (int k = 0; k < 27; k++) { int X = x + k % 3 - 1, Z = z + k / 3 % 3 - 1, Y = y + k / 9 - 1; if (X < 0 || Z < 0 || Y < 0 || X >= NU || Z >= NT || Y >= NY) continue; size_t j = ((size_t)Y * NT + Z) * NU + X; if (!sah[j]) continue; W++; for (int e = 0; e < 6; e++) s[e] = s[e] + d[e * n + j]; } if (W) { for (int e = 0; e < 6; e++) d[e * n + i] = s[e] * (1 / W); s2[i] = 1; } } sah.swap(s2); }
     // sisa undian diratakan dengan tetangga yang terangnya mirip; batas bayangan tetap

@@ -27,8 +27,8 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
 
   // kipas langit-langit: daunnya sedikit miring, dan tiap kipas berhenti di sudut yang berbeda
   for (const [u, t, w0] of [
-    [-0.4, -8.6, 0.3],
-    [0.2, 3.6, 1.1],
+    [-0.4, -5.2, 0.3],
+    [0.2, 5.8, 1.1],
   ]) {
     tabung(u, t, 0.02, 6.95, 8.72, PUTIH, { n: 8, tutup: false });
     tabung(u, t, 0.09, 8.6, 8.72, PUTIH);
