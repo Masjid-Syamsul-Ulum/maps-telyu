@@ -92,11 +92,11 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
       [0.41, 0.022],
     ])
       for (let i = 0; i < 28; i++)
-        batang(P((2 * Math.PI * i) / 28, q), P((2 * Math.PI * (i + 1)) / 28, q), w, cat('#4d4d49'), 'besidalam', 0.03);
+        batang(P((2 * Math.PI * i) / 28, q), P((2 * Math.PI * (i + 1)) / 28, q), w, cat('#8f8e88'), 'besidalam', 0.03);
     for (let i = 0; i < 9; i++) {
       const a = 6.28 * undi(i, s, 12),
         b = a + 1.6 + 2 * undi(i, s, 13);
-      batang(P(a, 0.38 * undi(i, s, 14)), P(b, 0.36), 0.05, cat('#53534f'), 'besidalam', 0.025);
+      batang(P(a, 0.38 * undi(i, s, 14)), P(b, 0.36), 0.05, cat('#9a9992'), 'besidalam', 0.025);
     }
     // pengeras suara di bawahnya, dan sakelar
     kotak(u - 0.13, u + 0.13, B + 0.7, B + 0.92, 3.55, 3.95, cat('#8e908e'));

@@ -55,6 +55,15 @@ export function bahanSalat(T, K) {
     ),
     2.36,
   ];
+  // plafon ruang salat: pernisnya sudah pudar, jadi sisi baloknya tidak memantulkan langit
+  K.BAHAN.kayuplafon = [
+    'kayuplafon',
+    bahanDalam(
+      T,
+      new T.MeshPhysicalMaterial({ vertexColors: true, map: kayu, roughness: 0.6, specularIntensity: 0.2 }),
+    ),
+    2.4,
+  ];
   // plafon selasar dan serambi
   K.BAHAN.bilahdalam = ['bilahdalam', bahanDalam(T, std({ map: papanPlafon(T), roughness: 0.36 })), 1.2];
   bahanMihrab(T, K, foto);
@@ -180,33 +189,42 @@ export function salat({ D, F, LT, msu, titik3, undi, dinding = 13.6 }) {
         const u = -R + i * du,
           t = B + j * dt;
         kotak(u, u + du, t, t + dt, PL, PL + 0.02, rona(i, j, 1, 1.5), {
-          b: 'kayudalam',
+          b: 'kayuplafon',
           muka: 'y',
           serat: (i + j) % 2 ? 'u' : 't',
         });
       }
+    // balok dua arah sejajar rata; di tiap persilangan empat papan saling mengunci dan menyisakan lubang kotak gelap
+    const h = 0.055,
+      Y = PL - 0.17,
+      papan = (u0, u1, t0, t1, y, w, serat, muka) => {
+        const [a, b, c, d] = [Math.max(u0, -R), Math.min(u1, R), Math.max(t0, B), Math.min(t1, R)];
+        if (b - a > 0.01 && d - c > 0.01) kotak(a, b, c, d, y, PL, w, { b: 'kayuplafon', serat, muka });
+      };
     for (let i = 0; i <= nu; i++)
-      for (let j = 0; j < nt; j += 4) {
+      for (let j = 0; j <= nt; j++) {
         const u = -R + i * du,
-          t = B + j * dt;
-        kotak(u - l, u + l, t, t + 4 * dt, PL - 0.16, PL, rona(i, j, 5, 1.4), {
-          b: 'kayudalam',
-          serat: 't',
-          muka: 'uUy',
-        });
-      }
-    for (let j = 0; j <= nt; j++)
-      for (let i = 0; i < nu; i += 4) {
-        const u = -R + i * du,
-          t = B + j * dt;
-        kotak(u, u + 4 * du, t - l, t + l, PL - 0.3, PL - 0.12, rona(i, j, 9, 1.32), {
-          b: 'kayudalam',
-          serat: 'u',
-          muka: 'tTy',
-        });
+          t = B + j * dt,
+          w = k => rona(i, j, k, 1.4);
+        if (i < nu) papan(u + l, u + du - l, t - l, t + l, Y + 0.012, w(9), 'u', 'tTy');
+        if (j < nt) papan(u - l, u + l, t + l, t + dt - l, Y + 0.012, w(5), 't', 'uUy');
+        papan(u - l, u + h, t - l, t - h, Y, w(11), 'u', 'uUtTy');
+        papan(u + h, u + l, t - l, t + h, Y, w(12), 't', 'uUtTy');
+        papan(u - h, u + l, t + h, t + l, Y, w(13), 'u', 'uUtTy');
+        papan(u - l, u - h, t - h, t + l, Y, w(14), 't', 'uUtTy');
+        papan(u - h, u + h, t - h, t + h, PL - 0.03, [0.1, 0.07, 0.06], 'u', 'y');
+        // lis tipis gelap di pertemuan panel dan balok
+        if (i === nu || j === nt) continue;
+        const g = [0.55, 0.42, 0.4],
+          m = 0.035,
+          [p, q, r, s] = [u + l, u + du - l, t + l, t + dt - l];
+        papan(p, q, r, r + m, PL - 0.035, g, 'u', 'Ty');
+        papan(p, q, s - m, s, PL - 0.035, g, 'u', 'ty');
+        papan(p, p + m, r, s, PL - 0.035, g, 't', 'Uy');
+        papan(q - m, q, r, s, PL - 0.035, g, 't', 'uy');
       }
     for (const u of [-6.9, 0, 6.9])
-      for (const t of [-12.4, -5.5, 1.4, 8.3]) lampu(u, t, PL - 0.3, u ? 0.15 : 0.19, u ? 30 : 44);
+      for (const t of [-12.4, -5.5, 1.4, 8.3]) lampu(u, t, PL - 0.17, u ? 0.15 : 0.19, u ? 30 : 44);
   }
   // plafon rendah: lembar kayu panjang bersambung, sambungannya bercelah tipis
   const plafon = (u0, u1, t0, t1, y, searah) => {
@@ -266,6 +284,19 @@ export function salat({ D, F, LT, msu, titik3, undi, dinding = 13.6 }) {
             ],
             n0,
             PUTIH,
+            { arah: [n0, n1, n1, n0] },
+          );
+          // lis kaki abu mengikuti lengkung panelnya
+          D.bidang(
+            'catdalam',
+            [
+              titik3(u(i), Z + e(i) + 0.012, LT),
+              titik3(u(i + 1), Z + e(i + 1) + 0.012, LT),
+              titik3(u(i + 1), Z + e(i + 1) + 0.012, LT + 0.12),
+              titik3(u(i), Z + e(i) + 0.012, LT + 0.12),
+            ],
+            n0,
+            ABU,
             { arah: [n0, n1, n1, n0] },
           );
           bidang(

@@ -66,29 +66,49 @@ function batuHitam(T, undi) {
   });
 }
 
-// pasangan batu kali: bongkah tak beraturan dengan sela gelap
+// pasangan batu kali: bongkah beda ukuran dan nada, permukaannya berbintik, selanya sempit dan berlumut
 function batuKali(T, undi) {
-  const n = 256,
+  const n = 512,
     k = document.createElement('canvas');
   k.width = k.height = n;
   const g = k.getContext('2d');
-  g.fillStyle = '#6d6a64';
+  g.fillStyle = '#77756a';
   g.fillRect(0, 0, n, n);
-  for (let j = 0; j < 6; j++)
-    for (let i = -1; i < 5; i++) {
-      const a = i & 3,
-        x = i * 64 + (j % 2) * 30 + 4,
-        y = j * 42.67 + 2,
-        o = m => 9 * undi(a, j, m),
-        v = 165 + 75 * undi(a, j, 1);
-      g.fillStyle = `rgb(${v | 0},${(v * 0.98) | 0},${(v * 0.94) | 0})`;
-      g.beginPath();
-      g.moveTo(x + o(2), y + o(3));
-      g.lineTo(x + 58 - o(4), y + o(5));
-      g.lineTo(x + 60 - o(6), y + 38 - o(7));
-      g.lineTo(x + o(8), y + 38 - o(9));
-      g.fill();
+  const baris = [0, 58, 126, 186, 262, 318, 392, 452, 512];
+  for (let j = 0; j < 8; j++) {
+    const [y0, y1] = [baris[j], baris[j + 1]],
+      x = [0];
+    while (x.at(-1) < n - 60) x.push(x.at(-1) + 62 + 74 * undi(x.length, j, 20));
+    x[x.length - 1] = n;
+    const geser = 90 * undi(j, 21);
+    for (let i = 0; i < x.length - 1; i++) {
+      const v = 150 + 85 * undi(i, j, 1),
+        o = m => 7 * undi(i, j, m);
+      for (const s of [0, -n]) {
+        const [a, b] = [x[i] + geser + s, x[i + 1] + geser + s];
+        g.save();
+        g.beginPath();
+        g.moveTo(a + 2 + o(2), y0 + 2 + o(3) * 0.6);
+        g.lineTo(b - 2 - o(4) * 0.5, y0 + 2 + o(5) * 0.6);
+        g.lineTo(b - 2 - o(6) * 0.5, y1 - 2 - o(7) * 0.6);
+        g.lineTo(a + 2 + o(8) * 0.5, y1 - 2 - o(9) * 0.6);
+        g.closePath();
+        g.fillStyle = `rgb(${v | 0},${(v * (0.96 + 0.04 * undi(i, j, 22))) | 0},${(v * (0.88 + 0.08 * undi(i, j, 23))) | 0})`;
+        g.fill();
+        g.clip();
+        for (let q = 0; q < 130; q++) {
+          g.fillStyle = undi(q, i, j) > 0.5 ? 'rgba(255,250,235,.1)' : 'rgba(20,20,14,.13)';
+          const r = 1 + 7 * undi(q, j, i + 30) ** 3;
+          g.fillRect(a + (b - a) * undi(q, i, 31), y0 + (y1 - y0) * undi(q, j, 32), r * 1.7, r);
+        }
+        g.fillStyle = 'rgba(255,250,235,.16)';
+        g.fillRect(a, y0 + 3, b - a, 3);
+        g.fillStyle = 'rgba(16,18,10,.3)';
+        g.fillRect(a, y1 - 8, b - a, 8);
+        g.restore();
+      }
     }
+  }
   const t = new T.CanvasTexture(k);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
@@ -185,7 +205,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       [-11, 11, 13.6, 16.75],
     ]) {
       D.plat(petak(...q), LT + 0.014, hp ? '#35312f' : '#4a4443', { b: hp ? 'tembok' : 'batuhitam' });
-      D.plat(petak(...q), 4.06, '#7b4029', { turun: true, b: hp ? 'tembok' : 'bilah' });
+      if (hp) D.plat(petak(...q), 4.06, '#7b4029', { turun: true, b: 'tembok' }); // yang rinci di masjid-teras.js
     }
     if (!hp)
       for (let i = 0; i < 6; i++) {
