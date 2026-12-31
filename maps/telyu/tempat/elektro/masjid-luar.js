@@ -47,9 +47,9 @@ export function luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai }) {
   };
   function batasSuci() {
     // lajur teraso merah muda di kaki undakan timur
-    kotak(-7.8, 7.8, 18.42, 18.95, 0.13, 0.158, '#b8968a');
+    if (hp) kotak(-7.8, 7.8, 18.42, 18.95, 0.13, 0.158, '#b8968a');
     if (hp) return;
-    for (const u of [-5.4, 0, 5.4]) lantai(u, 18.68, 1, '#5a4a45', 0.162, 1.1, 0.3);
+    for (const u of [-5.4, 0, 5.4]) lantai(u, 18.4, 1, '#4a3c38', 0.166, 0.95, 0.34);
     for (const u of [-10, -3.4, 3.4, 10]) lantai(u, 42.05, 1, '#cfd6c9', 0.145);
     for (const t of [26, 34.8, 39.2]) lantai(-13.2, t, 3, '#cfd6c9', 0.145);
   }

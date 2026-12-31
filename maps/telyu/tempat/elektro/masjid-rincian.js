@@ -306,23 +306,29 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   function aula() {
     // loker dan papan sekat di kaki tiang, lampu gantung, alas karet, dan tulisan batas suci
     for (const s of [-1, 1]) {
-      // papan partisi sepasang di tiap kaki tiang; ada yang bata dan ada yang merah muda pucat (foto 895)
-      for (const [i, w, v] of [
-        [0, '#b06a48', '#c9a596'],
-        [2, '#c9a596', '#c9a596'],
-        [4, '#b06a48', '#b06a48'],
-      ]) {
+      // papan partisi sepasang di dua kaki tiang tiap sisi: bata, atau merah muda pucat (foto 892 dan 895)
+      const [BT, PC] = ['#b06a48', hp ? '#c9a596' : '#d9beb2'];
+      for (const [i, w, v] of s > 0
+        ? [
+            [1, PC, PC],
+            [2, BT, PC],
+          ]
+        : [
+            [1, BT, BT],
+            [2, BT, PC],
+          ]) {
         const t = 19.4 + i * 4.4,
           u = s * 11.2;
         for (const [k, c] of [
           [-1, w],
           [1, v],
         ]) {
-          const [p, q] = [t + k * 0.25, t + k * 1.42].sort((x, y) => x - y);
-          kotak(u - 0.03, u + 0.03, p, q, 0.17, 1.42, c);
+          const [p, q] = [t + k * 0.25, t + k * 1.42].sort((x, y) => x - y),
+            e = !hp && i === 2 && k < 0 ? 0.17 : 0.05; // yang dekat wudu berupa kotak tebal
+          kotak(u - e, u + e, p, q, 0.17, 1.42, c);
           if (hp) continue;
-          for (const x of [p, q - 0.03]) kotak(u - 0.036, u + 0.036, x, x + 0.03, 0.17, 1.42, '#9d8577');
-          for (const y of [0.17, 1.39]) kotak(u - 0.036, u + 0.036, p, q, y, y + 0.03, '#9d8577');
+          for (const x of [p, q - 0.03]) kotak(u - e - 0.006, u + e + 0.006, x, x + 0.03, 0.17, 1.42, '#a08a7d');
+          for (const y of [0.17, 1.39]) kotak(u - e - 0.006, u + e + 0.006, p, q, y, y + 0.03, '#a08a7d');
         }
       }
       const kaki = kotakKaki(s * 6, 25.5);

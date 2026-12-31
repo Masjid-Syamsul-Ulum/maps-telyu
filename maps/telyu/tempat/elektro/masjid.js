@@ -7,7 +7,7 @@
 import { ruangSalat } from './masjid-dalam.js';
 import { salat, bahanSalat } from './masjid-salat.js';
 import { rincian } from './masjid-rincian.js';
-import { wudu as isiWudu } from './masjid-wudu.js';
+import { undakanAula, wudu as isiWudu } from './masjid-wudu.js';
 import { selasar as isiSelasar } from './masjid-selasar.js';
 import { vip } from './masjid-vip.js';
 import { teras } from './masjid-teras.js';
@@ -477,6 +477,7 @@ export async function masjid(K, D, F, T) {
   halamannya?.serambi();
   halamannya?.pipi();
   halamannya?.tiang();
+  if (rinci) undakanAula({ F, S: rinci, LT });
   if (rinci) isiSelasar({ F, S: rinci, undi, LT });
   if (rinci) rinci.alih(isi.serambi);
   else isi.serambi();

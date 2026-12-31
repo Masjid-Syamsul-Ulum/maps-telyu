@@ -1,10 +1,12 @@
 // Tempat wudu Masjid Syamsul Ulum untuk Tinggi dan Ultra: dua ruang granit abu mengilap dengan roster bata yang benar-benar tembus,
 // keran di papan kayu, rak siku besi, bangku kotak, dan dinding aula berkeran. HP dan Ringan memakai yang sederhana di masjid-luar.js.
 //   bahanWudu(T, K)   granit, kayu terang, bata, dan kaca; dipanggil bahanTeras di masjid-teras.js
+//   undakanAula({ F, S, LT })   bibir, pipi, dan lajur teraso undakan timur
 //   wudu({ D, F, S, kotak, petak, undi, semai, titik3, BATU, KAYU, LIS })   S = alat gambar dari salat(…), kotak = kotak masjid.js
 // Bentuknya dari foto 904, 906, 908, dan 910 (dalam) serta 813 dan 815 (luar). Ruang barat belum terfoto, jadi mengikuti yang timur
 // tanpa roster, sesuai jendelanya di foto luar.
 import { ubin } from './masjid-vip.js';
+import { undi as acak } from '../../perkakas/fasad.js';
 
 export function bahanWudu(T, K) {
   // butir semen luar ruang terlalu kasar untuk batu poles dan kayu
@@ -28,8 +30,61 @@ export function bahanWudu(T, K) {
     std({ map: ubin(T, 5, [225, 214, 206], 'rgba(0,0,0,0)', 0.07), roughness: 0.85 }),
     1.1,
   ];
+  // teraso: butir batu kecil beraneka warna di semen merah muda
+  const k = document.createElement('canvas');
+  k.width = k.height = 512;
+  const g = k.getContext('2d');
+  g.fillStyle = '#d8c4b8';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 5200; i++) {
+    g.fillStyle = ['#8d6a5c', '#f6ece2', '#b48a78', '#5f4a42', '#e9d3c4'][Math.floor(5 * acak(i, 431))];
+    const r = 2 + 4 * acak(i, 432);
+    g.fillRect(506 * acak(i, 433), 506 * acak(i, 434), r, r * (0.6 + 0.6 * acak(i, 435)));
+  }
+  const t = new T.CanvasTexture(k);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 8;
+  K.BAHAN.terasomerah = ['terasomerah', std({ map: t, roughness: 0.45 }), 0.5];
   K.BAHAN.catwudu = ['catwudu', std({ roughness: 0.6 }), 1];
   K.BAHAN.kacawudu = ['kacawudu', std({ roughness: 0.12 }), 1];
+}
+
+// undakan timur ke aula (foto 892): batu gelap berbibir pucat, pipi miring di kedua ujungnya, dan lajur teraso bertulisan SUCI
+export function undakanAula({ F, S, LT }) {
+  const cat = F.cat,
+    N = 5,
+    turun = (LT - 0.14) / N,
+    [u0, u1] = [-7.8, 7.8],
+    T0 = 16.8,
+    PUCAT = cat('#958b80'),
+    BATU = cat('#5a5250');
+  for (let i = 0; i < N; i++) {
+    const t = T0 + 0.32 * i,
+      y = LT - turun * i;
+    S.kotak(u0, u1, t - 0.032, t + 0.006, y - 0.03, y + 0.005, PUCAT, { b: 'catwudu' });
+  }
+  for (const [a, b] of [
+    [u0 - 0.3, u0],
+    [u1, u1 + 0.3],
+  ]) {
+    const [t, e] = [T0 - 0.05, T0 + 0.32 * N + 0.25],
+      [p, q] = [LT + 0.2, 0.34];
+    for (const [u, s] of [
+      [a, -1],
+      [b, 1],
+    ])
+      S.bidang([[u, t, 0], [u, e, 0], [u, e, q], [u, t, p]], [s, 0, 0], BATU, 'granitwudu', [[0, 0], [1.6, 0], [1.6, 0.3], [0, 1]]); // prettier-ignore
+    S.bidang([[a, e, 0], [b, e, 0], [b, e, q], [a, e, q]], [0, 0, 1], BATU, 'granitwudu', [[0, 0], [0.25, 0], [0.25, 0.3], [0, 0.3]]); // prettier-ignore
+    S.batang([(a + b) / 2, t, p + 0.02], [(a + b) / 2, e + 0.04, q + 0.02], 0.38, cat('#7d7370'), 'granitwudu', 0.045);
+  }
+  const P = [
+    [u0, 18.09],
+    [u1, 18.09],
+    [u1, 18.72],
+    [u0, 18.72],
+  ];
+  S.bidang(P.map(p => [...p, 0.1605]), [0, 1, 0], cat('#c4a08d'), 'terasomerah', P.map(([u, t]) => [u / 0.5, t / 0.5])); // prettier-ignore
 }
 
 export function wudu({ D, F, S, kotak, petak, undi, semai, titik3, BATU, KAYU, LIS }) {
