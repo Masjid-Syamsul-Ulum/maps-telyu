@@ -378,25 +378,6 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
     kotak(-13.47, -13.455, -1, 1, 4.33, 4.52, '#ff2a1c');
     for (const s of [-1, 1]) for (const t of [-5.1, 5.1]) bola(s * 13.1, t, 3.75);
     for (const u of [-5.1, 5.1]) bola(u, 13.1, 3.75);
-    if (hp) return;
-    for (const [u, t] of [
-      [0, -5],
-      [0, 5],
-    ]) {
-      const [x, , z] = titik3(u, t, 0);
-      D.tabung(x, z, 0.03, 6.9, 9, '#d7dadb', { n: 6, tutup: false });
-      D.tabung(x, z, 0.16, 6.75, 6.95, '#e3e5e4', { n: 10 });
-      for (let i = 0; i < 4; i++) {
-        const w = 0.4 + (Math.PI * i) / 2;
-        D.balok(
-          titik3(u + 0.15 * Math.cos(w), t + 0.15 * Math.sin(w), 6.84),
-          titik3(u + 1.25 * Math.cos(w), t + 1.25 * Math.sin(w), 6.84),
-          0.26,
-          '#eceeec',
-          { h: 0.02 },
-        );
-      }
-    }
   }
 
   // balkon utara: dua sekat kaca buram berbingkai hitam melintang, lampu benam, dan papan tulis di antaranya

@@ -204,7 +204,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/elektro/masjid-dalam.js` | Bagian dalam ruang salat: lantai kayu, dinding kiblat, dan balkon lantai dua |
 | `tempat/elektro/masjid-salat.js` | Ruang salat yang rinci untuk Tinggi dan Ultra di komputer: parket, langit-langit papan, balkon, jendela, sekat (HP dan Ringan memakai `masjid-dalam.js`) |
 | `tempat/elektro/masjid-mihrab.js` | Ruang imam: dinding daun berkaligrafi, rumput sintetis, sajadah, mimbar |
-| `tempat/elektro/masjid-perabot.js` | Barang di ruang salat: kipas, lampu bola, pengeras suara, rak mushaf, sekat saf |
+| `tempat/elektro/masjid-perabot.js` | Barang di ruang salat: kipas dinding, lampu bola, pengeras suara, rak mushaf, sekat saf |
 | `tempat/elektro/masjid-teras.js` | Teras masjid untuk Tinggi dan Ultra: lantai dan plafon serambi, plaza batu andesit, bak dan pot tanaman, bangku besi, kisi bintang, lantai aula |
 | `tempat/elektro/masjid-taman.js` | Taman masjid untuk Tinggi dan Ultra: hamparan daun rapat, pakis, pakis sarang burung, dan puring merah di plaza dan kaki dinding kiblat |
 | `tempat/elektro/masjid-sekat.js` | Sekat kayu berkaca di antara ruang salat dan selasar dan di tepi balkon: susunan petak per bentang dari foto, pintu geser, dan kisi |

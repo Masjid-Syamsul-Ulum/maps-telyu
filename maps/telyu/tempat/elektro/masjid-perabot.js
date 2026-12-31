@@ -1,4 +1,5 @@
-// Barang di ruang salat Masjid Syamsul Ulum: kipas, lampu bola, papan berjalan, kaligrafi, pengeras suara, rak mushaf, dan sekat saf.
+// Barang di ruang salat Masjid Syamsul Ulum: pengeras suara, kipas dinding, lampu bola, papan berjalan,
+// kaligrafi, rak mushaf, dan sekat saf.
 //   perabot({ D, F, LT, R, B, kotak, batang, bidang, … })   dipanggil masjid-salat.js dengan alat gambarnya
 // Semuanya ada di foto 360. Letaknya kira-kira, dan sengaja tidak dibuat lurus benar. Tulisan yang tidak terbaca tidak dikarang.
 export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat, rona }) {
@@ -25,31 +26,73 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
   for (const s of [-1, 1]) for (const t of [-5.5, 5.5]) bola(s * (R - 0.47), t, 3.7);
   for (const u of [-5.5, 5.5]) bola(u, R - 0.47, 3.7);
 
-  // kipas langit-langit: daunnya sedikit miring, dan tiap kipas berhenti di sudut yang berbeda
-  for (const [u, t, w0] of [
-    [-0.4, -5.2, 0.3],
-    [0.2, 5.8, 1.1],
-  ]) {
-    tabung(u, t, 0.02, 6.95, 8.72, PUTIH, { n: 8, tutup: false });
-    tabung(u, t, 0.09, 8.6, 8.72, PUTIH);
-    tabung(u, t, 0.17, 6.78, 6.95, PUTIH, { r1: 0.12 });
-    tabung(u, t, 0.12, 6.7, 6.78, PUTIH, { r1: 0.17 });
-    for (let i = 0; i < 4; i++) {
-      const a = w0 + (Math.PI * i) / 2,
-        [c, s] = [Math.cos(a), Math.sin(a)],
-        p = (r, e, y) => [u + c * r - s * e, t + s * r + c * e, y];
-      batang(p(0.12, 0, 6.85), p(0.34, 0, 6.84), 0.05, PUTIH, 'besidalam', 0.012);
-      for (const [y, n] of [
-        [0, 1],
-        [-0.008, -1],
+  // sepasang pengeras suara putih di ujung palang gelap, tergantung pada satu tiang panjang di tengah ruang (foto 960 dan 962);
+  // mukanya cembung, menghadap keluar dan agak ke bawah
+  function pengerasGantung(u, t, w0) {
+    const [c, s] = [Math.cos(w0), Math.sin(w0)],
+      Y = 6.5,
+      p = (r, e, y) => [u + c * r - s * e, t + s * r + c * e, y],
+      GELAP = cat('#2a3138');
+    tabung(u, t, 0.032, Y, 8.8, cat('#c9ced1'), { n: 12, tutup: false });
+    tabung(u, t, 0.09, 8.72, 8.83, PUTIH);
+    batang(p(-0.62, 0, Y), p(0.62, 0, Y), 0.07, GELAP, 'besidalam', 0.05);
+    batang(p(-0.5, 0.1, Y + 0.02), p(0.5, 0.1, Y + 0.02), 0.03, GELAP);
+    batang(p(-0.5, -0.1, Y + 0.02), p(0.5, -0.1, Y + 0.02), 0.03, GELAP);
+    for (const q of [-1, 1]) {
+      const n = 8,
+        L = 0.3, // setengah lebar
+        // penampang dari samping: punggung sempit di dekat palang, muka lebar melengkung ke bawah
+        muka = Array.from({ length: n + 1 }, (_, i) => {
+          const a = -0.15 + (1.25 * i) / n;
+          return [0.52 + 0.42 * Math.cos(a), Y - 0.02 - 0.62 * Math.sin(a)];
+        }),
+        belakang = [0.5, Y - 0.3];
+      for (const g of [-0.045, 0.045]) batang(p(q * 0.55, g, Y), p(q * 0.62, g, Y - 0.1), 0.02, GELAP);
+      for (let i = 0; i < n; i++) {
+        const [a, b] = [muka[i], muka[i + 1]],
+          m = 0.12 * Math.sin((Math.PI * (i + 0.5)) / n);
+        const [N, M] = [a[1] - b[1], b[0] - a[0]],
+          k = Math.hypot(N, M);
+        // muka depan dibagi tiga supaya cembung ke samping juga
+        for (const [e0, e1, d0, d1] of [
+          [-1, -0.4, 0, 1],
+          [-0.4, 0.4, 1, 1],
+          [0.4, 1, 1, 0],
+        ])
+          bidang(
+            [
+              p(q * (a[0] + 0.05 * d0), e0 * L, a[1]),
+              p(q * (a[0] + 0.05 * d1), e1 * L, a[1]),
+              p(q * (b[0] + 0.05 * d1), e1 * L, b[1]),
+              p(q * (b[0] + 0.05 * d0), e0 * L, b[1]),
+            ],
+            [(c * q * N) / k - s * (e0 + e1) * 0.25, M / k, (s * q * N) / k + c * (e0 + e1) * 0.25],
+            PUTIH.map(v => v * (1 - m * 0.3)),
+          );
+        for (const e of [-1, 1])
+          bidang(
+            [p(q * belakang[0], e * L * 0.55, belakang[1]), p(q * a[0], e * L, a[1]), p(q * b[0], e * L, b[1])],
+            [-s * e, 0, c * e],
+            PUTIH.map(v => v * 0.94),
+          );
+      }
+      for (const [a, y] of [
+        [muka[0], 1],
+        [muka[n], -1],
       ])
         bidang(
-          [p(0.3, -0.07, 6.83 + y), p(1.32, -0.09, 6.8 + y), p(1.32, 0.09, 6.85 + y), p(0.3, 0.07, 6.86 + y)],
-          [0, n, 0],
-          PUTIH,
+          [
+            p(q * belakang[0], -L * 0.55, belakang[1]),
+            p(q * belakang[0], L * 0.55, belakang[1]),
+            p(q * a[0], L, a[1]),
+            p(q * a[0], -L, a[1]),
+          ],
+          [y > 0 ? -c * q * 0.6 : -c * q * 0.8, y * 0.7, y > 0 ? -s * q * 0.6 : -s * q * 0.8],
+          PUTIH.map(v => v * 0.9),
         );
     }
   }
+  pengerasGantung(0.1, 0.4, 0.35);
   // kipas dinding hitam di balok balkon
   for (const [u, t, n] of [
     [0.4, R - 0.32, [0, -1]],

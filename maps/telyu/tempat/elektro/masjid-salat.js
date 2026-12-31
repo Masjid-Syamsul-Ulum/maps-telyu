@@ -52,7 +52,7 @@ export function bahanSalat(T, K) {
         normalScale: new T.Vector2(0.35, 0.35),
         roughness: 0.3,
       }),
-      { lantai: 1, kasar: 0.014 },
+      { lantai: 1, kasar: 0.008 },
     ),
     2.36,
   ];
@@ -169,7 +169,7 @@ export function salat({ D, F, LT, msu, titik3, undi }) {
       bidang(
         P.map(p => [...p, LT + 0.012]),
         [0, 1, 0],
-        [0.74, 0.62, 0.66],
+        [0.62, 0.48, 0.5],
         'lantaikayu',
         P.map(([u, t]) => [(u * c - t * s) / 2.36, (u * s + t * c) / 2.36]),
       );
