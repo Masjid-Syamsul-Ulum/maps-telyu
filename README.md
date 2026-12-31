@@ -85,7 +85,7 @@ Yang dikembalikan:
 | `mobilParkir` | Kotak 7 mobil parkir: `{ x, z, sudut, panjang, lebar }`. Kosong selama kendaraan dimatikan |
 | `terang(x, z)` | Terang langit di satu titik lantai, untuk meredupkan benda yang lewat di bawah pohon |
 | `cahaya` | Matahari, langit, dan bayangan. `map.cahaya.segarkan()` menggambar ulang bayangan |
-| `ikut(camera, dt, benda)` | Panggil tiap bingkai. `benda` boleh kosong, atau letak kendaraan yang diikuti kamera: daun yang menghalanginya memudar |
+| `ikut(camera, dt, benda)` | Panggil tiap bingkai. `benda` boleh kosong, atau letak kendaraan yang diikuti kamera: daun yang menghalanginya memudar. Argumen kelima `{ x, z }` = pusat daerah yang dimuat, kalau bukan letak kamera |
 | `gambar(scene, camera, opsi)` | Menggambar satu bingkai lengkap dengan pengolahan akhir. Buat renderer dengan `antialias: false` di mutu Tinggi dan Ultra. `opsi` untuk kabur gerak dan latar lembut, lihat `tampilan/grafis/lensa.js` |
 | `bayangan` | Bayangan untuk benda milikmu: `tambah(grup)`, `bergerak(objek)`, `sentuh(objek)`, `goyang()`, `kotor()`. `null` kalau `cahaya: false` |
 | `geser(mesh, i, matriks)` | Memindahkan satu benda berulang, misalnya mobil parkir |
@@ -265,6 +265,7 @@ Cara semuanya digambar.
 | `tampilan/lereng-gambar.js` | Menaikkan semua bentuk mengikuti tanjakan sesudah map tersusun di tanah datar, dan gambar tinggi tanah untuk shader |
 | `tampilan/daun-foto.js`, `data/daun/` | Foto daun, ranting, dan kulit pohon |
 | `tampilan/impostor.js`, `data/pohon/` | Pohon asli untuk Tinggi dan Ultra di laptop: dari jauh satu lembar per pohon yang dipotret dari 81 arah, di dekat kamera daunnya satu per satu. Ketapang, perdu plaza, tanaman selokan, belukar, dan rumput tinggi ikut di sini (`kecil*`, `lain.*`). Diunduh belakangan (17 MB); pohon lama tampil dulu. Ringan dan HP tidak mengunduhnya |
+| `tampilan/pembuka/`, `data/pembuka/garis.bin` | Adegan pembuka selama memuat: kampus digambar garis demi garis, lalu warnanya menyebar dari TULT dan kamera turun ke parkiran. `index.js` urutannya, `garis.js` penggambarnya, `pekerja.js` jalur terpisahnya supaya tidak tersendat, `sudut.js` letak kameranya |
 | `tampilan/grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `lancar.js` (menurunkan gambar sampai dapat 60 bingkai per detik), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
 | `tampilan/nyata/index.js` | Debu, noda, lumut, daun kering: menyusun bagian di `tampilan/nyata/` secara berurutan |
 | `tampilan/nyata/topeng.js` | Topeng ubin: derau, butiran, garis air, daun gugur |
@@ -379,6 +380,7 @@ Setiap kali bentuk atau batas map berubah, hitung ulang lantai yang bisa dipijak
 ```bash
 npm i --no-save @napi-rs/canvas
 node alat/ringan.mjs nama-map   # bentuk ringan mobil dan siluet daerah
+node alat/pembuka.mjs           # garis adegan pembuka, lagi kalau TULT, parkiran, atau asrama berubah
 node alat/jalur.mjs nama-map    # lantai yang bisa dipijak
 ```
 

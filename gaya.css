@@ -220,6 +220,115 @@ small {
   text-align: center;
   font-weight: 700;
 }
+/* ---------- adegan pembuka (maps/<nama>/tampilan/pembuka/). Yang bergerak hanya transform dan opacity, supaya tetap
+   mulus waktu halamannya sibuk menyusun map */
+#pembuka {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #0d1622;
+  transition: opacity 0.6s;
+}
+#pembuka.terang {
+  background: none;
+}
+#pembuka .isi {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 120px calc(24px + var(--r)) calc(44px + var(--b)) calc(clamp(24px, 5vw, 72px) + var(--l));
+  background: linear-gradient(#0d162200, #0d1622d9 75%);
+  transition: opacity 0.6s;
+}
+#pembuka.terang .isi {
+  background: linear-gradient(#0d162200, #0d162280);
+}
+#pembuka p {
+  margin: 0;
+}
+#pembuka .judul {
+  font-size: clamp(44px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+#pembuka .muat {
+  display: grid;
+  grid-template-columns: min(320px, 60vw) auto;
+  gap: 10px 14px;
+  align-items: center;
+  height: 72px;
+  align-content: end;
+  transition: opacity 0.4s;
+}
+#pembuka .tahap {
+  grid-column: 1 / -1;
+}
+#pembuka .muat span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#pembuka .bilah {
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff40;
+  overflow: hidden;
+}
+#pembuka .bilah i {
+  display: block;
+  height: 100%;
+  background: var(--kuning);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+#pembuka .isi button {
+  position: absolute;
+  bottom: calc(44px + var(--b));
+  min-height: 52px;
+  padding: 4px 26px;
+  border-radius: 26px;
+  background: var(--kuning);
+  font-size: 18px;
+  font-weight: 700;
+  animation: munculPelan 0.5s;
+}
+#pembuka .lewati {
+  position: absolute;
+  top: calc(12px + var(--a));
+  right: calc(16px + var(--r));
+  background: #0d162280;
+  color: #fff;
+}
+#pembuka button:focus-visible {
+  outline-color: #fff;
+}
+#pembuka canvas,
+#pembuka .hilang {
+  transition: opacity 0.5s;
+}
+#pembuka.hilang,
+#pembuka .hilang,
+#pembuka.pergi .isi,
+#pembuka.gagal :is(.muat, .lewati) {
+  opacity: 0;
+  pointer-events: none;
+}
+.dibuka header {
+  visibility: hidden;
+}
+#pembuka ~ #pesan,
+#pesan:has(~ #pembuka) {
+  z-index: 11;
+}
+#kabar {
+  z-index: 12;
+}
+@keyframes munculPelan {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
 @media (max-width: 640px) {
   h1 {
     font-size: 17px;
@@ -236,7 +345,11 @@ small {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #kabar {
+  #kabar,
+  #pembuka .bilah i {
     transition: none;
+  }
+  #pembuka .isi button {
+    animation: none;
   }
 }

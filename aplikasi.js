@@ -16,7 +16,22 @@ try {
     el('pesan').textContent = '';
     await tanya({ judul: 'Maps Tel-U' });
   }
-  el('pesan').textContent = 'Memuat map…';
+  const hp = matchMedia('(pointer:coarse)').matches;
+  // adegan pembuka selama memuat. Map yang tidak punya memakai pesan biasa di tengah layar
+  let letakLama = null; // habis memuat ulang (ganti kualitas, kartu grafis putus): kembali ke tempat yang tadi
+  try {
+    letakLama = JSON.parse(sessionStorage.getItem('letak'));
+    sessionStorage.removeItem('letak');
+  } catch {
+    /* mode privat */
+  }
+  if (letakLama?.[0] !== id) letakLama = null;
+  const P = await import(`./maps/${id}/tampilan/pembuka/index.js`).then(
+      m => m.pembuka({ hp, langsung: !!letakLama }),
+      () => null,
+    ),
+    tahap = P?.tahap || (t => (el('pesan').textContent = t));
+  tahap('Mengunduh map…');
   const T = await import('three');
   const { buatJelajah } = await import('./jelajah.js');
   const M = await import(`./maps/${id}/index.js`);
@@ -24,22 +39,13 @@ try {
   el('judul').textContent = M.nama;
   el('kredit').textContent = M.kredit;
 
-  const hp = matchMedia('(pointer:coarse)').matches;
   const mutu = I?.mutu || M.baku?.(hp),
     Q = M.MUTU?.[mutu];
   const renderer = new T.WebGLRenderer({ antialias: !Q?.pasca, powerPreference: 'high-performance' });
   document.body.prepend(renderer.domElement);
   const scene = new T.Scene(),
     kamera = new T.PerspectiveCamera(60, 1, 0.15, 3200);
-  const map = await M.muat({
-    scene,
-    renderer,
-    hp,
-    mutu,
-    tahap: t => {
-      el('pesan').textContent = t;
-    },
-  });
+  const map = await M.muat({ scene, renderer, hp, mutu, tahap });
   kamera.far = map.jauh;
 
   // ---------- kelancaran: ketajaman, lalu mutunya, diturunkan sampai lancar dan dinaikkan lagi kalau longgar (maps/telyu/tampilan/grafis/lancar.js)
@@ -371,20 +377,25 @@ try {
   await pilih('jalan');
   await J.pindah(M.jelajah.tempat[0]);
   try {
-    const L = JSON.parse(sessionStorage.getItem('letak'));
-    sessionStorage.removeItem('letak');
-    if (L?.[0] === id) {
-      await kembali(L.slice(1));
-    }
+    if (letakLama) await kembali(letakLama.slice(1));
   } catch {
     /* mulai dari tempat pertama */
   }
-  // bahan gambarnya disiapkan selagi pesan muat masih tampil, supaya tidak tersendat waktu mulai jalan
+  // bahan gambarnya disiapkan selagi layar muat masih tampil, supaya tidak tersendat waktu mulai jalan
+  tahap('Menyalakan matahari…');
   map.ikut(kamera, 0);
   if (map.panaskan) await Promise.race([map.panaskan(), new Promise(f => setTimeout(f, 60000))]);
   el('pesan').remove();
-  el('alat').hidden = false;
-  kabar(petunjuk(), 9);
+  const masuk = () => {
+    ukur();
+    J.segarkan();
+    el('alat').hidden = false;
+    kabar(petunjuk(), 9);
+  };
+  if (P) {
+    P.siap(kamera);
+    P.usai.then(masuk);
+  } else masuk();
 
   // ketuk angka FPS untuk melihat beban gambarnya
   let rinci = false;
@@ -414,9 +425,12 @@ try {
         rekam.R.gambar(kamera);
       }
     } else {
-      if (jaga?.bingkai(dt)) pasang(); // tepat sebelum menggambar, jadi kanvasnya tidak pernah tampil kosong
-      J.langkah(dt);
-      map.ikut(kamera, dt);
+      if (P?.aktif) P.langkah();
+      else {
+        if (jaga?.bingkai(dt)) pasang(); // tepat sebelum menggambar, jadi kanvasnya tidak pernah tampil kosong
+        J.langkah(dt);
+      }
+      map.ikut(kamera, dt, null, null, P?.aktif ? P.pusat : undefined);
       waktu?.mulai();
       map.gambar ? map.gambar(scene, kamera) : renderer.render(scene, kamera);
       waktu?.selesai();
@@ -446,5 +460,7 @@ try {
   });
 } catch (e) {
   console.error(e);
+  el('pembuka')?.classList.add('gagal');
+  if (!el('pesan')) document.body.append(Object.assign(document.createElement('div'), { id: 'pesan' }));
   el('pesan').textContent = 'Map gagal dimuat di perangkat ini: ' + e.message;
 }

@@ -27,7 +27,7 @@ Folder yang punya `index.js` (`tempat/tult/`, `tempat/asrama/`, `tempat/selatan/
 - **Pohon gagal dimuat.** Kalau `tampilan/impostor.js` galat, map diam-diam memakai pohon lama. Periksa peringatan di konsol.
 - **Mode Ringan dan HP.** Tidak boleh ikut berat atau mengunduh lebih banyak. Rincian mahal dijaga `hp`, `hemat`, `irit`, atau `ringkas`.
 - **Tanjakan.** Semua bentuk dan data dibangun di tanah datar, lalu dinaikkan `tampilan/lereng-gambar.js` sesudah noda dan cahaya dipasang. Jangan menambah tinggi lereng di berkas tempat. Shader yang butuh tinggi di atas tanah memakai `GLSL_LERENG`.
-- **Bentuk atau letak yang berubah.** Hitung ulang jalur pijak (`alat/jalur.mjs`), dan kalau besar juga siluet (`alat/ringan.mjs`) dan cahaya (`alat/cahaya.mjs`).
+- **Bentuk atau letak yang berubah.** Hitung ulang jalur pijak (`alat/jalur.mjs`), dan kalau besar juga siluet (`alat/ringan.mjs`) dan cahaya (`alat/cahaya.mjs`). TULT, parkiran, atau asrama berubah: garis pembuka juga (`node alat/pembuka.mjs`).
 
 ## Aturan isi
 

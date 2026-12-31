@@ -418,7 +418,8 @@ export async function muat({
     terang: (x, z) => panggang.terang(x - akar.position.x, z - akar.position.z),
     // kendaraan = letak benda yang diikuti kamera, boleh dikosongkan: daun yang menghalanginya memudar
     // tuju = [[x, z], ...] yang sebentar lagi didatangi, boleh dikosongkan: daerahnya dimuat lebih awal
-    ikut: (kamera, dt = 0, kendaraan = null, tuju = null) => {
+    // pusat = { x, z } yang daerahnya dimuat, kalau bukan letak kamera (adegan pembuka melihat dari jauh sebentar saja)
+    ikut: (kamera, dt = 0, kendaraan = null, tuju = null, pusat = kamera.position) => {
       jalan = true;
       benda.tanaman.userData.ikut?.(kamera, kendaraan);
       {
@@ -432,8 +433,8 @@ export async function muat({
         setTimeout(susulkan, 300);
       }
       W.ikut(
-        kamera.position.x - akar.position.x,
-        kamera.position.z - akar.position.z,
+        pusat.x - akar.position.x,
+        pusat.z - akar.position.z,
         tuju?.map(([x, z]) => [x - akar.position.x, z - akar.position.z]),
       );
     },
