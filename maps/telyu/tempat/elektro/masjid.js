@@ -541,6 +541,16 @@ export async function masjid(K, D, F, T) {
     kotak(-28.4, -21.4, -15.6, -14.9, 0.32, 1.35, F.cat('#855640'));
     kotak(-28.5, -21.3, -15.7, -14.8, 1.35, 1.43, '#c9c4b6');
   }
+  // pagar kawat putih: di antara jalur orang dan parkiran motor, dan di batas utara halaman
+  for (const p of [
+    [
+      [-717.05, 367],
+      [-717.05, 412],
+      [-717.05, 459],
+    ],
+    [msu(39, -13), msu(39.5, 16), msu(38, 45)],
+  ])
+    F.pagarkawat(p, 1.75, { jarak: 2.4, warna: '#c3c3bb', kawat: '#dcdfd9', palang: [0.05, 0.98], t: 0.055 });
   // tangga selatan berkanopi seng, dan kamar kecil beratap seng berkarat
   {
     isi.tangga(lembar);
