@@ -518,6 +518,7 @@ export async function masjid(K, D, F, T) {
     kotak(u0, u0 + 0.2, t0, t1, 0, H, w, { atap: false });
     kotak(u1 - 0.2, u1, t0 + 3, t1, 0, H, w, { atap: false });
     kotak(u0, u1, t1 - 0.2, t1, 0, H, '#3b3f40', { atap: false });
+    kotak(u0, u1, t1, t1 + 0.05, 0, H, '#d9dbd6', { atap: false }); // sisi luarnya putih
     m.S(1, 4.2, 1.1, 2.4, GELAP, { maju: 0.04 });
     for (let i = 0; i < (hp ? 1 : 4); i++) m.S(1, 4.2, 2.45 + i * 0.2, 2.6 + i * 0.2, KAYU, { maju: 0.05 });
     for (const u of [u0 + 0.25, -26.4, -23, u1 - 0.25])
@@ -531,14 +532,7 @@ export async function masjid(K, D, F, T) {
   }
   // tangga selatan berkanopi seng, dan kamar kecil beratap seng berkarat
   {
-    lembar(
-      [titik3(-20.4, -2.2, 3.5), titik3(-20.4, 2.2, 3.5), titik3(-27, 2.2, 2.7), titik3(-27, -2.2, 2.7)],
-      [0, 1, 0],
-      '#8d8f8b',
-    );
-    for (const u of [-21, -26.6])
-      for (const t of [-1.9, 1.9])
-        D.tabung(...msu(u, t), 0.06, 0, u > -22 ? 3.4 : 2.75, '#e2e2dd', { n: 6, tutup: false });
+    isi.tangga(lembar);
     const p = petak(-32.5, -28.4, 5.5, 15),
       m = muka(-32.5, -28.4, 5.5, 15);
     D.dinding(p, 0, 2.7, '#d8c69c');
@@ -653,6 +647,7 @@ export function tanahMasjid({ datar, garis, kanstin }) {
   datar(7, 3, petak(-20, -17, -14, 18), 0.026, beton);
   datar(7, 3, petak(-29.6, -19.6, -24.8, -22), 0.03, beton);
   datar(7, 3, petak(-4.6, 4.6, -25, -23), 0.03, beton);
+  datar(7, 3, petak(-41.4, -27.4, 0.5, 2.6), 0.033, beton);
   datar(9, 3, petak(20.2, 28, -29, -11), 0.034, { a: 0.366, o: msu(20.2, -29) });
   datar(9, 3, petak(28, 30.4, -13, 13), 0.034, { a: 0.366, o: msu(20.2, -29) });
   for (const [a, b] of [

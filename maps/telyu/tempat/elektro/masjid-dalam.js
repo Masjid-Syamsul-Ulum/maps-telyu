@@ -7,13 +7,13 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
     dari = (u0, t0, u1, t1) => F.depan(msu(u0, t0), msu(u1, t1)),
     ABU = '#7d8990',
     PUTIH = '#d3d6d4';
-  D.plat(petak(-R, R, B, R), LT + 0.012, '#92502a', { b: 'parket' });
+  D.plat(petak(-R, R, B, R), LT + 0.012, '#a3521a', { b: 'parket' });
   for (const q of [
     [R, 13.6, -11, 11],
     [-13.6, -R, -11, 11],
     [-R, R, R, 13.6],
   ])
-    D.plat(petak(...q), LT + 0.012, '#92502a', { b: 'parket' });
+    D.plat(petak(...q), LT + 0.012, '#a3521a', { b: 'parket' });
   D.plat(petak(-R, R, B, R), PL, '#74392a', { turun: true });
   if (!hp) {
     for (let u = -10; u <= 10; u += 2) D.balok(titik3(u, B, PL - 0.1), titik3(u, R, PL - 0.1), 0.16, '#5c2b20');
@@ -113,7 +113,7 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
     [-W, -R, -11, 11],
     [-W, W, R, W],
   ]) {
-    D.plat(petak(...q), 4.8, '#8e4a2b', { b: 'parket' });
+    D.plat(petak(...q), 4.8, '#a3521a', { b: 'parket' });
     D.plat(petak(...q), 7.9, '#74392a', { turun: true });
   }
   // jendela atas tepat di bawah langit-langit: garis terang keliling
@@ -122,6 +122,7 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
     if (!hp) for (let u = 0.6; u < f.L; u += 0.9) f(u - 0.05, u + 0.05, 8.3, PL, '#8c8b84', { maju: 0.03 });
   }
   rinci.ruang(q);
+  rinci.balkon();
   // pembatas kayu saf wanita di sudut tenggara
   kotak(-10.8, -3.2, 5.9, 6, LT, LT + 1.25, '#5c3324');
   kotak(-3.3, -3.2, 6, 10.8, LT, LT + 1.25, '#5c3324');
