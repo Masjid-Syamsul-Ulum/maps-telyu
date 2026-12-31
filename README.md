@@ -115,8 +115,8 @@ Game Nyetir menyalin `maps/telyu/` dari sini apa adanya. Bentuk, warna, dan leta
 | --- | --- | --- |
 | `mutu: 'super'` | - | Super ringan untuk HP lemah: hitungan tiap titik layar diganti yang paling sederhana (`tampilan/grafis/super.js`, `benda/tanah/shader-enteng.js`, `tampilan/panggang/enteng.js`). Situs ini belum menawarkannya |
 | `permainan` | `false` | `true` = cahaya ruang dan pohon foto menyusul sesudah map berjalan, tidak ditunggu |
-| `kendaraan` | `false` | `true` = mobil dan motor parkir tampil. Ikut menentukan undian, siluet, dan jalur |
-| `siluet` | `true` | Boleh diisi alamat folder siluet milik game (dengan garis miring di ujung), hasil `node alat/ringan.mjs telyu --kendaraan` |
+| `kendaraan` | `false` | `true` = mobil dan motor parkir tampil. Ikut menentukan undian dan jalur |
+| `siluet` | `true` | Boleh diisi alamat folder siluet milik game (dengan garis miring di ujung), hasil `node alat/ringan.mjs telyu --kendaraan`. Per 31 Desember 2026 hasilnya sama persis dengan yang bawaan, jadi belum perlu diisi |
 | `rincian` | `true` | Yang berat di Tinggi dan Ultra laptop. `false` = mati semua, atau per bagian: `gedung` (bentuk dan kaca rinci), `tanah` (foto 1k, rumput dekat, gulma), `ruang` (cahaya ruang 2,5 MB), `pohon` (pohon foto 17 MB) |
 
 HP, Ringan, dan Super tidak pernah mengunduh atau membangun isi `rincian`, apa pun nilainya. Satu perkecualian: `rincian: { gedung: 'selalu' }` membuat bentuk gedung di Ringan laptop sama dengan Tinggi.

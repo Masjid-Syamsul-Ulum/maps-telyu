@@ -58,7 +58,7 @@ const NOL = [11.85, 4.6];
 //   cahaya   false = jangan pasang langit, kabut, lampu, dan tone mapping; pencahayaan diurus pemakai
 //   bergerak true = benda milikmu yang berjalan (kendaraan) punya bayangan sendiri lewat map.bayangan.bergerak()
 //   rinci    true = semua bentuk selalu lengkap (dipakai alat/), false = benda jauh memakai bentuk ringan
-//   kendaraan true = mobil dan motor parkir tampil (benda/kendaraan.js). Ikut menentukan undian, siluet, dan jalur
+//   kendaraan true = mobil dan motor parkir tampil (benda/kendaraan.js). Ikut menentukan undian dan jalur
 //   siluet   false = tanpa siluet, atau alamat folder siluet milik halaman (dihitung dengan kendaraan menyala)
 //   rincian  yang berat di Tinggi dan Ultra laptop, bawaannya menyala semua. false = mati semua, atau per bagian:
 //            { gedung, tanah, ruang, pohon }: bentuk dan kaca rinci, foto tanah 1k dengan rumput dekat dan gulma,
