@@ -199,6 +199,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/timur.js` | Daerah: gedung di timur laut TULT dan parkiran motor |
 | `tempat/barat.js`, `tempat/barat-*.js` | Daerah: jalan barat kampus, dari ujung jalan asrama putri sampai jalan raya |
 | `tempat/elektro/index.js` | Daerah: lingkar Fakultas Elektro dan masjid, isinya di `tempat/elektro/` (`denah.js`, `tanah.js`, `gedung.js`, `pohon.js`) |
+| `tempat/elektro/masjid.js` | Masjid Syamsul Ulum: ruang salat, serambi kisi, aula beratap lengkung, paviliun, menara, jalur orang, dan kebunnya |
 | `tempat/gsg/index.js` | Pintu masuk Gedung H (Gedung Serba Guna) dan halamannya, isinya di `tempat/gsg/` (`denah.js`, `depan.js`, `belakang.js`, `noda.js`, `tanaman.js`, `bahan.js`) |
 | `tempat/sukapura.js` | Daerah: Jl. Sukapura di timur kampus, dengan rumah, warung, tiang listrik, dan kebunnya |
 | `tempat/rekaman/`, `data/rekaman/` | Plaza dari footage: `plaza.js` (gambar dan batas kamera), `urut.js` (mengunduh, membuka, dan mengurutkan di Web Worker), `plaza.plz` (isinya) |

@@ -14,7 +14,9 @@ import {
   PMOTOR,
   PANAHAN,
   TOKO,
+  TAPAK_MSU,
 } from './denah.js';
+import { kebunMasjid } from './masjid.js';
 import { diJalan, geserGaris } from '../../perkakas/simpang.js';
 import { susurPagar } from '../../benda/tanaman/index.js';
 import { tanaman, LARANG, JALANMASUK, HALAMAN, tanamanBelakang, kulitPohon } from '../gsg/index.js';
@@ -252,6 +254,7 @@ export async function pohon(K, tanam) {
     )),
     ...susur(-10.5, 3.6, 1.6, (x, z) => x < -770 && z > 250),
   ];
+  const MSU = kebunMasjid((x, z) => TAPAK_MSU.some(p => dalam(p, x, z)), K.ringkas);
   await K.jeda();
   const jadi = [
     await tanam('perdubelukarelektro', 'belukar', [...sepi(W(bebas(belukar), 0.6, 1.2, 0.18, 0.32)), ...GSG.belukar]),
@@ -260,9 +263,10 @@ export async function pohon(K, tanam) {
       ...sepi(W(bebas(dalamnya), 0.8, 1.2, 0.15, 0.25)),
       ...W(luar, 0.78, 1.12, 0.17, 0.28),
       ...GSG.peneduh,
+      ...MSU.peneduh,
     ]),
     kulitPohon(await tanam('peneduhgsb', 'peneduhtinggi', GSB.peneduh), K.ringkas),
-    await tanam('trembesielektro', 'trembesi', W(kebun, 0.85, 1.12, 0.24, 0.36)),
+    await tanam('trembesielektro', 'trembesi', MSU.trembesi(W(kebun, 0.85, 1.12, 0.24, 0.36))),
     await tanam(
       'palemelektro',
       'palemraja',
@@ -313,7 +317,7 @@ export async function pohon(K, tanam) {
               ? [...q.slice(0, 4), q[4].map(v => v * 0.5), q[5]]
               : q /* di balik lorong gedung H teduh */,
         )
-        .concat(GSG.semak, GSB.semak),
+        .concat(GSG.semak, GSB.semak, MSU.semak),
     ),
     await tanam('palemgsg', 'palempendek', GSG.palem.concat(GSB.palem)),
   );

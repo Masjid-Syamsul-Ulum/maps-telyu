@@ -1,7 +1,8 @@
 // Tanah lingkar Fakultas Elektro: jalan, trotoar, parkiran, dan garisnya. Dipanggil index.js.
 import { jalanDaerah, luarJalan, geserGaris } from '../../perkakas/simpang.js';
 import { garisParkir, tanahBelakang } from '../gsg/index.js';
-import { kot, S, GEDUNG, MASJID, TENIS, PARKIR, PMOTOR, PANAHAN, TOKO } from './denah.js';
+import { tanahMasjid } from './masjid.js';
+import { kot, S, GEDUNG, TENIS, PARKIR, PMOTOR, PANAHAN, TOKO } from './denah.js';
 const ALAS = [
   [-640, 401],
   [-644, 420],
@@ -61,13 +62,7 @@ export async function tanah({ datar, garis, kanstin, smooth, jeda }) {
   datar(0, 3, TOKO, 0.017);
   datar(5, 2, PANAHAN, 0.02, { sd: 16 });
   datar(9, 3, kot(-858, 122, -849, 158), 0.02);
-  datar(
-    7,
-    3,
-    MASJID.map(([x, z]) => [-675.8 + (x + 675.8) * 1.22, 409.5 + (z - 409.5) * 1.22]),
-    0.03,
-    { e: () => [3, 3], sd: 1 },
-  );
+  tanahMasjid({ datar, garis, kanstin });
   datar(10, 1, TENIS, 0.03);
   datar(10, 1, kot(-866, 74, -850, 96), 0.03);
   for (const p of [PARKIR, PMOTOR])
