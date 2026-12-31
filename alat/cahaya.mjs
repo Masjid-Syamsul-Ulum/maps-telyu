@@ -20,7 +20,7 @@ fs.mkdirSync(TMP, { recursive: true });
 const T = await import('three'),
   M = await import(path.join(AKAR, 'maps', nama, 'index.js')),
   J = JSON.parse(fs.readFileSync(path.join(dir, 'panggang.json'))),
-  tahap = process.env.TAHAP || 'segitiga,titik,lacak,kemas';
+  tahap = process.env.TAHAP || 'segitiga,titik,lacak,dalam,kemas';
 const f32 = (f, w, h, n) => {
   const b = fs.readFileSync(path.join(TMP, f));
   return new Float32Array(b.buffer, b.byteOffset, w * h * n);
@@ -104,7 +104,8 @@ if (tahap.includes('segitiga')) {
     tot += n;
     n = 0;
   };
-  const mx = new T.Matrix4(),
+  const berlubang = new Set(),
+    mx = new T.Matrix4(),
     v = [new T.Vector3(), new T.Vector3(), new T.Vector3()],
     w = v.map(q => q.clone());
   A.traverse(m => {
@@ -115,11 +116,15 @@ if (tahap.includes('segitiga')) {
       C = g.attributes.color,
       S = g.attributes.aS,
       b = [].concat(m.material)[0],
+      nyala = b.userData.nyala, // lampu dan kaca menyala di dalam masjid: warnanya = terangnya, dipakai dalam.cpp
       daun = DAUN.test(m.name) && b.alphaTest > 0,
+      // kisi bintang dan anyaman separuhnya lubang, pagar kawat hampir semuanya
+      lubang = daun ? 0 : /jala/.test(m.name) ? 16 : b.alphaTest > 0 ? 8 : 0,
       dua = b.side === T.DoubleSide,
       r = NAMA[m.name] || rerata(b.map),
       k = m.isInstancedMesh ? m.count : 1,
       jml = I ? I.count : P.count;
+    if (lubang) berlubang.add(m.name + ' ' + lubang);
     for (let q = 0; q < k; q++) {
       if (m.isInstancedMesh) {
         m.getMatrixAt(q, mx);
@@ -145,14 +150,22 @@ if (tahap.includes('segitiga')) {
           );
         else if (!NAMA[m.name]) c = [r[0] * b.color.r, r[1] * b.color.g, r[2] * b.color.b];
         for (let z = 0; z < 3; z++)
-          B[n * 40 + 36 + z] = Math.min(255, Math.sqrt(Math.min(0.85, Math.max(0.012, c[z]))) * 255);
-        B[n * 40 + 39] = (daun ? 1 : 0) | (dua ? 2 : 0) | (S || (NAMA[m.name] && m.name !== 'kanstin') ? 4 : 0);
+          B[n * 40 + 36 + z] = nyala
+            ? Math.sqrt(Math.min(1, c[z] / 64)) * 255
+            : Math.min(255, Math.sqrt(Math.min(0.85, Math.max(0.012, c[z]))) * 255);
+        B[n * 40 + 39] =
+          (nyala ? 32 : 0) |
+          lubang |
+          (daun ? 1 : 0) |
+          (dua ? 2 : 0) |
+          (S || (NAMA[m.name] && m.name !== 'kanstin') ? 4 : 0);
         if (++n === BLOK) kuras();
       }
     }
   });
   kuras();
   fs.closeSync(fd);
+  if (process.env.UJI) console.log([...berlubang].join('\n'));
   console.log('segitiga', tot);
 }
 if (tahap.includes('titik')) {
@@ -257,6 +270,46 @@ if (tahap.includes('lacak')) {
   execFileSync(p, [TMP, path.join(AKAR, 'alat/cahaya/langit.bin'), String(INTI), ...kerja.map(q => q.join(','))], {
     stdio: 'inherit',
   });
+}
+// bagian dalam masjid: kisi yang lebih rapat, lihat tampilan/grafis/dalam.js
+if (tahap.includes('dalam')) {
+  const p = path.join(TMP, 'dalam');
+  execFileSync(
+    'g++',
+    [
+      '-O3',
+      '-march=native',
+      '-ffast-math',
+      '-std=c++17',
+      '-pthread',
+      '-o',
+      p,
+      path.join(AKAR, 'alat/cahaya/dalam.cpp'),
+    ],
+    { stdio: 'inherit' },
+  );
+  const sinar = (process.env.SINAR_DALAM || '64,64,96,768').split(',');
+  execFileSync(p, [TMP, path.join(AKAR, 'alat/cahaya/langit.bin'), String(INTI), ...sinar], { stdio: 'inherit' });
+  const { SEL } = await import(path.join(AKAR, 'maps', nama, 'tampilan/grafis/dalam.js')),
+    { u, t, y } = SEL,
+    V = f32('dalam.f32', u * t, y * 6, 3),
+    c = createCanvas(u * 7, t * 4),
+    g = c.getContext('2d');
+  for (let e = 0; e < 6; e++) {
+    const d = g.createImageData(u * 7, t * 4);
+    for (let k = 0; k < y; k++)
+      for (let i = 0; i < u * t; i++) {
+        const o = (((((k / 7) | 0) * t + ((i / u) | 0)) * 7 + (k % 7)) * u + (i % u)) * 4,
+          s = ((e * y + k) * u * t + i) * 3;
+        for (let q = 0; q < 3; q++)
+          d.data[o + q] = Math.min(255, Math.sqrt(Math.max(0, V[s + q]) / SEL.batas) * 255 + 0.5);
+        d.data[o + 3] = 255;
+      }
+    g.putImageData(d, 0, 0);
+    const b = c.toBuffer('image/webp', 92);
+    fs.writeFileSync(path.join(dir, `dalam-${e}.webp`), b);
+    console.log(`dalam-${e}.webp`, (b.length / 1024).toFixed(0) + ' KB');
+  }
 }
 if (tahap.includes('kemas')) {
   if (fs.existsSync(path.join(TMP, 'titik.f32'))) {
@@ -389,7 +442,10 @@ if (tahap.includes('kemas')) {
   {
     const [w, h] = ukur.tanah,
       V = f32('tanah.f32', w, h, 3);
-    tulis('tanah.webp', w, h, i => [0, 1, 2].map(k => sandi(V[i * 3 + k], 1.3)), 90);
+    // lantai beratap (serambi masjid, kolong gedung) hanya diterangi pantulan ketiga dan seterusnya, yang tidak dilacak:
+    // yang nyaris hitam diangkat sedikit, yang sudah kena langit dibiarkan
+    const angkat = i => 0.11 * Math.max(0, 1 - Y(V, i) / 0.3) ** 2;
+    tulis('tanah.webp', w, h, i => [0, 1, 2].map(k => sandi(V[i * 3 + k] + angkat(i), 1.3)), 90);
     // Ringan: ukuran berkas lama (1990 x 2200), abu-abu
     const W = 1990,
       H = 2200,

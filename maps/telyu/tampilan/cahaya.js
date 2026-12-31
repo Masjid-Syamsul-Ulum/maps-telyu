@@ -19,11 +19,13 @@ import { gerak as pasangGerak } from './grafis/gerak.js';
 import { pasca } from './grafis/pasca.js';
 import { rumput } from './grafis/rumput.js';
 import { air } from './grafis/air.js';
+import { dalam, siapDalam } from './grafis/dalam.js';
 import { ruang as muatRuang } from './panggang/ruang.js';
 import { tinggiLereng } from '../perkakas/lereng.js';
 export { SURYA };
 export const SKALA = { matahari: 5.3, langit: 1.15 }; // terang matahari dan cahaya langit; perbandingannya menentukan sedalam apa teduhnya
 
+const BUKA = 4.2; // di dalam masjid kamera membuka pajanannya sekian kali lebih banyak
 const halus = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -67,6 +69,7 @@ export async function cahaya(
     Ru = kaya ? muatRuang(T, { cicil: permainan, tunda }) : null;
   siapkan(T, sky, {
     ruang: Ru,
+    dalam: Ru ? siapDalam(T) : '',
     gerak: gerak ? mutu.gerak || 1024 : 0,
     hemat: !!mutu.irit,
     hp,
@@ -232,6 +235,17 @@ export async function cahaya(
     : null;
   const A = air(T, { renderer: r, scene, besar: mutu.cermin, sembunyi: () => [G?.mesh, akar.getObjectByName('kota')] });
 
+  // bagian dalam masjid, hanya kalau cahaya ruangnya juga dipakai (Tinggi dan Ultra di komputer)
+  const Dl = Ru
+    ? dalam(T, {
+        renderer: r,
+        scene,
+        akar,
+        besar: mutu.cermin,
+        sembunyi: () => [G?.mesh, akar.getObjectByName('kota')],
+      })
+    : null;
+
   // pajanan otomatis: makin banyak langit (dan makin ke matahari) makin gelap lahannya, seperti kamera drone di
   // rekaman. Dari ketinggian langitnya lebih luas, jadi turun lagi; tanpa pasca tidak ada mata, turunnya lebih banyak
   const vd = new T.Vector3();
@@ -264,23 +278,28 @@ export async function cahaya(
       cam,
       J,
     );
+    Dl?.ikut(cam, J);
     cam.getWorldDirection(vd);
     const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)),
       brt = halus(0.1, 0.95, (vd.x * SURYA[0] + vd.z * SURYA[2]) / h),
       lgt = halus(-0.62, -0.05, vd.y);
     const setinggi = cam.position.y - tanah;
-    const tuju = P
-      ? 1.3 -
-        lgt *
-          (0.12 +
-            0.03 * brt +
-            0.05 *
-              halus(
-                12,
-                45,
-                setinggi,
-              )) /* foto drone yang melawan matahari tetap terang lahannya, langitnya yang memutih */
-      : 1.3 - lgt * (0.14 + 0.16 * brt + 0.24 * halus(12, 45, setinggi));
+    const didalam = Dl?.terang(cam) || 0;
+    if (P) P.atur.y = 0.07 + 0.09 * didalam; // jendela yang menyilaukan memendar di lensa
+    const tuju =
+      (1 + BUKA * didalam) *
+      (P
+        ? 1.3 -
+          lgt *
+            (0.12 +
+              0.03 * brt +
+              0.05 *
+                halus(
+                  12,
+                  45,
+                  setinggi,
+                )) /* foto drone yang melawan matahari tetap terang lahannya, langitnya yang memutih */
+        : 1.3 - lgt * (0.14 + 0.16 * brt + 0.24 * halus(12, 45, setinggi)));
     pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2));
     awal = false;
     r.toneMappingExposure = pj;
@@ -324,6 +343,7 @@ export async function cahaya(
     },
     rumput: G,
     air: A,
+    dalam: Dl,
     sky,
     env,
     langit: langitnya,
@@ -343,6 +363,7 @@ export async function cahaya(
       P.skala = s;
       ringkas = true;
       A.matikan();
+      Dl?.matikan();
       return true;
     },
     olah(q) {
@@ -360,6 +381,7 @@ export async function cahaya(
       P?.buang();
       G?.buang();
       A.buang();
+      Dl?.buang();
     },
   };
 }

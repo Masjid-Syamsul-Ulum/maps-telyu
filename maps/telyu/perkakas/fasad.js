@@ -442,19 +442,22 @@ export function fasad(T, D, K) {
   // ---------- tulisan ----------
   // semua tulisan, rambu, dan spanduk satu daerah dilukis di satu gambar 1024 titik. isi = 'teks' | { teks: [baris], warna, latar, rata,
   // tebal } | (g, w, h) => lukis sendiri
-  F.tulis = (f, u0, u1, v0, v1, isi, { maju = 0.08, titik = 56 } = {}) => {
+  F.tulis = (f, u0, u1, v0, v1, isi, { maju = 0.08, titik = 56, P = null, N = f.N } = {}) => {
     const o = typeof isi === 'string' ? { teks: [isi] } : isi;
     if (hp) return o.latar && f(u0, u1, v0, v1, o.latar, { maju });
     const h = Math.max(24, Math.min(256, Math.round((v1 - v0) * titik))),
       w = Math.max(24, Math.min(1000, Math.round((h * (u1 - u0)) / (v1 - v0))));
     TULIS.push({
-      P: [
-        [u0, v0],
-        [u1, v0],
-        [u1, v1],
-        [u0, v1],
-      ].map(([u, v]) => L3(f, u, maju, v)),
-      N: f.N,
+      /* P dan N diisi sendiri untuk tulisan di lantai: kiri bawah, kanan bawah, kanan atas, kiri atas */
+      P:
+        P ||
+        [
+          [u0, v0],
+          [u1, v0],
+          [u1, v1],
+          [u0, v1],
+        ].map(([u, v]) => L3(f, u, maju, v)),
+      N,
       w,
       h,
       o,
@@ -525,10 +528,10 @@ export function fasad(T, D, K) {
       const [a, b, d] = q.P,
         s = [
           (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
-          0,
+          (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),
           (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]),
         ],
-        maju = s[0] * q.N[0] + s[2] * q.N[2] > 0;
+        maju = s[0] * q.N[0] + s[1] * q.N[1] + s[2] * q.N[2] > 0;
       ix.push(...(maju ? [o, o + 1, o + 2, o, o + 2, o + 3] : [o, o + 2, o + 1, o, o + 3, o + 2]));
     }
     const m = new T.CanvasTexture(c);

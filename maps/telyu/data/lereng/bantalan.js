@@ -2,7 +2,7 @@
 // Tapak yang diatur dengan tangan ditulis di TANGAN.
 const TANGAN = [
   { nama: 'polisi tidur lebar di gapura selatan', denah: [[-843, 253.4], [-835, 253.4], [-835, 254.6], [-843, 254.6]], tinggi: -2.62, tepi: 2 },
-  { nama: 'jalan asrama di bawah gerbang TULT', denah: [[-78.5, 11], [-32, 11], [-32, 21], [-78.5, 21]], tinggi: -1.00, tepi: 3 },
+  { nama: 'jalan asrama di bawah gerbang TULT', denah: [[-78.5, 11], [-28.4, 11], [-28.4, 21], [-78.5, 21]], tinggi: -1.05, tepi: 9 },
 ];
 
 export const TAPAK = [...TANGAN,

@@ -23,7 +23,7 @@ static inline V operator*(V a, V b) { return {a.x * b.x, a.y * b.y, a.z * b.z}; 
 static inline float dot(V a, V b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 static inline V cross(V a, V b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
 static inline V satu(V a) { return a * (1 / sqrtf(max(1e-20f, dot(a, a)))); }
-struct Tri { V a, b, c; unsigned char w[3], f; };          // f: 1 daun, 2 dua sisi, 4 lantai
+struct Tri { V a, b, c; unsigned char w[3], f; };          // f: 1 daun, 2 dua sisi, 4 lantai, 8 kisi berlubang, 16 pagar kawat
 struct Simpul { V lo; unsigned kiri; V hi; unsigned n; };   // n = 0: cabang (kiri, kiri + 1)
 static vector<Tri> S; static vector<Simpul> N; static int INTI;
 static const V SURYA = satu({.393f, .485f, .781f}); static const V TERANG = {5.3f / 1.15f, 5.3f / 1.15f * .93f, 5.3f / 1.15f * .84f}; // matahari dibagi terang langit (SKALA di cahaya.js)
@@ -58,7 +58,7 @@ static bool tembak(V o, V d, float maks, Acak &q, Kena *k, bool bayang) {
   if (kotak(N[0]) > 1e29f) return false;
   for (;;) { const Simpul &m = N[s];
     if (m.n) { for (unsigned i = m.kiri; i < m.kiri + m.n; i++) { const Tri &q3 = S[i]; V e1 = q3.b - q3.a, e2 = q3.c - q3.a, P = cross(d, e2); float D = dot(e1, P); if (fabsf(D) < 1e-12f) continue; float f = 1 / D; V w = o - q3.a; float u = dot(w, P) * f; if (u < 0 || u > 1) continue; V Q = cross(w, e1); float v = dot(d, Q) * f; if (v < 0 || u + v > 1) continue; float z = dot(e2, Q) * f; if (z < 1e-3f || z >= t) continue;
-        if ((q3.f & 1) && q() > .5f) continue; if (bayang) return true; t = z; ada = true; k->t = z; k->i = i; k->balik = D < 0; } if (!p) break; s = T[--p]; continue; }
+        if (q3.f & 25 && q() > (q3.f & 16 ? .15f : .5f)) continue; if (bayang) return true; t = z; ada = true; k->t = z; k->i = i; k->balik = D < 0; } if (!p) break; s = T[--p]; continue; }
     float a = kotak(N[m.kiri]), b = kotak(N[m.kiri + 1]); if (a < 1e29f && b < 1e29f) { if (a < b) { T[p++] = m.kiri + 1; s = m.kiri; } else { T[p++] = m.kiri; s = m.kiri + 1; } } else if (a < 1e29f) s = m.kiri; else if (b < 1e29f) s = m.kiri + 1; else { if (!p) break; s = T[--p]; } }
   return ada; }
 
@@ -89,7 +89,7 @@ static void ruang(string dir, vector<float> A) { int nx = A[4], nz = A[5], ny = 
     bagi(n, 512, [&](size_t a, size_t b) { for (size_t i = a; i < b; i++) { int x = i % nx, z = i / nx % nz, y = i / nx / nz; Acak q{(unsigned)(i * 2654435761u) | 1}; for (int k = 0; k < 6; k++) q(); V s[6] = {}, C{0, 0, 0}, T0{0, 0, 0}; int dl = 0; float px = A[0] + (x + .5f) * A[2] / nx, pz = A[1] + (z + .5f) * A[3] / nz, y0 = y ? tinggi(y) : .25f, y1 = tinggi(y + 1), dx = A[2] / nx, dz = A[3] / nz;
         for (int k = 0; k < M; k++) { float h = 1 - 2 * (k + q()) / M, f = k * 2.3999632f + q() * .2f, r = sqrtf(max(0.f, 1 - h * h)); V D{cosf(f) * r, h, sinf(f) * r}; V o{px + (q() - .5f) * dx * .7f, y0 + (y1 - y0) * (.2f + .6f * q()), pz + (q() - .5f) * dz * .7f}; bool di = false; V c = cahaya(o, D, q, &di); if (di) { dl++; continue; } for (int e = 0; e < 6; e++) { float w = dot(D, A6[e]); if (w > 0) s[e] = s[e] + c * w; } }
         sah[i] = dl < M * .28f; float *o = &d[i * 8]; int m = max(1, M - dl); V bahan{0, 0, 0}, buka{0, 0, 0}; for (int e = 0; e < 6; e++) { s[e] = s[e] * (4 * PI / m); o[e] = terang(s[e]) / terang(E6[e]); if (e != 4) { bahan = bahan + s[e]; buka = buka + E6[e]; } }
-        V t{bahan.x / buka.x, bahan.y / buka.y, bahan.z / buka.z}; float l = max(1e-4f, terang(t)); o[6] = min(2.f, t.x / l); o[7] = min(2.f, t.z / l); } }, "ruang");
+        V t{bahan.x / buka.x, bahan.y / buka.y, bahan.z / buka.z}; float l = terang(t) + .03f; o[6] = min(2.f, (t.x + .03f) / l); o[7] = min(2.f, (t.z + .03f) / l); /* tempat yang nyaris gelap tidak punya warna: pantulannya mendekati netral */ } }, "ruang");
     // sel di dalam gedung diisi dari tetangga luarnya, supaya dinding tidak ikut gelap
     size_t kosong = 0; for (auto v : sah) kosong += !v; for (int u = 0; u < 12; u++) { vector<unsigned char> s2 = sah; for (size_t i = 0; i < n; i++) if (!sah[i]) { int x = i % nx, z = i / nx % nz, y = i / nx / nz; float s[8] = {}, W = 0; for (int c = 0; c < 27; c++) { int X = x + c % 3 - 1, Z = z + c / 3 % 3 - 1, Y = y + c / 9 - 1; if (X < 0 || Z < 0 || Y < 0 || X >= nx || Z >= nz || Y >= ny) continue; size_t j = ((size_t)Y * nz + Z) * nx + X; if (!sah[j]) continue; float w = Y == y ? 1 : .15f; W += w; for (int k = 0; k < 8; k++) s[k] += d[j * 8 + k] * w; } if (W > 0) { for (int k = 0; k < 8; k++) d[i * 8 + k] = s[k] / W; s2[i] = 1; } } sah.swap(s2); }
     for (size_t i = 0; i < n; i++) if (!sah[i]) { for (int k = 0; k < 6; k++) d[i * 8 + k] = .3f; d[i * 8 + 6] = d[i * 8 + 7] = 1; }

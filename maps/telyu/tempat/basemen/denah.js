@@ -1,6 +1,7 @@
 // Basemen parkir TULT, disusun menurut Tio yang tahu tempatnya: mulut masuk dan keluar bersebelahan di sisi timur
 // menara, ruang bawahnya melingkar dengan lift di tengah,
-// dan di jalan atas ada pembatas di antara keduanya, jadi semua mobil harus lewat basemen dulu. Ukuran dan hiasannya perkiraan.
+// dan di jalan atas ada pembatas di antara keduanya, jadi semua mobil harus lewat basemen dulu. Ukurannya perkiraan; ramp, tiang,
+// dan warnanya dicocokkan dengan foto dari Tio: dua lajur dipisah median rendah, dengan trotoar sempit di kedua sisinya.
 // Bagian atas berkas ini denahnya saja, tanpa Three.js. Gambar, tabrakan (js/tabrak.js), kamera, dan jalan kaki (jelajah.js) membaca denah yang sama,
 // jadi tidak ada tembok yang tidak kelihatan. Koordinat setempat: p = searah utara menara, q = ke timur, meter dari poros menara.
 export const O = [53.9, -67.4],
@@ -18,11 +19,22 @@ export const DALAM = 3,
   MASUK = [2.3, 6.9],
   KELUAR = [7.5, 12.1],
   PLAFON = -0.3;
+// di ramp: median beton rendah, trotoar sempit berkanstin di tepi luar tiap lajur, dan tiang di mulutnya
+export const MEDIAN = 0.28,
+  TROTOAR = 0.8,
+  NAIK = 0.17,
+  TIANGMULUT = [0.62, 34.8, 35.5];
 // ruang melingkar: PUSAT = letak poros lingkarannya (q), INTI = tembok lift dan tangga, JALUR = tepi dalam dan luar jalur mobil, TEPI = tembok luar
 export const PUSAT = -4.2,
   INTI = 10.5,
   JALUR = [16.9, 22.7],
   TEPI = 28;
+// lobi tangga di sisi inti yang menghadap ramp: teras setinggi satu undakan, tiang persegi, dan tong sampah
+export const TERAS = { p: 2.7, q: PUSAT + 11.7, naik: 0.16 },
+  KOTAKPADAT = [
+    [2.75, 3.4, 5.6, 7.5],
+    [3.5, 4.1, 6.2, 6.8],
+  ];
 export const LUAR = [2, 12.4],
   HIDUNG = 21.6,
   PI2 = Math.PI * 2,
@@ -85,14 +97,26 @@ export const BATAS = [
     return Math.hypot(p - a - u * t, q - b - v * t);
   };
 export const diRamp = (p, q) => p >= LUAR[0] && p < LUAR[1] && q >= tepiDi(p) - 1.6 && q < ATAS,
-  diTembok = p => p < MASUK[0] || p >= KELUAR[1] || (p >= MASUK[1] && p < KELUAR[0]);
+  diTembok = (p, q) =>
+    p < MASUK[0] ||
+    p >= KELUAR[1] ||
+    (p >= MASUK[1] && p < KELUAR[0]) ||
+    (q > TIANGMULUT[1] && q < TIANGMULUT[2] && (p < MASUK[0] + TIANGMULUT[0] || p > KELUAR[1] - TIANGMULUT[0])),
+  // 0..1: di atas trotoar ramp
+  diTrotoar = (p, q) =>
+    Math.hypot(p, q - PUSAT) > TEPI && q < ATAS && (p < MASUK[0] + TROTOAR || p > KELUAR[1] - TROTOAR);
 const diDalam = (p, q) => diRamp(p, q) || jari(p, q) < TEPI + 0.3;
 const padat = (p, q) => {
   const r = jari(p, q);
-  if (diRamp(p, q) && (r >= TEPI || q >= HIDUNG)) return diTembok(p) && (r >= TEPI || (p >= MASUK[1] && p < KELUAR[0]));
+  if (diRamp(p, q) && (r >= TEPI || q >= HIDUNG))
+    return diTembok(p, q) && (r >= TEPI || (p >= MASUK[1] && p < KELUAR[0]));
+  if (KOTAKPADAT.some(([a, b, c, d]) => p > a && p < b && q > c && q < d)) return true;
   return r >= TEPI || r < INTI || TIANG.some(([a, b]) => (p - a) ** 2 + (q - b) ** 2 < RT * RT);
 };
-export const dasar = (p, q) => (diRamp(p, q) ? lantai(q, p) : -DALAM);
+export const dasar = (p, q) =>
+  diRamp(p, q)
+    ? lantai(q, p) + (diTrotoar(p, q) ? NAIK : 0)
+    : -DALAM + (Math.abs(p) < TERAS.p && q > 0 && q < TERAS.q ? TERAS.naik : 0);
 // kotak denah yang memuat seluruh basemen: [x0, z0, x1, z1]
 export const KOTAK = (() => {
   const R = TEPI + 0.3,
@@ -154,8 +178,8 @@ export const LAMPU = [
   }),
   ...[31, 27]
     .flatMap(q => [
-      [4.6, q],
-      [9.8, q],
+      [5, q],
+      [9.4, q],
     ])
     .map(([p, q]) => ({ p, q, d: [0, 1], ramp: true })),
 ].map(l => ({ ...l, y: (l.ramp ? plafon(l.q) : PLAFON) - 0.2 }));
@@ -185,6 +209,8 @@ export const tepiRamp = [
     [x, PLAFON + 0.4, z],
   ];
 });
+// kamera sudah di ramp: mulut dalamnya ada di belakang, jadi dunia luar selalu digambar
+export const diMulut = (x, z) => keSetempat(x, z)[1] > Q1 - 1.5;
 export function luarTampak(x, y, z) {
   const [p, q] = keSetempat(x, z);
   if (y > PLAFON || jari(p, q) > TEPI || q > Q1 - 1.5) return true;

@@ -29,11 +29,14 @@ import {
   jari,
   dasar,
   LAMPU,
+  MEDIAN,
+  TROTOAR,
   tinggiLantai,
 } from './denah.js';
 import { RUPA, KUAT, diPeta, datar as diDatar } from './peta.js';
 import { buatBahan, kenaCahaya, JENIS as J } from './bahan.js';
 import { jejerkan } from './pembatas-air.js';
+import { rincian, EXIT, barikade } from './rincian.js';
 const FONT = '"Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif';
 
 export async function muatCahaya(T) {
@@ -67,7 +70,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       if (d2 > 170) continue;
       const d = Math.sqrt(d2),
         k = (a * n[0] + b * n[1] + c * n[2]) / d,
-        f = b < 0 ? Math.max(0, 0.42 * (1 + (b / d) * 2.2)) : 1;
+        f = b < 0 ? Math.max(0, 0.6 * (1 + (b / d) * 0.9)) : 1;
       if (k > 0) e += (KUAT * k * f * 0.85) / d2;
     }
     if (diR) e += 0.9 * Math.exp((q - 33.5) / 3.4);
@@ -206,23 +209,24 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         );
   };
   const BETON = warna('#8d8a83'),
-    LANTAI = warna('#85837d'),
-    DINDING = warna('#c4c1b7'),
-    BAWAHNYA = warna('#4a4d4e'),
-    LIS = warna('#5a262b'),
-    KUNING = warna('#a07f34'),
+    LANTAI = warna('#8b867b'),
+    DINDING = warna('#d9d8d2'),
+    CELAH = warna('#1a1d20'),
+    PUTIH = warna('#d3d3ce'),
+    KUNING = warna('#d49a1c'),
     HITAM = warna('#232322'),
     GARIS = warna('#cbc9c0'),
+    PANAH = warna('#b89a35'),
     RANGKA = warna('#303234'),
     BAJA = warna('#8f9497'),
     KRIM = warna('#aaa496'),
-    PIPA = warna('#5f2822'),
+    PIPA = warna('#8c1f26'),
     SENG = warna('#8b9093'),
-    CAT = warna('#b9b6ac');
+    CAT = warna('#d6d5cf');
   // gelap menuju mulut, untuk bagian yang masih kena cahaya langit
   const masuk = (p, y, q) => {
     const m = muka(p);
-    return q > m + 2.2 ? 1 : 0.3 + 0.7 * Math.max(0, Math.min(1, (q - m + 3) / 5.2)) ** 1.3;
+    return q > m + 2.2 ? 1 : 0.75 + 0.25 * Math.max(0, Math.min(1, (q - m + 3) / 5.2)) ** 1.3;
   };
 
   // ---------- ramp: dua lajur, dari jalan lingkar sampai tembok ruang melingkar
@@ -234,7 +238,10 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
     [...Q.filter(q => q > dari + 0.05), ...tambah, dari]
       .sort((a, b) => b - a)
       .filter((q, i, A) => !i || A[i - 1] - q > 1e-6);
-  for (const [a, b] of [MASUK, KELUAR])
+  for (const [a, b] of [
+    [MASUK[0] + TROTOAR, MASUK[1]],
+    [KELUAR[0], KELUAR[1] - TROTOAR],
+  ])
     for (let k = 0; k < 4; k++) {
       const c = a + ((b - a) * k) / 4,
         e = a + ((b - a) * (k + 1)) / 4,
@@ -258,20 +265,17 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         );
       }
     }
-  // tembok ramp: di luar setinggi lutut, di dalam sampai plafon. Bagian bawahnya dicat gelap, ada lis merah
+  // tembok ramp: di luar setinggi lutut, di dalam sampai plafon. Di tembok lingkaran ada celah udara gelap di bawah balok
   const lapisan = (h0, h1, f) => {
-      const T = [h0, 0.92, 0.925, 1.035, 1.04, h1].filter((v, i, A) => v >= h0 && v <= h1 && A.indexOf(v) === i);
+      const T = [h0, 1.1, 2.12, 2.36, h1].filter((v, i, A) => v >= h0 && v <= h1 && A.indexOf(v) === i);
       for (let i = 0; i < T.length - 1; i++) f(T[i], T[i + 1]);
     },
-    cat = h1 => (h1 <= 0.921 ? BAWAHNYA : h1 <= 1.036 ? LIS : DINDING);
-  for (const [no, [p, n]] of [
-    [MASUK[0], 1],
-    [MASUK[1], -1],
-    [KELUAR[0], 1],
-    [KELUAR[1], -1],
-  ].entries()) {
-    const m = muka(p) - 0.35,
-      R = baris(p === MASUK[1] || p === KELUAR[0] ? HIDUNG : tepiDi(p), m),
+    cat = h1 => (h1 > 2.13 && h1 < 2.37 ? CELAH : DINDING);
+  for (const [no, sisi] of [[MASUK[0], 1], null, null, [KELUAR[1], -1]].entries()) {
+    if (!sisi) continue; // di tengah hanya ada median rendah
+    const [p, n] = sisi,
+      m = muka(p) - 0.35,
+      R = baris(tepiDi(p), m),
       rupa = RUPA.ramp[no],
       fu = q => (q - rupa.q0) / (rupa.q1 - rupa.q0);
     for (let i = 0; i < R.length - 1; i++) {
@@ -301,7 +305,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       lapisan(0, H, (h0, h1) => {
         const [a, b] = P(h0),
           [d, c] = P(h1);
-        bidang(B, [a, b, c, d], cat(h1), {
+        bidang(B, [a, b, c, d], DINDING, {
           n: [n, 0, 0],
           nv: h1 > 1.1 ? 2 : 1,
           gelap: B === L ? masuk : null,
@@ -311,19 +315,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       });
     }
   }
-  // ujung tembok tengah di dalam, dan sudut tembok luar di lingkaran
-  for (let k = 0; k < 9; k++)
-    bidang(
-      D,
-      [
-        [MASUK[1], -DALAM + k * 0.3, HIDUNG],
-        [KELUAR[0], -DALAM + k * 0.3, HIDUNG],
-        [KELUAR[0], -DALAM + (k + 1) * 0.3, HIDUNG],
-        [MASUK[1], -DALAM + (k + 1) * 0.3, HIDUNG],
-      ],
-      k > 3 ? CAT : k % 2 ? HITAM : KUNING,
-      { n: [0, 0, -1], jenis: J.TIANG, peta: { rupa: RUPA.hidung, u: [0, 1], v: [k / 9, (k + 1) / 9] } },
-    );
+  // sudut tembok luar di lingkaran
   for (const [e, [a, b]] of [
     [LUAR[0], MASUK[0]],
     [KELUAR[1], LUAR[1]],
@@ -341,14 +333,13 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         { n: [0, 0, -1], peta: { rupa: e ? RUPA.luar0 : RUPA.luar1, u: e ? [0, 0] : [1, 1], v: [h0 / 2.7, h1 / 2.7] } },
       ),
     );
-  // bibir tembok luar, muka luarnya, dan hidung loreng di ujungnya
+  // bibir tembok luar, muka luarnya
   for (const [a, b] of [
     [LUAR[0], MASUK[0]],
-    [MASUK[1], KELUAR[0]],
     [KELUAR[1], LUAR[1]],
   ]) {
     const m = Math.min(muka(a), muka(b)) - 0.4;
-    for (let q = ATAS, i = 0; q > m; q -= 0.5, i++) {
+    for (let q = ATAS; q > m; q -= 0.5) {
       const v = Math.max(m, q - 0.5);
       bidang(
         L,
@@ -358,7 +349,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
           [b, 0.45, v],
           [a, 0.45, v],
         ],
-        i % 2 ? HITAM : KUNING,
+        BETON,
         { n: [0, 1, 0], jenis: J.TIANG, gelap: (p, y, r) => masuk(p, y, r) * 1.2 },
       );
     }
@@ -370,7 +361,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         [b, 0.45, ATAS],
         [a, 0.45, ATAS],
       ],
-      KUNING,
+      BETON,
       { n: [0, 0, 1], jenis: J.TIANG },
     );
   }
@@ -416,15 +407,15 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         { n: [0, 0, 1], jenis: J.HALUS, gelap: () => 0.62 },
       );
     bidang(
-      L,
+      D,
       [
         [a, 2.4, u],
         [b, 2.4, v],
         [b, 2.4, 32],
         [a, 2.4, 32],
       ],
-      DINDING,
-      { n: [0, -1, 0], nv: 3, jenis: J.BETON, gelap: (p, y, q) => 0.28 + 0.3 * Math.max(0, (q - 32) / 4) },
+      PUTIH,
+      { n: [0, -1, 0], nv: 3, jenis: J.BETON, peta: 'plafon' },
     );
   }
   for (const [p, n] of [
@@ -442,25 +433,8 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       DINDING,
       { n: [n, 0, 0], nv: 3, gelap: () => 0.5 },
     );
-  for (const [a, b] of [
-    [LUAR[0], MASUK[0]],
-    [MASUK[1], KELUAR[0]],
-    [KELUAR[1], LUAR[1]],
-  ])
-    for (let k = 0; k < 6; k++)
-      bidang(
-        L,
-        [
-          [a, 0.45 + k * 0.325, muka(a) - 0.35],
-          [b, 0.45 + k * 0.325, muka(b) - 0.35],
-          [b, 0.775 + k * 0.325, muka(b) - 0.35],
-          [a, 0.775 + k * 0.325, muka(a) - 0.35],
-        ],
-        k % 2 ? HITAM : KUNING,
-        { n: [0, 0, 1], jenis: J.TIANG, gelap: () => 0.7 },
-      );
   // plafon miring di atas ramp
-  for (const [a, b] of [MASUK, KELUAR]) {
+  for (const [a, b] of [MASUK, [MASUK[1], KELUAR[0]], KELUAR]) {
     const R = [32, 30, 28, 26, 24.5, Math.min(tepiDi(a), tepiDi(b)) - 0.1];
     for (let i = 0; i < R.length - 1; i++)
       bidang(
@@ -471,7 +445,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
           [b, plafon(R[i + 1]) + 0.002, R[i + 1]],
           [a, plafon(R[i + 1]) + 0.002, R[i + 1]],
         ],
-        BETON,
+        PUTIH,
         { n: [0, -1, 0], jenis: J.BETON, peta: 'plafon' },
       );
   }
@@ -492,8 +466,8 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
     };
   cincin(INTI, INTI + 1.2, -DALAM, KRIM, 1, { jenis: J.LANTAI, peta: 'lantai' });
   cincin(INTI + 1.2, TEPI + 0.05, -DALAM, LANTAI, 1, { jenis: J.LANTAI, peta: 'lantai' });
-  cincin(INTI, TEPI + 0.05, PLAFON, BETON, -1, { jenis: J.BETON, peta: 'plafon' });
-  const lengkung = (rupa, m) => {
+  cincin(INTI, TEPI + 0.05, PLAFON, PUTIH, -1, { jenis: J.BETON, peta: 'plafon' });
+  const lengkung = (rupa, m, celah = true) => {
     const { a0, a1, r, arah } = rupa;
     for (let i = 0; i < m; i++) {
       const u = i / m,
@@ -512,7 +486,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
             [s, h1 - DALAM, t],
             [p, h1 - DALAM, q],
           ],
-          cat(h1),
+          celah ? cat(h1) : DINDING,
           {
             n: [Math.sin(c) * arah, 0, Math.cos(c) * arah],
             uv: [a * r, b * r],
@@ -525,7 +499,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
   };
   lengkung(RUPA.luar0, N / 2);
   lengkung(RUPA.luar1, N / 2);
-  lengkung(RUPA.inti, N / 2);
+  lengkung(RUPA.inti, N / 2, false);
   // tiang bundar loreng dan balok jari-jari di atasnya
   TIANG.forEach(([p, q], no) => {
     const S = hp ? 12 : 16,
@@ -543,8 +517,8 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
           });
         }
       };
-    tabung(-DALAM + 1.15, PLAFON, CAT);
-    for (let k = 0; k < 5; k++) tabung(-DALAM + k * 0.23, -DALAM + (k + 1) * 0.23, k % 2 ? HITAM : KUNING);
+    tabung(-DALAM + 1.32, PLAFON, CAT);
+    for (let k = 0; k < 4; k++) tabung(-DALAM + k * 0.33, -DALAM + (k + 1) * 0.33, k % 2 ? KUNING : HITAM);
   });
   for (let i = 0; i < BAGI; i++) {
     const a = ((i + 0.5) * PI2) / BAGI,
@@ -559,7 +533,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       bidang(
         D,
         [P(INTI, 0.18 * e, y0), P(TEPI, 0.18 * e, y0), P(TEPI, 0.18 * e, PLAFON), P(INTI, 0.18 * e, PLAFON)],
-        BETON,
+        PUTIH,
         {
           nu: 4,
           n: [c * e, 0, -s * e],
@@ -569,7 +543,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
           peta: { rupa: RUPA.balok[i * 2 + (e > 0 ? 1 : 0)], u: [0, 1], v: [0, 1] },
         },
       );
-    bidang(D, [P(INTI, -0.18, y0), P(TEPI, -0.18, y0), P(TEPI, 0.18, y0), P(INTI, 0.18, y0)], BETON, {
+    bidang(D, [P(INTI, -0.18, y0), P(TEPI, -0.18, y0), P(TEPI, 0.18, y0), P(INTI, 0.18, y0)], PUTIH, {
       nu: 4,
       n: [0, -1, 0],
       jenis: J.BETON,
@@ -618,7 +592,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       }
     }
   };
-  pipa(24.65, PLAFON - 0.2, 0.055, PIPA);
+  pipa(24.65, PLAFON - 0.2, 0.05, PIPA);
   pipa(JALUR[1] - 2.9, PLAFON - 0.03, 0.014, SENG);
   gelang(13.1, 14, PLAFON - 0.36, PLAFON - 0.05, SENG, J.SENG);
   gelang(15.25, 15.6, PLAFON - 0.21, PLAFON - 0.13, kali(SENG, 0.7), J.SENG);
@@ -647,7 +621,8 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       P = (u, y) => [r * s + u * c, y, PUSAT + r * c - u * s];
     bidang(D, [P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1)], w, { jenis: J.HALUS, n: [s, 0, c], ...o });
   };
-  for (let i = 0; i < 4; i++) {
+  // lobi yang menghadap ramp (i = 0) adalah lobi tangga berpintu besi, di rincian.js
+  for (let i = 1; i < 4; i++) {
     const a = (i * Math.PI) / 2,
       y = -DALAM,
       s = Math.sin(a),
@@ -672,7 +647,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       });
     }
   }
-  // kotak hidran dan tabung pemadam di tembok luar, ganjalan roda di petak parkir, saluran air di kaki ramp
+  // kotak hidran dan tabung pemadam di tembok luar, saluran air di kaki ramp
   const HIDRAN = [1.77, 3.34, 4.91];
   for (const a of HIDRAN) {
     const [p, q] = kutub(TEPI - 0.12, a);
@@ -702,22 +677,6 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       }),
     A0 = Math.asin(13.4 / JALUR[1]),
     A1 = PI2 - Math.asin(-1.2 / -JALUR[1]) - 0.02;
-  for (let i = 0; i < BAGI * 3; i++) {
-    const a = ((i + 1) * PI2) / BAGI / 3;
-    if (a > A0 + 0.05 && a < A1 - 0.05) {
-      const [p, q] = kutub(TEPI - 0.72, a);
-      for (let k = -2; k <= 2; k++)
-        kotak(
-          p + Math.cos(a) * k * 0.34,
-          -DALAM + 0.055,
-          q - Math.sin(a) * k * 0.34,
-          a,
-          [0.34, 0.11, 0.15],
-          k % 2 ? KUNING : HITAM,
-          { tanpa: 'b' },
-        );
-    }
-  }
   for (const [a, b] of [MASUK, KELUAR]) {
     const q = 22.05,
       f = -DALAM + 0.006;
@@ -757,7 +716,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         { n: [0, 1, 0], jenis: J.HALUS, nu: 4 },
       );
   }
-  // garis petak, garis tepi jalur, dan panah. Lalu lintasnya searah: masuk belok kiri, memutar searah jarum jam, keluar belok kiri
+  // garis petak, garis tepi jalur, dan panah kuning. Lalu lintasnya searah: masuk belok kiri, memutar searah jarum jam, keluar belok kiri
   busur(JALUR[0], 0.0, PI2);
   busur(JALUR[1], A0, A1);
   const garis = (a, r0, r1) => {
@@ -790,13 +749,24 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
       },
       B = yy === null ? D : L,
       o = { n: [0, 1, 0], jenis: J.GARIS, peta: 'lantai' };
-    bidang(B, [f(-1.5, -0.09), f(0.2, -0.09), f(0.2, 0.09), f(-1.5, 0.09)], GARIS, o);
-    bidang(B, [f(0.2, -0.42), f(1.3, 0), f(1.3, 0), f(0.2, 0.42)], GARIS, o);
+    bidang(B, [f(-1.5, -0.09), f(0.2, -0.09), f(0.2, 0.09), f(-1.5, 0.09)], PANAH, o);
+    bidang(B, [f(0.2, -0.42), f(1.3, 0), f(1.3, 0), f(0.2, 0.42)], PANAH, o);
   };
   for (const a of [-0.55, -1.35, -2.2, -3.1, -4, -4.9])
     panah(...kutub((JALUR[0] + JALUR[1]) / 2, a), -Math.cos(a), Math.sin(a));
-  panah(4.6, 38, 0, -1, 1);
-  panah(9.8, 38, 0, 1, 1);
+  panah(5, 38, 0, -1, 1);
+  panah(9.4, 38, 0, 1, 1);
+  rincian({
+    D,
+    L,
+    bidang,
+    kotak,
+    cincin,
+    hp,
+    SELA,
+    masuk,
+    W: { BETON, LANTAI, DINDING, PUTIH, CELAH, HITAM, KRIM, BAJA, PIPA, kali, warna },
+  });
 
   // kulit luar gelap di belakang tembok, di bawah lantai, dan di atas plafon: sambungan antar bidang tidak menembuskan langit
   {
@@ -839,14 +809,13 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
           [0, n, 0],
         );
       }
-    const R = [33, 30, 28, 26, 24, 22];
+    const R = [33, 32, 30, 28, 26, 24, 22];
     for (let i = 0; i < R.length - 1; i++) {
       const [u, v] = [R[i], R[i + 1]],
         [y0, y1, z0, z1] = [lantai(u) - 0.14, lantai(v) - 0.14, plafon(u) + 0.12, plafon(v) + 0.12];
       for (const [x, n, habis] of [
         [LUAR[0] + 0.1, -1, tepiDi(LUAR[0]) + 0.1],
         [LUAR[1] - 0.1, 1, 22],
-        [7.2, 1, 22],
       ]) {
         const w = Math.max(v, habis),
           f = (u - w) / (u - v);
@@ -999,9 +968,6 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
     k.fillStyle = '#1f5a45';
     k.fillRect(768, 256, 256, 256);
     huruf('B1', 896, 392, 150);
-    TIANG.forEach((_, i) =>
-      huruf((i & 1 ? 'B' : 'A') + ((i >> 1) + 1), 64 + (i % 8) * 128, 548 + (i >> 3) * 64, 44, '#2b2c2c'),
-    );
     k.fillStyle = '#74201b';
     k.fillRect(0, 768, 256, 64);
     huruf('HIDRAN', 128, 802, 44);
@@ -1058,6 +1024,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
     // dari jalan lingkar utara ada di kanan, jadi tulisannya dibaca dari p kecil ke p besar
     const F = p => muka(p) - 0.31,
       K = [512, 0, 1024, 128];
+    EXIT(k, huruf, papan);
     papan(3.1, 6.1, 2.8, 3.55, F(3.1), F(6.1), [0, 128, 512, 256], 0.42);
     papan(8.3, 11.3, 2.8, 3.55, F(8.3), F(11.3), K, 0.42);
     papan(5.4, 7.2, 3.68, 4.4, F(5.4) + 0.02, F(7.2) + 0.02, [0, 0, 256, 128], 0.42);
@@ -1068,14 +1035,9 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
     for (const a of [0.95, 2.4, -1.9]) {
       const [p, q] = kutub(20.45, a),
         [s, t] = kutub(19.15, a);
-      papan(p, s, -0.9, -0.58, q, t, K);
+      papan(p, s, -0.92, -0.62, q, t, EXIT.uv);
     }
-    /* di bawah balok, dan mobil setinggi 2,1 m masih lewat */ {
-      const [p, q] = kutub(TEPI - 0.2, 0.62),
-        [s, t] = kutub(TEPI - 0.2, 0.5);
-      papan(p, s, -1.02, -0.46, q, t, K);
-    }
-    for (let i = 0; i < 4; i++) {
+    for (let i = 1; i < 4; i++) {
       const a = (i * Math.PI) / 2,
         s = Math.sin(a),
         c = Math.cos(a),
@@ -1094,32 +1056,6 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
         [m, n] = Z(0.6);
       papan(p, m, -1.85, -0.65, q, n, [768, 256, 1024, 512]);
     }
-    TIANG.forEach(([p, q], i) => {
-      const x = 128 * (i % 8),
-        v = 516 + (i >> 3) * 64,
-        a = Math.atan2(p, q - PUSAT) + (jari(p, q) > 20 ? Math.PI : 0);
-      for (const e of [0, 2.09, -2.09]) {
-        const r = RT + 0.012;
-        for (const [f, g0, g1] of [
-          [-1, 0, 0.5],
-          [1, 0.5, 1],
-        ]) {
-          const w = b => {
-              const h = b * 0.5,
-                S = Math.sin(a + e + h),
-                C = Math.cos(a + e + h);
-              return [p + r * S, q + r * C];
-            },
-            [A, Z] = f < 0 ? [w(-1), w(0)] : [w(0), w(1)];
-          papan(A[0], Z[0], -DALAM + 1.42, -DALAM + 1.62, A[1], Z[1], [
-            x + 14 + 100 * g0,
-            v,
-            x + 14 + 100 * g1,
-            v + 64,
-          ]);
-        }
-      }
-    });
     for (const a of HIDRAN) {
       const w = (r, h) => kutub(r, a + h),
         [p, q] = w(TEPI - 0.24, 0.0095),
@@ -1181,4 +1117,4 @@ export const pembatasMulut = () => {
     return { x: X0 + (X1 - X0) * f, z: Z0 + (Z1 - Z0) * f, arah, k: i & 1, l: l / n - 0.03 };
   });
 };
-export const pembatasBasemen = (T, aniso) => jejerkan(T, pembatasMulut(), aniso);
+export const pembatasBasemen = (T, aniso) => jejerkan(T, [...pembatasMulut(), ...barikade()], aniso);

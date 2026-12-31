@@ -150,8 +150,8 @@ export const JALUR = [
     [-174, 18, -1.58],
     [-90, 17, -1.62],
     [-81, 17, -0.94],
-    [-30.0, 16.0, -1.03],
-    [-17.0, 16.0, 0.0],
+    [-28.4, 16.0, -1.05],
+    [-19.8, 16.0, 0.0],
     [9, 12, 0.0],
     [14, 6, 0.0],
     [19, -22, 0],
@@ -350,8 +350,8 @@ export const JALUR = [
 ];
 
 export const NOL = [
-  // pelataran TULT 1 m di atas jalan asrama dan jalan pinggir tembok: tanjakannya di gerbang batu (x -29 sampai -18) dan di jalan pinggir
-  // tembok (z 32 sampai 48), di luar tapak ini
+  // pelataran TULT 1 m di atas jalan asrama dan jalan pinggir tembok. Tanjakannya di gerbang batu, x -28 sampai -20 (di foto dari
+  // dalam mobil naiknya sekitar 1 m dalam 6 sampai 7 m), dan di jalan pinggir tembok (z 32 sampai 48), di luar tapak ini
   {
     nama: 'TULT',
     denah: [
@@ -368,6 +368,7 @@ export const NOL = [
     tinggi: 0,
     tepi: 5,
   },
+  { nama: 'puncak tanjakan gerbang batu', denah: kotak(-19.8, 9, -17, 21.5), tinggi: 0, tepi: 9 },
   {
     nama: 'halaman GSG (latihan drift, manuver, dan slalom motor)',
     denah: [
