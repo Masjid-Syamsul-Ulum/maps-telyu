@@ -48,6 +48,37 @@ export function bahanWudu(T, K) {
   K.BAHAN.terasomerah = ['terasomerah', std({ map: t, roughness: 0.45 }), 0.5];
   K.BAHAN.catwudu = ['catwudu', std({ roughness: 0.6 }), 1];
   K.BAHAN.kacawudu = ['kacawudu', std({ roughness: 0.12 }), 1];
+  // kaca buram dari dalam: langit terang dengan bayangan pohon di luar yang kabur. Tetap bertanda nyala supaya ikut menerangi ruangannya
+  const w = document.createElement('canvas');
+  w.width = 256;
+  w.height = 64;
+  const c = w.getContext('2d'),
+    terang = c.createLinearGradient(0, 0, 0, 64);
+  terang.addColorStop(0, '#ffffff');
+  terang.addColorStop(0.55, '#eef4f0');
+  terang.addColorStop(1, '#b9c6b6');
+  c.fillStyle = terang;
+  c.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 90; i++) {
+    const r = 6 + 15 * acak(i, 441),
+      x = 256 * acak(i, 442),
+      y = 64 * (0.25 + 0.85 * Math.sqrt(acak(i, 443))),
+      gelap = 0.05 + 0.13 * acak(i, 444);
+    // digambar tiga kali supaya tepi kiri dan kanannya bersambung
+    for (const d of [-256, 0, 256]) {
+      const o = c.createRadialGradient(x + d, y, 0, x + d, y, r);
+      o.addColorStop(0, `rgba(70,98,64,${gelap})`);
+      o.addColorStop(1, 'rgba(70,98,64,0)');
+      c.fillStyle = o;
+      c.fillRect(x + d - r, y - r, 2 * r, 2 * r);
+    }
+  }
+  const buram = new T.CanvasTexture(w);
+  buram.wrapS = T.RepeatWrapping;
+  buram.colorSpace = T.SRGBColorSpace;
+  const kaca = new T.MeshBasicMaterial({ vertexColors: true, map: buram });
+  kaca.userData.nyala = true;
+  K.BAHAN.nyalaburam = ['nyalaburam', kaca, 1];
 }
 
 // undakan timur ke aula (foto 892): batu gelap berbibir pucat, pipi miring di kedua ujungnya, dan lajur teraso bertulisan SUCI
@@ -195,8 +226,24 @@ export function wudu({ D, F, S, kotak, petak, undi, semai, titik3, BATU, KAYU, L
     // jendela 4 x 2 kotak: dari dalam buram dan terang, dari luar gelap memantul
     const w = undi(i, 5, 411) * 0.15;
     const kaca = (u, s, w, b) =>
-      S.bidang([[u, p, J0], [u, q, J0], [u, q, J1], [u, p, J1]], [s, 0, 0], w, b); // prettier-ignore
-    kaca(d0 + 0.05, -1, [1.15 + w, 1.3 + w, 1.22 + w], 'nyala');
+      S.bidang(
+        [
+          [u, p, J0],
+          [u, q, J0],
+          [u, q, J1],
+          [u, p, J1],
+        ],
+        [s, 0, 0],
+        w,
+        b,
+        [
+          [i / 4, 0],
+          [i / 4 + 0.25, 0],
+          [i / 4 + 0.25, 1],
+          [i / 4, 1],
+        ],
+      );
+    kaca(d0 + 0.05, -1, [1.15 + w, 1.3 + w, 1.22 + w], 'nyalaburam');
     kaca(d1 - 0.04, 1, cat('#59646a'), 'kacawudu');
     for (let k = 0; k <= 4; k++) {
       const t = p + ((q - p) * k) / 4;
@@ -308,7 +355,17 @@ export function wudu({ D, F, S, kotak, petak, undi, semai, titik3, BATU, KAYU, L
   K(17.15, 17.3, p0, p1, 0.42, H, KAYUNYA, { b: 'papanterang', serat: 't', muka: 'utT', m: 1.6 });
   granit([17.15, 17.3, p0, p1], Y, 0.42, GELAP, 'utT');
   granit([17.28, 17.3, p0, p1], Y, H, GELAP, 'U');
-  for (const t of [34.45, 35.85]) K(17.135, 17.15, t, t + 0.3, 1.85, 2.12, HITAM, { b: 'kacawudu' });
+  // dua papan nama hitam bergambar orang putih dan garis tulisannya (foto 910)
+  for (const t of [34.45, 35.85]) {
+    const putih = (a, b, y0, y1) =>
+      K(17.132, 17.135, t + a, t + b, y0, y1, cat('#e6e6e2'), { b: 'catwudu', muka: 'u' });
+    K(17.135, 17.15, t, t + 0.34, 1.78, 2.16, HITAM, { b: 'kacawudu' });
+    putih(0.145, 0.195, 2.075, 2.125);
+    putih(0.12, 0.22, 1.98, 2.065);
+    putih(0.135, 0.165, 1.88, 1.98);
+    putih(0.175, 0.205, 1.88, 1.98);
+    putih(0.06, 0.28, 1.822, 1.842);
+  }
   // ruas granit di kedua ujung lorong, dengan ambang biru abu di atas jalan masuknya
   for (const [c, d] of [
     [n0, n0 + 1.3],
