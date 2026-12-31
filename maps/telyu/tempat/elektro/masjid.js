@@ -1,9 +1,10 @@
 // Masjid Syamsul Ulum: ruang utama, serambi kisi, aula beratap lengkung, paviliun, menara, dan halamannya.
-// Bentuknya dari foto 360 di sekeliling dan di dalam masjid (31 Desember 2026). Isi balkon dan bangunan kecil cukup bentuk sederhana.
+// Bentuknya dari foto 360 di sekeliling dan di dalam masjid (31 Desember 2026). Isi bangunan kecil cukup bentuk sederhana.
 //   await masjid(K, D, F, T)          bangunan, dipanggil gedung.js
 //   tanahMasjid({ datar, garis, kanstin })   halaman, dipanggil tanah.js
 //   kebunMasjid(terpakai, hp)        pohon dan semak, dipanggil pohon.js
 // Letak ditulis sebagai [u, t]: meter ke utara dan ke timur dari pusat masjid (lihat msu di denah.js).
+import { ruangSalat } from './masjid-dalam.js';
 import { msu, petakMsu as petak } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
 const PUTAR = 0.3661,
@@ -241,103 +242,7 @@ export async function masjid(K, D, F, T) {
       p.kotak(cp - w, cp + w, 0, LT - 0.15 * (i + 1), 0.34 * (i + 1), i % 2 ? '#a89d8d' : '#b3a897', { mulai: 0 });
   }
   await K.jeda();
-  // ruang salat: lantai kayu mengilap, tiang abu, dinding kiblat putih dengan mihrab hijau, balkon berkaca kayu di tiga sisi
-  {
-    const R = 11.05,
-      B = -16.55,
-      PL = 9,
-      dari = (u0, t0, u1, t1) => F.depan(msu(u0, t0), msu(u1, t1)),
-      ABU = '#7d8990',
-      PUTIH = '#d3d6d4';
-    D.plat(petak(-R, R, B, R), LT + 0.012, '#9c5c30', { b: 'parket' });
-    for (const q of [
-      [R, 13.6, -11, 11],
-      [-13.6, -R, -11, 11],
-      [-R, R, R, 13.6],
-    ])
-      D.plat(petak(...q), LT + 0.012, '#9c5c30', { b: 'parket' });
-    D.plat(petak(-R, R, B, R), PL, '#74392a', { turun: true });
-    if (!hp) {
-      for (let u = -10; u <= 10; u += 2) D.balok(titik3(u, B, PL - 0.1), titik3(u, R, PL - 0.1), 0.16, '#5c2b20');
-      for (let t = -15; t <= 10; t += 2) D.balok(titik3(-R, t, PL - 0.12), titik3(R, t, PL - 0.12), 0.16, '#5c2b20');
-    }
-    for (const u of [-7, 0, 7])
-      for (const t of [-11, -3, 5])
-        kotak(u - 0.25, u + 0.25, t - 0.25, t + 0.25, PL - 0.24, PL - 0.2, '#fffdf2', { bawah: true });
-    const q = dari(-R, B, R, B),
-      c = q.L / 2,
-      polos = (f, a, b, v0, v1, w, maju = 0) => f(a, b, v0, v1, w, { b: 'tembok', maju });
-    polos(q, 0, c - 2, LT, 8.3, PUTIH);
-    polos(q, c + 2, q.L, LT, 8.3, PUTIH);
-    polos(q, c - 2, c + 2, 7.6, 8.3, PUTIH);
-    q.kotak(c - 2.3, c + 2.3, 3.5, 7.7, 0.3, '#dfe1de');
-    polos(q, c - 2, c + 2, LT, 3.5, '#2f5a2a', -0.2);
-    if (!hp)
-      for (let i = 0; i < 60; i++) {
-        const a = c - 1.9 + 3.6 * undi(i, 1),
-          v = LT + 2.6 * undi(i, 2),
-          k = 0.5 + undi(i, 3);
-        q(a, a + 0.24, v, v + 0.2, [0.05 * k, 0.16 * k, 0.035 * k], { maju: -0.17 + 0.0015 * i });
-      }
-    // panel putih melengkung ke dalam ruang, bertiang abu
-    for (const [a, b] of [
-      [0.3, 4.3],
-      [4.9, 8.6],
-      [q.L - 8.6, q.L - 4.9],
-      [q.L - 4.3, q.L - 0.3],
-    ]) {
-      const n = hp ? 3 : 8,
-        e = i => 0.12 + 0.5 * Math.sin((Math.PI * i) / n),
-        u = i => a + ((b - a) * i) / n;
-      for (let i = 0; i < n; i++)
-        D.bidang(
-          'tembok',
-          [
-            F.L3(q, u(i), e(i), LT),
-            F.L3(q, u(i + 1), e(i + 1), LT),
-            F.L3(q, u(i + 1), e(i + 1), 7.5),
-            F.L3(q, u(i), e(i), 7.5),
-          ],
-          q.N,
-          C(PUTIH, 0.94 + 0.06 * Math.sin((Math.PI * (i + 0.5)) / n)),
-        );
-      D.plat(
-        Array.from({ length: n + 1 }, (_, i) => q.titik(u(i), e(i))),
-        7.5,
-        PUTIH,
-      );
-    }
-    F.kolom(q, [0.15, 4.6, 8.9, q.L - 8.9, q.L - 4.6, q.L - 0.15], LT, 8.3, { lebar: 0.42, tonjol: 0.4, warna: ABU });
-    // sisi dalam menara sudut di kiri kanan dinding kiblat sudah batu; balkon mulai dari situ
-    for (const f of [dari(R, -11, R, R), dari(-R, R, -R, -11), dari(R, R, -R, R)]) {
-      const L = f.L;
-      polos(f, 0, L, 4.05, 4.75, '#d9d4c6', 0.05);
-      F.dindingkaca(f, 0.1, L - 0.1, 4.8, 7.4, {
-        kolom: 16,
-        baris: 2,
-        kaca: '#7c8580',
-        rangka: '#6b3527',
-        tebal: 0.1,
-        tonjol: 0.04,
-      });
-      polos(f, 0, L, 7.45, 8.3, '#dcd8cb', 0.05);
-      F.kolom(
-        f,
-        [0.25, L * 0.27, L * 0.5 - (L * 0.23) / 2 + 0.6, L * 0.73, L - 0.25].filter((_, i) => i !== 2),
-        LT,
-        8.4,
-        { lebar: 0.42, tonjol: 0.3, warna: ABU },
-      );
-    }
-    // jendela atas tepat di bawah langit-langit: garis terang keliling
-    for (const f of [q, dari(R, B, R, R), dari(-R, R, -R, B), dari(R, R, -R, R)]) {
-      f(0, f.L, 8.3, PL, '#f3f1e8', { maju: 0.02 });
-      if (!hp) for (let u = 0.6; u < f.L; u += 0.9) f(u - 0.05, u + 0.05, 8.3, PL, '#8c8b84', { maju: 0.03 });
-    }
-    // pembatas kayu saf wanita di sudut tenggara
-    kotak(-10.8, -3.2, 5.9, 6, LT, LT + 1.25, '#5c3324');
-    kotak(-3.3, -3.2, 6, 10.8, LT, LT + 1.25, '#5c3324');
-  }
+  ruangSalat({ hp, D, F, LT, C, msu, petak, kotak, titik3, runcing, undi });
   await K.jeda();
   // tritisan lebar berlangit-langit kayu di antara menara sudut
   const EV = 8.15,
