@@ -810,6 +810,16 @@ export function tanahMasjid({ datar, garis, kanstin }) {
       false,
       { sd: 41, h: 0.07, w: 0.13, bl: 0.45, jenis: 1, sisi: s },
     );
+  // pelataran aspal di timur aula, berpembatas beton pendek (foto 822 sampai 834)
+  datar(6, 3, [msu(20.5, 49.6), msu(16, 57.5), msu(-14, 59.5), msu(-14.5, 49.6)], 0.032, { sd: 3 });
+  kanstin([msu(20.5, 49.6), msu(16, 57.5), msu(-14, 59.5)], false, {
+    sd: 41,
+    h: 0.12,
+    w: 0.16,
+    bl: 0.6,
+    jenis: 1,
+    sisi: 1,
+  });
   garis(8, 2, SETAPAK_MSU, 2.2, 0.036, { sd: 3 });
   garis(
     8,
@@ -831,6 +841,12 @@ export function kebunMasjid(terpakai, hp) {
       const u = (x + 675.8) * 0.934 + (z - 409.5) * 0.358,
         t = (x + 675.8) * -0.355 + (z - 409.5) * 0.935;
       return t < -24 && u > -40 && u < 20;
+    },
+    // pelataran aspal di timur aula dan tepinya: pohonnya diletakkan sendiri di bawah
+    timur = (x, z) => {
+      const u = (x + 675.8) * 0.934 + (z - 409.5) * 0.358,
+        t = (x + 675.8) * -0.355 + (z - 409.5) * 0.935;
+      return t > 44 && u > -22;
     },
     peneduh = [],
     semak = [];
@@ -863,6 +879,31 @@ export function kebunMasjid(terpakai, hp) {
     if (!terpakai(x, z))
       peneduh.push([x, z, 0.7 + 0.25 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.95, k, k * 0.84], 0]);
   }
+  // timur aula: pohon lebar dan rapat di keliling pelataran aspal, bersemak di kakinya (foto 822 sampai 834)
+  const pelataran = [
+    [24, 50.5],
+    [26, 58],
+    [19, 60.5],
+    [12, 63.5],
+    [5, 61.5],
+    [8.5, 70],
+    [-2, 64.5],
+    [-9.5, 62.5],
+    [-5, 71.5],
+    [-16.5, 65],
+    [-19.5, 57],
+    [-20, 71.5],
+  ].map(([u, t]) => {
+    const [x, z] = msu(u, t),
+      k = 0.23 + 0.1 * undi(u, t);
+    return [x, z, 0.72 + 0.26 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.95, k, k * 0.84], 0];
+  });
+  for (let i = 0; i < (hp ? 8 : 34); i++) {
+    const u = 25 - (i * 46) / (hp ? 8 : 34),
+      k = 0.4 + 0.25 * undi(i, 61),
+      [x, z] = msu(u, 61.4 + 3.4 * undi(i, 62) + (u > 17 ? -3 : 0));
+    semak.push([x, z, 0.7 + 0.8 * undi(i, 63), 6.28 * undi(i, 64), [k * 0.86, k, k * 0.8], 0]);
+  }
   for (const [a, b] of [
     [6.8, 17],
     [-17.4, -6.6],
@@ -873,5 +914,9 @@ export function kebunMasjid(terpakai, hp) {
           [x, z] = msu(u + undi(t, u) - 0.5, t);
         semak.push([x, z, 0.55 + 0.5 * undi(u, t, 2), 6.28 * undi(u, t, 4), [k * 0.86, k, k * 0.8], 0]);
       }
-  return { peneduh, semak, trembesi: L => L.filter(([x, z]) => !terpakai(x, z) && !barat(x, z)) };
+  return {
+    peneduh,
+    semak,
+    trembesi: L => L.filter(([x, z]) => !terpakai(x, z) && !barat(x, z) && !timur(x, z)).concat(pelataran),
+  };
 }
