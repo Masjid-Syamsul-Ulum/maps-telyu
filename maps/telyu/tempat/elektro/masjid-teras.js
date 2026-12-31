@@ -412,6 +412,21 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     const ABU = cat('#8794a0'),
       KAYU = [1.9, 1.15, 0.8],
       LIS = [1.7, 0.92, 0.58];
+    // lantai batu hitam: ubinnya melintang lorong dan sejajar dinding
+    for (const [u0, u1, t0, t1, melintang] of [
+      [13.6, 16.75, -11, 11, 1],
+      [-16.75, -13.6, -11, 11, 1],
+      [-11, 11, 13.6, 16.75, 0],
+    ]) {
+      const P = [[u0, t0], [u1, t0], [u1, t1], [u0, t1]]; // prettier-ignore
+      S.bidang(
+        P.map(([u, t]) => [u, t, 1.014]),
+        [0, 1, 0],
+        cat('#8a807d'),
+        'batuhitam',
+        P.map(([u, t]) => (melintang ? [u / 2.4, t / 2.4] : [t / 2.4 + 0.37, u / 2.4 + 0.21])),
+      );
+    }
     // plafon papan selasar searah lorongnya, tiap jalur beda rona, dan lis kayu berprofil di atas sekat
     const f = { u: (s, d) => [d, s], t: (s, d) => [s, d], v: (s, d) => [-d, s] };
     for (const [n, p] of Object.entries(f))
@@ -426,7 +441,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
             Math.max(A[1], B[1]),
             4.05,
             4.058,
-            [1.75 * k, 0.95 * k, 0.62 * k],
+            [1.5 * k, 1.2 * k, 0.9 * k],
             { b: 'bilahdalam', serat: n === 't' ? 't' : 'u', muka: 'y', m: 1.2 },
           );
         }

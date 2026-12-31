@@ -184,37 +184,50 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
         e += w + 0.004;
       }
   }
-  // sekat saf: panel kayu lipat setinggi dada, tersusun menyiku di sudut tenggara
-  const lipat = (a, b, n) => {
-    for (let i = 0; i < n; i++) {
-      const p = q => a.map((v, k) => v + (b[k] - v) * q),
-        z = i % 2 ? 0.07 : -0.05,
-        [c, d] = [p(i / n), p((i + 1) / n)],
-        L = Math.hypot(d[0] - c[0], d[1] - c[1]),
-        e = [(-(d[1] - c[1]) / L) * z, ((d[0] - c[0]) / L) * z],
-        g = [c[0] - e[0], c[1] - e[1]],
-        h = [d[0] + e[0] - (d[0] - c[0]) * 0.02, d[1] + e[1] - (d[1] - c[1]) * 0.02],
-        w = rona(i, a[0], 4, 0.62),
-        N = [-(h[1] - g[1]), 0, h[0] - g[0]];
-      for (const s of [-1, 1])
+  // sekat saf: kain berlipit cokelat emas di rangka besi hitam setinggi dada, menyiku di sudut tenggara (foto 880 dan 960)
+  const tirai = (a, b, n) => {
+    const p = (q, y, e = 0) => {
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        return [
+          a[0] + (b[0] - a[0]) * q - ((b[1] - a[1]) / L) * e,
+          a[1] + (b[1] - a[1]) * q + ((b[0] - a[0]) / L) * e,
+          LT + y,
+        ];
+      },
+      panjang = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      m = Math.round(panjang / 0.055),
+      EMAS = [0.4, 0.235, 0.095],
+      COKELAT = [0.15, 0.07, 0.034];
+    for (let i = 0; i <= n; i++) {
+      batang(p(i / n, 0.012), p(i / n, 1.24), 0.036, HITAM, 'besidalam');
+      batang(p(i / n, 0.03, -0.22), p(i / n, 0.03, 0.22), 0.036, HITAM, 'besidalam');
+    }
+    for (const y of [0.1, 1.24]) batang(p(0, y), p(1, y), 0.032, HITAM, 'besidalam');
+    for (let i = 0; i < m; i++) {
+      // tiap lipit maju mundur bergantian, tepi bawahnya sedikit mekar dan tidak sama panjang
+      const e = i % 2 ? 0.02 : -0.02,
+        w = (i % 4 < 2 ? EMAS : COKELAT).map(v => v * (0.8 + 0.45 * undi(i, a[0], 9))),
+        y = 0.13 + 0.03 * undi(i >> 2, a[1], 8),
+        K = [p(i / m, y, e * 1.5), p((i + 1) / m, y, -e * 1.5), p((i + 1) / m, 1.17, -e), p(i / m, 1.17, e)],
+        N = [-(K[1][1] - K[0][1]), 0, K[1][0] - K[0][0]];
+      for (const s of [-1, 1]) {
+        bidang(K, N.map(v => v * s), w); // prettier-ignore
+        // kerut di bawah rel atas, warnanya lebih pucat
         bidang(
           [
-            [...g, LT + 0.1],
-            [...h, LT + 0.1],
-            [...h, LT + 1.3],
-            [...g, LT + 1.3],
+            p(i / m, 1.16, e * 0.7),
+            p((i + 1) / m, 1.16, -e * 0.7),
+            p((i + 1) / m, 1.235, -e * 0.3),
+            p(i / m, 1.235, e * 0.3),
           ],
           N.map(v => v * s),
-          w,
-          'kayudalam',
-          [[i * 0.37, 0], [i * 0.37 + L / 2.4, 0], [i * 0.37 + L / 2.4, 0.5], [i * 0.37, 0.5]], // prettier-ignore
+          i % 2 ? [0.42, 0.33, 0.22] : [0.26, 0.18, 0.1],
         );
-      for (const y of [0.1, 0.7, 1.3]) batang([...g, LT + y], [...h, LT + y], 0.045, [0.5, 0.4, 0.4], 'kayudalam');
-      for (const q of [g, h]) batang([...q, LT + 0.012], [...q, LT + 1.32], 0.045, [0.5, 0.4, 0.4], 'kayudalam');
+      }
     }
   };
-  lipat([-13, 5.75], [-5.7, 6.0], 5);
-  lipat([-5.65, 6.1], [-5.8, 13], 5);
+  tirai([-13, 5.75], [-5.7, 6.0], 4);
+  tirai([-5.65, 6.1], [-5.8, 13], 4);
   // mimbar kecil hitam dan pengeras suara berdiri dekat pintu selatan
   kotak(-12.7, -12.15, 1.95, 2.45, LT + 0.012, LT + 1.12, cat('#22262a'));
   kotak(-12.75, -12.1, 1.9, 2.5, LT + 1.12, LT + 1.16, cat('#2c3135'));

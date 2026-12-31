@@ -28,96 +28,95 @@ function anyam(T) {
   return new T.MeshStandardMaterial({ map: t, vertexColors: true, alphaTest: 0.4, roughness: 0.6, side: T.DoubleSide });
 }
 
-// ubin batu hitam mengilap 30 x 60 cm: rona tiap ubin berlainan, urat putih bercabang, bercak kusam, dan garis kuning pendek di nat
+// ubin batu hitam mengilap (foto 930 dan 940): lajur 30 cm berisi ubin 30, 45, dan 60 cm, natnya nyaris tak kelihatan. Rona tiap ubin
+// berlainan halus, uratnya pendek dan pudar berkelompok, dan di sebagian nat ada garis krem tipis
 function batuHitam(T, undi) {
   const n = 1024,
-    L = n / 4,
     H = n / 8,
     k = document.createElement('canvas');
   k.width = k.height = n;
   const g = k.getContext('2d');
   g.fillStyle = '#262423';
   g.fillRect(0, 0, n, n);
-  // urat patah-patah dari (x, y) ke arah a, kadang bercabang
-  const urat = (x, y, a, panjang, tebal, terang, benih, cabang) => {
-    g.strokeStyle = `rgba(255,248,236,${terang})`;
-    g.lineWidth = tebal;
-    g.beginPath();
-    g.moveTo(x, y);
-    for (let q = 0; q * 11 < panjang; q++) {
-      a += (undi(q, benih, 31) - 0.5) * 1.1;
-      x += 11 * Math.cos(a);
-      y += 11 * Math.sin(a);
-      g.lineTo(x, y);
-      if (cabang && undi(q, benih, 32) > 0.8) {
-        g.stroke();
-        urat(
-          x,
-          y,
-          a + (undi(q, benih, 33) > 0.5 ? 0.9 : -0.9),
-          panjang * 0.4,
-          tebal * 0.7,
-          terang * 0.8,
-          benih + q + 1,
-          0,
-        );
-        g.strokeStyle = `rgba(255,248,236,${terang})`;
-        g.lineWidth = tebal;
-        g.beginPath();
-        g.moveTo(x, y);
-      }
+  for (let j = 0; j < 8; j++) {
+    // panjang ubin satu lajur, jumlahnya pas selebar gambar
+    const P = [];
+    for (let sisa = 16, q = 0; sisa > 0; q++) {
+      const p = Math.min(sisa, [2, 3, 4, 4][Math.floor(4 * undi(q, j, 41))]);
+      P.push(sisa - p === 1 ? sisa : p);
+      sisa -= P[q];
     }
-    g.stroke();
-  };
-  for (let j = 0; j < 8; j++)
-    for (let i = 0; i < 4; i++)
-      for (const s of j % 2 && i === 3 ? [0, -n] : [0]) {
-        const m = (a, b = 0) => undi(i + 4 * b, j, a),
-          v = 74 + 52 * m(4),
-          x = i * L + (j % 2) * (L / 2) + s,
-          y = j * H;
+    let mulai = Math.floor(undi(j, 3, 42) * 4) * (n / 16);
+    P.forEach((p, i) => {
+      const L = (p * n) / 16,
+        m = (a, b = 0) => undi(i + 9 * b, j, a),
+        v = 58 + 58 * m(4) ** 1.3,
+        y = j * H;
+      for (const x of mulai + L > n ? [mulai, mulai - n] : [mulai]) {
         g.save();
         g.beginPath();
-        g.rect(x + 1, y + 1, L - 2.4, H - 2.4);
+        g.rect(x + 0.6, y + 0.6, L - 1.2, H - 1.2);
         g.clip();
-        g.fillStyle = `rgb(${v | 0},${(v * (0.95 + 0.04 * m(5))) | 0},${(v * (0.93 + 0.07 * m(6))) | 0})`;
+        g.fillStyle = `rgb(${v | 0},${(v * (0.93 + 0.06 * m(5))) | 0},${(v * (0.93 + 0.12 * m(6))) | 0})`;
         g.fillRect(x, y, L, H);
-        for (let q = 0; q < 26; q++) {
-          const r = 8 + 46 * m(14, q),
+        // kusam tidak merata
+        for (let q = 0; q < 22; q++) {
+          const r = 10 + 50 * m(14, q),
             [a, b] = [x + L * m(15, q), y + H * m(16, q)],
             w = g.createRadialGradient(a, b, 0, a, b, r);
-          w.addColorStop(0, m(17, q) > 0.45 ? 'rgba(230,222,210,.1)' : 'rgba(20,16,16,.2)');
+          w.addColorStop(0, m(17, q) > 0.5 ? 'rgba(214,204,196,.07)' : 'rgba(16,13,14,.16)');
           w.addColorStop(1, 'rgba(120,115,110,0)');
           g.fillStyle = w;
           g.fillRect(a - r, b - r, 2 * r, 2 * r);
         }
-        for (let q = 0; q < 1 + 4 * m(18); q++) {
-          const p = 40 + 170 * m(19, q),
-            c = 0.3 + 0.55 * m(22, q) ** 2;
-          urat(
-            x + L * m(20, q),
-            y + H * m(21, q),
-            6.28 * m(23, q),
-            p,
-            0.8 + 1.3 * m(24, q),
-            c,
-            i + 9 * j + 50 * q,
-            m(25, q) > 0.5,
-          );
+        // butiran batu
+        for (let q = 0; q < 90 * p; q++) {
+          g.fillStyle = m(26, q) > 0.5 ? 'rgba(236,226,214,.1)' : 'rgba(10,8,10,.18)';
+          g.fillRect(x + L * m(27, q), y + H * m(28, q), 1 + 2 * m(29, q), 1.3);
         }
-        if (m(11) > 0.72) {
-          g.fillStyle = 'rgba(222,186,112,.8)';
-          g.fillRect(x + 12 + 80 * m(12), y + H - 9, 60 + 90 * m(13), 6);
+        // urat pendek berkelompok, searah dalam satu ubin; banyak ubin yang polos
+        const arah = 6.28 * m(23),
+          pusat = [x + L * m(20), y + H * m(21)];
+        for (let q = 0; q < (m(18) > 0.45 ? 3 + 9 * m(19) : 0); q++) {
+          let a = arah + 0.9 * (m(30, q) - 0.5),
+            [e, f] = [pusat[0] + 90 * (m(31, q) - 0.5), pusat[1] + 70 * (m(32, q) - 0.5)];
+          g.strokeStyle = `rgba(240,230,218,${(0.22 + 0.5 * m(33, q) ** 2).toFixed(3)})`;
+          g.lineWidth = 1 + 1.6 * m(34, q);
+          g.beginPath();
+          g.moveTo(e, f);
+          for (let s = 0; s < 2 + 4 * m(35, q); s++) {
+            a += 1.1 * (undi(s, q + 40 * i, j + 36) - 0.5);
+            g.lineTo((e += 9 * Math.cos(a)), (f += 9 * Math.sin(a)));
+          }
+          g.stroke();
         }
+        if (m(11) > 0.76) {
+          const w = L * (0.45 + 0.4 * m(13)),
+            t = x + (L - w) * m(12);
+          g.fillStyle = 'rgba(214,196,156,.85)';
+          g.beginPath();
+          g.moveTo(t, y + H - 3);
+          g.lineTo(t + w * 0.4, y + H - 5 - 3 * m(10));
+          g.lineTo(t + w, y + H - 2.5);
+          g.lineTo(t + w, y + H);
+          g.lineTo(t, y + H);
+          g.fill();
+        }
+        g.strokeStyle = 'rgba(196,190,184,.13)';
+        g.lineWidth = 1.6;
+        g.strokeRect(x, y, L, H);
         g.restore();
       }
+      mulai = (mulai + L) % n;
+    });
+  }
   const t = new T.CanvasTexture(k);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   return bahanDalam(T, new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3 }), {
     lantai: 1,
-    kasar: 0.02,
+    kasar: 0.014,
   });
 }
 
@@ -259,8 +258,10 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       [-16.75, -13.6, -11, 11],
       [-11, 11, 13.6, 16.75],
     ]) {
-      D.plat(petak(...q), LT + 0.014, hp ? '#35312f' : '#8a807d', { b: hp ? 'tembok' : 'batuhitam' });
-      if (hp) D.plat(petak(...q), 4.06, '#7b4029', { turun: true, b: 'tembok' }); // yang rinci di masjid-teras.js
+      // yang rinci di masjid-teras.js
+      if (!hp) continue;
+      D.plat(petak(...q), LT + 0.014, '#35312f', { b: 'tembok' });
+      D.plat(petak(...q), 4.06, '#7b4029', { turun: true, b: 'tembok' });
     }
     if (!hp) return; // selebihnya di masjid-selasar.js
     const utara = muka(-13.6, 13.6, -17, 13.6).U,

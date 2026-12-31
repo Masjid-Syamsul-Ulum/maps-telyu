@@ -149,6 +149,21 @@ export function salat({ D, F, LT, msu, titik3, undi }) {
     D.bidang('nyala', ling(r, y - 0.055), [0, -1, 0], [k * 0.96, k, k * 1.03]);
   };
 
+  // lampu benam yang mati: cincin logam dengan lubang gelap dan mata lampu miring di dalamnya (foto 930)
+  const lampuMati = (u, t, y, r) => {
+    const [x, , z] = titik3(u, t, 0),
+      n = 18,
+      ling = (q, v, dx = 0) =>
+        Array.from({ length: n }, (_, i) => {
+          const a = (2 * Math.PI * i) / n;
+          return [x + dx + q * Math.cos(a), v, z + q * Math.sin(a)];
+        });
+    D.tabung(x, z, r * 1.3, y - 0.014, y, cat('#c4bfb4'), { b: 'besidalam', n });
+    D.bidang('besidalam', ling(r * 1.3, y - 0.014), [0, -1, 0], cat('#bdb8ac'));
+    D.bidang('besidalam', ling(r, y - 0.016), [0, -1, 0], [0.012, 0.011, 0.01]);
+    D.bidang('besidalam', ling(r * 0.62, y - 0.018, r * 0.26), [0, -1, 0], [0.09, 0.085, 0.08]);
+  };
+
   // ---------- lantai ----------
   function lantai() {
     const c = Math.cos(0.665),
@@ -540,7 +555,9 @@ export function salat({ D, F, LT, msu, titik3, undi }) {
         [-15.1, s],
         [s, 15.1],
       ])
-        lampu(u, t, 4.06, 0.11, 26);
+        // di selasar timur hanya yang dekat ujungnya menyala
+        if (t > 15 && i > 0 && i < 4) lampuMati(u, t, 4.05, 0.11);
+        else lampu(u, t, 4.06, 0.11, u < -15 ? 0.6 : 26); // yang selatan mati: foto 968
     }
     perabot({ D, F, LT, R, B, kotak, batang, bidang, lampu, titik3, undi, cat, kali, rona, arah });
   }

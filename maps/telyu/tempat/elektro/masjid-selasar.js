@@ -74,8 +74,9 @@ export function selasar({ F, S, undi, LT }) {
     kotak(-16.5, -16.27, t + 0.02, t + 0.026, 2.2, 2.52, PUTIH, { muka: 'T' });
     // dinding krem sempit, lalu lorong gelap berpintu kayu yang tidak sampai dimasuki
     kotak(-14.57, -14.28, t - 0.02, t + 0.03, Y, A, cat('#d8d2c2'));
-    kotak(-14.28, -13.62, t, t + 0.004, Y, A, cat('#0b0d0d'), { muka: 'T' });
-    kotak(-13.86, -13.68, t + 0.004, t + 0.02, Y, 2.95, [0.5, 0.36, 0.34], { b: 'kayudalam' });
+    // di depan muka dinding ujung selasar (masjid-salat.js), yang ada di t -10,97
+    kotak(-14.28, -13.62, t, t + 0.018, Y, A, cat('#0b0d0d'), { muka: 'T' });
+    kotak(-13.86, -13.68, t + 0.018, t + 0.03, Y, 2.95, [0.5, 0.36, 0.34], { b: 'kayudalam' });
     palang(-14.28, -14.2, Y, A);
     palang(-14.28, -13.6, A - 0.09, A);
     // papan putih selebar selasar: lambang bersusun di kanan dan nama lembaga di kiri
@@ -92,7 +93,7 @@ export function selasar({ F, S, undi, LT }) {
           { teks: [teks], warna, tebal },
           { titik: 120, P: [[a, z, y0], [b, z, y0], [b, z, y1], [a, z, y1]].map(p => S.titik(...p)), N: S.arah(...N) }, // prettier-ignore
         );
-    tulis('LAZIS', -16.2, -15.45, 3.3, 3.5, '#2f8a5b');
+    tulis('LAZIS', -16.2, -15.45, 3.3, 3.5, '#77806a');
     tulis('SYAMSUL ULUM', -14.75, -13.9, 3.3, 3.44, '#5d6864', 600);
     for (let i = 0; i < 5; i++) {
       const l = 0.31 - 0.062 * i;
@@ -131,7 +132,7 @@ export function selasar({ F, S, undi, LT }) {
         );
       }
     }
-    const K = [1.9, 1.35, 1];
+    const K = [1.45, 2.25, 4.8]; // gambar kayunya sangat merah, sedangkan lemarinya cokelat muda
     kotak(u - 0.5, u + 0.5, t + 0.02, t + 0.44, LT + 0.1, LT + 0.86, K, { b: 'kayudalam', serat: 'u' });
     kotak(u - 0.53, u + 0.53, t, t + 0.47, LT + 0.86, LT + 0.9, K, { b: 'kayudalam', serat: 'u' });
     for (const s of [-1, 1]) {
@@ -141,7 +142,19 @@ export function selasar({ F, S, undi, LT }) {
     }
   }
 
+  // meja cokelat menempel tembok selasar selatan, di sebelah tiang (foto 966)
+  function meja(u, t) {
+    const K = [0.8, 0.9, 1.1],
+      o = { b: 'kayudalam', serat: 't' };
+    kotak(u, u + 0.55, t, t + 1.25, LT + 0.72, LT + 0.76, K, o);
+    for (const q of [t + 0.02, t + 1.2])
+      kotak(u + 0.02, u + 0.53, q, q + 0.03, LT + 0.02, LT + 0.72, K, { b: 'kayudalam' });
+    kotak(u + 0.04, u + 0.06, t + 0.05, t + 1.2, LT + 0.2, LT + 0.72, K, o);
+    kotak(u + 0.1, u + 0.5, t + 0.05, t + 1.2, LT + 0.6, LT + 0.72, K, o);
+  }
+
   kantor();
+  meja(-16.52, -7.1);
   loker(-13.68, -1, -10.25, -8.6, 5, 5, 401);
   loker(16.62, -1, 5.6, 7.4, 5, 5, 402);
   papan(4.0, 13.7);
