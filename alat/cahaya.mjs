@@ -104,7 +104,8 @@ if (tahap.includes('segitiga')) {
     tot += n;
     n = 0;
   };
-  const mx = new T.Matrix4(),
+  const berlubang = new Set(),
+    mx = new T.Matrix4(),
     v = [new T.Vector3(), new T.Vector3(), new T.Vector3()],
     w = v.map(q => q.clone());
   A.traverse(m => {
@@ -116,10 +117,13 @@ if (tahap.includes('segitiga')) {
       S = g.attributes.aS,
       b = [].concat(m.material)[0],
       daun = DAUN.test(m.name) && b.alphaTest > 0,
+      // kisi bintang dan anyaman separuhnya lubang, pagar kawat hampir semuanya
+      lubang = daun ? 0 : /jala/.test(m.name) ? 16 : b.alphaTest > 0 ? 8 : 0,
       dua = b.side === T.DoubleSide,
       r = NAMA[m.name] || rerata(b.map),
       k = m.isInstancedMesh ? m.count : 1,
       jml = I ? I.count : P.count;
+    if (lubang) berlubang.add(m.name + ' ' + lubang);
     for (let q = 0; q < k; q++) {
       if (m.isInstancedMesh) {
         m.getMatrixAt(q, mx);
@@ -146,13 +150,15 @@ if (tahap.includes('segitiga')) {
         else if (!NAMA[m.name]) c = [r[0] * b.color.r, r[1] * b.color.g, r[2] * b.color.b];
         for (let z = 0; z < 3; z++)
           B[n * 40 + 36 + z] = Math.min(255, Math.sqrt(Math.min(0.85, Math.max(0.012, c[z]))) * 255);
-        B[n * 40 + 39] = (daun ? 1 : 0) | (dua ? 2 : 0) | (S || (NAMA[m.name] && m.name !== 'kanstin') ? 4 : 0);
+        B[n * 40 + 39] =
+          lubang | (daun ? 1 : 0) | (dua ? 2 : 0) | (S || (NAMA[m.name] && m.name !== 'kanstin') ? 4 : 0);
         if (++n === BLOK) kuras();
       }
     }
   });
   kuras();
   fs.closeSync(fd);
+  if (process.env.UJI) console.log([...berlubang].join('\n'));
   console.log('segitiga', tot);
 }
 if (tahap.includes('titik')) {
@@ -389,7 +395,10 @@ if (tahap.includes('kemas')) {
   {
     const [w, h] = ukur.tanah,
       V = f32('tanah.f32', w, h, 3);
-    tulis('tanah.webp', w, h, i => [0, 1, 2].map(k => sandi(V[i * 3 + k], 1.3)), 90);
+    // lantai beratap (serambi masjid, kolong gedung) hanya diterangi pantulan ketiga dan seterusnya, yang tidak dilacak:
+    // yang nyaris hitam diangkat sedikit, yang sudah kena langit dibiarkan
+    const angkat = i => 0.11 * Math.max(0, 1 - Y(V, i) / 0.3) ** 2;
+    tulis('tanah.webp', w, h, i => [0, 1, 2].map(k => sandi(V[i * 3 + k] + angkat(i), 1.3)), 90);
     // Ringan: ukuran berkas lama (1990 x 2200), abu-abu
     const W = 1990,
       H = 2200,
