@@ -172,6 +172,9 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
           }
           lS /= lW;
           lS /= max( 1.0 - dot( lS, vec3( .3 ) ), .03 );
+          // jendela dan langit yang terpantul diredam: lapisan pernisnya sudah kusam, di foto 960 hanya samar
+          float lM = dot( lS, vec3( .3, .5, .2 ) );
+          lS /= 1.0 + lM / 1.1;
           float lF = .045 + .955 * pow( 1.0 - max( lE.y, 0.0 ), 5.0 );
           lF *= mix( 1.0, .55, smoothstep( .02, .5, lF ) ) * LAPIS;
           outgoingLight = totalDiffuse * ( 1.0 - lF ) + lS * lF + reflectedLight.directSpecular;
@@ -183,7 +186,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
       .replaceAll('LAPIS', lantai.toFixed(2));
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gflantai6' + lantai + kasar;
+  m.customProgramCacheKey = () => k() + '|gflantai9' + lantai + kasar;
   return m;
 }
 
