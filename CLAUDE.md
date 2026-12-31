@@ -29,6 +29,15 @@ Folder yang punya `index.js` (`tempat/tult/`, `tempat/asrama/`, `tempat/selatan/
 - **Tanjakan.** Semua bentuk dan data dibangun di tanah datar, lalu dinaikkan `tampilan/lereng-gambar.js` sesudah noda dan cahaya dipasang. Jangan menambah tinggi lereng di berkas tempat. Shader yang butuh tinggi di atas tanah memakai `GLSL_LERENG`.
 - **Bentuk atau letak yang berubah.** Hitung ulang jalur pijak (`alat/jalur.mjs`), dan kalau besar juga siluet (`alat/ringan.mjs`) dan cahaya (`alat/cahaya.mjs`). TULT, parkiran, atau asrama berubah: garis pembuka juga (`node alat/pembuka.mjs`).
 
+## Dipakai Nyetir
+
+Game Nyetir memakai `maps/telyu/` apa adanya, jadi perbaikan peta dikerjakan di sini. Arti pilihannya dan nama yang tidak boleh diganti ada di README bagian **Dipakai Nyetir**.
+
+- Bawaan `muat()` milik situs ini. Kebutuhan game ditambah sebagai pilihan (`permainan`, `kendaraan`, `rincian`, `siluet`), bukan dengan mengubah bawaannya.
+- Fitur baru yang berat ditaruh di balik `rincian` dan tidak boleh ikut terunduh atau mengubah shader di HP, Ringan, dan Super.
+- Warna atau shader yang juga tampil di HP diubah tanpa menambah bacaan gambar dan hitungan. Kalau warna langit diubah, angka `KUBUS` di `tampilan/grafis/super.js` ikut diperbarui.
+- Shader tanah, kanstin, daun, dan kaca punya cabang Super. Kalau warna dasarnya diubah, cabang itu ikut.
+
 ## Aturan isi
 
 - Aset hanya CC0 atau setara, dan dicatat di bagian Kredit `README.md`.

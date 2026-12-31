@@ -8,6 +8,7 @@
 //   G.kartu(ms)                                               waktu kartu grafis, kalau browsernya bisa mengukur (pengukur() di bawah)
 // permainan = boleh turun sampai "Super ringan" (game)
 // kunci = mutunya tidak boleh berganti, hanya ketajamannya. hp = cukup 30 bingkai per detik
+import { hematkah } from './mutu.js';
 
 // [mutu, ketajaman, perkiraan beban, detail yang jauh (map.longgar; hanya mutu ringan)]. Titik gambar yang mengecil
 // tidak menolong kalau yang berat banyaknya bentuk, jadi di ujung bawah detail jauhnya ikut dikurangi

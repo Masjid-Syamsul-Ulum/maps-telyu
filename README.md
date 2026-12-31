@@ -72,6 +72,7 @@ Pilihan untuk `muat()`:
 | `posisi` | `[0, 0]` | Letak titik nol map di dunia, `[x, z]` |
 | `cahaya` | `true` | `false` = langit, kabut, lampu, dan tone mapping tidak dipasang, kamu atur sendiri |
 | `bergerak` | `false` | `true` = kendaraan milikmu yang berjalan punya bayangan sendiri, lewat `map.bayangan.bergerak()` |
+| `kendaraan`, `rincian`, `siluet`, `permainan` | bawaan situs | Untuk game, lihat **Dipakai Nyetir** di bawah |
 | `rinci` | `false` | `true` = semua bentuk lengkap dan semua daerah langsung dimuat |
 | `tahap` | kosong | Fungsi yang menerima teks kemajuan muat |
 
@@ -105,6 +106,34 @@ Perlu diingat:
 - `ikut()` juga mengatur detail menurut jarak dan memuat daerah di sekitar kamera, jadi panggil tiap bingkai.
 - Tanah kampus naik turun sekitar 3,5 meter. Data di `data/jalur/` tetap dihitung di tanah datar: tinggi sebenarnya = nilai itu + `map.tinggi(x, z)`. Dengan `rinci: true` map-nya sengaja datar, supaya alat hitungnya cocok.
 - `hambat` cuma berisi benda kecil. Tembok, tangga, mobil, dan pohon ada di folder `data/jalur/`, dan dibaca oleh `jelajah.js` di folder utama.
+
+## Dipakai Nyetir
+
+Game Nyetir menyalin `maps/telyu/` dari sini apa adanya. Bentuk, warna, dan letak benda diperbaiki di sini, bukan di sana. Yang khusus game dipilih lewat `muat()`:
+
+| Nama | Bawaan | Arti |
+| --- | --- | --- |
+| `mutu: 'super'` | - | Super ringan untuk HP lemah: hitungan tiap titik layar diganti yang paling sederhana (`tampilan/grafis/super.js`, `benda/tanah/shader-enteng.js`, `tampilan/panggang/enteng.js`). Situs ini belum menawarkannya |
+| `permainan` | `false` | `true` = cahaya ruang dan pohon foto menyusul sesudah map berjalan, tidak ditunggu |
+| `kendaraan` | `false` | `true` = mobil dan motor parkir tampil. Ikut menentukan undian, siluet, dan jalur |
+| `siluet` | `true` | Boleh diisi alamat folder siluet milik game (dengan garis miring di ujung), hasil `node alat/ringan.mjs telyu --kendaraan` |
+| `rincian` | `true` | Yang berat di Tinggi dan Ultra laptop. `false` = mati semua, atau per bagian: `gedung` (bentuk dan kaca rinci), `tanah` (foto 1k, rumput dekat, gulma), `ruang` (cahaya ruang 2,5 MB), `pohon` (pohon foto 17 MB) |
+
+HP, Ringan, dan Super tidak pernah mengunduh atau membangun isi `rincian`, apa pun nilainya. Satu perkecualian: `rincian: { gedung: 'selalu' }` membuat bentuk gedung di Ringan laptop sama dengan Tinggi.
+
+Map punya tiga susunan benda, dibaca dari `map.susunan`: `'lengkap'`, `'ringkas'` (Ringan laptop, atau `gedung: false`), dan `'hp'`. Yang bisa ditabrak sedikit berbeda, jadi peta tabrakan game harus cocok dengan susunan yang dipakai. `rinci: true` dengan `hp`, `mutu`, `kendaraan`, dan `rincian` yang sama menghasilkan map untuk menghitungnya.
+
+`map.muatan` berisi `pakai()`, `kini`, `saat`, dan `saatGagal` untuk perekam game, dan bahan yang shadernya gagal tercatat di `renderer.userData.gagal`. Penjaga kelancaran dan pemeriksa perangkat baru mengenal `super` kalau diberi `permainan: true`: `penjaga({ mutu, permainan: true })` dan `nilai(d, { permainan: true })`. `G.bingkai(dt, sasaran)` mengunci irama di `sasaran` milidetik.
+
+Layar pilihan mutu game milik game sendiri, bukan `tampilan/grafis/layar.js`. Daftar mutunya diambil dari `TINGKAT`, karena `super` tidak ikut di `Object.keys(MUTU)`.
+
+Yang dibaca game langsung, jadi jangan diganti nama atau dipindah tanpa mengubah game juga:
+
+- `index.js`: `muat`, `MUTU`, `baku`, dan semua isi yang dikembalikan `muat()`. Grup akarnya bernama `tult`.
+- `tampilan/grafis/`: `MUTU`, `TINGKAT`, `baku`, `hematkah` (`mutu.js`); `penjaga`, `pengukur`, `TANGGA` (`lancar.js`); `ingatan`, `kabarTurun` (`pilihan.js`); `ukur`, `nilai` (`periksa.js`).
+- `benda/mobil.js`: `cars`, `PARKED`. `perkakas/jaring.js`: `mekarkan`, `baca`. `tampilan/jarak/index.js`: `rapatkan`. `tampilan/lereng-gambar.js`: `buatPengangkat`.
+- `perkakas/lereng.js`: `tinggiLereng`, `landaiLereng`, `LERENG`. `tempat/basemen/denah.js` seluruhnya, `tempat/basemen/pembatas-air.js`: `pembatasAir`, `PANJANG`.
+- Nama mesh `kota`, `skuter`, `siluet*`, `mobil_*`, dan `mobil_bayangan`.
 
 ## Satuan dan arah
 
