@@ -267,7 +267,8 @@ export async function masjid(K, D, F, T) {
     );
     // tiang dan sandaran juga dilihat dari dalam selasar, jadi muka belakangnya dibuat di sini
     const pb = F.depan(p.titik(p.L), p.titik(0));
-    for (const e of [-10.8, -5.5, 0, 5.5, 10.8]) pb(cp + e - 0.25, cp + e + 0.25, LT, 4.1, GADING, { maju: 0 });
+    for (const e of [-10.8, -5.5, 0, 5.5, 10.8])
+      pb(cp + e - 0.25, cp + e + 0.25, LT, 4.1, hp ? GADING : '#66717a', { maju: 0 });
     F.balok(f, [4.25], c - 11, c + 11, { tinggi: 0.45, tonjol: 0.3, warna: GADING });
     // pintu kayu berkaca di antara selasar dan ruang salat, terbuka di tengah; dilihat dari luar dan dari dalam
     for (const [a, b] of [
@@ -281,10 +282,23 @@ export async function masjid(K, D, F, T) {
     if (!rinci)
       F.depan(g.titik(g.L), g.titik(0))(g.L - cg - 1.7, g.L - cg + 1.7, LT + 2.5, 4.05, '#6b3b28', { maju: 0.05 });
     // tembok sandaran berlubang kotak, terbuka di tengah untuk tangga
-    for (const [a, b] of [
-      [-10.6, n === 'S' ? -2.8 : -8],
-      [n === 'S' ? 2.8 : 8, 10.6],
-    ]) {
+    // di utara tangganya hanya satu petak kolom, tepat di timur sumbu pintu serambi (dihitung dari foto 780)
+    for (const [a, b] of {
+      U: [
+        [-10.6, -5.7],
+        [0.2, 5.3],
+        [5.7, 10.6],
+      ],
+      T: [
+        [-10.6, -8],
+        [8, 10.6],
+      ],
+      S: [
+        [-10.6, -2.8],
+        [2.8, 10.6],
+      ],
+    }[n]) {
+      // prettier-ignore
       p.kotak(cp + a, cp + b, LT, LT + 0.95, 0.14, '#e4ded0', { mulai: -0.12 });
       pb(cp - b, cp - a, LT, LT + 0.95, '#e4ded0', { maju: 0.12 });
       if (!hp)
@@ -292,18 +306,19 @@ export async function masjid(K, D, F, T) {
           p(u - 0.1, u + 0.1, LT + 0.6, LT + 0.8, GELAP, { maju: 0.03 });
         }
     }
-    // undakan selebar serambi: enam anak tangga di utara, lima di timur; yang selatan ada di isi.tangga
+    // undakan: enam anak tangga di utara, lima yang lebar di timur; yang selatan ada di isi.tangga
     if (n === 'S') continue;
     const N = n === 'U' ? 6 : 5,
-      dasar = n === 'U' ? 0.05 : 0.14;
+      dasar = n === 'U' ? 0.05 : 0.14,
+      [e0, e1] = n === 'U' ? [-5.25, -0.25] : [-7.8, 7.8];
     for (let i = 1; i < N; i++)
       p.kotak(
-        cp - 7.8,
-        cp + 7.8,
+        cp + e0,
+        cp + e1,
         0,
         LT - ((LT - dasar) / N) * i,
         0.32 * i,
-        n === 'U' ? '#cdbfa6' : i % 2 ? '#5d5552' : '#4d4644',
+        n === 'U' ? '#d6ccba' : i % 2 ? '#5d5552' : '#4d4644',
         { mulai: 0 },
       );
   }
@@ -443,6 +458,8 @@ export async function masjid(K, D, F, T) {
   D.dinding(petak(16.9, 29.8, -13, 13), 3.85, 4.6, LIS);
   D.plat(petak(16.9, 29.8, -13, 13), 4.6, '#8f9290');
   halamannya?.serambi();
+  halamannya?.pipi();
+  halamannya?.tiang();
   if (rinci) rinci.alih(isi.serambi);
   else isi.serambi();
   const SK = hp ? 0.95 : 0.4; // satu pola kisi, meter
@@ -529,7 +546,7 @@ export async function masjid(K, D, F, T) {
           titik3(e(i), t1, y(i)),
         ],
         N = arah(-Math.cos((Math.PI * (i + 0.5)) / n) * 0.6, 1, 0);
-      lembar(q, N, tengah ? '#d99a74' : '#66696a', tengah ? 'tenda' : 'seng');
+      lembar(q, N, tengah ? '#d99a74' : hp ? '#66696a' : '#86898a', tengah ? 'tenda' : 'seng');
       for (let t = t0; t <= t1 + 0.1; t += (t1 - t0) / (hp ? 2 : 5)) {
         const a = titik3(e(i), t, y(i) - 0.1),
           b = titik3(e(i + 1), t, y(i + 1) - 0.1);
@@ -551,10 +568,15 @@ export async function masjid(K, D, F, T) {
       D.balok(titik3(s * 14.95, t0, 3.45), titik3(s * 14.95, t1, 3.45), 0.12, '#b9bbb6');
       for (let i = 0; i < 6; i++) {
         const t = 19.4 + i * 4.4;
-        kotak(s * 11.7 - 0.17, s * 11.7 + 0.17, t - 0.17, t + 0.17, 0, 4.4, '#85888a', { atap: false });
-        kotak(s * 13.7 - 0.12, s * 13.7 + 0.12, t - 0.12, t + 0.12, 0, 3.9, '#85888a', { atap: false });
+        // tiang baja ramping di atas umpak hitam
+        const [B1, B2] = hp ? [0.17, 0.12] : [0.1, 0.075],
+          BAJA = hp ? '#85888a' : '#8d857c';
+        kotak(s * 11.7 - B1, s * 11.7 + B1, t - B1, t + B1, 0, 4.4, BAJA, { atap: false });
+        kotak(s * 13.7 - B2, s * 13.7 + B2, t - B2, t + B2, 0, 3.9, BAJA, { atap: false });
         if (!hp) {
-          kotak(s * 11.7 - 0.3, s * 11.7 + 0.3, t - 0.3, t + 0.3, 0, 0.5, '#2f3233');
+          kotak(s * 11.7 - 0.2, s * 11.7 + 0.2, t - 0.2, t + 0.2, 0, 0.52, '#232527');
+          kotak(s * 13.7 - 0.16, s * 13.7 + 0.16, t - 0.16, t + 0.16, 0, 0.42, '#232527');
+          D.balok(titik3(s * 11.7, t, 3.1), titik3(s * 13, t, 4.1), 0.07, BAJA); // sokong miring ke tritisan
           D.balok(titik3(s * 13.7, t, 2.9), titik3(s * 14.7, t, 3.5), 0.07, '#a5a8a6');
         }
       }
@@ -701,7 +723,16 @@ export async function masjid(K, D, F, T) {
     for (const u of [a, b - 0.25]) kotak(u, u + 0.25, -24, -18, 0, 0.32, '#b9b5a6');
   }
   kotak(21.4, 21.65, 18.4, 26, 0, 0.4, '#aaa698');
-  if (!hp) kotak(16.2, 17.3, 18.8, 26, 0, 0.95, '#3f5f2a', { b: 'rumput' }); // pagar tanaman pendek di depan aula
+  // pagar tanaman pendek di kedua sisi aula, dalam bak rendah
+  for (const [a, b, c, d] of [
+    [16.2, 17.3, 18.8, 26],
+    [-16.8, -15.8, 20.4, 27.4],
+    [-16.8, -15.8, 29, 37.6],
+  ]) {
+    kotak(a - 0.18, b + 0.18, c - 0.18, d + 0.18, 0, 0.24, '#9c988c');
+    if (hp) kotak(a, b, c, d, 0.2, 0.95, '#3f5f2a');
+    else halamannya.pagar(a, b, c, d, 0.24, 0.95);
+  }
   F.lengkung(-715.4, 378.5, 0, {
     panjang: 31,
     dalam: 3.1,

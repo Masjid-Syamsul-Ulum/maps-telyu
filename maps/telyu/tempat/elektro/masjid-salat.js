@@ -7,7 +7,7 @@
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { perabot } from './masjid-perabot.js';
 import { bahanMihrab, mihrab, RELUNG } from './masjid-mihrab.js';
-import { bahanTeras } from './masjid-teras.js';
+import { bahanTeras, papanPlafon } from './masjid-teras.js';
 const alamat = f => new URL('../../data/dalam/' + f, import.meta.url).href;
 
 // foto kayu menyusul sesudah map terbuka; sebelum itu (dan di alat/) warnanya rata-rata foto yang sama
@@ -55,8 +55,8 @@ export function bahanSalat(T, K) {
     ),
     2.36,
   ];
-  // selasar dan serambi memakai gambar yang sama dengan dulu, hanya cahayanya yang dibaca dari kisi rapat
-  K.BAHAN.bilahdalam = ['bilahdalam', bahanDalam(T, std({ map: K.BAHAN.bilah[1].map, roughness: 0.55 })), 1.6];
+  // plafon selasar dan serambi
+  K.BAHAN.bilahdalam = ['bilahdalam', bahanDalam(T, std({ map: papanPlafon(T), roughness: 0.36 })), 1.2];
   bahanMihrab(T, K, foto);
   bahanTeras(T, K, foto);
   // terangnya di warna titik, boleh lebih dari 1; alat/cahaya.mjs mengenalinya dari tanda ini

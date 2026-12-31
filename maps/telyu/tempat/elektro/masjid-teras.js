@@ -2,9 +2,39 @@
 // bangku besi, kisi bintang yang halus, serta lantai dan gording aula. HP dan Ringan memakai bentuk sederhana di masjid.js.
 //   bahanTeras(T, K, foto)       bahan lantai, daun, dan kisi; dipanggil bahanSalat di masjid-salat.js
 //   const E = teras({ D, F, msu, titik3, undi, S });   S = salat(…) dari masjid-salat.js, dipakai alat gambarnya
-//   E.serambi(), E.plaza(), E.aula(y), E.semak(u, t, y, r, n), E.pot(u, t, y, jenis)
+//   E.serambi(), E.pipi(), E.tiang(), E.plaza(), E.aula(y), E.pagar(u0, u1, t0, t1, y0, y1), E.semak(u, t, y, r, n), E.pot(u, t, y, jenis)
 // Bentuk dan warnanya dari foto 360. Letak pot dan daun kira-kira. Gambar lantainya dibuat alat/bahan/teras.py.
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
+import { undi as acak } from '../../perkakas/fasad.js';
+
+// plafon kayu: sepuluh papan selebar 12 cm bersela tipis, ronanya berlainan tiap papan; satu gambar 1,2 m
+export function papanPlafon(T) {
+  const N = 512,
+    k = document.createElement('canvas');
+  k.width = k.height = N;
+  const g = k.getContext('2d'),
+    h = N / 10;
+  for (let j = 0; j < 10; j++) {
+    const v = 0.76 + 0.24 * acak(j, 3, 90),
+      m = 0.94 + 0.12 * acak(j, 5, 90);
+    g.fillStyle = `rgb(${(250 * v) | 0},${(236 * v * m) | 0},${(222 * v * m) | 0})`;
+    g.fillRect(0, j * h, N, h);
+    for (let i = 0; i < 26; i++) {
+      // serat memanjang
+      g.fillStyle = `rgba(${acak(i, j, 91) > 0.4 ? '60,25,10' : '255,230,200'},${0.03 + 0.07 * acak(j, i, 92)})`;
+      g.fillRect(0, (j + 0.04 + 0.9 * acak(i, j, 93)) * h, N, 1 + 2.5 * acak(i, j, 94));
+    }
+    g.fillStyle = 'rgba(28,14,8,.82)';
+    g.fillRect(0, (j + 1) * h - 2.6, N, 2.6);
+    g.fillStyle = 'rgba(255,225,190,.16)';
+    g.fillRect(0, j * h, N, 1.6);
+  }
+  const t = new T.CanvasTexture(k);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 16;
+  return t;
+}
 
 // Kisi bintang: susunan segi dua belas, segi enam, dan persegi. Dari tengah tiap sisi keluar dua garis yang bertemu garis sisi
 // sebelahnya, sehingga terbentuk bintang berujung dua belas, enam, dan empat seperti di kisi aslinya.
@@ -17,7 +47,7 @@ function kisiBintang(T) {
   k.height = H;
   const g = k.getContext('2d');
   g.strokeStyle = '#fff';
-  g.lineWidth = L * 0.034;
+  g.lineWidth = L * 0.041;
   g.lineJoin = 'round';
   const bintang = (x, y, n, a0, sudut) => {
     const r = s / 2 / Math.tan(Math.PI / n), // jarak tengah sisi
@@ -177,6 +207,55 @@ export function teras({ D, F, msu, titik3, undi, S }) {
       );
     }
   };
+  // tanaman berdaun pita setinggi betis (ruellia), sesekali berbunga ungu
+  const pita = (u, t, y, n, r) => {
+    for (let i = 0; i < n; i++) {
+      const e = Math.sqrt((i + 0.5) / n) * r,
+        a = i * 2.39996 + 6 * undi(u, t),
+        k = 0.55 + 0.6 * undi(i, u, 95),
+        bunga = undi(i, t, 98) > 0.985;
+      helai(
+        [u + e * Math.cos(a), t + e * Math.sin(a), y + 0.08 + 0.3 * undi(i, t, 96)],
+        a + 2.2 * (undi(i, u, 97) - 0.5),
+        0.25 + 0.55 * undi(t, i, 99),
+        bunga ? 0.06 : 0.17 + 0.14 * undi(u, i, 94),
+        bunga ? 0.03 : 0.026,
+        6,
+        bunga ? [6, 2.2, 14] : [0.95 * k, 1.25 * k, 0.85 * k],
+        0.45,
+      );
+    }
+  };
+  const hamparPita = (u0, u1, t0, t1, y, n) => {
+    const m = Math.round((u1 - u0) * (t1 - t0) * 3);
+    for (let i = 0; i < m; i++)
+      pita(u0 + (u1 - u0) * ((i * 0.7548777 + 0.3) % 1), t0 + (t1 - t0) * ((i * 0.56984 + 0.7) % 1), y, n, 0.42);
+  };
+  // pagar tanaman yang dipangkas: inti gelap, di luarnya daun kecil rapat
+  const pagar = (a, b, c, d, y0, y1) => {
+    S.kotak(a + 0.09, b - 0.09, c + 0.09, d - 0.09, y0, y1 - 0.1, cat('#22301a'), { b: 'tembok', muka: 'uUtTY' });
+    const [A, B, H] = [b - a, d - c, y1 - y0],
+      luas = [B * H, B * H, A * H, A * H, A * B],
+      N = Math.round(330 * luas.reduce((x, v) => x + v));
+    for (let i = 0; i < N; i++) {
+      let q = undi(i, a, 100) * luas.reduce((x, v) => x + v),
+        s = 0;
+      while (q > luas[s] && s < 4) q -= luas[s++];
+      const [x, v, w] = [undi(i, c, 101), undi(i, d, 102), 0.09 * undi(i, b, 103)],
+        gel = 0.05 * Math.sin(v * 9 + x * 5),
+        P = [
+          [a + w + gel, c + B * x, y0 + H * v],
+          [b - w - gel, c + B * x, y0 + H * v],
+          [a + A * x, c + w, y0 + H * v],
+          [a + A * x, d - w, y0 + H * v],
+          [a + A * x, c + B * v, y1 - w + gel],
+        ][s],
+        k = (0.55 + 0.75 * undi(i, 104, a)) * (s === 4 ? 1.25 : 0.6 + 0.6 * v) * (1.25 - 4 * w),
+        r = [Math.PI, 0, -Math.PI / 2, Math.PI / 2, 6.28 * undi(i, 105, a)][s] + 1.8 * (undi(i, 106, c) - 0.5),
+        l = 0.055 + 0.035 * undi(i, 107, d);
+      helai(P, r, s === 4 ? 0.35 : 0.5 * undi(i, 108, a) - 0.25, l, l * 0.36, 4 + (i % 4), [1.05 * k, 1.3 * k, 0.7 * k], 0.4); // prettier-ignore
+    }
+  };
   // penutup tanah: daun rapat setinggi mata kaki sampai betis di petak [u0, u1] x [t0, t1]
   const kebun = (u0, u1, t0, t1, y, rapat = 9, o = {}) => {
     const m = Math.round((u1 - u0) * (t1 - t0) * 1.7);
@@ -277,7 +356,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
           [0, 1, 0],
           [1.12, 1.11, 1.08],
           'ubinkrem',
-          Q.map(([u, t]) => [(u - 18.2) / m, -(t + 0.18) / m]),
+          Q.map(([u, t]) => [(u - 18.2) / m, -(t + 0.88) / m]),
         );
       }
     // plafon kayu 3,68 m, tiga petak di antara balok krem; di tengah tiap petak ada bidang yang naik, berlis kayu lebih terang
@@ -285,7 +364,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
       KREM = cat('#ddd6c6'),
       kayu = [1.2, 0.62, 0.4],
       papan = (u0, u1, t0, t1, y, k) =>
-        S.kotak(u0, u1, t0, t1, y, y + 0.02, kayu.map(v => v * k), { b: 'bilahdalam', serat: 'u', muka: 'y', m: 1.6 }); // prettier-ignore
+        S.kotak(u0, u1, t0, t1, y, y + 0.02, kayu.map(v => v * k), { b: 'bilahdalam', serat: 'u', muka: 'y', m: 1.2 }); // prettier-ignore
     for (const [i, c] of [-7.3, 0, 7.3].entries()) {
       const [t0, t1] = [c - 3.65, c + 3.65],
         [a, b, d, e] = [19.6, 25.4, c - 2.1, c + 2.1],
@@ -306,6 +385,75 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     }
     for (const t of [-3.65, 3.65, -10.9, 10.9]) S.kotak(U0, U1, t - 0.11, t + 0.11, Y - 0.16, Y + 0.05, KREM);
     S.kotak(U0 - 0.05, U0, -11, 11, Y - 0.1, 3.84, KREM);
+  }
+
+  // pipi batu gelap bertutup krem di kedua sisi tangga utara
+  function pipi() {
+    const GELAP = cat('#454b44'),
+      KREM = cat('#ddd6c6'),
+      atas = d => 1.14 - 0.42 * d;
+    for (const [t0, t1] of [
+      [5.17, 5.42],
+      [-0.1, 0.15],
+    ]) {
+      const [a, b] = [16.8, 18.75],
+        uv = [[0, 0], [0.5, 0], [0.5, 0.7], [0, 0.7]]; // prettier-ignore
+      for (const [t, s] of [
+        [t0, -1],
+        [t1, 1],
+      ])
+        S.bidang(
+          [
+            [a, t, 0],
+            [b, t, 0],
+            [b, t, atas(b - a)],
+            [a, t, atas(0)],
+          ],
+          [0, 0, s],
+          GELAP,
+          'batukali',
+          [
+            [0, 0],
+            [3.6, 0],
+            [3.6, 0.7],
+            [0, 2.4],
+          ],
+        );
+      S.bidang([[b, t0, 0], [b, t1, 0], [b, t1, atas(b - a)], [b, t0, atas(b - a)]], [1, 0, 0], GELAP, 'batukali', uv); // prettier-ignore
+      S.batang(
+        [a, (t0 + t1) / 2, atas(0) + 0.03],
+        [b + 0.05, (t0 + t1) / 2, atas(b - a) + 0.01],
+        0.33,
+        KREM,
+        'catdalam',
+        0.07,
+      );
+    }
+  }
+  // tiang abu di garis sekat, berkepala kayu, dengan lampu bola menghadap selasar
+  function tiang() {
+    const ABU = cat('#8794a0'),
+      KAYU = [1.9, 1.15, 0.8];
+    for (const e of [-5.5, 5.5])
+      for (const f of [(s, d) => [d, s], (s, d) => [s, d], (s, d) => [-d, s]]) {
+        const blok = (r, d0, d1, y0, y1, w, o) => {
+            const [A, B] = [f(e - r, d0), f(e + r, d1)],
+              urut = (x, z) => [Math.min(x, z), Math.max(x, z)];
+            S.kotak(...urut(A[0], B[0]), ...urut(A[1], B[1]), y0, y1, w, o);
+          },
+          kepala = { b: 'kayudalam', serat: 'y' };
+        blok(0.2, 13.38, 13.86, 1, 3.72, ABU);
+        blok(0.23, 13.34, 13.92, 3.6, 3.76, KAYU, kepala);
+        blok(0.29, 13.28, 14.02, 3.76, 4.06, KAYU, kepala);
+        const [x, , z] = titik3(...f(e, 14.02), 0);
+        S.batang([...f(e, 13.84), 3.12], [...f(e, 14.02), 3.12], 0.04, cat('#5a5f62'));
+        for (const [r0, y0, y1, r1] of [
+          [0.08, 2.98, 3.03, 0.13],
+          [0.13, 3.03, 3.16, 0.14],
+          [0.14, 3.16, 3.28, 0.05],
+        ])
+          D.tabung(x, z, r0, y0, y1, '#f7f4ea', { n: 12, r1, b: 'catdalam' });
+      }
   }
 
   // ---------- plaza ----------
@@ -363,8 +511,11 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     S.bidang(bak.map(p => [...p, H - 0.12]), [0, 1, 0], cat('#4a3a2c'), 'tembok'); // prettier-ignore
     kebun(18.6, 22.3, -17.5, -13.2, H - 0.1, 16);
     // tanaman rapat di kiri jalur, dari panggung sampai depan serambi, dan di balik tembok rendah
-    kebun(28.5, 31.6, -25.5, -14, 0.03, 13);
-    kebun(18.6, 19.9, -26.5, -19.4, 0.03, 13);
+    hamparPita(28.4, 31.8, -25.6, -13.6, 0.03, 85);
+    hamparPita(18.4, 19.9, -26.5, -19.2, 0.03, 85);
+    // bedeng panjang di kaki dinding kiblat
+    kebun(6.4, 17.2, -23.6, -18.4, 0.06, 9);
+    kebun(-17.6, -6.4, -23.6, -18.4, 0.06, 9);
     for (const [u, t, n] of [
       [29.6, -15.6, 40],
       [30.6, -19.8, 34],
@@ -389,12 +540,17 @@ export function teras({ D, F, msu, titik3, undi, S }) {
 
   // ---------- aula: lantai epoksi hijau yang sudah tergores, gording memanjang, dan lembar tembus cahaya dilihat dari bawah ----------
   function aula(y) {
-    hampar('lantaihijau', -13.98, 13.98, 18.96, 42.4, 0.146, 7, { w: [0.82, 0.68, 0.6] });
+    hampar('lantaihijau', -13.98, 13.98, 18.96, 42.4, 0.146, 7, { w: [0.98, 0.68, 0.5] });
     for (let i = 0; i <= 24; i++) {
       const u = -12.4 + (24.8 * i) / 24,
         h = i % 2 ? (y((i - 1) / 2) + y((i + 1) / 2)) / 2 : y(i / 2);
       D.balok(titik3(u, 18.6, h - 0.05), titik3(u, 42.5, h - 0.05), 0.05, '#676b6b', { h: 0.08 });
     }
+    // layar besar yang tergantung di balok muka, menutup separuh jendela petak kedua dari selatan
+    S.kotak(-5, -0.8, 17.02, 17.3, 4.42, 7, cat('#35303a'), { b: 'tembok' });
+    S.kotak(-5.05, -0.75, 17.3, 17.33, 4.37, 4.43, cat('#1c1b1e'), { b: 'tembok' });
+    for (const u of [-5.03, -0.77])
+      S.kotak(u - 0.03, u + 0.03, 17.28, 17.33, 4.4, 7.03, cat('#1c1b1e'), { b: 'tembok' });
     // langit yang menembus lembar plastiknya jauh lebih terang daripada ruangnya
     for (let i = 4; i < 8; i++)
       for (let j = 0; j < 12; j++) {
@@ -409,7 +565,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
             [a + 0.03, d - 0.012, y(i) - 0.012],
           ],
           [0, -1, 0],
-          [1.5 * k, 1.36 * k, 1.2 * k],
+          [1.45 * k, 1.14 * k, 0.96 * k],
           'nyala',
         );
       }
@@ -422,5 +578,5 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     roset(u, t, y, daun * 4, r * 1.15, 0.045, [1.25, 1.45, 0.8], false);
     semak(u, t, y, r * 0.5, daun * 4, { tinggi: 0.8, besar: 0.15, w: [1.1, 1.25, 0.8] });
   };
-  return { semai, serambi, plaza, aula, semak, kebun, roset, pot };
+  return { semai, pagar, pipi, tiang, serambi, plaza, aula, semak, kebun, roset, pot };
 }

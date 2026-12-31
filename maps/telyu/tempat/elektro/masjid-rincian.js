@@ -40,6 +40,11 @@ function batuHitam(T, undi) {
         x = i * 128 + (j % 2) * 64;
       g.fillStyle = `rgb(${v | 0},${(v * 0.97) | 0},${(v * 0.97) | 0})`;
       g.fillRect(x, j * 64, 126.5, 62.5);
+      // di sebagian ubin ada urat kuning kecoklatan di sepanjang sisinya
+      if (undi(i & 3, j, 11) > 0.8) {
+        g.fillStyle = 'rgba(214,176,104,.75)';
+        g.fillRect(x + 6 + 40 * undi(i & 3, j, 12), j * 64 + 58, 30 + 40 * undi(i & 3, j, 13), 3.4);
+      }
       g.strokeStyle = 'rgba(255,250,240,.32)';
       g.lineWidth = 1;
       if (undi(i & 3, j, 6) > 0.45) {
@@ -224,8 +229,11 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       for (let i = 1; i < 6; i++) {
         const v = LT - ((LT - 0.05) / 6) * i,
           d = 0.32 * i;
-        for (const e of [-3.9, 0, 3.9]) p.kotak(c + e - 0.09, c + e + 0.09, 0, v + 0.004, d + 0.004, '#26221f');
-        p.kotak(c - 7.8, c + 7.8, v - 0.012, v + 0.006, 0.08, '#8d8270', { mulai: d - 0.075 });
+        // garis hitam menyambung dengan garis lantai di t 5,05, 3,10, dan 1,15
+        for (const e of [-5.15, -3.2, -1.25]) p.kotak(c + e - 0.085, c + e + 0.085, 0, v + 0.004, d + 0.004, '#26221f');
+        // tiga alur tipis penahan licin di bibir pijakan
+        for (const o of [0.05, 0.075, 0.1])
+          p.kotak(c - 5.25, c - 0.25, v - 0.01, v + 0.003, 0.008, '#5b5047', { mulai: d - o });
       }
     // tepi atap di luar kisi; plafon dan lantai yang rinci digambar masjid-teras.js
     D.plat(petak(17, 29.7, -12.9, 12.9), 3.83, '#9a5f3f', { turun: true, b: hp ? 'tembok' : 'bilah' });
@@ -343,7 +351,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       atas = -18.4,
       bawah = -27.5,
       ujung = -36.4,
-      HIJAU = hp ? '#4c7a62' : '#e2d2c8', // pengali gambar lantai hijau di Tinggi dan Ultra
+      HIJAU = hp ? '#4c7a62' : '#f4d4b8', // pengali gambar lantai hijau di Tinggi dan Ultra
       CAT = hp ? 'tembok' : 'lantaihijau',
       TEPI = '#b5b9b4',
       q = (u, t, y) => titik3(u, t, y),
