@@ -137,7 +137,9 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
         if ( gfLantaiS.w > .5 && abs( cameraPosition.y + vFogArah.y - gfLantaiY ) < .3 ) {
           vec3 lP = cameraPosition + vFogArah, lE = - normalize( vFogArah );
           vec3 lN = inverseTransformDirection( normal, viewMatrix );
-          vec4 lC = gfLantaiM * vec4( lP, 1.0 );
+          // diambil sedikit di atas lantai, makin jauh makin tinggi: di garis kaki dinding satu titik cermin
+          // memuat dinding sekaligus penutupnya, dan tepinya jadi bergerigi
+          vec4 lC = gfLantaiM * vec4( lP + vec3( 0.0, .01 + .005 * length( vFogArah ), 0.0 ), 1.0 );
           vec2 lU = lC.xy / lC.w * .5 + .5;
           float lZ = - ( gfLantaiV * vec4( lP, 1.0 ) ).z;
           // papan yang dipasang tangan tidak pernah rata benar: pantulannya bergelombang pelan dan patah di tiap bilah
@@ -181,7 +183,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
       .replaceAll('LAPIS', lantai.toFixed(2));
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gflantai5' + lantai + kasar;
+  m.customProgramCacheKey = () => k() + '|gflantai6' + lantai + kasar;
   return m;
 }
 

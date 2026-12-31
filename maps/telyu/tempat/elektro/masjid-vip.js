@@ -89,8 +89,18 @@ export function vip({ D, F, S, C, titik3, undi }) {
   };
   // kaki dinding yang lembap: tepi atasnya naik turun, tidak bertangga
   const kaki = (f, a, b, h0, h1, warna, maju) => {
-    const n = Math.max(2, Math.round((b - a) / 0.3)),
-      tinggi = i => h0 + (h1 - h0) * undi(i, a, f.N[0]) * (0.5 + 0.5 * undi(Math.floor(i / 5), b, f.N[2]));
+    const n = Math.max(2, Math.round((b - a) / 0.12)),
+      // naik turun yang halus: titik acak tiap 0,9 m dan tiap 0,3 m, disambung tanpa sudut
+      halus = (x, l, z) => {
+        const q = Math.floor(x / l),
+          e = x / l - q,
+          [p, r] = [undi(q, a, z), undi(q + 1, a, z)];
+        return p + (r - p) * e * e * (3 - 2 * e);
+      },
+      tinggi = i => {
+        const x = (i * (b - a)) / n;
+        return h0 + (h1 - h0) * halus(x, 0.9, f.N[0]) ** 2 * (0.65 + 0.35 * halus(x, 0.3, f.N[2]));
+      };
     for (let i = 0; i < n; i++) {
       const [x, y] = [a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n];
       D.bidang(
