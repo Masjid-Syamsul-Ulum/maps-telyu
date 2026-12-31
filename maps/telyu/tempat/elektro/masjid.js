@@ -5,6 +5,7 @@
 //   kebunMasjid(terpakai, hp)        pohon dan semak, dipanggil pohon.js
 // Letak ditulis sebagai [u, t]: meter ke utara dan ke timur dari pusat masjid (lihat msu di denah.js).
 import { ruangSalat } from './masjid-dalam.js';
+import { rincian } from './masjid-rincian.js';
 import { msu, petakMsu as petak } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
 const PUTAR = 0.3661,
@@ -137,6 +138,7 @@ export async function masjid(K, D, F, T) {
   // ---------- ruang utama: empat sudut batu krem, di antaranya dinding biru abu berjendela runcing dan serambi terbuka ----------
   const HS = 10.7,
     LT = 0.75; // tinggi menara sudut dan lantai
+  const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi });
   for (const [u0, t0] of [
     [11, -18],
     [11, 11],
@@ -212,23 +214,16 @@ export async function masjid(K, D, F, T) {
     );
     F.balok(f, [4.25], c - 11, c + 11, { tinggi: 0.45, tonjol: 0.3, warna: GADING });
     // pintu kayu berkaca di antara selasar dan ruang salat, terbuka di tengah; dilihat dari luar dan dari dalam
-    for (const h of [g, F.depan(g.titik(g.L), g.titik(0))])
-      for (const [a, b, k] of [
-        [-10.9, -1.7, 6],
-        [1.7, 10.9, 6],
-      ])
-        F.dindingkaca(h, h.L / 2 + a, h.L / 2 + b, LT + 0.08, 4, {
-          kolom: k,
-          baris: 3,
-          kaca: '#56605f',
-          rangka: '#6b3f2b',
-          tebal: 0.12,
-          tonjol: 0.05,
-        });
+    for (const [a, b] of [
+      [-10.95, -1.7],
+      [1.7, 10.95],
+    ])
+      isi.sekatKayu(g, g.L / 2 + a, g.L / 2 + b, LT + 0.02, 4.05);
+    g.kotak(g.L / 2 - 1.7, g.L / 2 + 1.7, LT + 2.5, 4.05, 0.05, '#6b3b28', { mulai: -0.05 });
     // tembok sandaran berlubang kotak, terbuka di tengah untuk tangga
     for (const [a, b] of [
-      [-10.6, n === 'T' ? -8 : -2.8],
-      [n === 'T' ? 8 : 2.8, 10.6],
+      [-10.6, n === 'S' ? -2.8 : -8],
+      [n === 'S' ? 2.8 : 8, 10.6],
     ]) {
       p.kotak(cp + a, cp + b, LT, LT + 0.95, 0.14, '#e4ded0', { mulai: -0.12 });
       if (!hp)
@@ -237,12 +232,21 @@ export async function masjid(K, D, F, T) {
         }
     }
     // undakan: di utara dan timur selebar serambi, di selatan sempit
-    const w = n === 'S' ? 2.6 : n === 'T' ? 7.8 : 2.8;
+    const w = n === 'S' ? 2.6 : 7.8;
     for (let i = 0; i < 4; i++)
-      p.kotak(cp - w, cp + w, 0, LT - 0.15 * (i + 1), 0.34 * (i + 1), i % 2 ? '#a89d8d' : '#b3a897', { mulai: 0 });
+      p.kotak(
+        cp - w,
+        cp + w,
+        0,
+        LT - 0.15 * (i + 1),
+        0.34 * (i + 1),
+        n === 'U' ? '#cdbfa6' : i % 2 ? '#a89d8d' : '#b3a897',
+        { mulai: 0 },
+      );
   }
   await K.jeda();
-  ruangSalat({ hp, D, F, LT, C, msu, petak, kotak, titik3, runcing, undi });
+  isi.selasar();
+  ruangSalat({ hp, D, F, LT, C, rinci: isi, msu, petak, kotak, titik3, runcing, undi });
   await K.jeda();
   // tritisan lebar berlangit-langit kayu di antara menara sudut
   const EV = 8.15,
@@ -352,6 +356,7 @@ export async function masjid(K, D, F, T) {
   D.plat(petak(16.9, 29.8, -13, 13), 3.85, KAYU, { turun: true });
   D.dinding(petak(16.9, 29.8, -13, 13), 3.85, 4.6, LIS);
   D.plat(petak(16.9, 29.8, -13, 13), 4.6, '#8f9290');
+  isi.serambi();
   const panel = (f, a, b) => {
     // satu petak: kisi di sekeliling lubang runcing, bingkai putih, ambang di bawah
     const m = (a + b) / 2,
@@ -424,7 +429,7 @@ export async function masjid(K, D, F, T) {
       e = i => -R + (2 * R * i) / n;
     kotak(-14, 14, 17.8, 43, 0, 0.14, '#4f7a63');
     kotak(-8, 8, 19.2, 19.7, 0.13, 0.15, '#b98a5c');
-    for (const u of [-6, 6]) kotak(u - 0.25, u + 0.25, 24, 27, 0.14, 1.9, '#a9aeb0'); // loker
+    isi.aula();
     for (let i = 0; i < n; i++) {
       const tengah = Math.abs(i + 0.5 - n / 2) < n / 6,
         q = [
