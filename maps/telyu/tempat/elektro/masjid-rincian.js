@@ -378,6 +378,17 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
     // empat anak tangga ke bordes, dan dua dari jalan bata ke jalur hijau
     for (let i = 1; i < 4; i++)
       kotak(atas - 0.34 * i, atas, -2.6, t0 - 0.06, 0, LT - ((LT - JH) / 4) * i, i % 2 ? '#a19a90' : '#aea79c');
+    // di barat jalur hijau tangganya turun terus sampai tanah
+    for (let i = 4; i < 6; i++)
+      kotak(
+        atas - 0.34 * i,
+        atas - 0.34 * (i - 1),
+        -2.6,
+        -1.42,
+        0,
+        LT - ((LT - JH) / 4) * i,
+        i % 2 ? '#a19a90' : '#aea79c',
+      );
     kotak(ujung - 0.36, ujung, -1.3, t0 - 0.06, 0, JH / 2, HIJAU);
     // pegangan pipa di antara tangga dan ramp
     const Y0 = u => JH + ((u - bawah) / (atas - bawah)) * (LT - JH);

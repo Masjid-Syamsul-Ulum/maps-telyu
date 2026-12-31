@@ -6,7 +6,7 @@
 // Letak ditulis sebagai [u, t]: meter ke utara dan ke timur dari pusat masjid (lihat msu di denah.js).
 import { ruangSalat } from './masjid-dalam.js';
 import { rincian } from './masjid-rincian.js';
-import { msu, petakMsu as petak } from './denah.js';
+import { msu, petakMsu as petak, SETAPAK_MSU } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
 const PUTAR = 0.3661,
   BATU = '#c9bfad',
@@ -222,6 +222,9 @@ export async function masjid(K, D, F, T) {
       4.1,
       { lebar: 0.5, tonjol: 0.12, warna: GADING },
     );
+    // tiang dan sandaran juga dilihat dari dalam selasar, jadi muka belakangnya dibuat di sini
+    const pb = F.depan(p.titik(p.L), p.titik(0));
+    for (const e of [-10.8, -5.5, 0, 5.5, 10.8]) pb(cp + e - 0.25, cp + e + 0.25, LT, 4.1, GADING, { maju: 0 });
     F.balok(f, [4.25], c - 11, c + 11, { tinggi: 0.45, tonjol: 0.3, warna: GADING });
     // pintu kayu berkaca di antara selasar dan ruang salat, terbuka di tengah; dilihat dari luar dan dari dalam
     for (const [a, b] of [
@@ -230,12 +233,15 @@ export async function masjid(K, D, F, T) {
     ])
       isi.sekatKayu(g, cg + a, cg + b, LT + 0.02, 4.05);
     g.kotak(cg - 1.7, cg + 1.7, LT + 2.5, 4.05, 0.05, '#6b3b28', { mulai: -0.05 });
+    // f.kotak tidak bermuka belakang: sisi yang menghadap ruang salat dibuat sendiri
+    F.depan(g.titik(g.L), g.titik(0))(g.L - cg - 1.7, g.L - cg + 1.7, LT + 2.5, 4.05, '#6b3b28', { maju: 0.05 });
     // tembok sandaran berlubang kotak, terbuka di tengah untuk tangga
     for (const [a, b] of [
       [-10.6, n === 'S' ? -2.8 : -8],
       [n === 'S' ? 2.8 : 8, 10.6],
     ]) {
       p.kotak(cp + a, cp + b, LT, LT + 0.95, 0.14, '#e4ded0', { mulai: -0.12 });
+      pb(cp - b, cp - a, LT, LT + 0.95, '#e4ded0', { maju: 0.12 });
       if (!hp)
         for (let u = cp + a + 0.35; u < cp + b - 0.2; u += 0.5) {
           p(u - 0.1, u + 0.1, LT + 0.6, LT + 0.8, GELAP, { maju: 0.03 });
@@ -686,24 +692,17 @@ export function tanahMasjid({ datar, garis, kanstin }) {
     [0, -26],
     [-20, -26],
     [-34, -26],
-    [-43, -26],
+    [-51.3, -26],
   ].map(q => msu(...q));
   // jalur orang, bukan jalan kendaraan: beton coklat sempit berpembatas pendek
-  datar(7, 3, petak(-43, 20, -26.55, -25.45), 0.04, { a: 0.366, o: msu(-43, -28), e: () => [3, 3], sd: 1 });
+  datar(7, 3, petak(-51.3, 20, -26.55, -25.45), 0.04, { a: 0.366, o: msu(-43, -28), e: () => [3, 3], sd: 1 });
   for (const s of [-1, 1])
     kanstin(
-      S.map((_, i) => msu([20, 0, -20, -34, -43][i], -26 + s * 0.62)),
+      S.map((_, i) => msu([20, 0, -20, -34, -50.4][i], -26 + s * 0.62)),
       false,
       { sd: 41, h: 0.07, w: 0.13, bl: 0.45, jenis: 1, sisi: s },
     );
-  garis(
-    8,
-    2,
-    [msu(29.2, 13), msu(28, 19), msu(24.5, 26), msu(23.4, 44), msu(18, 48.5), msu(-14, 48.5), [-715.4, 446]],
-    2.2,
-    0.036,
-    { sd: 3 },
-  );
+  garis(8, 2, SETAPAK_MSU, 2.2, 0.036, { sd: 3 });
   garis(
     8,
     2,

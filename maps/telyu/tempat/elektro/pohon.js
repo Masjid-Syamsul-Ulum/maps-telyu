@@ -15,6 +15,7 @@ import {
   PANAHAN,
   TOKO,
   TAPAK_MSU,
+  SETAPAK_MSU,
 } from './denah.js';
 import { kebunMasjid } from './masjid.js';
 import { diJalan, geserGaris } from '../../perkakas/simpang.js';
@@ -254,7 +255,10 @@ export async function pohon(K, tanam) {
     )),
     ...susur(-10.5, 3.6, 1.6, (x, z) => x < -770 && z > 250),
   ];
-  const MSU = kebunMasjid((x, z) => TAPAK_MSU.some(p => dalam(p, x, z)), K.ringkas);
+  const MSU = kebunMasjid(
+    (x, z) => TAPAK_MSU.some(p => dalam(p, x, z)) || K.keGaris(SETAPAK_MSU, x, z) < 1.7,
+    K.ringkas,
+  );
   await K.jeda();
   const jadi = [
     await tanam('perdubelukarelektro', 'belukar', [...sepi(W(bebas(belukar), 0.6, 1.2, 0.18, 0.32)), ...GSG.belukar]),

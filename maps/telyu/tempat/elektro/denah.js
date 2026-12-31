@@ -392,6 +392,16 @@ export const TOKO = [
 // koordinat setempat masjid: u = meter ke utara, t = meter ke timur dari pusatnya, mengikuti arah kiblat (dinding baratnya)
 export const msu = (u, t) => [-675.8 + 0.934 * u - 0.355 * t, 409.5 + 0.358 * u + 0.935 * t];
 export const petakMsu = (u0, u1, t0, t1) => [msu(u0, t0), msu(u1, t0), msu(u1, t1), msu(u0, t1)];
+// setapak keliling aula, dari serambi sampai jalur di sisi parkiran motor
+export const SETAPAK_MSU = [
+  msu(29.2, 13),
+  msu(28, 19),
+  msu(24.5, 26),
+  msu(23.4, 44),
+  msu(18, 48.5),
+  msu(-14, 48.5),
+  [-715.4, 446],
+];
 // yang ditempati masjid dan bangunan di sekelilingnya: pohon tidak tumbuh di sini
 export const TAPAK_MSU = [
   petakMsu(-18, 18, -18, 18), // ruang utama

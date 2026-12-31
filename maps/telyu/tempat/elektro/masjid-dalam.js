@@ -105,7 +105,12 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
       for (let u = sekat; u <= L; u += hp ? 3.6 : 1.8)
         D.balok(F.L3(f, u, -0.05, 4.8), F.L3(f, u, -0.05, 5.8), 0.05, '#4a4d4c');
     }
-    F.kolom(f, [0.25, L * 0.27, L * 0.73, L - 0.25], LT, 8.4, { lebar: 0.42, tonjol: 0.3, warna: ABU });
+    // f.kotak tidak bermuka belakang, padahal tiang ini terlihat juga dari bawah balkon
+    const blk = F.depan(f.titik(L), f.titik(0));
+    for (const u of [0.25, L * 0.27, L * 0.73, L - 0.25]) {
+      f.kotak(u - 0.21, u + 0.21, LT, 8.4, 0.42, ABU, { mulai: -0.12 });
+      polos(blk, L - u - 0.21, L - u + 0.21, LT, 8.4, ABU, 0.12);
+    }
   }
   // lantai dan langit-langit balkon
   for (const q of [
