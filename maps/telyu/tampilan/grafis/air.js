@@ -298,7 +298,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
       k.updateMatrixWorld();
       Fr.setFromProjectionMatrix(M4.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse));
       let y = null,
-        dekat = 34 + Math.max(0, k.position.y) * 3.2; // dari tanah, air yang jauh tertutup pohon
+        dekat = 1e9; // dari tanah, air yang jauh tertutup pohon
       for (const m of L) {
         if (!m.parent) {
           L.delete(m);
@@ -312,7 +312,7 @@ export function air(T, { renderer: r, scene, besar = 0, sembunyi = () => [] }) {
         let d = 1e9;
         for (let i = 0; i < V.count; i++)
           d = Math.min(d, Math.hypot(V.getX(i) + p.x - k.position.x, V.getZ(i) + p.z - k.position.z));
-        if (d < dekat) {
+        if (d < dekat && d < 34 + Math.max(0, k.position.y - V.getY(0) - p.y) * 3.2) {
           dekat = d;
           y = V.getY(0) + p.y;
         }

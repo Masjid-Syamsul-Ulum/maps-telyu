@@ -79,6 +79,7 @@ async function mulai() {
     kanvas: renderer.domElement,
     info: M.jelajah,
     alamat: `../maps/${pilihan.get('map') || 'telyu'}/data/jalur/`,
+    tanah: map.tinggi,
   });
 
   const daerahTermuat = () => map.benda.daerah.children.filter(g => !g.name.startsWith('siluet')).length;

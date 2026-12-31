@@ -1,19 +1,21 @@
-// Sisi selatan kampus: gerbang depan dan lapangan rumput, gedung FIT, gedung "Creating the Future", perpustakaan, gerbang tengah,
+// Sisi selatan kampus: gerbang depan dan lapangan rumput, gedung FIT, FKS (../fks.js), gerbang tengah,
 // bundaran bertugu, jalan raya dengan deretan warung, sungai, kampung, dan apartemen yang belum jadi.
-// Letak dan ukuran dari foto satelit, bentuk dan warna dari rekaman 20 Juli, 13 dan 18 Agustus, dan 14 September 2026.
-// Yang masih perkiraan: tiap rumah di kampung, letak tepat dan tinggi apartemen, muka perpustakaan, dan letak tiap pohon dan mobil.
-// Berkas ini pintu masuknya: bangun() dipanggil tempat/daerah.js, isinya di folder tempat/selatan/. Urutan pemanggilannya menentukan undian acak.
-import { tanah } from './tanah.js';
-import { geserGaris, KALI, CTF, TUGU, BATA, PI } from './denah.js';
-import { gedung } from './gedung.js';
-import { depan } from './depan.js';
-import { luar } from './luar.js';
+// Letak dan ukuran dari foto satelit dan OpenStreetMap (© kontributor OpenStreetMap, ODbL), bentuk dan warna dari foto 360 dari atap mobil
+// (30 Desember 2026) dan rekaman drone.
+// Yang masih perkiraan: tiap rumah di kampung, letak tepat dan tinggi apartemen, muka gedung yang tidak kelihatan dari jalan, dan letak tiap pohon dan mobil.
 import { JALAN } from '../kampus.js';
 import { motorParkir } from '../../benda/motor.js';
+import { bangunFKS, pohonFKS, MOBILFKS } from '../fks.js';
+import { PI, TUGU, BATA, KALI, geserGaris } from './denah.js';
+import { tanah } from './tanah.js';
+import { gedung } from './gedung.js';
+import { parkir } from './mobil.js';
+import { depan } from './depan.js';
+import { luar } from './luar.js';
 import { pohon } from './pohon.js';
 
 export async function bangun({ T, K, lantai, tanam, hp, jeda, mobil: mobilParkir }) {
-  const parkir = []; // diisi depan(), dijadikan mobil di akhir
+  parkir.length = 0;
   const g = await lantai(tanah);
   await jeda();
   {
@@ -27,28 +29,18 @@ export async function bangun({ T, K, lantai, tanam, hp, jeda, mobil: mobilParkir
       g.add(kali);
     }
   }
-  g.add(...(await gedung(K)).children);
-  await jeda();
-  g.add(...(await depan(K, parkir)).children);
-  await jeda();
-  g.add(...(await luar(K)).children);
+  g.add(...(await gedung(K, T)).children);
   await jeda();
   {
-    const n = [-0.572, 0.82],
-      c = [(CTF[0][0] + CTF[3][0]) / 2, (CTF[0][1] + CTF[3][1]) / 2];
-    g.add(
-      K.tulisan('Creating the Future', {
-        w: 27,
-        h: 2.6,
-        x: c[0] + n[0] * 0.62 + 3.6,
-        y: 12.9,
-        z: c[1] + n[1] * 0.62 + 2.6,
-        arah: Math.atan2(n[0], n[1]),
-        warna: '#96525a',
-        tebal: 700,
-      }),
-    );
+    const lama = K.benih();
+    g.add(...(await bangunFKS(K, T)).children);
+    K.benih(lama);
   }
+  await jeda();
+  g.add(...(await depan(K, T)).children);
+  await jeda();
+  g.add(...(await luar(K, T)).children);
+  await jeda();
   for (const [t, u, w] of [
     ['Telkom', -1, 7],
     ['University', 1, 9.4],
@@ -73,8 +65,8 @@ export async function bangun({ T, K, lantai, tanam, hp, jeda, mobil: mobilParkir
       L = [];
     for (let k = 0; k < 6; k++)
       for (let i = 0; i < 26; i++) {
-        const x = -345 + i * 1.62,
-          z = 449 - i * 1.78 + 0,
+        const x = -341 + i * 1.62,
+          z = 452 - i * 1.78,
           u = (k - 2.5) * 2.7;
         const X = x + u * 0.72,
           Z = z + u * 0.69;
@@ -98,6 +90,7 @@ export async function bangun({ T, K, lantai, tanam, hp, jeda, mobil: mobilParkir
     g.add(motorParkir(K, T, L));
   }
   g.add(...(await pohon(K, tanam)));
-  if (mobilParkir) g.add(await mobilParkir(parkir.filter((_, i) => i % 6 < 2)));
+  g.add(...(await pohonFKS(K, tanam)));
+  if (mobilParkir) g.add(await mobilParkir([...parkir.filter((_, i) => i % 6 < 2), ...MOBILFKS]));
   /* sepertiganya saja, berdua-dua: mobil parkir yang banyak membuat gambar berat */ return g;
 }

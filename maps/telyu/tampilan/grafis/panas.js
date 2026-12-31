@@ -10,7 +10,8 @@ const LAPIS = 30,
   POTONG = 4,
   POTONG_MUAT = 45,
   KB = 350e3,
-  KB_MUAT = 12e6;
+  KB_MUAT = 12e6,
+  GAMBAR = ['map', 'alphaMap', 'normalMap', 'roughnessMap', 'emissiveMap'];
 
 export function cicil() {
   let sejak = performance.now(),
@@ -48,6 +49,7 @@ export function panas(T, { renderer: r, scene, L, C }) {
   const kam = new T.PerspectiveCamera(50, 1, 0.1, 10),
     sudah = new WeakMap(),
     jenis = new Set(),
+    periksa = new WeakMap(),
     naik = new WeakSet(),
     gelap = new T.Scene(),
     layar = new Map();
@@ -118,6 +120,15 @@ export function panas(T, { renderer: r, scene, L, C }) {
         n += q.array?.byteLength || 0;
       }
     }
+    for (const b of [].concat(m.material))
+      for (const k of GAMBAR) {
+        const t = b[k],
+          i = t?.image;
+        if (t && !naik.has(t)) {
+          naik.add(t);
+          if (r.properties.get(t).__version !== t.version) n += (i?.width * i?.height || 0) * 4;
+        }
+      }
     return n;
   };
   // sementara: hanya benda di daftar yang tampak di lapis 30, tiga titik saja, tidak peduli letak dan keadaannya
@@ -199,18 +210,56 @@ export function panas(T, { renderer: r, scene, L, C }) {
         kePeta(() => r.compile(q, kam, gelap));
       }
     // 2. tunggu kartu grafis selesai menyusun
-    for (let t0 = performance.now(); performance.now() - t0 < 20000 && r.info.programs.some(p => !p.isReady());)
+    for (
+      let t0 = performance.now();
+      performance.now() - t0 < 20000 && !r.getContext().isContextLost() && r.info.programs.some(p => !p.isReady());
+    )
       await C.napas();
+    // 2b. shader yang ditolak kartu grafisnya: bendanya tidak tergambar sama sekali dan tanpa pesan apa pun.
+    // Bahannya diganti versi polos, dan namanya ditulis di konsol
+    {
+      const G = r.getContext(),
+        rusak = b => {
+          const p = r.properties.get(b).currentProgram;
+          if (!p || (!periksa.has(p) && !p.isReady())) return false;
+          // tiap shader cukup ditanya sekali
+          if (!periksa.has(p)) periksa.set(p, !G.getProgramParameter(p.program, G.LINK_STATUS) && !G.isContextLost());
+          return periksa.get(p);
+        },
+        U = new Set();
+      for (const m of M)
+        for (const b of [].concat(m.material))
+          if (!b.isShaderMaterial && !U.has(b) && rusak(b)) {
+            U.add(b);
+            b.onBeforeCompile = () => {};
+            b.customProgramCacheKey = () => 'polos';
+            b.needsUpdate = true;
+            keLayar(() => r.compile(m, kam, scene));
+          }
+      if (U.size) {
+        console.warn('shader ditolak kartu grafis, diganti versi polos:', [...U].map(b => b.name || b.type).join(', '));
+        for (let t0 = performance.now(); performance.now() - t0 < 8000 && r.info.programs.some(p => !p.isReady());)
+          await C.napas();
+      }
+    }
     // 3. pemakaian pertama dan unggahan, dicicil menurut besarnya. Shader yang baru satu per satu
     const baru = new Set(B);
     let D = [],
-      n = 0;
+      n = 0,
+      kini = 0;
     const kirim = async () => {
       if (!D.length) return;
       keLayar(() => gambar(D, scene));
+      kini += n;
       D = [];
       n = 0;
-      await jeda();
+      if (C.terburu) return jeda();
+      // jatah waktu saja tidak cukup: perintahnya cepat dikirim, tapi kartu grafis HP baru mengerjakannya sesudah itu.
+      // Jadi banyaknya per gambar juga dibatasi
+      if (kini >= KB) {
+        kini = 0;
+        await C.napas();
+      } else await jeda();
     };
     for (const q of W) {
       await jeda();

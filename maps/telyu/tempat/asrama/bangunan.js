@@ -1,6 +1,6 @@
 // Bangunan selain gedung asrama: kantin, TJ Mart, Dormitory Hall, kompos, Asrama Park, dan kios.
 // Dipakai: bangunanAsrama({ shed, box, polos, C, RM })
-import { KANTIN, MART, AULA, KOMPOS, TAMAN, KIOS } from './tapak.js';
+import { KANTIN, MART, KOMPOS, TAMAN, KIOS } from './tapak.js';
 
 // dipanggil dari tempat/tult/; shed = bangunan beratap miring satu arah
 export function bangunanAsrama({ shed, box, polos, C, RM }) {
@@ -73,18 +73,22 @@ export function bangunanAsrama({ shed, box, polos, C, RM }) {
     tembok(B, Math.min(hd, hb), c);
     shed(B[0], B[1], B[2], B[3], hd, hb, B[4], c, sel, atap, 1);
   };
-  const terbuka = (B, hd, hb, sel, atap) => shed(B[0], B[1], B[2], B[3], hd, hb, B[4], putih, sel, atap, 1);
   const krem = C('#c6bba8'),
     putih = C('#d9d8d3');
   pelana(KANTIN, 4.2, 6.4, krem, 1, C('#b9a893'));
   pelana(MART, 3.6, 5, putih, 1, C('#a9a49b'));
-  pelana(AULA, 4.2, 6, krem, 1, C('#cfc4b2'));
-  miring(KOMPOS, 3.2, 3.8, putih, 1, C('#d8d5cd')); // Dormitory Hall dan TJ Mart; pengelolaan kompos
+  // Dormitory Hall dan dua atap di tepi lapangan bola sekarang digambar tempat/asrama-depan.js dan tempat/tengah.js menurut
+  // foto 360. Atap lamanya tetap dibuat di bawah tanah dengan jumlah titik yang sama: cahaya panggang mencocokkan mesh lewat
+  // jumlah titiknya, dan undian warnanya dipakai bersama
+  const hilang = (x, z, w, d, r = 0) => shed(x, z, w, d, -3, -3.4, r, putih, 1, putih, 1);
+  tembok([-204.2, -22.5, 12.6, 58.9, 0], -0.25, putih);
+  hilang(-207.35, -22.5, 6.3, 58.9);
+  hilang(-201.05, -22.5, 6.3, 58.9);
+  miring(KOMPOS, 3.2, 3.8, putih, 1, C('#d8d5cd')); // pengelolaan kompos
   pelana(TAMAN[0], 3.6, 3.6, putih, 1, C('#b3b3b0'));
   miring(TAMAN[1], 3.2, 3.6, putih, 1, C('#a9a9a6'));
   miring(TAMAN[2], 3.2, 3.6, putih, 1, C('#bdbcb8'));
-  terbuka(KIOS[0], 2.8, 3.2, 1, C('#cdc2b0'));
-  terbuka(KIOS[1], 2.8, 3.2, 2, C('#a9817c'));
+  for (const q of KIOS) hilang(...q);
   // gawang dan pagar lapangan bola: lihat tempat/tengah.js
   // bangku di sepanjang lorong
   for (const [x, z, r] of [

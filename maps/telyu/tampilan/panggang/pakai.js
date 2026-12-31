@@ -4,6 +4,8 @@
 // menurut letaknya, jadi di sini tinggal tanahnya.
 // Yang diredupkan hanya cahaya lingkungan (rata dan kilap); matahari langsung tetap urusan peta bayangan.
 // Tidak menambah draw call. Mesh yang bentuknya sudah berubah sejak dipanggang dikenali dari tandanya dan memakai cara cadangan.
+import { GLSL_LERENG, kerutLereng } from '../lereng-gambar.js';
+import { LERENG } from '../../perkakas/lereng.js';
 const RM = 1.3,
   buka = s => s * s * RM;
 const UJI = { value: 0 };
@@ -264,6 +266,7 @@ export async function pakai(
     m.onBeforeCompile = (s, r) => {
       lama.call(m, s, r);
       Object.assign(s.uniforms, U);
+      kerutLereng(s);
       const at =
         cara === 'tanah'
           ? ''
@@ -271,7 +274,7 @@ export async function pakai(
             ? 'attribute vec4 aPg;centroid varying vec4 vPg;'
             : 'attribute vec4 aPg;varying vec4 vPg;\n#ifdef USE_INSTANCING\nattribute float aPi;\n#endif\n';
       s.vertexShader = s.vertexShader
-        .replace('void main() {', `uniform vec3 pgAsal;varying vec3 vPgW;${at}\nvoid main() {`)
+        .replace('void main() {', `uniform vec3 pgAsal;varying vec3 vPgW;${at}${GLSL_LERENG()}\nvoid main() {`)
         .replace(
           /#include <fog_vertex>/,
           `#include <fog_vertex>
@@ -279,7 +282,7 @@ export async function pakai(
 	#ifdef USE_INSTANCING
 	q=instanceMatrix*q;
 	#endif
-	vPgW=(modelMatrix*q).xyz-pgAsal;}
+	vPgW=(modelMatrix*q).xyz-pgAsal;${LERENG.aktif ? 'vPgW.y-=lereng(vPgW.xz);' : ''}}
 	${
     cara === 'tanah'
       ? ''
@@ -324,7 +327,7 @@ export async function pakai(
       );
       s.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => k0 + '|pg-' + cara;
+    m.customProgramCacheKey = () => k0 + '|pg2-' + cara;
     m.needsUpdate = true;
   };
   // ---------- semua mesh

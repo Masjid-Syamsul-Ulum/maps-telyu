@@ -1,74 +1,112 @@
-// Di luar pagar selatan. Dipakai tempat/selatan/: await luar(K)
+// Di luar pagar selatan: warung sepanjang jalan raya, tiang listrik, turap sungai, kampung, dan apartemen. Dipanggil index.js.
 import { JALAN } from '../kampus.js';
-import { geserGaris, KALI, APART } from './denah.js';
 import { diJalan } from '../../perkakas/simpang.js';
+import { fasad, undi } from '../../perkakas/fasad.js';
+import { KALI, geserGaris } from './denah.js';
+const APART = [-452, 588]; // pusat podium apartemen
 
 // di luar pagar: warung sepanjang jalan, turap sungai, kampung, apartemen
-async function luar(K) {
+export async function luar(K, T) {
   const D = K.daerah('luar'),
     RM = K.rumah(17),
     { R, C, dalam, keGaris } = K,
     S = JALAN.raya[0];
+  // warung satu lantai yang berderet rapat di seberang jalan: atap seng landai, mulut gelap, meja dagangan, kain spanduk pendek, dan pagar besi di tepi trotoar
+  const F = fasad(T, D, K);
   await K.jeda();
   {
-    const p = geserGaris(S, 10.4);
+    const p = geserGaris(S, 7.4),
+      hp = K.ringkas,
+      AT = ['#5f463c', '#6b4c40', '#58524c', '#77706a', '#4e4844', '#7a5a4d'],
+      KAIN = ['#8d3c38', '#3f6582', '#b0924c', '#4d7050', '#9b958a', '#b5652f', '#5a4a78'],
+      DG = ['#8b3a34', '#c2a24e', '#4d6d86', '#d9d4c8', '#5c7a50'];
     for (let i = 3; i < p.length - 3; i++) {
-      const [A, B] = [p[i], p[i + 1]],
-        L = Math.hypot(B[0] - A[0], B[1] - A[1]),
-        r = Math.atan2(B[1] - A[1], B[0] - A[0]),
-        n = Math.round(L / 4);
+      await K.jeda();
+      const f0 = F.depan(p[i + 1], p[i]),
+        f = f0.N[2] < 0 || f0.N[0] > 0.3 ? f0 : F.depan(p[i], p[i + 1]),
+        L = f.L,
+        n = Math.max(1, Math.round(L / 3.9)),
+        w = L / n;
+      f.kotak(0, L, -0.1, 0.16, 4.2, '#8f8b82', { mulai: -4.4 });
       for (let k = 0; k < n; k++) {
-        const t = (k + 0.5) / n,
-          x = A[0] + (B[0] - A[0]) * t,
-          z = A[1] + (B[1] - A[1]) * t,
-          w = L / n,
-          nx = -Math.sin(r),
-          nz = Math.cos(r),
-          y = R(-0.06, 0.06);
-        const q = (u, v, h) => [x + Math.cos(r) * u + nx * v, h + y, z + Math.sin(r) * u + nz * v],
-          W = w * 0.49,
-          g = R(0.62, 1),
-          c = [g, g * R(0.92, 1), g * R(0.8, 0.98)],
-          b = c.map(e => e * 0.75),
-          a = g < 0.74 ? 4 : g < 0.9 ? 6 : 5;
-        RM.bidang(
-          [q(-W, -0.5, -0.2), q(W, -0.5, -0.2), q(W, -0.5, 2.7), q(-W, -0.5, 2.7)],
-          [-nx, 0, -nz],
-          11,
-          c,
-          (i + k) % 2 ? [0, 1, 0, 1] : [1, 0, 0, 1],
-          b,
+        const u = k * w,
+          h = 2.55 + 0.3 * undi(i, k),
+          a = AT[Math.floor(undi(k, i, 3) * 6)],
+          q = undi(i, k, 7),
+          g = (x, e, y) => {
+            const [X, Z] = f.titik(x, e);
+            return [X, y, Z];
+          };
+        if (diJalan(...f.titik(u + w / 2, -1.5), 1)) continue;
+        D.bidang(
+          'seng',
+          [g(u - 0.05, 0.5, h), g(u + w + 0.05, 0.5, h), g(u + w + 0.05, -4.4, h + 0.8), g(u - 0.05, -4.4, h + 0.8)],
+          [0, 1, 0],
+          C(a),
         );
-        RM.bidang(
-          [q(-W, 2.5, -0.2), q(W, 2.5, -0.2), q(W, 2.5, 3.2), q(-W, 2.5, 3.2)],
-          [nx, 0, nz],
-          14,
-          c,
-          [0, 0.7, 0, 1],
-          b,
+        D.bidang(
+          'tembok',
+          [g(u, 0.5, h - 0.03), g(u + w, 0.5, h - 0.03), g(u + w, -4.4, h + 0.77), g(u, -4.4, h + 0.77)],
+          [0, -1, 0],
+          C('#3a3430'),
         );
-        for (const e of [-1, 1])
-          RM.bidang(
-            [q(e * W, -0.5, -0.2), q(e * W, 2.5, -0.2), q(e * W, 2.5, 3.2), q(e * W, -0.5, 2.7)],
-            [Math.cos(r) * e, 0, Math.sin(r) * e],
-            12,
-            c,
-            [0, 0.5, 0, 1],
-            b,
-          );
-        for (const [e, m] of [
-          [0, 1],
-          [-0.04, -1],
-        ])
-          RM.bidang(
-            [q(-w / 2, -2.6, 2.55 + e), q(w / 2, -2.6, 2.55 + e), q(w / 2, 2.9, 3.35 + e), q(-w / 2, 2.9, 3.35 + e)],
-            [0, m, 0],
-            a,
-            m > 0 ? [g, g, g] : [0.3, 0.29, 0.28],
-            [0.05, 0.55, 0, 0.8],
-          );
+        f(u, u + w, 0, h + 0.3, ['#1d1a17', '#26201b', '#1b1d1e', '#2a241d'][Math.floor(q * 4)], {
+          maju: -2.6,
+          b: 'tembok',
+        });
+        f.kotak(u - 0.06, u + 0.06, 0, h + 0.2, 2.9, '#4b443c', { mulai: -2.7 });
+        D.bidang(
+          'tembok',
+          [g(u + w, -4.4, 0), g(u, -4.4, 0), g(u, -4.4, h + 0.75), g(u + w, -4.4, h + 0.75)],
+          f.N.map(v => -v),
+          C('#8d867a'),
+        );
+        if (q < 0.16) f(u + 0.15, u + w - 0.15, 0.16, 2.2, '#7d8587', { b: 'bilah', maju: 0 });
+        else {
+          f.kotak(u + 0.3, u + w * (0.5 + 0.4 * undi(k, 5, i)), 0.16, 1.05, 0.6, KAIN[Math.floor(undi(i, k, 9) * 7)], {
+            mulai: -0.7,
+          });
+          if (!hp) {
+            for (let j = 0; j < 5; j++)
+              f.kotak(
+                u + 0.4 + j * 0.3,
+                u + 0.58 + j * 0.3,
+                1.05,
+                1.25 + 0.2 * undi(j, k),
+                0.2,
+                DG[(j * 3 + k + i) % 5],
+                { mulai: -0.5 },
+              );
+            f.kotak(u + 0.4, u + w - 0.4, 0.55, 0.6, 0.35, '#7a5f45', { mulai: -1.9 });
+            f.kotak(u + 0.3, u + w - 0.3, 0.82, 0.88, 0.6, '#8a6d50', { mulai: -1.5 });
+          }
+        }
+        if (undi(k, i, 11) < 0.42) {
+          const b = KAIN[Math.floor(undi(k, i, 13) * 7)];
+          f.kotak(u + 0.15, u + w - 0.15, h - 0.62, h - 0.1, 0.03, b, { mulai: 0.36 });
+          if (!hp) f(u + 0.5, u + w * 0.7, h - 0.45, h - 0.27, '#e4e0d4', { maju: 0.4 });
+        }
+        D.balok(g(u + 0.05, 0.4, 0), g(u + 0.05, 0.4, h), 0.07, '#6b6259');
       }
     }
+    // tiang listrik dan kabelnya
+    const tl = geserGaris(S, 5.2),
+      T3 = [];
+    for (let i = 2; i < tl.length - 2; i++) {
+      const [x, z] = tl[i];
+      if (diJalan(x, z, 0.2)) continue;
+      D.tabung(x, z, 0.13, 0, 8.4, '#8f8d87', { n: hp ? 5 : 8, r1: 0.09, tutup: false });
+      D.kotak(x, z, 1.5, 0.1, 7.7, 7.85, 0.7, '#7a7770');
+      T3.push([x, z]);
+    }
+    for (let i = 0; i < T3.length - 1; i++)
+      for (const y of hp ? [7.8] : [7.8, 7.3, 6.8]) {
+        const [a, b] = [T3[i], T3[i + 1]],
+          m = [(a[0] + b[0]) / 2, y - 0.5, (a[1] + b[1]) / 2];
+        D.balok([a[0], y, a[1]], m, 0.03, '#26282a');
+        D.balok(m, [b[0], y, b[1]], 0.03, '#26282a');
+      }
+    F.pagarpipa(geserGaris(S, 6.55).slice(4, 13), { h: 0.95, baris: 3, jarak: 2.2, warna: '#8b9092', t: 0.05 });
   }
   await K.jeda();
   for (const e of [4.4, -4.4]) {
@@ -91,7 +129,7 @@ async function luar(K) {
   await K.jeda();
   D.kotak(-538, 484, 1.8, 14, 0.5, 0.75, 0.1, '#a7a49b', { bawah: true });
   for (const e of [-0.9, 0.9]) D.balok([-538 + e, 1.5, 477], [-538 + e, 1.5, 491], 0.07, '#8d9092');
-  // rumah kampung: petak berjajar mengikuti sungai, bentuk dan warnanya diundi (tempat/sekitar.js)
+  // rumah kampung: petak berjajar mengikuti sungai, bentuk dan warnanya diundi (sekitar.js)
   await K.jeda();
   const APB = (x, z) => Math.abs(x - APART[0]) < 38 && Math.abs(z - APART[1]) < 24;
   await K.jeda();
@@ -148,9 +186,9 @@ async function luar(K) {
     for (const q of tepi) D.kotak(...q, 0.8, 0.8, 0, 17.6, 0.35, '#d3cab9', { atap: false });
     for (const [a, w, c, m] of [
       [-26, 15, '#e0ddd4', 1],
-      [-8.6, 15, '#b9a688', 0],
-      [9, 15, '#dcd3c2', 0],
-      [26, 14, '#c4b498', 0],
+      [-8.6, 15, '#c9c3b6', 0],
+      [9, 15, '#dedbd2', 0],
+      [26, 14, '#cbc6ba', 0],
     ]) {
       const p = D.sudut(...f(a, 3), w, 19, Math.atan2(u[1], u[0])),
         H = 74 + a * 0.06;
@@ -173,9 +211,7 @@ async function luar(K) {
     }
   }
   await K.jeda();
-  const G = await D.jadi();
+  const G = F.pasang(await D.jadi());
   G.add(K.jadiRumah(RM));
   return G;
 }
-
-export { luar };

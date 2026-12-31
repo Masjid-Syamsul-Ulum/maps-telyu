@@ -305,10 +305,12 @@ function bahanMobil(T, pohon) {
 }
 
 // bayangan sentuh: satu tekstur gambar sendiri, satu InstancedMesh untuk semua mobil
+let GELAP = null; // isi gambarnya sama untuk semua daerah, jadi dihitung sekali
 function bayanganSentuh(T, L) {
   const W = 64,
     H = 128,
-    d = new Uint8Array(W * H * 4),
+    ada = GELAP,
+    d = (GELAP ||= new Uint8Array(W * H * 4)),
     sd = (x, y, a, b, r) => {
       const u = Math.abs(x) - a + r,
         v = Math.abs(y) - b + r;
@@ -318,17 +320,18 @@ function bayanganSentuh(T, L) {
       x = Math.min(1, Math.max(0, (x - a) / (b - a)));
       return x * x * (3 - 2 * x);
     };
-  for (let j = 0; j < H; j++)
-    for (let i = 0; i < W; i++) {
-      const x = (((i + 0.5) / W) * 2 - 1) * 1.25,
-        y = (((j + 0.5) / H) * 2 - 1) * 2.65,
-        s = sd(x, y, 0.86, 2.12, 0.3);
-      let a = 0.8 * Math.pow(1 - st(-0.42, 0.36, s), 1.15) + 0.1 * st(0.05, -0.35, s);
-      for (const wy of [1.33, -1.33])
-        for (const wx of [0.75, -0.75])
-          a = Math.max(a, 0.9 * Math.exp(-(((x - wx) / 0.15) ** 2 + ((y - wy) / 0.24) ** 2)));
-      d[(j * W + i) * 4 + 3] = Math.min(255, a * 255) | 0;
-    }
+  if (!ada)
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const x = (((i + 0.5) / W) * 2 - 1) * 1.25,
+          y = (((j + 0.5) / H) * 2 - 1) * 2.65,
+          s = sd(x, y, 0.86, 2.12, 0.3);
+        let a = 0.8 * Math.pow(1 - st(-0.42, 0.36, s), 1.15) + 0.1 * st(0.05, -0.35, s);
+        for (const wy of [1.33, -1.33])
+          for (const wx of [0.75, -0.75])
+            a = Math.max(a, 0.9 * Math.exp(-(((x - wx) / 0.15) ** 2 + ((y - wy) / 0.24) ** 2)));
+        d[(j * W + i) * 4 + 3] = Math.min(255, a * 255) | 0;
+      }
   const t = new T.DataTexture(d, W, H);
   t.magFilter = T.LinearFilter;
   t.minFilter = T.LinearMipmapLinearFilter;
@@ -507,7 +510,7 @@ export function cars(T, { aniso = 4, gltf, env, daftar = PARKED } = {}) {
         (d.debu ?? 0.4) * 0.45 -
         (c[0] + c[1] + c[2] < 0.9
           ? 0.36
-          : 0.3); /*nyata.js menambah debu bawaan .26; cat gelap memperlihatkan debu jauh lebih terang daripada fotonya*/
+          : 0.3); /* tampilan/nyata/ menambah debu bawaan .26; cat gelap memperlihatkan debu jauh lebih terang daripada fotonya*/
       A[3][i * 2 + 1] = (d.kusam ? 1 : 0) + 2 * Math.round((d.x * 0.37 + d.z * 0.71 + 100) * 4);
     });
     for (const [nm, mt] of [

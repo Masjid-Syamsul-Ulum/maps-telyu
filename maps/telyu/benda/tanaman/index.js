@@ -11,6 +11,7 @@ import { bentukMenjari } from './menjari.js';
 import { bentukPerdu } from './perdu.js';
 import { bentukPeneduh } from './peneduh.js';
 import { bentukHias } from './hias.js';
+import { bentukBarat } from './barat.js';
 import { penanam } from './tanam.js';
 import { letakPohon } from './letak-pohon.js';
 import { letakTepi } from './letak-tepi.js';
@@ -19,6 +20,8 @@ import { pulauData } from './pulau-data.js';
 import { rumputPulau } from './pulau.js';
 import { tanamanTambahan } from './tambahan.js';
 import { untukDaerah } from './daerah.js';
+
+export { susurPagar } from './barat.js';
 
 export function plants(T, { aniso = 8, hemat = false } = {}) {
   const G = new T.Group();
@@ -34,6 +37,7 @@ export function plants(T, { aniso = 8, hemat = false } = {}) {
   tambah(bentukPerdu);
   tambah(bentukPeneduh);
   tambah(bentukHias);
+  tambah(bentukBarat);
 
   // letak
   tambah(penanam);

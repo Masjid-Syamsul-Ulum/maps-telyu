@@ -29,7 +29,7 @@ export function penanam(bekal) {
       M.compose(V(x, y, z), Qt.setFromAxisAngle(UP, r ?? R(0, 6.28)), S);
       m.setMatrixAt(i, M);
       const k = col
-        ? /^(pohon|peneduh|jarang)/.test(jenis)
+        ? /^(pohon|peneduh|jarang|trembesi)/.test(jenis)
           ? hangat(col, jenis[1] !== 'o')
           : col
         : [R(0.92, 1.08), R(0.95, 1.05), R(0.9, 1.06)];

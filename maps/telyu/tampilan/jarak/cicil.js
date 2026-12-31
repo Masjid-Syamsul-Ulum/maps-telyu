@@ -34,6 +34,15 @@ export function cicilJarak(bekal) {
     while (!q.done);
     return q.value;
   };
+  function* ringankan(g, L) {
+    const o = [];
+    for (const [mulai, sel] of L) {
+      yield;
+      o.push({ mulai, g: rapatkan(T, g, sel) });
+    }
+    yield;
+    return o;
+  }
   function* cicil(grup) {
     const semua = [],
       n0 = [dorong.length, potong.length];
@@ -46,6 +55,7 @@ export function cicilJarak(bekal) {
       leburDiam(semua);
     }
     for (const m of semua) {
+      yield;
       const g = m.geometry,
         n = (g.index ? g.index.count : g.attributes.position.count) / 3,
         nm = m.name;
@@ -80,29 +90,22 @@ export function cicilJarak(bekal) {
           if (n > 200)
             ulang(
               m,
-              irit
-                ? [
-                    ...MOBIL.map(([mulai, sel]) => ({ mulai: mulai * 0.55, g: rapatkan(T, g, sel) })),
-                    { mulai: 85, g: rapatkan(T, g, 0.32) },
-                  ]
-                : MOBIL.map(([mulai, sel]) => ({ mulai, g: rapatkan(T, g, sel) })),
+              yield* ringankan(g, irit ? [...MOBIL.map(([mulai, sel]) => [mulai * 0.55, sel]), [85, 0.32]] : MOBIL),
             );
           if (irit && n > 200)
             dorong.at(-1).penuh = true; /* bentuknya berat, jadi tiap mobil memakai tingkatnya sendiri */
         } else if (nm === 'skuter')
           ulang(
             m,
-            n > 600
-              ? [
-                  { mulai: hp ? 9 : 16, g: rapatkan(T, g, 0.06) },
-                  { mulai: hp ? 26 : 42, g: rapatkan(T, g, 0.15) },
-                  { mulai: hp ? 70 : 110, g: rapatkan(T, g, 0.3) },
-                  ...(irit ? [{ mulai: 115, g: rapatkan(T, g, 0.42) }] : []),
-                ]
-              : [
-                  { mulai: 45, g: rapatkan(T, g, 0.15) },
-                  { mulai: 120, g: rapatkan(T, g, 0.26) },
-                ],
+            yield* ringankan(
+              g,
+              n > 600
+                ? [[hp ? 9 : 16, 0.06], [hp ? 26 : 42, 0.15], [hp ? 70 : 110, 0.3], ...(irit ? [[115, 0.42]] : [])]
+                : [
+                    [45, 0.15],
+                    [120, 0.26],
+                  ],
+            ),
           );
         else if (nm === 'asrama' && irit) {
           // muka barat dan timurnya tidak pernah terlihat bersamaan dari tanah: yang membelakangi mata dilewati

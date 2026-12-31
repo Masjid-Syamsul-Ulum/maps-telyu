@@ -604,6 +604,8 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
       );
     };
   // satu rumah = dua bidang atap dan empat dinding (jauh: dua dinding). Blok = rumah berjajar di kedua sisi gang
+  // sisi: 1 = lengkap, 0 = tanpa dinding samping, 2 = dindingnya cuma di deret paling luar (dari jauh yang di dalam tertutup deret
+  // depannya). Undiannya sama, jadi rumahnya persis sama
   const blok = (benih, luas, baris, w0, d0, sisi) => {
     const K = kumpulan(T, benih),
       b = luas / baris,
@@ -806,7 +808,7 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
           );
       }
     };
-    const satu = (x, z, w, d, h, r) => {
+    const satu = (x, z, w, d, h, r, tembok = true) => {
       if (!polosan && ub() < (sisi ? 0.54 : 0.3)) {
         for (let i = 0; i < 6; i++) q();
         /* sebanyak undian rumah biasa di bawah, supaya rumah sesudahnya tidak bergeser */ return ragam(
@@ -849,15 +851,16 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
           [0, 1, 0, 1],
           cb,
         );
-        K.bidang(
-          [f(-W * g, 0, g * D), f(W * g, 0, g * D), f(W * g, h, g * D), f(-W * g, h, g * D)],
-          n(0, 0, g),
-          two,
-          cd,
-          [0, 1, 0, 1],
-          kaki,
-        );
-        if (sisi) {
+        if (tembok)
+          K.bidang(
+            [f(-W * g, 0, g * D), f(W * g, 0, g * D), f(W * g, h, g * D), f(-W * g, h, g * D)],
+            n(0, 0, g),
+            two,
+            cd,
+            [0, 1, 0, 1],
+            kaki,
+          );
+        if (sisi === 1) {
           K.bidang(
             [f(g * W, 0, g * D), f(g * W, 0, -g * D), f(g * W, h, -g * D), f(g * W, h, g * D)],
             n(g, 0, 0),
@@ -890,6 +893,7 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
             d,
             q() < 0.34 ? R(5.4, 7.2) : R(2.9, 4),
             R(-0.05, 0.05) + (q() < 0.12 ? PI / 2 : 0),
+            sisi !== 2 || j === 0 || j === baris - 1,
           );
         x += w + (q() < 0.15 ? R(2, 6) : 0.2);
       }
@@ -1025,6 +1029,23 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
     G.add(besar);
     G.add(jalanSelatan(T, besar.userData.kabel));
   }
+  // bentuk dari jauh, dipakai mode ringan dan HP (tampilan/jarak/): [mulai dari sekian meter, bentuknya]
+  [
+    [3, 62, 5, 8.5, 9],
+    [4, 62, 5, 9.5, 8.6],
+    [5, 62, 4, 11, 10],
+  ].forEach((a, i) => {
+    DEKAT[i].userData.jauh = () => [
+      [300, blok(...a, 0)],
+      [620, blok(...a, 2)],
+    ];
+  });
+  [
+    [6, 124, 6, 15, 14],
+    [7, 124, 6, 17, 13],
+  ].forEach((a, i) => {
+    JAUH[i].userData.jauh = () => [[800, blok(...a, 2)]];
+  });
   const muat = (r, x, z, k) => {
     for (const [a, b] of [
       [0, 0],

@@ -10,6 +10,7 @@
 // jatah kecil, yang dekat didahulukan,
 // dan tidak ada yang dipaksa selesai dalam satu bingkai kecuali kameranya benar-benar pindah tempat.
 // Lampu kedua dan seterusnya cuma pembawa peta bayangan; cahayanya dihitung sekali (lihat LAMPU di inti.js).
+import { tinggiLereng } from '../../perkakas/lereng.js';
 const SISA = `if(gugus.w!=1.&&gfSisa<1.){
     float jr=gugus.w-2.*step(1.5,gugus.w);
     transformed=gugus.xyz+(transformed-gugus.xyz)*(1.-smoothstep(gfSisa*.996,gfSisa*1.2,jr))*min(pow(gfSisa,-.44),3.4);
@@ -203,8 +204,8 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   const tegak = new WeakMap(),
     tinggi = g => {
       const P = g.attributes.position;
-      let h = tegak.get(P);
-      if (h === undefined) {
+      let h = tegak.get(P) ?? P.tegak;
+      /* tanah miring: tinggi bendanya sendiri, dihitung lereng-gambar.js sebelum dinaikkan */ if (h === undefined) {
         let a = 1e9,
           b = -1e9;
         for (let i = 0; i < P.count; i++) {
@@ -223,7 +224,7 @@ export function bayang(T, { renderer: r, akar, arah, tingkat, hemat = null }) {
   // menyiapkan satu peta: letak kamera matahari dan daftar benda di dalam kotaknya
   function mulai(t, J, x, z) {
     const px = (t.jari * 2) / t.ukuran;
-    pusat.set(x, 6, z);
+    pusat.set(x, 6 + tinggiLereng(x - akar.position.x, z - akar.position.z), z);
     t.p.copy(pusat);
     t.kotor = false;
     const a = Math.round(pusat.dot(kiri) / px) * px,

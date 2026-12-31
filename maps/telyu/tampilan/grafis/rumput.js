@@ -3,6 +3,7 @@
 //   const R = rumput(T, { renderer, scene, akar, jumlah, jauh, sembunyi });   R.ikut(kamera);  R.segarkan();
 // Rumpunnya selalu itu-itu juga: yang tertinggal di belakang kamera dipindah ke depan, di tempat yang tetap di dunia.
 import { bersama } from './inti.js';
+import { tinggiLereng } from '../../perkakas/lereng.js';
 const LANTAI =
     /^(lahan|lahandekat|soil|lawn|rumput|dataran|kebun|asphalt|road|herring|block|red|conc|walk|plaza|green|paint|yellow|kanstin|curb|air|granit)$/,
   ATAS = 1.3,
@@ -27,7 +28,9 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
     gfKotak: { value: new T.Vector4(0, 0, 1 / L, 0) },
     gfKam: { value: new T.Vector3() },
     gfAsal: { value: akar.position },
+    gfAlas: { value: new T.Vector2(ATAS, DALAM) }, // tinggi kamera foto dan dalamnya; berubah di tanah miring
   };
+  const tanah = (x, z) => tinggiLereng(x - akar.position.x, z - akar.position.z);
   // satu rumpun = lima helai, tiap helai tiga ruas yang melengkung ke luar
   let sd = 9;
   const q = () => {
@@ -101,6 +104,7 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
           uniform highp sampler2D gfTinggi;
           uniform vec4 gfKotak, gfWaktuR;
           uniform vec3 gfKam, gfAsal;
+          uniform vec2 gfAlas;
           varying vec3 gfWarna;
           varying float gfNaik;`,
       )
@@ -113,7 +117,7 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
           vec2 gU = ( gP - gfKotak.xy ) * gfKotak.z + .5;
           gU.y = 1.0 - gU.y;
           vec3 gC = textureLod( gfPeta, gU, 0.0 ).rgb;
-          float gH = ${ATAS} - textureLod( gfTinggi, gU, 0.0 ).r * ${DALAM.toFixed(1)};
+          float gH = gfAlas.x - textureLod( gfTinggi, gU, 0.0 ).r * gfAlas.y;
           // seberapa hijau tanahnya; hijau yang banyak birunya itu cat lantai
           float gB = ( gC.g - max( gC.r, gC.b ) ) / max( gC.g, .004 ), gK = smoothstep( -.09, .03, gB ) * step( .004,
             gC.g ) * ( 1.0 - smoothstep( .36, .46, gC.b / max( gC.g, .004 ) ) ) * ( 1.0 - smoothstep( .26, .36,
@@ -216,7 +220,7 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
           reflectedLight.indirectSpecular *= .35; // helai saling menutupi langit, seperti tanah di bawahnya`,
       );
   };
-  m.customProgramCacheKey = () => 'gfrumput25';
+  m.customProgramCacheKey = () => 'gfrumput26';
   const M = new T.Mesh(g, m);
   M.name = 'rumputgf';
   M.frustumCulled = false;
@@ -233,8 +237,25 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
     px = x;
     pz = z;
     kotor = false;
-    kam.position.set(x, ATAS, z);
-    kam.lookAt(x, -9, z);
+    // tanah miring: rentang tinggi yang difoto melebar mengikuti tanah di sekitarnya
+    let lo = tanah(x, z),
+      hi = lo;
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI) / 4,
+        j = L * [0.25, 0.5, 0.7][i >> 3],
+        h = tanah(x + Math.cos(a) * j, z + Math.sin(a) * j);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+    }
+    const atas = hi + ATAS,
+      dalam = hi - lo + DALAM;
+    if (kam.far !== dalam) {
+      kam.far = dalam;
+      kam.updateProjectionMatrix();
+    }
+    U.gfAlas.value.set(atas, dalam);
+    kam.position.set(x, atas, z);
+    kam.lookAt(x, atas - 9, z);
     kam.updateMatrixWorld();
     U.gfKotak.value.set(x, z, 1 / L, 0);
     const tutup = [
@@ -274,7 +295,7 @@ export function rumput(T, { renderer: r, scene, akar, jumlah, jauh, sembunyi = [
     ikut(k) {
       const { x, y, z } = k.position;
       U.gfKam.value.copy(k.position);
-      M.visible = !mati && y < jauh * 0.8;
+      M.visible = !mati && y - tanah(x, z) < jauh * 0.8;
       if (!M.visible) return;
       const t = performance.now();
       if (Math.hypot(x - px, z - pz) > 7 || (kotor && t - lalu > 400)) {

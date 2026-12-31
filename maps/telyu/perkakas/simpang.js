@@ -14,6 +14,53 @@ export const jarakGaris = (g, x, z) => {
   }
   return d;
 };
+// jawabannya persis jarakGaris(g, x, z) <= batas, tetapi hanya ruas yang kotaknya cukup dekat yang dihitung. Dipanggil ratusan ribu kali
+// waktu daerah dimuat. g tidak boleh diubah sesudahnya
+const PIPIH = new WeakMap(),
+  pipih = g => {
+    let q = PIPIH.get(g);
+    if (q) return q;
+    q = new Float64Array(4 + g.length * 2);
+    q[0] = q[2] = 1e9;
+    q[1] = q[3] = -1e9;
+    g.forEach(([x, z], i) => {
+      q[4 + i * 2] = x;
+      q[5 + i * 2] = z;
+      if (x < q[0]) q[0] = x;
+      if (x > q[1]) q[1] = x;
+      if (z < q[2]) q[2] = z;
+      if (z > q[3]) q[3] = z;
+    });
+    PIPIH.set(g, q);
+    return q;
+  };
+export const diDekat = (g, x, z, batas, pas = true) => {
+  const q = PIPIH.get(g) || pipih(g),
+    l = batas + 1e-6;
+  if (x < q[0] - l || x > q[1] + l || z < q[2] - l || z > q[3] + l) return false;
+  let a = q[4],
+    b = q[5];
+  for (let i = 6; i < q.length; i += 2) {
+    const c = q[i],
+      e = q[i + 1];
+    if (
+      (a < c ? x < a - l || x > c + l : x < c - l || x > a + l) ||
+      (b < e ? z < b - l || z > e + l : z < e - l || z > b + l)
+    ) {
+      a = c;
+      b = e;
+      continue;
+    }
+    const u = c - a,
+      v = e - b,
+      t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))),
+      d = Math.hypot(x - a - u * t, z - b - v * t);
+    if (pas ? d <= batas : d < batas) return true;
+    a = c;
+    b = e;
+  }
+  return false;
+};
 const rapat = (g, s = 0.5) => {
   const o = [g[0]];
   for (let i = 1; i < g.length; i++) {
@@ -71,7 +118,7 @@ function susun(smooth) {
     for (const e of r.sisi || [-1, 1]) {
       const g = rapat(geserGaris(r.S, (e * r.w) / 2));
       if (e > 0) g.reverse(); /* jalannya selalu di sisi normal */
-      for (const p of pilih(g, p => (!r.pakai || r.pakai(p)) && lain.every(q => jarakGaris(q.S, ...p) > q.w / 2)))
+      for (const p of pilih(g, p => (!r.pakai || r.pakai(p)) && lain.every(q => !diDekat(q.S, p[0], p[1], q.w / 2))))
         L.push({ r, g: p });
     }
   });
@@ -149,7 +196,7 @@ function susun(smooth) {
 // aspal, sudut, dan kanstin semua jalan milik satu daerah
 export function jalanDaerah(nama, { datar, garis, kanstin, smooth }) {
   const { R, garis: G, sudut } = susun(smooth);
-  for (const r of R) if (r.daerah === nama && !r.tanpa) garis(6, 3, r.S, r.w, r.y ?? 0.02);
+  for (const r of R) if (r.daerah === nama && !r.tanpa) garis(...(r.bahan || [6, 3]), r.S, r.w, r.y ?? 0.02);
   for (const s of sudut) if (s.d === nama) datar(6, 3, s.p, 0.019);
   G.forEach((q, i) => {
     if (q.d === nama) kanstin(q.g, false, { sisi: 1, sd: 9 + (i % 50) });
@@ -160,9 +207,9 @@ export function luarJalan(g, smooth, { sela = 0, kecuali = [], tutup = false } =
   const { R } = susun(smooth),
     q = R.filter(r => !kecuali.includes(r.nama)),
     G = rapat(tutup ? [...g, g[0]] : g),
-    L = pilih(G, p => q.every(r => jarakGaris(r.S, ...p) > r.w / 2 + sela));
+    L = pilih(G, p => q.every(r => !diDekat(r.S, p[0], p[1], r.w / 2 + sela)));
   if (tutup && L.length > 1 && beda(L[0][0], L.at(-1).at(-1)) < 0.01) L[0] = [...L.pop(), ...L[0].slice(1)];
   return L.map(p => jarang(p));
 }
 export const diJalan = (x, z, sela = 0) =>
-  JARINGAN.some(r => jarakGaris(r.titik || JALAN[r.nama][0], x, z) < (r.lebar || JALAN[r.nama][1]) / 2 + sela);
+  JARINGAN.some(r => diDekat(r.titik || JALAN[r.nama][0], x, z, (r.lebar || JALAN[r.nama][1]) / 2 + sela, false));

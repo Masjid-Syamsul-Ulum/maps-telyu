@@ -150,7 +150,12 @@ export const FRAG_ISI = `
     vec2 mu=(vW-uM.xy)/uM.zw,te=smoothstep(vec2(.499),vec2(.44,.45),abs(mu-.5));
     vec4 mc=mix(vec4(1.,K==0?.36:.5,K==4?.24:K==0?.9:.5,.5),texture2D(tM,clamp(mu,.002,.998)),
       K==0?te.x*te.y:step(.0001,te.x*te.y));
-    float dk=mc.r*1.25,rl=mc.g*2.,fm=mc.b;
+    float dk=mc.r*1.25,rl=mc.g*2.,fm=mc.b,kb=0.;
+    // jenis 4 sd 40 ke atas = tanah kebun yang selalu teduh: corak sd - 28, jauh lebih gelap
+    if(K==4&&sd>39.){
+      sd-=28.;
+      kb=1.;
+    }
     float k8=mc.a*9.+vW.x*.021+vW.y*.013;
     vec4 t,r;
     vec4 d=ul(0.,P/6.1,6.1),e=ul(0.,P*mat2(.8,.6,-.6,.8)/2.3+.37,2.3);
@@ -286,7 +291,7 @@ export const FRAG_ISI = `
         }
         C=mix(C,vec3(dot(C,vec3(.34)))*vec3(1.14,1.,.82),.25*jh);
         C=mix(C,vec3(.090,.066,.042)*f,smoothstep(.56,.74,e.a*.55+d.a*.45)*.65);
-        C=mix(vec3(dot(C,vec3(.34))),C,.84)*vec3(.77,.765,.74);
+        C=mix(vec3(dot(C,vec3(.34))),C,.84)*vec3(.77,.765,.74)*mix(vec3(1.),vec3(.50,.52,.46),kb);
         if(sd<9.)C=mix(C,vec3(.250,.168,.092)*(.75+.5*e.a),.55*(1.-tl));
 #ifndef HEMAT
         {
@@ -559,7 +564,13 @@ export const FRAG_ISI = `
           f=mix(vec3(1.),vec3(dot(f,vec3(.333)))*.55+f*.45,.42);
           l=mix(1.,l,.5);
 #endif
+          // sd 1 = beton jalan: butirnya halus, berlumut di sana sini
+          float cr=step(.5,sd)*step(sd,1.5);
+          f*=1.-.22*cr;
+          f=mix(f,vec3(.80+.30*(dot(f,vec3(.33))-.8)),cr);
+          nr*=1.-.7*cr;
           C=mix(vec3(.168,.152,.128),vec3(.204,.188,.161),d.a)*(1.+.3*sd)*f*(.62+.76*e.a)*mix(1.,l,.35);
+          C=mix(C,C*vec3(.66,.72,.56),cr*smoothstep(.42,.70,d.a*.6+bh(vW/1.7+23.)*.45));
           if(E.x>0.){
             vec2 g=abs(fract(P/E.xy)-.5)*E.xy,j=E.xy*.5-g;
             float s=min(j.x,j.y);

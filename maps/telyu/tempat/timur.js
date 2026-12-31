@@ -3,6 +3,7 @@
 // Koordinat denah: x utara, z timur, meter.
 import { motorParkir, deretMotor } from '../benda/motor.js';
 import { rimbunAsrama, gundulAsrama } from './asrama/index.js';
+import { fasad, undi } from '../perkakas/fasad.js';
 const PUTIH = '#e3e4e3',
   KACA = '#23292d';
 
@@ -26,19 +27,85 @@ const G1 = [
     [106.2, -12.3],
   ];
 
+// pos jaga berkaki hitam (foto 374-377): panel merah di bawah, jendela keliling berbingkai krem, atap limas seng
+export function posKaki(
+  D,
+  F,
+  K,
+  x,
+  z,
+  r,
+  { s = 3, kaki = 0.75, panel = '#a93028', kusen = '#ddd3b8', atap = '#a3a5a3' } = {},
+) {
+  const p = D.sudut(x, z, s, s, r),
+    y1 = kaki + 0.95,
+    y2 = kaki + 2.15;
+  for (const q of D.geser(p, -0.12)) D.balok([q[0], -0.1, q[1]], [q[0], kaki, q[1]], 0.14, '#2a2826');
+  D.dinding(p, kaki, y1, F.cat(panel));
+  D.plat(p, kaki, '#3a3532', { turun: true });
+  D.dinding(p, y1, y2, kusen);
+  F.sisi(p).forEach((f, i) => {
+    f.kotak(0, f.L, y1 - 0.05, y1 + 0.05, 0.07, kusen);
+    F.jendela(f, 0.16, f.L - 0.16, y1 + 0.14, y2 - 0.14, {
+      bagi: 3,
+      kusen: '#3a3330',
+      lebar: 0.03,
+      sela: 0.14,
+      tirai: 0,
+    });
+    if (!K.ringkas)
+      for (const k of [1, 2]) f((f.L * k) / 3 - 0.06, (f.L * k) / 3 + 0.06, y1 + 0.1, y2 - 0.1, kusen, { maju: 0.06 });
+    if (i === 1) {
+      f(f.L - 1.05, f.L - 0.2, kaki + 0.05, y2 - 0.1, '#6d3a30', { maju: 0.07 });
+      for (let k = 0; k < 3 && kaki > 0.5; k++)
+        f.kotak(f.L - 1.1, f.L - 0.15, 0, (kaki * (3 - k)) / 4, 0.28 * (k + 1), '#8d8a83');
+    }
+  });
+  D.limas(p, y2, 0.85, atap, { b: 'seng', lebih: 0.6, bawah: '#4a423c' });
+}
+// satu rumah di balik tembok jalan: muka jalannya dari A ke B (z naik), badannya sedalam d ke utara. isi(f) menghias muka itu
+export function rumahTepi(
+  D,
+  F,
+  K,
+  A,
+  B,
+  { d = 8, h = 3, warna = '#b3a893', b = 'tembok', atap = '#7d7a74', limas = 0, pelana = null, mundur = 0, isi } = {},
+) {
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]),
+    n = [(B[1] - A[1]) / L, -(B[0] - A[0]) / L],
+    g = 0.28 + mundur,
+    p = [
+      [A[0] + n[0] * g, A[1] + n[1] * g],
+      [B[0] + n[0] * g, B[1] + n[1] * g],
+      [B[0] + n[0] * (d + g), B[1] + n[1] * (d + g)],
+      [A[0] + n[0] * (d + g), A[1] + n[1] * (d + g)],
+    ];
+  D.dinding(p, 0, h, warna, { b });
+  if (limas)
+    D.limas(p, h, limas, atap, { lebih: 0.3, pelana: pelana !== null, sejajar: pelana ?? undefined, ujung: warna });
+  else D.plat(p, h, atap);
+  const f = F.sisi(p)[0];
+  isi?.(f);
+  return { p, f };
+}
+
 export async function bangun({ T, K, lantai, tanam, hp, jeda }) {
   const G = await lantai(tanahTimur);
   await jeda();
   G.add(...(await bangunanTimur(K)).children);
   await jeda();
+  G.add(...(await tepiParkiran(T, K)).children);
+  await jeda();
   G.add(motorParkir(K, T, await letakMotor(K)));
+  G.add(await rambatan(K, tanam));
   if (!K.ringkas) {
     await jeda();
     const { nodaLot, pohonLot } = await import('./lot-selatan.js'),
       A = rimbunAsrama();
-    G.add(nodaLot(T, gundulAsrama()), tanam('peneduhasrama', 'peneduhjauh', [...A.besar, ...pohonLot()]));
+    G.add(nodaLot(T, gundulAsrama()), await tanam('peneduhasrama', 'peneduhjauh', [...A.besar, ...pohonLot()]));
     await jeda();
-    G.add(tanam('pohonasrama', 'pohonhalaman', A.kecil));
+    G.add(await tanam('pohonasrama', 'pohonhalaman', A.kecil));
   }
   return G;
 }
@@ -177,50 +244,6 @@ async function bangunanTimur(K) {
     D.limas(p, 2.5, 2.9, '#8d7f74', { b: 'seng', pelana: true, ujung: '#5e554c', lebih: 0.6 });
     D.kotak(47.6, 13.9, 4.6, 4.4, -0.3, 2.4, -0.06, '#77706a', { atap: false });
   }
-  await K.jeda();
-  {
-    // bangunan putih di sebelah gerbang barat: atap datar, teras kecil, sayap bergenteng
-    D.gedung(D.sudut(-24.6, 28.4, 6.4, 5.2, 0.04), 0, 3.5, '#e4e4e0', { atap: '#5b5550' });
-    D.kotak(-24.6, 28.4, 7, 5.8, 3.5, 3.72, 0.04, '#dadad5');
-    const f = D.mukaKe(D.sudut(-24.6, 28.4, 6.4, 5.2, 0.04), 0);
-    f(0.9, 2, 0, 2.2, '#7b2430');
-    f(3.1, 5.4, 0.9, 2.2, KACA, { b: 'kaca' });
-    f.kotak(0.3, 2.8, 2.5, 2.65, 1.3, '#e4e4e0');
-    f.kotak(0, 6.4, 0, 0.16, 1.4, '#7f2a30');
-    const q = D.sudut(-33.4, 29.4, 10, 6, 0.04);
-    D.dinding(q, 0, 2.9, '#dcdcd6');
-    D.limas(q, 2.9, 1.9, '#7a4638', { lebih: 0.6 });
-    D.deret(D.mukaKe(q, 0), 3, 1.3, 1, 1.1, { kaca: KACA });
-    for (const x of [-30.6, -28.6]) {
-      D.kotak(x, 33.4, 1.4, 1.4, 2.9, 3.9, 0, '#8d8a85');
-      D.tabung(x, 33.4, 0.62, 3.9, 5.2, '#a4452f');
-    }
-  }
-  await K.jeda();
-  {
-    // pos kedua di mulut jalan selatan: badan merah, jendela lebar, atap limas putih
-    const p = D.sudut(-1.2, 77.8, 2.6, 2.4, 0.12);
-    D.dinding(p, 0, 1.15, '#a3242c');
-    D.dinding(D.geser(p, -0.08), 1.15, 2.4, '#d9dad8');
-    for (let i = 0; i < 4; i++) D.deret(D.mukaKe(D.geser(p, -0.08), i), 1, 1.7, 1.25, 0.95, { kaca: KACA });
-    D.limas(p, 2.4, 1, '#d5d6d3', { b: 'seng', lebih: 0.5 });
-    for (const [x, z, r] of [
-      [-2.6, 80.4, 0.1],
-      [-4.2, 80.6, 0],
-      [-6.4, 80.9, 0.1],
-      [-10.2, 81.2, -0.1],
-      [-3.6, 83.2, 1.3],
-    ]) {
-      D.kotak(x, z, 1.25, 0.42, -0.1, 0.5, r, '#c2371f');
-      D.kotak(x, z, 1.1, 0.26, 0.5, 0.82, r, '#c2371f');
-    }
-  }
-  if (!K.ringkas) {
-    await K.jeda();
-    isiTimur(D);
-    await K.jeda();
-    (await import('./lot-selatan.js')).selatanLot(D);
-  }
   // lampu sorot kecil dan kerucut jalan di parkiran motor
   await K.jeda();
   D.tabung(-14.2, 47.2, 0.05, -0.2, 4.6, '#3a3c3e', { n: 6 });
@@ -230,23 +253,261 @@ async function bangunanTimur(K) {
   return D.jadi();
 }
 
+// tepi parkiran motor dan rumah di balik tembok panel, dicocokkan dengan foto 371-378
+async function tepiParkiran(T, K) {
+  const D = K.daerah('tepiparkiran'),
+    F = fasad(T, D, K);
+  // bangunan krem panjang di gerbang: lisplang merah pudar, jendela kecil tinggi, dak gelap; emper seng karat di ujung timurnya, kanopi
+  // putih dan tandon biru di utara
+  await K.jeda();
+  {
+    const p = [
+      [-12.4, 32],
+      [-12.4, 40],
+      [-36.6, 40.8],
+      [-36.6, 33.4],
+    ];
+    D.gedung(p, 0, 4.2, '#d8d0b6', { atap: '#5a5652' });
+    D.bibir(D.geser(p, 0.25), 3.95, 4.55, 0.3, '#b0645a');
+    F.sisi(p).forEach(f => {
+      f(0, f.L, 0, 0.5, '#a79f8a');
+      if (f.L > 12) {
+        for (let i = 0; i < 6; i++) {
+          const u = (f.L * (i + 0.5)) / 6;
+          if (i % 3 === 1) F.pintu(f, u, { lebar: 1.1, tinggi: 2.2, bingkai: '#6d4a38', kaca: '#6b4434' });
+          else F.jendela(f, u - 0.75, u + 0.75, 1.9, 2.8, { bagi: 3, kusen: '#7d5a48' });
+        }
+      } else F.jendela(f, f.L / 2 - 0.7, f.L / 2 + 0.7, 1.8, 2.8, { bagi: 2, kusen: '#7d5a48' });
+    });
+    D.bidang(
+      'seng',
+      [
+        [-36.4, 3.3, 40.9],
+        [-19, 3.3, 40.3],
+        [-19, 2.6, 43],
+        [-31, 2.6, 43.6],
+      ],
+      [0, 1, 0.2],
+      K.C('#8a5a42'),
+    );
+    for (const x of [-30.4, -25, -19.4]) D.balok([x, 0, 42.9], [x, 2.65, 42.9], 0.1, '#6d5a4c');
+    D.kotak(-10.9, 36, 2.6, 5, 2.7, 2.8, 0, '#dfe0da', { bawah: true });
+    for (const z of [33.8, 38.2]) D.balok([-9.8, 0, z], [-9.8, 2.7, z], 0.08, '#cfd0ca');
+    D.tabung(-14.6, 34.4, 0.6, 4.2, 5.6, '#2f62a3', { n: 12 });
+  }
+  // pos merah, pagar pipa jingga, pembatas air, dan kerucut
+  await K.jeda();
+  posKaki(D, F, K, -4.6, 80.1, 0.17);
+  const J = { h: 1, warna: F.JG, jarak: 2.6, baris: 2, t: 0.08 };
+  F.pagarpipa(
+    [
+      [4.4, 49.6],
+      [2.9, 57],
+      [1, 69.6],
+      [-0.1, 75.4],
+    ],
+    J,
+  );
+  F.pagarpipa(
+    [
+      [-3.4, 84.2],
+      [-6.4, 100],
+    ],
+    J,
+  );
+  F.pagarpipa(
+    [
+      [-6.4, 100],
+      [-15, 100.6],
+      [-30, 101],
+    ],
+    J,
+  );
+  for (const [x, z, r] of [
+    [-9.6, 80.4, 0.1],
+    [-11.2, 80.6, 0],
+    [-13, 80.9, 0.1],
+    [-14.4, 84.6, -0.1],
+    [-9, 86.4, 1.3],
+    [-20, 90, 0.4],
+  ]) {
+    D.kotak(x, z, 1.25, 0.42, -0.1, 0.5, r, F.JG);
+    D.kotak(x, z, 1.1, 0.26, 0.5, 0.86, r, F.JG);
+  }
+  for (const [x, z] of [
+    [0.4, 66],
+    [-1.6, 77.4],
+    [-10.6, 94],
+    [-7.6, 91],
+  ])
+    F.kerucut(x, z);
+  {
+    const a = [-8, 101.6],
+      b = [-7.6, 103.2];
+    for (const q of [a, b]) D.balok([q[0], 0, q[1]], [q[0], 3.4, q[1]], 0.1, '#dfe0dc');
+    const f = F.depan(b, a);
+    F.papan(
+      f,
+      0,
+      f.L,
+      2.6,
+      3.2,
+      { teks: ['BANDUNG', 'TECHNO PARK'], latar: '#3c6b46', warna: '#eef0e8' },
+      { tebal: 0.06, mulai: 0 },
+    );
+  }
+  if (!K.ringkas) {
+    await K.jeda();
+    isiTimur(D);
+    await K.jeda();
+    (await import('./lot-selatan.js')).selatanLot(D);
+  }
+  // rumah di balik tembok: garis temboknya sama dengan tempat/tult/
+  const G = [
+      [12.9, 50.4],
+      [12.55, 58],
+      [12.5, 61.1],
+      [11.28, 65.9],
+      [8.92, 74.2],
+      [6.11, 86.3],
+      [3.4, 102.4],
+    ],
+    W = z => {
+      let i = 1;
+      while (i < G.length - 1 && G[i][1] < z) i++;
+      const [a, b] = [G[i - 1], G[i]],
+        t = (z - a[1]) / (b[1] - a[1]);
+      return [a[0] + (b[0] - a[0]) * t + 0.1, z];
+    },
+    R = (a, b, o) => rumahTepi(D, F, K, W(a), W(b), o),
+    lapuk = (f, n, v0, v1, w, s = 0) => {
+      for (let i = 0; i < n; i++) {
+        const u = undi(i, s, 1) * (f.L - 1.6),
+          v = v0 + undi(i, s, 2) * (v1 - v0 - 0.6);
+        f(u, u + 0.6 + 1.2 * undi(i, s, 3), v, v + 0.3 + 0.8 * undi(i, s, 4), w[i % w.length], { maju: 0.02 });
+      }
+    };
+  // tembok bata ringan yang belum jadi, besinya mencuat
+  await K.jeda();
+  R(50.6, 57.4, {
+    d: 0.25,
+    h: 3,
+    warna: '#b3aca0',
+    atap: '#a39c90',
+    isi: f => {
+      if (!K.ringkas) for (let y = 0.4; y < 3; y += 0.42) f(0, f.L, y, y + 0.03, '#8d877c');
+      for (let i = 0; i < 4; i++) {
+        const u = 0.3 + (i * f.L) / 4;
+        for (const e of [0, 0.14])
+          D.balok(F.L3(f, u + e, -0.1, 2.9), F.L3(f, u + e + 0.04, -0.1, 3.7), 0.025, '#6d4a3a');
+      }
+    },
+  });
+  // rumah bata dua lantai: ujungnya bata ringan, terpal biru, papan dan seng tua, lubang jendela
+  await K.jeda();
+  R(58, 64.6, {
+    d: 7,
+    h: 6.6,
+    warna: '#a8a39a',
+    atap: '#6d6862',
+    isi: f => {
+      f(0, f.L, 0, 2.9, '#84594a', { b: F.BATA });
+      if (!K.ringkas) for (let y = 3.2; y < 6.5; y += 0.42) f(0, f.L, y, y + 0.025, '#87827a');
+      f(0.2, 1.7, 5.7, 6.6, '#3f7fb5');
+    },
+  });
+  await K.jeda();
+  R(64.6, 75, {
+    d: 7,
+    h: 5.7,
+    warna: '#845645',
+    b: F.BATA,
+    atap: '#5a534d',
+    limas: 1,
+    isi: f => {
+      f(0, f.L * 0.62, 3, 5.6, '#5f4c40');
+      lapuk(f, 9, 3, 5.4, ['#7a6656', '#8b8377', '#4b3d35', '#9a9186'], 1);
+      f(f.L * 0.1, f.L * 0.22, 3.7, 4.8, '#1d1b1a', { maju: 0.04 });
+      f(f.L * 0.34, f.L * 0.48, 3.7, 4.8, '#1d1b1a', { maju: 0.04 });
+      f.kotak(f.L * 0.7, f.L * 0.86, 3.6, 5, 0.08, '#7a6a5c');
+      f(f.L * 0.73, f.L * 0.83, 3.75, 4.85, '#1d1b1a', { maju: 0.1 });
+      f.kotak(-0.2, f.L + 0.2, 5.6, 5.72, 0.9, '#5b524b', { b: 'seng' });
+      lapuk(f, 5, 1.6, 2.8, ['#a39c90', '#6d4438'], 2);
+    },
+  });
+  await K.jeda();
+  R(75.4, 88.6, {
+    d: 8.5,
+    h: 3.5,
+    warna: '#744a3c',
+    b: F.BATA,
+    atap: '#4a4441',
+    limas: 1.5,
+    isi: f => {
+      for (const u of [f.L * 0.2, f.L * 0.52, f.L * 0.84]) f(u - 0.12, u + 0.12, 0, 3.4, '#8f887c');
+      f(f.L * 0.85, f.L * 0.95, 2.3, 2.8, '#1f1d1c', { maju: 0.04 });
+    },
+  });
+  // menara bata tiga lantai yang tertutup rambatan
+  await K.jeda();
+  R(91.6, 101.6, {
+    d: 8,
+    h: 8.4,
+    warna: '#5f5a44',
+    atap: '#4f5a38',
+    isi: f => f(0, f.L, 0, 8.4, '#3c4d2a', { b: 'rumput' }),
+  });
+  return F.pasang(await D.jadi());
+}
+// daun yang merambat di menara bata dan di sepanjang tembok; undiannya dari letaknya sendiri
+async function rambatan(K, tanam) {
+  const L = [],
+    w = (i, s) => {
+      const k = 0.24 + 0.16 * undi(i, s, 9);
+      return [k * 0.95, k, k * 0.8];
+    },
+    x = z => 6.11 + (z - 86.3) * -0.168;
+  for (let i = 0; i < (K.ringkas ? 40 : 90); i++) {
+    const e = i % 3 === 0,
+      z = e ? 91.5 : 91.4 + 10.4 * undi(i, 21),
+      y = 7.6 * undi(i, 22);
+    L.push([x(z) + (e ? 8 * undi(i, 21) : 0.25), z, 0.8 + 0.4 * undi(i, 23), undi(i, 24) * 6.28, w(i, 1), y]);
+  }
+  for (let i = 0; i < 14; i++) L.push([x(92 + i * 0.7) + 1.5 + 5 * undi(i, 25), 92 + i * 0.7, 0.8, i, w(i, 2), 8.1]);
+  const T = [
+    [12.6, 52],
+    [12.5, 60.4],
+    [11.3, 65.4],
+    [9.6, 71.4],
+    [8.9, 74],
+    [7.9, 78.4],
+    [6.2, 85.4],
+    [5.2, 91.2],
+    [4.3, 96.4],
+  ];
+  T.forEach(([a, b], i) => {
+    L.push([a - 0.1, b, 0.5 + 0.3 * undi(i, 26), i, w(i, 3), 1.2]);
+    if (!K.ringkas) L.push([a - 0.25, b + 0.3, 0.4, i * 2, w(i, 4), 0]);
+  });
+  return tanam('semakrambatantimur', 'belukar', L);
+}
+
 // deret motor di foto satelit: [x awal, x akhir, z, isi 0..1]; motor menghadap sumbu z
 const DERET = [
   [-18.5, -8.5, 43.6, 0.8],
   [-18.5, -8.5, 47, 0.7],
   [-29.5, -23, 51, 0.8],
-  [-14, 4.6, 50.6, 0.8],
-  [-30, 3.6, 54.4, 0.7],
-  [-30, 3, 59.4, 0.75],
-  [-30, 2.6, 61.8, 0.7],
-  [-19, 2, 65.6, 0.8],
+  [-14, 2.4, 50.6, 0.8],
+  [-30, 1.6, 54.4, 0.7],
+  [-30, 0.8, 59.4, 0.75],
+  [-30, 0.4, 61.8, 0.7],
+  [-19, -0.2, 65.6, 0.8],
   [-30, -21, 65.6, 0.6],
-  [-30, 1.4, 69.6, 0.7],
-  [-16, 0.6, 73.8, 0.75],
-  [-15, -3.4, 76.4, 0.6],
-  [-46, -3, 84.4, 0.55],
-  [-47, -4, 88.6, 0.6],
-  [-46, -5, 92.6, 0.45],
+  [-30, -1.2, 69.6, 0.7],
+  [-16, -2, 73.8, 0.75],
+  [-46, -16.4, 84.4, 0.55],
+  [-47, -10.4, 88.6, 0.6],
+  [-46, -12, 92.6, 0.45],
 ];
 async function letakMotor(K) {
   const { R, rnd } = K,
@@ -281,12 +542,24 @@ async function tanahTimur({ datar, kanstin, jeda }) {
     [
       [-49, 79],
       [-33, 80.5],
-      [-1, 81.5],
-      [-4.2, 97.5],
+      [-33, 97.5],
       [-49, 97.5],
     ],
     0.0,
     { sd: 27 },
+  );
+  datar(
+    6,
+    3,
+    [
+      [-33, 80.6],
+      [-0.6, 80.6],
+      [-2.6, 83],
+      [-5.9, 99.6],
+      [-33, 100.4],
+    ],
+    0.02,
+    { sd: 1.3 },
   );
   datar(
     0,
@@ -306,7 +579,24 @@ async function tanahTimur({ datar, kanstin, jeda }) {
     { sd: 9 },
   );
   await jeda();
-  datar(7, 0, lot, 0.024, { e: () => [3, 3], sd: 1 });
+  datar(
+    6,
+    3,
+    [
+      [7.3, 41.2],
+      [6.6, 47.6],
+      [4.9, 56.8],
+      [2.8, 70.3],
+      [1.7, 76.6],
+      [-0.6, 80.6],
+      [-6, 80.6],
+      [-4, 60],
+      [2, 41],
+    ],
+    0.006,
+    { sd: 1.3 },
+  );
+  datar(6, 3, lot, 0.024, { sd: 1.3 });
   kanstin(
     [
       [-31.1, 49.2],

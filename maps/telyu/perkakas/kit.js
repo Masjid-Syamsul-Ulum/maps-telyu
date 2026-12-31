@@ -159,6 +159,29 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
       g.fillRect(((i + 0.5) / 2) * w, 0, 1.5, h);
     } /* jahitan antar lembar kain */
   });
+  // bata merah: 1 ubin = 1,6 x 1,6 m, dua puluh lapis. jala: kawat kotak tembus pandang untuk pagar lapangan (fasad.js). Angka acaknya
+  // dikembalikan supaya tidak menggeser yang lain
+  const s0 = seed,
+    tBata = kanvas(256, 256, (g, w, h) => {
+      g.fillStyle = '#b9b2a6';
+      g.fillRect(0, 0, w, h);
+      for (let j = 0; j < 20; j++)
+        for (let i = 0; i < 9; i++) {
+          const v = (224 + R(-24, 24)) | 0;
+          g.fillStyle = `rgb(${v},${v - 3},${v - 6})`;
+          g.fillRect(i * 32 - (j % 2) * 16, j * 12.8 + 0.9, 30.6, 11.2);
+        }
+      bintik(g, w, h, 70, 0.06, 6, 34);
+    });
+  const tJala = kanvas(64, 64, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#ffffff';
+    for (let i = 0; i < 8; i++) {
+      g.fillRect(i * 8, 0, 1, h);
+      g.fillRect(0, i * 8, w, 1);
+    }
+  });
+  seed = s0;
   const std = o => new T.MeshStandardMaterial({ vertexColors: true, ...o });
   // nama mesh menentukan kotoran yang ditambahkan tampilan/nyata/: polos = dinding, genteng = atap
   const BAHAN = {
@@ -204,6 +227,8 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
     ],
     granit: ['granit', std({ map: tGranit, roughness: 0.62 }), 1.2],
     logam: ['logam', std({ roughness: 0.34, metalness: 0.75 }), 1],
+    bata: ['polos', std({ map: tBata, roughness: 0.9 }), 1.6],
+    jala: ['jala', std({ map: tJala, roughness: 0.6, transparent: true, depthWrite: false, side: T.DoubleSide }), 0.56],
   };
   const kur = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     sil = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
@@ -215,9 +240,17 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
   const daerah = (nama, { jauh = 0 } = {}) => {
     const B = {},
       ambil = b => (B[b] ||= { p: [], n: [], u: [], c: [], i: [] });
+    // selama sulih dipasang, bahan b dialihkan ke bahan lain di semua alat D (juga yang dipanggil fasad.js): gedung dengan bahan sendiri, lihat gsgbahan.js
+    let ganti = {},
+      catat = null;
+    const sulih = (m = {}, f = null) => {
+      ganti = m;
+      catat = f;
+    };
     // bidang segi-n cembung; luar = arah normal yang diinginkan. atas = kaki dinding lebih gelap
     const bidang = (b, P, luar, w, { uv, gelap, arah: hadap } = {}) => {
       // arah = normal tiap sudut, untuk permukaan yang melengkung
+      b = ganti[b] || b;
       const q = ambil(b),
         o = q.p.length / 3,
         m = BAHAN[b][2];
@@ -226,6 +259,7 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
         n = sat(sil(kur(P[2], P[0]), kur(P[3], P[0])));
       const balik = n[0] * luar[0] + n[1] * luar[1] + n[2] * luar[2] < 0;
       if (balik) n = n.map(v => -v);
+      if (catat) catat(b, P, n, w);
       const datar = Math.abs(n[1]) > 0.3,
         t = datar ? sat([n[1], -n[0], 0]) : sat([-n[2], 0, n[0]]),
         s = datar ? sat(sil(n, t)) : [0, 1, 0]; // sumbu tekstur
@@ -255,6 +289,7 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
     };
     // poligon mendatar, boleh cekung
     const plat = (p, y, w, { b = 'tembok', turun = false, tepi = 0 } = {}) => {
+      b = ganti[b] || b;
       const q = ambil(b),
         o = q.p.length / 3,
         m = BAHAN[b][2],
@@ -701,6 +736,7 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
       plat(g, y - 0.02, bawah, { turun: true });
     };
     const tabung = (x, z, r, y0, y1, w, { b = 'tembok', n = 12, r1 = r, tutup = true } = {}) => {
+      b = ganti[b] || b;
       const c = C(w),
         kurus = !ringkas && b === 'tembok' && r < 0.11 && y1 - y0 > 2.2 && y0 < 0.7,
         kb = kurus ? c.map((v, i) => v * [0.7, 0.66, 0.58][i]) : c,
@@ -799,13 +835,14 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
         g.computeBoundingSphere();
         const m = new T.Mesh(g, BAHAN[b][1]);
         m.name = BAHAN[b][0];
-        m.castShadow = b !== 'hias' && !b.startsWith('kaca');
+        m.castShadow = b !== 'hias' && b !== 'jala' && !b.startsWith('kaca');
         m.receiveShadow = true;
         G.add(m);
       }
       return G;
     };
     return {
+      sulih,
       bidang,
       plat,
       dinding,
@@ -835,22 +872,26 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
         256,
         (g, w, h) => {
           const im = g.createImageData(w, h),
-            f = (x, y) => {
-              let s = 0;
-              for (const [a, b, c, k] of [
-                [3, 2, 0, 1],
-                [-5, 4, 1.3, 0.7],
-                [7, -9, 2.1, 0.4],
-                [12, 6, 0.4, 0.25],
-              ])
-                s += Math.sin(((x * a + y * b) / w) * 2 * PI + c + 1.4 * Math.sin(((x * b - y * a) / w) * 2 * PI)) * k;
-              return s;
-            };
+            n = w + 1,
+            F = new Float64Array(n * (h + 1));
+          /* tinggi riak di tiap titik, sekali saja */ for (const [a, b, c, k] of [
+            [3, 2, 0, 1],
+            [-5, 4, 1.3, 0.7],
+            [7, -9, 2.1, 0.4],
+            [12, 6, 0.4, 0.25],
+          ]) {
+            const o = 32 * w,
+              S = new Float64Array(64 * w);
+            for (let q = -o; q < o; q++) S[q + o] = 1.4 * Math.sin((q / w) * 2 * PI);
+            for (let y = 0, i = 0; y <= h; y++)
+              for (let x = 0; x < n; x++)
+                F[i++] += Math.sin(((x * a + y * b) / w) * 2 * PI + c + S[x * b - y * a + o]) * k;
+          }
           for (let y = 0, i = 0; y < h; y++)
             for (let x = 0; x < w; x++, i += 4) {
-              const q = f(x, y);
-              im.data[i] = 128 + (f(x + 1, y) - q) * 170;
-              im.data[i + 1] = 128 + (f(x, y + 1) - q) * 170;
+              const q = F[y * n + x];
+              im.data[i] = 128 + (F[y * n + x + 1] - q) * 170;
+              im.data[i + 1] = 128 + (F[(y + 1) * n + x] - q) * 170;
               im.data[i + 2] = 255;
               im.data[i + 3] = 255;
             }
@@ -1014,13 +1055,22 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
     };
   // jarak titik ke garis patah
   const keGaris = (p, x, z) => {
-    let m = 1e9;
+    let m = 1e9,
+      m2 = 1e18;
     for (let i = 0; i < p.length - 1; i++) {
-      const [a, b] = p[i],
-        [c, d] = p[i + 1],
-        l = (c - a) ** 2 + (d - b) ** 2,
-        t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l));
-      m = Math.min(m, Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t));
+      const A = p[i],
+        E = p[i + 1],
+        a = A[0],
+        b = A[1],
+        u = E[0] - a,
+        v = E[1] - b,
+        l = u ** 2 + v ** 2,
+        t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / l)),
+        X = x - a - u * t,
+        Z = z - b - v * t;
+      if (X * X + Z * Z > m2) continue;
+      /* jelas lebih jauh: akarnya tidak usah dihitung */ m = Math.min(m, Math.hypot(X, Z));
+      m2 = m * m * (1 + 1e-9);
     }
     return m;
   };

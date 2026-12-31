@@ -4,6 +4,7 @@ import { rantai, akhir, VERT, FR, FOTO, sisip } from './rantai.js';
 import { ISI } from './isi.js';
 import { GLSL_FOTO, GLSL_RUMPUT } from '../grafis/rumputdekat.js';
 import { SURYA } from '../grafis/inti.js';
+import { GLSL_LERENG, kerutLereng } from '../lereng-gambar.js';
 
 // pasang(mesh, jenis, #define tambahan, uniform tambahan)
 export function siapkanPasang(T, { hp, uni }) {
@@ -28,10 +29,11 @@ export function siapkanPasang(T, { hp, uni }) {
       rantai(T, b, kunci, s => {
         let def = def0;
         Object.assign(s.uniforms, uni, extra);
+        kerutLereng(s);
         if (jn === 'tanah' && /flat varying vec2 vK;/.test(s.fragmentShader)) def += '\n#define LAHAN';
         if (jn === 'kanstin' && /varying vec4 vP;/.test(s.fragmentShader)) def += '\n#define BALOK';
         s.vertexShader =
-          `varying vec3 vNw;varying vec3 vNn;uniform vec3 uAs;${gd}${tambahan}\n` +
+          `${GLSL_LERENG()}varying vec3 vNw;varying vec3 vNn;uniform vec3 uAs;${gd}${tambahan}\n` +
           akhir(
             s.vertexShader,
             VERT +
@@ -60,7 +62,7 @@ export function siapkanPasang(T, { hp, uni }) {
               }`,
           ); // balok tidak pernah persis segaris
         s.fragmentShader =
-          `${def}\n${hp ? '#define HP\n' : ''}${gd}${FR}${/ft\(/.test(isi) ? FOTO : ''}${tambahan}` +
+          `${def}\n${hp ? '#define HP\n' : ''}${gd}${FR}${/ft\(|miring\(/.test(isi) ? FOTO : ''}${tambahan}` +
           'uniform sampler2D tPt;uniform vec4 uPt;uniform vec2 uMn;uniform sampler2D tTt;uniform float uTy;\n' +
           sisip(
             s.fragmentShader,

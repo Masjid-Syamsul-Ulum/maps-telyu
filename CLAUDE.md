@@ -17,7 +17,7 @@ Waktu mencoba-coba tampilan, potret 1 atau 2 sudut dulu. Render di mesin tanpa k
 
 `maps/telyu/` berisi seluruh kampus: `tempat/` (tult, plaza, danau, asrama, …), `benda/`, `tampilan/`, `perkakas/`, dan `data/`. Tempat baru ditaruh di `tempat/`; kampus lain yang terpisah jadi folder baru di `maps/`.
 
-Folder yang punya `index.js` (`tempat/tult/`, `tempat/asrama/`, `tempat/selatan/`, `benda/tanah/`, `benda/tanaman/`, `benda/detail/`, `tampilan/nyata/`, `tampilan/jarak/`) dipanggil lewat `index.js` itu, yang menjalankan bagiannya berurutan dengan satu objek bersama. Urutannya jangan diubah, karena undian acaknya bersambung.
+Folder yang punya `index.js` (`tempat/tult/`, `tempat/asrama/`, `tempat/selatan/`, `tempat/elektro/`, `tempat/gsg/`, `benda/tanah/`, `benda/tanaman/`, `benda/detail/`, `tampilan/nyata/`, `tampilan/jarak/`) dipanggil lewat `index.js` itu, yang menjalankan bagiannya berurutan dengan satu objek bersama. Urutannya jangan diubah, karena undian acaknya bersambung.
 
 ## Yang mudah merusak diam-diam
 
@@ -26,6 +26,7 @@ Folder yang punya `index.js` (`tempat/tult/`, `tempat/asrama/`, `tempat/selatan/
 - **Shader.** Mengubah isinya harus menaikkan nomor `customProgramCacheKey`. Teks yang dicari `.replace()` harus sama persis.
 - **Pohon gagal dimuat.** Kalau `tampilan/impostor.js` galat, map diam-diam memakai pohon lama. Periksa peringatan di konsol.
 - **Mode Ringan dan HP.** Tidak boleh ikut berat atau mengunduh lebih banyak. Rincian mahal dijaga `hp`, `hemat`, `irit`, atau `ringkas`.
+- **Tanjakan.** Semua bentuk dan data dibangun di tanah datar, lalu dinaikkan `tampilan/lereng-gambar.js` sesudah noda dan cahaya dipasang. Jangan menambah tinggi lereng di berkas tempat. Shader yang butuh tinggi di atas tanah memakai `GLSL_LERENG`.
 - **Bentuk atau letak yang berubah.** Hitung ulang jalur pijak (`alat/jalur.mjs`), dan kalau besar juga siluet (`alat/ringan.mjs`) dan cahaya (`alat/cahaya.mjs`).
 
 ## Aturan isi

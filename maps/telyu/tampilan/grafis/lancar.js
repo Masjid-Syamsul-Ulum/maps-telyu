@@ -6,7 +6,8 @@
 //   G.kartu(ms)                                               waktu kartu grafis, kalau browsernya bisa mengukur (pengukur() di bawah)
 // kunci = mutunya tidak boleh berganti, hanya ketajamannya. hp = cukup 30 bingkai per detik
 
-// [mutu, ketajaman, perkiraan beban]
+// [mutu, ketajaman, perkiraan beban, detail yang jauh (map.longgar; hanya mutu ringan)]. Titik gambar yang mengecil
+// tidak menolong kalau yang berat banyaknya bentuk, jadi di ujung bawah detail jauhnya ikut dikurangi
 export const TANGGA = [
   ['ultra', 1, 1.7],
   ['ultra', 0.85, 1.32],
@@ -16,8 +17,10 @@ export const TANGGA = [
   ['tinggi', 0.62, 0.49],
   ['ringan', 1, 0.4],
   ['ringan', 0.86, 0.32],
-  ['ringan', 0.72, 0.25],
-  ['ringan', 0.62, 0.21],
+  ['ringan', 0.72, 0.25, 0.85],
+  ['ringan', 0.62, 0.21, 0.7],
+  ['ringan', 0.62, 0.19, 0.5],
+  ['ringan', 0.54, 0.175, 0.4],
 ];
 const tengah = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 // rata-rata tanpa beberapa bingkai terlama: sentakan sekali-sekali (daerah baru dimuat) bukan tanda gambarnya kebesaran.
@@ -157,7 +160,7 @@ export function penjaga({ mutu, kunci = false, hp = false, ingat = null }) {
       K.push(ms);
     },
     get kini() {
-      return { mutu: TANGGA[i][0], skala: TANGGA[i][1] };
+      return { mutu: TANGGA[i][0], skala: TANGGA[i][1], rinci: TANGGA[i][3] || 1 };
     },
     get i() {
       return i;

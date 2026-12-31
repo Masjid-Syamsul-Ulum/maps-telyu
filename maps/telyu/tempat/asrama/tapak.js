@@ -59,7 +59,7 @@ const LAPANGAN = [-143, 32.4, -47.6, 81.8];
 const Q = Math.PI / 4,
   KANTIN = [-58, -147.7, 23.8, 33.7, Q],
   MART = [-83.5, -185, 11.3, 39.8, Q],
-  AULA = [-204.2, -22.5, 12.6, 58.9, 0],
+  AULA = [-202, -28.6, 12.4, 47, 0],
   KOMPOS = [-190, -196.5, 13.8, 7.5, 0];
 export { KANTIN, MART, AULA, KOMPOS, TAMAN, KIOS };
 const TAMAN = [

@@ -173,19 +173,26 @@ export function perakit(bekal) {
       D.push([cos(a) * 0.6, 0.8, sin(a) * 0.6, 0.085]);
       D.push([cos(a + 0.5) * 0.92, 0.38, sin(a + 0.5) * 0.92, 0.042]);
     }
-    for (let v = 0; v < o.p.length / 3; v++) {
+    const DS = Float64Array.from(D.flatMap(d => [d[0] * sel, d[1] * sel, d[2] * sel, d[3]])),
+      nv = o.p.length / 3;
+    for (let v = 0; v < nv; v++) {
       const q = v * 3,
         X = o.p[q] + o.n[q] * sel * 0.5,
         Y = o.p[q + 1] + o.n[q + 1] * sel * 0.5,
         Z = o.p[q + 2] + o.n[q + 2] * sel * 0.5;
       let s = 0;
-      for (const d of D) {
+      for (let w = 0; w < DS.length; w += 4) {
+        const dx = DS[w],
+          dy = DS[w + 1],
+          dz = DS[w + 2];
         let t = 0;
         for (let j = 1; j < 9; j++) {
-          const i = id(X + d[0] * sel * j, Y + d[1] * sel * j, Z + d[2] * sel * j);
-          if (i >= 0) t += G[i];
+          const a = ((X + dx * j) / sel + N / 2) | 0,
+            b = ((Y + dy * j) / sel + 2) | 0,
+            c = ((Z + dz * j) / sel + N / 2) | 0;
+          if (a >= 0 && b >= 0 && c >= 0 && a < N && b < N && c < N) t += G[(b * N + c) * N + a];
         }
-        s += d[3] * Math.exp(-pekat * t);
+        s += DS[w + 3] * Math.exp(-pekat * t);
       }
       const k = 1.38 * (dasar + (1 - dasar) * Math.pow(s, 1.2));
       o.c[q] *= k * (0.93 + 0.12 * s * hangat);

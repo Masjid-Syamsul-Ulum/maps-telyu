@@ -219,22 +219,25 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
         '#include <color_vertex>',
         `#include <color_vertex>
 #if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
+          // biru negatif cuma tanda (benda/tanaman/daerah.js), warnanya tetap
+          vec3 warnaBuah = abs( instanceColor );
+          vColor.xyz = abs( vColor.xyz );
           // warna tajuk tidak ikut mewarnai batang
-          if ( aux.x < .5 && position.y > .5 ) vColor.xyz = color.xyz * mix( instanceColor, vec3( dot( instanceColor,
+          if ( aux.x < .5 && position.y > .5 ) vColor.xyz = color.xyz * mix( warnaBuah, vec3( dot( warnaBuah,
             vec3( .3, .6, .1 ) ) ), .85 );
 #endif`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-          vDaun = min(aux.x, 1.);
+          vDaun = clamp(aux.x, 0., 1.); // aux.x -1 dan di atas 50 = batang dan daun yang tetap lurus (palem, cemara)
 #ifdef USE_INSTANCING
           vec2 letak = instanceMatrix[3].xz;
 #else
           vec2 letak = position.xz;
 #endif
 #ifdef USE_INSTANCING
-          ${hemat ? '' : 'if (lob.w == 1.)'} { // tajuk tiap pohon dilekuk sendiri, jadi pohon sejenis tidak kembar
+          if (${hemat ? '' : 'lob.w == 1. && '}aux.x > -.5 && aux.x < 50.) { // tajuk tiap pohon dilekuk sendiri, jadi pohon sejenis tidak kembar
             float u = fract(sin(dot(floor(letak * 3.), vec2(12.99, 78.23))) * 43758.5) * 6.28, k = smoothstep(1.6, 4.2,
               position.y);
             transformed.y += k * (position.y - 1.6) * (.30 * fract(u * 3.7) - .02) ;
@@ -280,10 +283,13 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
         '#include <project_vertex>',
         `#include <project_vertex>
         vTaj = vec4(0., .5, -1., 0.);
+#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
+        if (instanceColor.b < 0.) vTaj.z = -2.; // pohon besar kampus barat: warnanya dicocokkan sendiri dengan foto
+#endif
         ${
           hemat
             ? ''
-            : `vHl = vec4(max(aux.x - 1., 0.) * gSkala, 1., fract(aux.x * 977.3 + vLain.w * 5.3), 0.);
+            : `vHl = vec4(max(aux.x - (aux.x > 50. ? 101. : 1.), 0.) * gSkala, 1., fract(aux.x * 977.3 + vLain.w * 5.3), 0.);
 #ifdef USE_INSTANCING
               vHl.x *= length(instanceMatrix[1].xyz);
 #endif
@@ -415,6 +421,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
                 ? 'mix(vec3(.62, 1.12, .36), vec3(1.0, 1.08, .34), vLain.w * vLain.w)'
                 : 'mix(vec3(.86, 1.16, .54), vec3(1.10, 1.15, .52), vLain.w) * (vTaj.z < -.5 && vMapUv.x > .5 ? vec3(.92, .86, .84) : vec3(1.))'
             };
+            ${hemat ? '' : 'if (vTaj.z < -1.5) hj = mix(vec3(.62, 1.12, .36), vec3(1.0, 1.08, .34), vLain.w * vLain.w);'}
             float hijau = smoothstep(.80, .96, diffuseColor.g / max(diffuseColor.r, 1e-3));
             c = mix(c, mix(c, hj * dot(c, vec3(.25, .65, .1)), .72), hijau);
             float n = gumpalan(vLain.xyz * 2.1) * .55 + gumpalan(vLain.zxy * 4.9 + 3.) * .45;
@@ -574,7 +581,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           // zaitun berdebu (sisi bawah helai lebih pucat), dicocokkan dengan warna tajuk di rekaman
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))),
             diffuseColor.rgb, ${hemat ? 'mix(.58, .60, smoothstep(.1, .5, atasnya))' : '.69'}) * ${
-              hemat ? 'vec3(1.09, 1.03, .92)' : 'vec3(1.19, .96, 1.00)'
+              hemat ? 'vec3(1.09, 1.03, .92)' : '(vTaj.z < -1.5 ? vec3(1.09, 1.03, .92) : vec3(1.19, .96, 1.00))'
             }, vDaun);`,
       )
       // makin jauh, alfa rata-rata sebuah titik turun; dinaikkan lagi supaya tajuk tidak menipis
@@ -687,7 +694,7 @@ export function bahanDaun(T, { aniso = 8, hemat = false } = {}) {
           }`,
       );
   };
-  mat.customProgramCacheKey = () => 'tult-daunfoto42' + (hemat ? 'h' : '');
+  mat.customProgramCacheKey = () => 'tult-daunfoto44' + (hemat ? 'h' : '');
   // alfa hanya dipakai untuk cakupan MSAA, jangan sampai tertulis ke kanvas halaman
   const sebelum = r => {
       u.jam.value = angin * ((performance.now() / 1000) % 4000);

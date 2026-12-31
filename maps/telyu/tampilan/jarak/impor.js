@@ -221,8 +221,9 @@ export function imporJarak(bekal) {
     }
     for (const L of S.values()) {
       const { m, e } = L[0],
-        n = L.reduce((a, q) => a + q.n, 0),
-        P = new Float32Array(n * 5),
+        n = L.reduce((a, q) => a + q.n, 0);
+      if (!n) continue; // jenis yang daftar letaknya kosong: tidak ada yang diganti
+      const P = new Float32Array(n * 5),
         A4 = new Float32Array(n * 16),
         jenis = new Uint8Array(n);
       let o = 0;

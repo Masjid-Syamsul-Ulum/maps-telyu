@@ -52,7 +52,11 @@ export const jelajah = {
     [-530, 451],
     [-592, 448],
     [-638, 396],
-    [-662, 392],
+    [-664, 440],
+    [-790, 440],
+    [-866, 420],
+    [-900, 335],
+    [-900, 58],
     [-662, 56],
     [-512, 56],
     [-510, -22],
@@ -60,6 +64,9 @@ export const jelajah = {
     [-216, -14],
   ],
   mulai: [[0, 0]],
+  // atap yang bisa dicapai lewat tangga petugas, bukan tempat jalan-jalan: [x0, z0, x1, z1, y], di atas y tidak bisa
+  // dipijak. Isinya tangga atap Gedung H
+  tutup: [[-844, 185, -751, 244, 5]],
   // lantai di bawah tanah tidak muat di data jalur (data/jalur/ hanya sampai -0,48 m), jadi dibaca langsung dari denah
   // basemennya. undefined = pakai data jalur, null = tertutup
   bawahTanah: (x, z, y) => {
@@ -84,9 +91,9 @@ export const jelajah = {
     [20, 280],
     [-90, 420],
     [-370, 470],
-    [-600, 470],
-    [-600, 150],
-    [-530, 150],
+    [-905, 470],
+    [-905, 50],
+    [-530, 50],
     [-530, -50],
     [-235, -50],
   ],
@@ -111,10 +118,11 @@ export const jelajah = {
     { nama: 'Parkir motor GKU', jalan: [-225, 100], arah: 200, drone: [-240, 62, 10], arahDrone: 232, tunduk: -18 },
     { nama: 'Rektorat', jalan: [-505, 262], arah: 278, drone: [-470, 34, 285], arahDrone: 245, tunduk: -20 },
     { nama: 'Danau', jalan: [-410, 307], arah: 70, drone: [-350, 26, 385], arahDrone: 240, tunduk: -14 },
-    { nama: 'Jalan utama', jalan: [-496.3, 420], arah: 270, drone: [-430, 60, 440], arahDrone: 255, tunduk: -16 },
+    { nama: 'Jalan utama', jalan: [-487.4, 420], arah: 270, drone: [-430, 60, 440], arahDrone: 255, tunduk: -16 },
     { nama: 'Gerbang depan', jalan: [-496, 452], arah: 268, drone: [-470, 34, 500], arahDrone: 245, tunduk: -16 },
     { nama: 'Jl. Sukapura', jalan: [34, 262], arah: 84, drone: [110, 48, 330], arahDrone: 40, tunduk: -16 },
     { nama: 'Jalan barat', jalan: [-641.5, 210], arah: 90, drone: [-600, 40, 130], arahDrone: 235, tunduk: -16 },
+    { nama: 'Fakultas Elektro', jalan: [-745, 355.2], arah: 180, drone: [-650, 60, 400], arahDrone: 235, tunduk: -18 },
     { nama: 'Lapangan rumput', jalan: [-552, 430], arah: 300, drone: [-540, 20, 470], arahDrone: 275, tunduk: -14 },
     { nama: 'Gedung FIT', jalan: [-360, 478], arah: 230, drone: [-318, 34, 520], arahDrone: 235, tunduk: -14 },
     { nama: 'Bundaran Tel-U', jalan: [-330, 556], arah: 100, drone: [-335, 34, 640], arahDrone: 272, tunduk: -18 },
@@ -149,7 +157,7 @@ export function padat(mesh) {
   if (n === 'air') return { benam: true };
   if (n === 'tenda') return { benam: true, drone: true }; // kain tenda jangan bisa dipanjat
   if (daerahnya(mesh))
-    return /^(siluet|tulisan)$|tikar/.test(n)
+    return /^(siluet|tulisan|tulisandaerah)$|tikar/.test(n)
       ? null
       : mesh.geometry.attributes.aux
         ? { saring: kulit, maks: 0.9 }

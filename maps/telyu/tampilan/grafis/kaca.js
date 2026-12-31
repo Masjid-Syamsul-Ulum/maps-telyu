@@ -2,6 +2,8 @@
 // atau tirai mana yang terlihat menurut arah pandang, jadi isinya bergeser wajar waktu kamera berpindah.
 // Kegelapan, tirai, dan lampu tiap ruangan diundi dari letaknya. Tidak meniru isi ruangan sungguhan.
 import { keadaan } from './inti.js';
+import { GLSL_LERENG, kerutLereng } from '../lereng-gambar.js';
+// KAKI = lantai ruangan dihitung dari kaki gedungnya, juga di tanah yang lebih rendah
 const RUANG_RINGAN = `
   {
     vec3 kN = inverseTransformDirection( normal, viewMatrix ), kV = normalize( vFogArah );
@@ -9,6 +11,7 @@ const RUANG_RINGAN = `
     vec3 kC = vec3( .03 );
     if ( abs( kN.y ) < .4 && kD > .02 ) {
       vec3 kT = normalize( vec3( - kN.z, 0.0, kN.x ) ), kP = cameraPosition + vFogArah;
+      KAKI
       vec2 kU = vec2( dot( kP, kT ) / 3.7, ( kP.y - .15 ) / 3.45 ), kI = floor( kU ), kF = kU - kI;
       vec2 kR = vec2( dot( kV, kT ), kV.y ) / vec2( 3.7, 3.45 );
       float kH = fract( sin( dot( kI, vec2( 41.3, 289.1 ) ) + floor( dot( kN.xz, vec2( 3.1, 5.7 ) ) ) ) * 7531.7 ),
@@ -82,6 +85,7 @@ const RUANG = `
     vec3 kC = vec3( .03 );
     if ( abs( kN.y ) < .4 && kD > .02 ) {
       vec3 kT = normalize( vec3( - kN.z, 0.0, kN.x ) ), kP = cameraPosition + vFogArah;
+      KAKI
       vec2 kU = vec2( dot( kP, kT ) / 4.3, ( kP.y - .15 ) / 3.45 );
       kU.x += .37 * floor( kU.y ) + .16 * sin( floor( kU.x ) * 2.4 );
       vec2 kI = floor( kU ), kF = kU - kI, kR = vec2( dot( kV, kT ), kV.y ) / vec2( 4.3, 3.45 );
@@ -129,7 +133,8 @@ const RUANG = `
     totalEmissiveRadiance += kC * kX * ( 1.0 - pow( 1.0 - max( kD, 0.0 ), 4.0 ) ) * .26;
     diffuseColor.rgb *= .35;
   }`;
-export function kacaBerisi(m) {
+// asal = letak map di dunia
+export function kacaBerisi(m, asal = { x: 0, z: 0 }) {
   if (m.userData.kaca) return;
   m.userData.kaca = true;
   const ringan = keadaan.hemat || keadaan.hp;
@@ -140,10 +145,13 @@ export function kacaBerisi(m) {
     k = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (s, r) => {
     lama?.call(m, s, r);
+    const miring = kerutLereng(s),
+      kaki = miring ? `kP.y -= lereng( kP.xz - vec2( ${asal.x.toFixed(3)}, ${asal.z.toFixed(3)} ) );` : '',
+      ruang = (ringan ? RUANG_RINGAN : RUANG).replace('KAKI', kaki);
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n#ifdef USE_FOG' + (ringan ? RUANG_RINGAN : RUANG) + '\n#endif',
+        '#include <emissivemap_fragment>\n#ifdef USE_FOG' + ruang + '\n#endif',
       )
       .replace(
         '#include <lights_physical_fragment>',
@@ -182,7 +190,8 @@ export function kacaBerisi(m) {
         'void main() {',
         `#ifdef USE_FOG${GLSL_SEBERANG}${GLSL_LENDUT}\n#endif\nvoid main() {`,
       );
+    if (miring) s.fragmentShader = GLSL_LERENG() + s.fragmentShader;
   };
-  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca3' : '|gfkaca9');
+  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca4' : '|gfkaca10');
   m.needsUpdate = true;
 }

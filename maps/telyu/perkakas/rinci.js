@@ -369,7 +369,7 @@ export function rinci(D0, K) {
 
 // rincian kantin, TJ Mart, Dormitory Hall, dan kios asrama; badannya ada di tempat/asrama/
 // D = kelompok bangunan yang ditumpangi, bagian = 'asrama' (tempat/plaza.js) | 'aula' (tempat/gku.js) | 'kios' (tempat/tengah.js), supaya ikut daerah terdekat
-export function asramaKecil(D0, K, bagian) {
+export async function asramaKecil(D0, K, bagian) {
   const A = rinci(D0, K),
     D = A.D,
     hp = K.hp,
@@ -405,6 +405,7 @@ export function asramaKecil(D0, K, bagian) {
         A.nama(f[i], 'KANTIN ASRAMA', { y: 3.45, h: 0.62 });
       }
     }
+    await K.jeda();
     {
       const f = A.fasad(P(MART), 3.6, {
         pola: ['KPK', 'KRJJV', 'JP', 'VJRK'],
@@ -424,13 +425,15 @@ export function asramaKecil(D0, K, bagian) {
       A.kecil(f[3], 3.6);
       A.barang(...f[3].titik(9, 0.7), -arah(f[3]), 6);
     }
+    await K.jeda();
     {
       const f = A.fasad(P(KOMPOS), 3.2, { pola: ['RRV', 'V', 'JP', 'J'], sel: 4.4, buka: 0.5 });
       for (const u of [2, 7, 11]) A.barang(...f[0].titik(u, 1), -arah(f[0]), 6);
       A.tong(...f[2].titik(3, 0.8), -arah(f[2]));
       A.kecil(f[2], 3.2);
     }
-    TAMAN.forEach((t, k) => {
+    for (const [k, t] of TAMAN.entries()) {
+      await K.jeda();
       const f = A.fasad(P(t), k ? 3.2 : 3.6, {
         pola: [
           ['RRK', 'RK', 'RPR', 'JP'],
@@ -447,7 +450,7 @@ export function asramaKecil(D0, K, bagian) {
         if (!k) for (let u = 2.4; u < f[i].L - 1.5; u += 3.3) A.meja(...f[i].titik(u, 1.6), -arah(f[i]), '#9a7b58');
       });
       A.kecil(f[3], 3.2);
-    });
+    }
     A.tong(-117.5, -83.4, 0.2);
     A.bangku(-121.6, -97, 1.4);
     A.bangku(-109.5, -97.4, -1.3);

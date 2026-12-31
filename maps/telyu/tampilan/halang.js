@@ -2,6 +2,7 @@
 //   const H = halang(akar, SUSUT);  H.mulai(x, y, z);  H.tutup(x0, x1, y1, z0, z1)   true = kotak itu (atasnya y1)
 //     tidak mungkin terlihat dari titik mata
 // Penutupnya balok pejal di dalam badan gedung, sengaja lebih kecil daripada gedungnya. SUSUT = sejauh apa mata boleh bergeser sebelum dihitung lagi.
+import { tinggiLereng } from '../perkakas/lereng.js';
 import { GEDUNG, PUTRI } from '../tempat/asrama/index.js';
 const persegi = (x, z, w, d, r) => {
   const c = Math.cos(r),
@@ -45,7 +46,7 @@ export function halang(akar, susut) {
     return {
       S,
       e: new Float64Array(P.length),
-      h: h - 0.3,
+      h: h - 0.3 + tinggiLereng(cx, cz),
       x: cx + akar.position.x,
       z: cz + akar.position.z,
       pakai: false,

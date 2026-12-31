@@ -3,6 +3,7 @@
 import { AO_ISI, KV_DEK, KV_ISI, KF_DEK, KF_ISI, NORMAL_KANSTIN } from './shader-kanstin.js';
 import { VERT_DEK, VERT_ISI, FRAG_DEK, FRAG_ISI } from './shader-datar.js';
 import { gulmaTepi } from '../tepi.js';
+import { petaLereng } from '../../tampilan/lereng-gambar.js';
 
 const pasang = (m, vd, vi, fd, fi, nm, uni, key, hemat) => {
   if (hemat) m.defines.HEMAT = 1;
@@ -28,6 +29,7 @@ export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, G, wadah }) {
       tM: { value: tM },
       uM: { value: new T.Vector4(X0, Z0, SX, SZ) },
       uG: { value: new T.Vector2(Math.floor(21.75 / 0.35), 3) },
+      ...(petaLereng() ? { tLereng: { value: petaLereng() } } : {}),
     },
     F32 = (a, n) => new T.Float32BufferAttribute(a, n);
   const BL = pasang(
@@ -38,7 +40,7 @@ export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, G, wadah }) {
       FRAG_ISI,
       '#include <normal_fragment_maps>\nnormal=normalize(normal-vTg*nr.x-vBt*nr.y);',
       uni,
-      'tultlahan16',
+      'tultlahan17',
       max < 1024,
     ),
     BK = pasang(
@@ -49,7 +51,7 @@ export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, G, wadah }) {
       KF_ISI,
       NORMAL_KANSTIN,
       uni,
-      'tultkanstin3',
+      'tultkanstin4',
     );
   G.userData.hemat = ya => {
     ya ||= max < 1024;

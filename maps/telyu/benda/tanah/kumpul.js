@@ -69,7 +69,14 @@ export function siapkanPengumpul(T, { R }) {
       }
       if (i) {
         const o = i * 2;
-        f.push([o - 2, o - 1, o], [o - 1, o + 1, o]);
+        // di tikungan tajam jalurnya terlipat; segitiganya dibalik supaya semua tetap menghadap ke atas (pengangkat lereng mengandalkannya)
+        for (const k of [
+          [o - 2, o - 1, o],
+          [o - 1, o + 1, o],
+        ]) {
+          const [A, B, C] = k.map(q => v[q]);
+          f.push((B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]) > 0 ? [k[0], k[2], k[1]] : k);
+        }
       }
     }
     wadah.datar.push({ lp, f, v });

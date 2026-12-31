@@ -4,6 +4,7 @@
 //   J.ikut(kamera);                    // tiap bingkai, sebelum menggambar
 //   J.berulang, J.milik, J.batas       // bahan untuk peta bayangan (tampilan/grafis/bayang.js)
 //   J.geser(mesh, i, letak)            // satu benda berulang dipindah
+//   J.longgar(v)                       // hanya mutu ringan: v di bawah 1 = benda jauh lebih cepat disederhanakan
 //   J.sederhana(ya)                    // balapan: kendaraan parkir dan daun gugur tidak digambar, daun pohon lebih cepat berkurang
 //   const lepas = J.pasang(grup);      // daerah yang dimuat belakangan; lepas() sebelum dibuang. J.cicil(grup) = sama, sedikit demi sedikit
 //
@@ -102,6 +103,7 @@ export function jarak(T, { akar, hp = false, kali = 1, penuh = 1, irit = null })
     ganti,
     geser,
     sederhana,
+    longgar: v => bekal.susunan?.longgar(v),
     penuh,
     get tanpa() {
       return bekal.tanpa;

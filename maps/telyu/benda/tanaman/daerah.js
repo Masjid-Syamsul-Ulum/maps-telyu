@@ -3,8 +3,8 @@
 import { SEMAK_LINGKAR, POHON_LINGKAR } from '../../tempat/lingkar.js';
 
 export function untukDaerah(bekal) {
-  const { G, tanam, acak, C, uniform } = bekal;
-  const bentuk = n => G.getObjectByName(n).geometry.clone();
+  const { G, tanam, acak, C, uniform, bentukBaru, hemat } = bekal;
+  const bentuk = n => bentukBaru(n) || G.getObjectByName(n).geometry.clone();
   tanam(
     'perdulingkar',
     bentuk('perdu'),
@@ -39,9 +39,33 @@ export function untukDaerah(bekal) {
       for (const k of [4, 5, 6]) A[i * 16 + k] *= h;
     }
   };
+  // pohon besar baru: warnanya cuma bergeser sedikit supaya tetap gelap, tingginya beda menurut letaknya (bukan undian bersama)
+  const ragamHalus = m => {
+    const A = m.instanceMatrix.array,
+      W = [
+        [1, 1, 1],
+        [1.12, 1.08, 0.9],
+        [0.82, 0.88, 0.95],
+        [1.2, 1.12, 0.85],
+        [0.92, 1.04, 1],
+        [0.74, 0.8, 0.88],
+      ];
+    for (let i = 0; i < m.count; i++) {
+      const a = acak((A[i * 16 + 12] * 7) | 0, (A[i * 16 + 14] * 7) | 0),
+        h = 0.88 + 0.26 * acak((A[i * 16 + 14] * 11) | 0, (A[i * 16 + 12] * 5) | 0),
+        w = W[(a * W.length) | 0];
+      m.getColorAt(i, C);
+      // biru negatif = tanda untuk daun-foto.js: rumus warna pohon besar kampus barat, bukan pohon bergumpal
+      m.setColorAt(i, C.setRGB(C.r * w[0], C.g * w[1], C.b * w[2] * (hemat ? 1 : -1)));
+      for (const k of [4, 5, 6]) A[i * 16 + k] *= h;
+    }
+    m.computeBoundingSphere();
+  };
   G.userData.tanam = (nama, jenis, daftar) => {
     const m = tanam(nama, bentuk(jenis), daftar, jenis);
     if (jenis === 'peneduhjauh') ragam(m);
+    if (/^(trembesi|peneduhtinggi|cemara)$/.test(jenis)) ragamHalus(m);
+    m.userData.rendah = /^(pagartanaman|semakrendah|belukar)$/.test(jenis); // tidak ikut daftar pohon jauh (alat/ringan.mjs)
     G.remove(m);
     return m;
   };

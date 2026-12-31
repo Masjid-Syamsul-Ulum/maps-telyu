@@ -80,6 +80,7 @@ try {
     kanvas: renderer.domElement,
     info: M.jelajah,
     alamat: `./maps/${id}/data/jalur/`,
+    tanah: map.tinggi,
     saatBatas() {
       const t = performance.now();
       if (t - batasLalu > 4000) kabar('Map-nya baru sampai sini.', 2.5);
@@ -178,12 +179,58 @@ try {
   const muatUlang = () => {
     const S = J.keadaan;
     try {
-      sessionStorage.setItem('letak', JSON.stringify([id, S.mode, S.x, S.y, S.z, S.arah, S.tunduk]));
+      const letak = rekam?.asal || [S.mode, S.x, S.y, S.z, S.arah, S.tunduk];
+      sessionStorage.setItem('letak', JSON.stringify([id, ...letak]));
     } catch {
       /* mode privat */
     }
-    const u = I.ulang();
+    const u = I?.ulang() || location.href;
     u === location.href ? location.reload() : location.replace(u);
+  };
+  // ---------- penjaga: gambar yang berhenti tanpa pesan terasa seperti perangkatnya macet
+  const tawarkanUlang = teks => {
+    const b = document.createElement('button');
+    el('kabar').replaceChildren(teks, b);
+    b.textContent = 'Muat ulang';
+    b.onclick = muatUlang;
+    clearTimeout(habis);
+    el('kabar').classList.add('tampil');
+  };
+  // Kartu grafis bisa memutus halaman (kehabisan memori atau lama di latar belakang). Peta bayangan dan pantulan yang
+  // digambar sekali tidak kembali sendiri, jadi halamannya dimuat ulang di tempat yang sama. Paling banyak dua kali
+  // dalam lima menit; sesudah itu menunggu tombol, supaya tidak berputar terus
+  let terputus = false;
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    if (terputus) return;
+    terputus = true;
+    let T = [];
+    try {
+      T = JSON.parse(sessionStorage.getItem('putus') || '[]').filter(t => Date.now() - t < 3e5);
+      sessionStorage.setItem('putus', JSON.stringify([...T, Date.now()]));
+    } catch {
+      T = [0, 0]; // tanpa simpanan jumlahnya tidak bisa dihitung: tunggu tombol saja
+    }
+    if (T.length > 1)
+      return tawarkanUlang('Kartu grafis perangkat ini berhenti lagi. Tutup aplikasi lain, lalu coba lagi. ');
+    kabar('Kartu grafis perangkat ini berhenti sebentar. Map dibuka lagi di tempat yang tadi…', 60);
+    const buka = () => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', buka);
+      setTimeout(muatUlang, 1200);
+    };
+    document.addEventListener('visibilitychange', buka);
+    buka();
+  });
+  // Satu gambar yang galat dilewati dan dicatat; pesannya baru muncul kalau galatnya terus-menerus lebih dari sedetik
+  let runtun = 0,
+    sejak = 0;
+  const galatGambar = e => {
+    const t = performance.now();
+    if (!runtun++) sejak = t;
+    if (runtun < 20) console.error(e);
+    renderer.setRenderTarget(null);
+    if (runtun > 15 && t - sejak > 1200 && !el('kabar').matches('.tampil:has(button)'))
+      tawarkanUlang('Ada yang rusak waktu menggambar. ');
   };
   const tulisMutu = () => {
     el('ubahMutu').lastElementChild.textContent = M.MUTU[I.mutu || mutu].nama;
@@ -226,6 +273,7 @@ try {
         if (urut.indexOf(baru) < urut.indexOf(lama) && I.diturunkan) kabarTurun(lama);
         tawarkan();
       }
+      map.longgar?.(jaga.kini.rinci);
       ukur();
     };
 
@@ -347,7 +395,7 @@ try {
     t = performance.now(),
     lalu = t,
     tepi = 0;
-  renderer.setAnimationLoop(kini => {
+  const satuGambar = kini => {
     if (diam) {
       n = 0;
       t = lalu = kini;
@@ -386,6 +434,15 @@ try {
         : '');
     n = 0;
     t = kini;
+  };
+  renderer.setAnimationLoop(kini => {
+    if (terputus) return;
+    try {
+      satuGambar(kini);
+      runtun = 0;
+    } catch (e) {
+      galatGambar(e);
+    }
   });
 } catch (e) {
   console.error(e);

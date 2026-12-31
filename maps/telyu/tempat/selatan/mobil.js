@@ -1,6 +1,6 @@
-// Mencatat mobil parkir di sisi selatan. Dipakai: mobil(parkir, x, z, r) menambah satu mobil ke daftar parkir;
-// jenis dan warnanya mengikuti urutan di daftar itu
+// Mobil parkir sisi selatan: mobil(x, z, r) mengisi daftar parkir, index.js yang menggambarnya di akhir.
 
+// gerbang depan, lapangan, gerbang tengah, tempat teduh motor, bundaran
 const JENIS = [
   ['mpv', 'putih'],
   ['suv', 'hitam'],
@@ -11,8 +11,8 @@ const JENIS = [
   ['mpv', 'perakmuda'],
   ['suv', 'putih'],
 ];
-let parkir = []; // mobil parkir memakai bentuk yang sama dengan parkiran TULT; r = arah moncong dari +x ke +z
-function mobil(parkir, x, z, r) {
+export const parkir = []; // mobil parkir memakai bentuk yang sama dengan parkiran TULT; r = arah moncong dari +x ke +z
+export function mobil(x, z, r) {
   const [type, warna] = JENIS[(parkir.length * 5) % 8],
     a = Math.abs(Math.sin(x * 12.9 + z * 78.2));
   parkir.push({
@@ -27,5 +27,3 @@ function mobil(parkir, x, z, r) {
     debu: 0.15 + 0.6 * a,
   });
 }
-
-export { mobil };

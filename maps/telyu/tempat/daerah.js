@@ -2,11 +2,13 @@
 //
 // Berkas daerah mengekspor:  bangun({ T, K, lantai, tanam, hp, jeda }) -> THREE.Group (koordinat denah)
 //   K       perkakas gedung (perkakas/kit.js)          lantai(isi)  permukaan tanah dan kanstin, bahan sama dengan parkiran
-//   tanam   pohon dan semak yang sudah ada    jeda()       beri napas di antara langkah berat supaya layar tidak tersendat
+//   tanam   await tanam(nama, bentuk, letak): pohon dan semak yang sudah ada
+//   jeda()  beri napas di antara langkah berat supaya layar tidak tersendat
 // Sesudah mengubah daerah: node alat/ringan.mjs telyu (membuat siluetnya), lalu node alat/jalur.mjs telyu.
 //
 // Dari jauh yang tampak hanya siluet: satu mesh kecil hasil alat/ringan.mjs. Bentuk lengkapnya diambil waktu kamera
 // mendekat dan dibuang lagi waktu sudah jauh.
+import { diPelengkap } from './pelengkap.js';
 import { baca } from '../perkakas/jaring.js';
 export const DAERAH = [
   { nama: 'plaza', benih: -470520693, judul: 'Plaza dan sisi barat TULT', ambil: () => import('./plaza.js') },
@@ -22,6 +24,7 @@ export const DAERAH = [
   { nama: 'tengah', benih: -505796825, judul: 'Kampus tengah', ambil: () => import('./tengah.js') },
   { nama: 'timur', benih: -697033737, judul: 'Timur TULT', ambil: () => import('./timur.js') },
   { nama: 'barat', benih: 1290467713, judul: 'Jalan barat kampus', ambil: () => import('./barat.js') },
+  { nama: 'elektro', benih: 912604377, judul: 'Lingkar Fakultas Elektro', ambil: () => import('./elektro/index.js') },
   { nama: 'sukapura', benih: 1733902145, judul: 'Jl. Sukapura', ambil: () => import('./sukapura.js') },
 ];
 const DEKAT = [150, 260],
@@ -43,6 +46,7 @@ export async function buatDaerah({
   hp = false,
   rinci = false,
   siluet = true,
+  naik = null,
 }) {
   const grup = new T.Group(),
     jeda = C.jeda,
@@ -61,7 +65,22 @@ export async function buatDaerah({
         .then(async () => {
           await C.napas();
           bekal.K.benih(d.benih);
-          return M.bangun({ T, hp, jeda, ...bekal, lantai });
+          return M.bangun({
+            T,
+            hp,
+            jeda,
+            ...bekal,
+            lantai,
+            tanam: async (nama, bentuk, L, ...r) => {
+              await jeda();
+              return bekal.tanam(
+                nama,
+                bentuk,
+                L.filter(p => !diPelengkap(p[0], p[1])),
+                ...r,
+              );
+            },
+          });
         }));
     g.name = d.nama;
     return g;
@@ -122,6 +141,7 @@ export async function buatDaerah({
           q.scale.setScalar(S.skala);
           q.position.set(...S.pusat);
           g.add(q);
+          if (naik) for (const _ of naik.siluet(q)) await jeda();
         }
         if (S.pohon.length && bekal.papan) {
           const q = bekal.papan(S.pohon);
@@ -129,6 +149,7 @@ export async function buatDaerah({
           bekal.catat?.(q);
         }
         grup.add(g);
+        if (naik) for (const _ of naik.semua(g, akar)) await jeda();
         L.push({ d, S, g, isi: null, janji: null });
       }),
     );
@@ -151,9 +172,12 @@ export async function buatDaerah({
               grup.add(g);
               q.g.userData.baru = g;
               const p = await pasang(g);
+              q.lepas = p.lepas;
               await siapkan?.(g);
               await C.napas();
               q.isi = { g, lepas: p.lepas };
+              q.lepas = null;
+              q.kali = 0;
               g.visible = true;
               q.g.visible = false;
               p.tampil();
@@ -162,9 +186,23 @@ export async function buatDaerah({
       )
       .catch(e => {
         console.warn('daerah gagal dimuat:', q.d.nama, e);
-        q.g.userData.baru?.removeFromParent();
-        q.janji = null;
+        const g = q.g.userData.baru;
+        try {
+          q.lepas?.();
+        } catch {
+          /* setengah terpasang */
+        }
+        if (g) {
+          g.removeFromParent();
+          g.traverse(m => {
+            m.geometry?.dispose();
+            m.isInstancedMesh && m.dispose();
+          });
+        }
+        q.g.visible = true;
+        q.g.userData.baru = q.isi = q.lepas = q.janji = null;
         q.gagal = performance.now();
+        q.kali = (q.kali || 0) + 1;
       }));
   const buang = q => {
     q.g.visible = true;
@@ -173,7 +211,7 @@ export async function buatDaerah({
     q.isi.g.traverse(m => {
       m.geometry?.dispose();
       m.isInstancedMesh && m.dispose();
-      if (/^(tulisan|mobil_bayangan)$/.test(m.name))
+      if (/^(tulisan|tulisandaerah|mobil_bayangan)$/.test(m.name))
         m.material.map?.dispose(); /* dua gambar ini dibuat baru tiap daerahnya dimuat; bahan yang lain dipakai bersama, jadi tetap */
     });
     q.g.userData.baru = q.isi = q.janji = null;
@@ -206,7 +244,7 @@ export async function buatDaerah({
       let d = jarakKe(q, x, z);
       for (const t of T) d = Math.min(d, jarakKe(q, ...t) + 60);
       if (d < DEKAT[+!hp]) {
-        if (!q.janji && !(w - q.gagal < 5000)) ingin.push([d, q]);
+        if (!q.janji && !(w - q.gagal < Math.min(60e3, 5000 * 2 ** (q.kali - 1)))) ingin.push([d, q]);
       } else if (d > JAUH[+!hp] && q.isi) buang(q);
     }
     if (ingin.length) ingin.sort((a, b) => a[0] - b[0]).forEach(([, q]) => muat(q)); // yang terdekat dulu

@@ -1,12 +1,14 @@
 // Shader kanstin dan beton cor. Dipasang susun.js ke bahan 'kanstin'.
 // Mengubah isinya harus menaikkan nomor kunci tultkanstin di susun.js.
 import { ACAK } from './shader-datar.js';
+import { GLSL_LERENG, petaLereng } from '../../tampilan/lereng-gambar.js';
 
 // ---------- kanstin dan beton cor: cat, gompal di tepi, sambungan, dan tanah di kaki dihitung di shader
 export const KV_DEK = `#include <common>
-attribute vec4 aK;varying vec4 vP;flat varying float vJ;varying vec2 vQ;varying vec3 vW;`;
+attribute vec4 aK;varying vec4 vP;flat varying float vJ;varying vec2 vQ;varying vec3 vW;${GLSL_LERENG()}`;
+// vW.y = tinggi di atas tanahnya, juga di jalan yang miring
 export const KV_ISI = `#include <project_vertex>
-{vJ=floor(aK.w+.001);vP=vec4(aK.xyz,floor((aK.w-vJ)*64.+.5));vQ=uv;vW=position;}`;
+{vJ=floor(aK.w+.001);vP=vec4(aK.xyz,floor((aK.w-vJ)*64.+.5));vQ=uv;vW=position;${petaLereng() ? 'vW.y-=lereng(vW.xz);' : ''}}`;
 export const KF_DEK = `#include <common>
   uniform highp sampler2DArray tS;
   uniform sampler2D tM;

@@ -32,6 +32,8 @@ import { basemen, muatCahaya, pembatasBasemen } from './tempat/basemen/gambar.js
 import { jarak, rapatkan, MOBIL } from './tampilan/jarak/index.js';
 import { cicil, panas } from './tampilan/grafis/panas.js';
 import { gabung } from './tampilan/gabung.js';
+import { buatPengangkat } from './tampilan/lereng-gambar.js';
+import { tinggiLereng } from './perkakas/lereng.js';
 
 export { jelajah, padat } from './jelajah.js';
 export { MUTU, baku } from './tampilan/grafis/mutu.js';
@@ -39,6 +41,7 @@ export { MUTU, baku } from './tampilan/grafis/mutu.js';
 export const nama = 'Telkom University';
 export const kredit =
   'Denah: rekaman drone sendiri dan © kontributor OpenStreetMap · ' +
+  'Tinggi tanah: foto sendiri dan Copernicus DEM GLO-30 (© DLR, Airbus, disediakan Uni Eropa dan ESA) · ' +
   'Langit: Sunflowers (Pure Sky), Sergej Majboroda dan Jarod Guest, Poly Haven, CC0 · ' +
   'Pohon, foto daun, kulit pohon, tanah, tembok, dan atap: Poly Haven dan ambientCG, CC0';
 
@@ -184,6 +187,17 @@ export async function muat({
   const panggang = await pakai(T, { scene: akar, dunia: akar, hp, ruang: L?.ruang, kuat: L ? 0.68 : 1 });
   const kotor = nyata(T, { scene: akar, root: akar, hp });
   lubangi(T, akar, [...DIBUANG, ...LUBANG]); // sesudah cahaya panggang dan noda, supaya datanya tetap cocok
+  // tanjakan dan turunan: semua yang di atas dibangun di tanah datar, lalu dinaikkan di sini. Sebelum jarak(), supaya
+  // potongan dan bola batasnya dihitung dari letak akhirnya. Alat (rinci) selalu memakai map yang datar
+  const naik = rinci ? null : buatPengangkat({ hp });
+  if (naik) {
+    let t = performance.now();
+    for (const _ of naik.semua(akar, akar))
+      if (performance.now() - t > 40) {
+        await new Promise(f => setTimeout(f, 0));
+        t = performance.now();
+      }
+  }
   const D = rinci ? null : jarak(T, { akar, hp, kali: Q.jarak, penuh: Q.daun, irit: Q.irit }),
     GB = D ? gabung(T, { scene, akar }) : null;
 
@@ -212,6 +226,7 @@ export async function muat({
     rinci,
     siluet,
     C,
+    naik,
     siapkan: P && (g => jalan && P.siapkan(g)), // sebelum ikut() pertama peta bayangannya belum ada; panaskan() yang mengurusnya
     bekal: {
       gambar,
@@ -226,40 +241,47 @@ export async function muat({
     pasang: async g => {
       const M = [],
         lepas = [];
-      g.updateMatrixWorld(true);
-      g.traverse(m => {
-        if (m.isMesh) M.push(m);
-      });
-      for (const m of M) {
-        await C.jeda();
-        panggang.tambah(m);
-        kotor.tambah(m);
-        if (L) {
-          if (m.name === 'air') {
-            L.air.tambah(m);
-            lepas.push(() => L.air.lepas(m));
-          } else if (m.name === 'kacagedung') kacaBerisi(m.material);
-        }
-      }
-      if (D)
+      try {
+        g.updateMatrixWorld(true);
+        g.traverse(m => {
+          if (m.isMesh) M.push(m);
+        });
         for (const m of M) {
-          const G = D.cicil(m);
+          await C.jeda();
+          panggang.tambah(m);
+          kotor.tambah(m);
+          if (naik) for (const _ of naik.semua(m, akar)) await C.jeda();
+          if (L) {
+            if (m.name === 'air') {
+              L.air.tambah(m);
+              lepas.push(() => L.air.lepas(m));
+            } else if (m.name === 'kacagedung') kacaBerisi(m.material, akar.position);
+          }
+        }
+        const cicilkan = async G => {
           let q;
           do {
             await C.jeda();
             q = G.next();
           } while (!q.done);
-          lepas.push(q.value);
-        }
-      const pisah = GB?.pasang(g);
-      return {
-        tampil: () => L?.segarkan(),
-        lepas: () => {
-          pisah?.();
-          lepas.forEach(f => f());
-          L?.bayang.lupakan();
-        },
-      };
+          return q.value;
+        };
+        if (D) for (const m of M) lepas.push(await cicilkan(D.cicil(m)));
+        const pisah = GB && (await cicilkan(GB.cicil(g)));
+        return {
+          tampil: () => L?.segarkan(),
+          lepas: () => {
+            pisah?.();
+            lepas.forEach(f => f());
+            L?.bayang.lupakan();
+          },
+        };
+      } catch (e) {
+        // gagal di tengah jalan: yang sudah terpasang dilepas lagi, supaya percobaan berikutnya mulai dari kosong
+        lepas.forEach(f => f());
+        L?.bayang.lupakan();
+        throw e;
+      }
     },
   });
   let jalan = false;
@@ -352,7 +374,8 @@ export async function muat({
   function diBawah(k) {
     const p = k.position,
       a = akar.position;
-    if (p.y - a.y > 0 || (k.parent && k.parent !== adeganUtama)) return [];
+    if (p.y - a.y > Math.min(0, tinggiLereng(p.x - a.x, p.z - a.z)) || (k.parent && k.parent !== adeganUtama))
+      return [];
     if (luarTampak(p.x - a.x, p.y - a.y, p.z - a.z)) {
       k.updateMatrixWorld();
       pandang.setFromProjectionMatrix(layarM.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse));
@@ -368,6 +391,7 @@ export async function muat({
   const adeganUtama = scene;
 
   return {
+    tinggi: (x, z) => tinggiLereng(x - akar.position.x, z - akar.position.z), // tinggi tanah karena tanjakan dan turunan, di dunia
     akar, // THREE.Group berisi seluruh map
     bentukMobil: mobilLengkap, // bentuk lengkap mobil parkir, untuk cars() milik halaman: sekali diunduh, dipakai bersama
     benda, // { tanah, detail, gedung, tanaman, mobil, daerah }, masing-masing Group
@@ -446,6 +470,7 @@ export async function muat({
       biaya: () => ({ ...L.bayang.biaya(), gerak: L.gerak?.biaya().panggil || 0 }),
     },
     mutu,
+    longgar: v => D?.longgar(v), // v di bawah 1 = benda jauh lebih cepat disederhanakan; hanya mutu ringan
     olah: nama => {
       tanah(nama);
       return L?.olah(MUTU[nama]) || false;

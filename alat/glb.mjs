@@ -742,6 +742,7 @@ for (const m of semua) {
       W0 = m.instanceColor
         ? deret(n).map(i => {
             m.getColorAt(i, c);
+            c.b = Math.abs(c.b); // negatif cuma tanda (benda/tanaman/daerah.js)
             return c.toArray();
           })
         : null;
@@ -810,6 +811,7 @@ for (const m of semua) {
       m.getMatrixAt(i, mx);
       mx.premultiply(W);
       m.getColorAt(i, c);
+      c.b = Math.abs(c.b); // negatif cuma tanda (benda/tanaman/daerah.js)
       const o = p.length / 3;
       for (const v of V) {
         v3.fromBufferAttribute(P, v).applyMatrix4(mx);

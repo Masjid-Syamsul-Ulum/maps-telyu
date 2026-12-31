@@ -4,6 +4,7 @@
 // Seragam bersama (satu nilai untuk semua bahan) berupa Float32Array: UniformsUtils.clone() menyalin rujukannya, bukan isinya,
 // jadi cukup mengubah angkanya di sini.
 import { KISI } from '../panggang/ruang.js';
+import { petaLereng, letakLereng } from '../lereng-gambar.js';
 export const SURYA = [0.448, 0, 0.894]; // arah matahari (mendatar)
 export const KUNCI = [0.393, 0.485, 0.781]; // arah cahaya matahari: 29 derajat di atas cakrawala
 export const PUSAT = [0.393, 0.485, 0.781]; // piringan matahari di gambar langit, sama dengan arah cahayanya
@@ -409,16 +410,25 @@ function derau(T, N = 512) {
 
 // ---------- cahaya ruang (tampilan/panggang/ruang.js): tiap permukaan menerima langit sebanyak yang memang terlihat dari tempatnya, ditambah pantulan
 // dinding, atap, dan tanah di sekitarnya. gfRuang( letak, arah ) = nisbah terhadap langit terbuka. Dekat tanah memakai peta tanah yang lebih rinci
+const ambilLereng = letakLereng(KISI.kotak);
+const petaNol = T => {
+  const t = new T.DataTexture(new Uint8Array(4), 1, 1);
+  t.needsUpdate = true;
+  return t;
+};
 const RUANG_PARS = `
   uniform highp sampler3D gfRuangT;
   uniform sampler2D gfTanahT;
   uniform vec4 gfRuangK;
+  uniform sampler2D gfLerengT;
 #if defined( STANDARD ) && defined( USE_FOG )
   float gfArah( vec4 a, vec2 b, vec3 n ) {
     vec3 q = n * n;
     return ( n.x > 0.0 ? a.x : a.y ) * q.x + ( n.z > 0.0 ? a.z : a.w ) * q.z + ( n.y > 0.0 ? b.x : b.y ) * q.y;
   }
   void gfCahayaRuang( vec3 w, vec3 n, vec3 r, out vec3 difus, out float kilap ) {
+    // cahayanya dihitung alat/cahaya.mjs di tanah datar, jadi letaknya diturunkan dulu ke tanah datar itu
+    w.y -= texture2D( gfLerengT, ( w.xz - gfRuangK.xy + vec2( ${ambilLereng.geser} ) ) * vec2( ${ambilLereng.skala} ) ).r;
     vec3 p = w + n * vec3( 1.25, .8, 1.25 );
     vec2 u = ( p.xz - gfRuangK.xy ) * gfRuangK.zw, e = min( u, 1.0 - u );
     float s = clamp( log( max( p.y, .05 ) * ${(1 / KISI.dasar).toFixed(4)}
@@ -495,6 +505,7 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false,
     bersama.gfRuangT = { value: ruang.isi };
     bersama.gfTanahT = { value: ruang.tanah };
     bersama.gfRuangK = { value: ruang.letak };
+    bersama.gfLerengT = { value: petaLereng() || petaNol(T) };
   }
   for (const l of Object.values(T.ShaderLib))
     if (l.uniforms?.fogDensity) Object.assign(l.uniforms, bersama, { gfLangit: { value: gambarLangit }, gfDerau });

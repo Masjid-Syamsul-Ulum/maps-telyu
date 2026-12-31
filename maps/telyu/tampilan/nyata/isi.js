@@ -3,5 +3,6 @@
 import { ISI_TANAH } from './isi-tanah.js';
 import { ISI_GEDUNG } from './isi-gedung.js';
 import { ISI_BENDA } from './isi-benda.js';
+import { ISI_TUA } from './isi-tua.js';
 
-export const ISI = { ...ISI_TANAH, ...ISI_GEDUNG, ...ISI_BENDA };
+export const ISI = { ...ISI_TANAH, ...ISI_GEDUNG, ...ISI_BENDA, ...ISI_TUA };

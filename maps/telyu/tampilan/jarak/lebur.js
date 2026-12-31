@@ -134,6 +134,8 @@ export function leburJarak(bekal) {
         }
         g.setAttribute(nm, new T.BufferAttribute(d, a.itemSize, a.normalized));
       }
+      const tg = A.map(o => o.attributes.position.tegak); // tanah miring: tinggi bendanya sendiri, dibaca bayang.js
+      if (tg.every(h => h !== undefined)) g.attributes.position.tegak = Math.max(...tg);
       g.setIndex(susunIndeks(T, ix, v));
       L[0].geometry = g;
       for (const m of L.slice(1)) {

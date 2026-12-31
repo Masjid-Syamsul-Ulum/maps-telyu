@@ -276,6 +276,8 @@ export const ROWS = {
     950,
   ),
 };
+// kepala selatan pulau paling timur hanya menonjol sekitar 3,7 m, supaya jalan timurnya selebar di foto 360
+ROWS.C = ROWS.C.map(([x, z]) => [x, x < -5 && z > 12 ? 12 + (z - 12) * 0.55 : z]);
 export const MED = b(
   1020,
   420,

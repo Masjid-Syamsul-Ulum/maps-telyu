@@ -14,7 +14,7 @@ export async function bangun({ K, lantai, tanam, jeda }) {
   const { G, isi } = await rumah(K);
   g.add(...G.children);
   await jeda();
-  g.add(...pohon(K, tanam, isi));
+  g.add(...(await pohon(K, tanam, isi)));
   return g;
 }
 
@@ -49,14 +49,18 @@ async function tanah({ datar, garis, kanstin, smooth, jeda }) {
 }
 
 // titik tiap jarak s menyusuri jalan: letak, arah, dan panjang yang sudah ditempuh
-function susuri(langkah, f) {
+async function susuri(jeda, langkah, f) {
+  // jeda() di antara tiap titik
   let sisa = 0,
     t = 0;
   for (let i = 1; i < S.length; i++) {
     const [a, b] = [S[i - 1], S[i]],
       L = Math.hypot(b[0] - a[0], b[1] - a[1]),
       u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
-    for (let s = sisa; s < L; s += langkah) f(a[0] + u[0] * s, a[1] + u[1] * s, u, t + s);
+    for (let s = sisa; s < L; s += langkah) {
+      f(a[0] + u[0] * s, a[1] + u[1] * s, u, t + s);
+      await jeda();
+    }
     sisa = (sisa - L) % langkah;
     if (sisa < 0) sisa += langkah;
     t += L;
@@ -70,7 +74,7 @@ async function rumah(K) {
     isi = [];
   // rumah dan warung di kedua sisi; di sisi timur bagian tengah masih kebun, jadi jarang
   for (const e of [1, -1])
-    susuri(10.6, (x0, z0, u, t) => {
+    await susuri(K.jeda, 10.6, (x0, z0, u, t) => {
       const n = [-u[1] * e, u[0] * e],
         w = R(7.2, 9.4),
         d = R(7.4, 9),
@@ -90,7 +94,7 @@ async function rumah(K) {
   // tiang listrik beton, kabelnya melendut, lampu jalan di tiap tiang kedua
   let lalu = null,
     k = 0;
-  susuri(34, (x0, z0, u) => {
+  await susuri(K.jeda, 34, (x0, z0, u) => {
     const n = [u[1], -u[0]],
       x = x0 + n[0] * 4.7,
       z = z0 + n[1] * 4.7;
@@ -128,7 +132,7 @@ async function rumah(K) {
   return { G, isi };
 }
 
-function pohon(K, tanam, isi) {
+async function pohon(K, tanam, isi) {
   const { R } = K,
     hijau = (a, b) => {
       const k = R(a, b);
@@ -138,7 +142,7 @@ function pohon(K, tanam, isi) {
     kecil = [],
     bebas = (x, z, s) => !diJalan(x, z, 2.4) && !isi.some(q => Math.hypot(q[0] - x, q[1] - z) < s);
   for (const e of [1, -1])
-    susuri(6.5, (x0, z0, u, t) => {
+    await susuri(K.jeda, 6.5, (x0, z0, u, t) => {
       const m = R(6.4, 18.5),
         a = R(-2, 2),
         q = R(0, 1),
@@ -148,5 +152,5 @@ function pohon(K, tanam, isi) {
       if (q < 0.34) besar.push([x, z, R(0.7, 1.15), R(0, 6.28), hijau(0.22, 0.4), 0]);
       else if (q < 0.8) kecil.push([x, z, R(0.8, 1.3), R(0, 6.28), hijau(0.32, 0.52), 0]);
     });
-  return [tanam('peneduhsukapura', 'peneduhjauh', besar), tanam('pohonsukapura', 'pohonhalaman', kecil)];
+  return [await tanam('peneduhsukapura', 'peneduhjauh', besar), await tanam('pohonsukapura', 'pohonhalaman', kecil)];
 }

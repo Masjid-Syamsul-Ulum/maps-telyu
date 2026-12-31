@@ -337,7 +337,7 @@ export function pasangSemua(bersama) {
       u = [],
       ix = [];
     for (const [r, H, l, n] of [
-      [760, 15, 0, 48],
+      [1060, 21, 0, 48],
       [1700, 36, 1, 48],
     ]) {
       const o = p.length / 3;

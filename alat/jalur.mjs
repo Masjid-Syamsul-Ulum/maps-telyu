@@ -193,7 +193,14 @@ for (let j = 0; j < H; j++)
 const capai = Array.from({ length: W * H }, () => null),
   antre = [],
   ujung = new Uint8Array(W * H);
+// atap yang memang ditutup dari pejalan kaki (tutup di maps/<nama>/jelajah.js)
+const ditutup = (i, j, y) => {
+  const x = x0 + (i + 0.5) * PETAK,
+    z = z0 + (j + 0.5) * PETAK;
+  return (J.tutup || []).some(q => y > q[4] && x > q[0] && z > q[1] && x < q[2] && z < q[3]);
+};
 const masuk = (i, j, y) => {
+  if (ditutup(i, j, y)) return;
   const c = j * W + i,
     q = (capai[c] ??= []);
   if (q.some(v => Math.abs(v - y) < 0.02)) return;

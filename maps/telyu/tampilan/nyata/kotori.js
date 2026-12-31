@@ -1,5 +1,6 @@
 // Memilih jenis kotoran tiap mesh menurut nama mesh atau bahannya, lalu memasangnya.
 // Dipanggil tampilan/nyata/ untuk semua mesh; kotori(m) dipakai lagi untuk mesh yang menyusul.
+import { TEBAL_TUA } from './isi-tua.js';
 
 const JENIS = nama =>
   /^(lahan|asphalt|road|herring|block|red|conc|walk|plaza|paint|yellow|green)$/.test(nama)
@@ -22,14 +23,16 @@ const JENIS = nama =>
                     ? 'cor'
                     : /^(kecildekat|keciljauh|skuter|halamanasrama)$/.test(nama)
                       ? 'kecil'
-                      : null;
+                      : /^(gentengtua|temboktua)$/.test(nama)
+                        ? nama
+                        : null;
 
 // mengembalikan kotori(mesh)
 export function kotoriSemua({ Mn, tTm, pasang, hp, M, semua, tTa }) {
   const eMn = { uMn: Mn, tTt: { value: tTm || null }, uTy: { value: 92 } };
   const kotori = m => {
     m.userData.sesudahPanggang?.();
-    /* muka asrama yang lama dipotong di sini, buildings.js */ const bn = m.material.name;
+    /* muka asrama yang lama dipotong di sini, tempat/tult/ */ const bn = m.material.name;
     if (bn === 'daun') {
       if (m.geometry.attributes.aux) pasang(m, 'daun', '');
       return;
@@ -78,17 +81,18 @@ export function kotoriSemua({ Mn, tTm, pasang, hp, M, semua, tTa }) {
       pasang(
         m,
         j,
-        m.name === 'granit'
-          ? '#define GRANIT'
-          : m.name === 'atapkebun' && !hp
-            ? '#define ATAPHIJAU'
-            : j === 'atap'
-              ? '#define LAPIS ' +
-                (m.name === 'seng' ? '17.' : '19.') +
-                (m.name === 'atapasrama' && !hp ? '\n#define ASBES' : '')
-              : !hp && /^lahan(dekat|jauh)$/.test(m.name)
-                ? '#define BERCAK' + (m.name === 'lahanjauh' ? '\n#define JAUH' : '')
-                : '',
+        TEBAL_TUA[j] ||
+          (m.name === 'granit'
+            ? '#define GRANIT'
+            : m.name === 'atapkebun' && !hp
+              ? '#define ATAPHIJAU'
+              : j === 'atap'
+                ? '#define LAPIS ' +
+                  (m.name === 'seng' ? '17.' : '19.') +
+                  (m.name === 'atapasrama' && !hp ? '\n#define ASBES' : '')
+                : !hp && /^lahan(dekat|jauh)$/.test(m.name)
+                  ? '#define BERCAK' + (m.name === 'lahanjauh' ? '\n#define JAUH' : '')
+                  : ''),
         { uMn: Mn },
       );
   };

@@ -24,7 +24,7 @@ export function gabung(T, { scene, akar }) {
       const p = P[i],
         b = p.m.geometry.drawRange.count;
       if (!b || !p.m.visible || !p.m.layers.mask) continue;
-      /* lapis 0 = tertutup gedung (jarak.js) */ let luar = false;
+      /* lapis 0 = tertutup gedung (tampilan/jarak/) */ let luar = false;
       for (let j = 0; j < 6; j++) {
         const q = B[j].normal;
         if (q.x * p.x + q.y * p.y + q.z * p.z + B[j].constant < -p.r) {
@@ -200,7 +200,15 @@ export function gabung(T, { scene, akar }) {
       r.info.update(b, g.TRIANGLES, 1);
     }
   };
-  function pasang(grup) {
+  // pasang() sekaligus; cicil() = langkah-langkahnya, selagi grupnya masih tersembunyi
+  const pasang = grup => {
+    const G = cicil(grup);
+    let q;
+    do q = G.next();
+    while (!q.done);
+    return q.value;
+  };
+  function* cicil(grup) {
     grup.updateMatrixWorld(true);
     const K = new Map(),
       jadi = [];
@@ -236,6 +244,7 @@ export function gabung(T, { scene, akar }) {
     });
     for (const L of K.values()) {
       if (L.length < SEDIKIT) continue;
+      yield;
       const a = L[0],
         J = a.geometry.index.array.constructor,
         ix = new J(L.reduce((n, m) => n + m.geometry.index.count, 0)),
@@ -286,7 +295,9 @@ export function gabung(T, { scene, akar }) {
       for (const G of jadi) {
         semua.delete(G);
         G.q.removeFromParent();
-        G.q.geometry.setIndex(null);
+        for (const n in G.q.geometry.attributes) G.q.geometry.deleteAttribute(n);
+        // titiknya milik petak aslinya. Indeksnya milik sendiri: harus masih terpasang waktu dibuang, kalau tidak memorinya di kartu grafis
+        // tertinggal
         G.q.geometry.dispose();
       }
     };
@@ -304,6 +315,10 @@ export function gabung(T, { scene, akar }) {
     pasang: g => {
       diamkan(g);
       return pasang(g);
+    },
+    cicil: g => {
+      diamkan(g);
+      return cicil(g);
     },
     berulang,
     info: () => [

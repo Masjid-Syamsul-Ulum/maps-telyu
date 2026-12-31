@@ -51,32 +51,41 @@ export function petakJarak(bekal) {
   };
 
   // seperti urutBesar, tetapi menurut panjang dan tebal sekaligus: buang = [[jarak, panjang, tebal], ...], makin jauh makin sedikit
-  const lapisan = (g, pilih, buang) => {
+  function* lapisan(g, pilih, buang) {
     const P = g.attributes.position,
       I = g.index,
-      S = pilih
-        .map(i => {
-          const [x, y, z] = [0, 1, 2].map(k => I.getX(i + k)),
-            e = [sisi(P, x, y), sisi(P, y, z), sisi(P, x, z)],
-            L = Math.max(...e),
-            s = (e[0] + e[1] + e[2]) / 2,
-            t = (2 * Math.sqrt(Math.max(0, s * (s - e[0]) * (s - e[1]) * (s - e[2])))) / (L || 1);
-          let k = 0;
-          while (k < buang.length && L >= buang[k][1] && (t >= buang[k][2] || (L > 1 && L > 5 * buang[k][1]))) k++;
-          /* tiang dan pagar yang kurus panjang tetap ada */ return [k, x, y, z];
-        })
-        .sort((a, b) => b[0] - a[0]);
-    return {
-      ix: susunIndeks(
-        T,
-        S.flatMap(s => [s[1], s[2], s[3]]),
-        P.count,
-      ),
-      banyak: (_, i) => S.filter(s => s[0] > i).length * 3,
-    };
-  };
+      n = pilih.length,
+      B = Array.from({ length: buang.length + 1 }, () => []);
+    for (let q = 0; q < n; q++) {
+      const i = pilih[q],
+        x = I.getX(i),
+        y = I.getX(i + 1),
+        z = I.getX(i + 2),
+        e0 = sisi(P, x, y),
+        e1 = sisi(P, y, z),
+        e2 = sisi(P, x, z),
+        L = Math.max(e0, e1, e2),
+        s = (e0 + e1 + e2) / 2,
+        t = (2 * Math.sqrt(Math.max(0, s * (s - e0) * (s - e1) * (s - e2)))) / (L || 1);
+      let k = 0;
+      // tiang dan pagar yang kurus panjang tetap ada
+      while (k < buang.length && L >= buang[k][1] && (t >= buang[k][2] || (L > 1 && L > 5 * buang[k][1]))) k++;
+      B[k].push(x, y, z);
+      if (!((q + 1) & 1023)) yield;
+    }
+    const L = new (P.count > 65535 ? Uint32Array : Uint16Array)(n * 3),
+      sampai = [];
+    let o = 0;
+    // yang paling lama bertahan di depan, urutan asalnya tetap
+    for (let k = buang.length; k >= 0; k--) {
+      L.set(B[k], o);
+      o += B[k].length;
+      sampai[k] = o;
+    }
+    return { ix: new T.BufferAttribute(L, 1), banyak: (_, i) => sampai[i + 1] };
+  }
 
-  // ---------- jaring besar dipecah per petak
+  // ---------- jaring besar dipecah per petak. Tiap yield = boleh beri napas; bentuknya baru dipasang sesudah potongannya jadi
   function* pecah(m, sel, buang = []) {
     const g = m.geometry,
       P = g.attributes.position;
@@ -92,6 +101,7 @@ export function petakJarak(bekal) {
       K = new Map(),
       r = m.renderOrder;
     for (let i = 0; i < I.count; i += 3) {
+      if (!((i / 3 + 1) & 2047)) yield;
       const a = I.getX(i),
         b = I.getX(i + 1),
         c = I.getX(i + 2),
@@ -113,6 +123,7 @@ export function petakJarak(bekal) {
       // petak yang isinya sedikit disatukan lagi dengan tetangganya, supaya tidak jadi banyak gambar kecil
       if (tinggi < 1e9)
         for (const [k, isi] of [...K]) {
+          yield;
           const atas = isi.filter(
             i => Math.min(P.getY(I.getX(i)), P.getY(I.getX(i + 1)), P.getY(I.getX(i + 2))) >= tinggi,
           );
@@ -184,9 +195,10 @@ export function petakJarak(bekal) {
     const v = new T.Vector3();
     for (const L of K.values()) {
       yield;
-      const { ix, banyak } = setara ? lapisan(g, L, buang) : urutBesar(g, L),
+      const { ix, banyak } = setara ? yield* lapisan(g, L, buang) : urutBesar(g, L),
         o = bagi(T, g, ix),
         kotak = new T.Box3();
+      yield;
       for (let i = 0; i < ix.count; i++) kotak.expandByPoint(v.fromBufferAttribute(P, ix.getX(i)));
       o.boundingBox = kotak;
       o.boundingSphere = kotak.getBoundingSphere(new T.Sphere());

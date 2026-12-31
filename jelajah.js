@@ -4,6 +4,9 @@
 //   const J = await buatJelajah({ T, kamera, kanvas, info: M.jelajah, alamat: './maps/telyu/data/jalur/' });
 //   await J.pindah(M.jelajah.tempat[0]);
 //   J.langkah(dt);                    // tiap bingkai, sebelum menggambar
+//
+// Tanjakan: data jalur dihitung di tanah datar. tanah(x, z) = tinggi tanah di atas bidang datar itu (map.tinggi). Pejalan kaki
+// tetap dihitung di bidang datar (S.y, S.tinggi) dan baru dinaikkan di kamera; tinggi drone sudah tinggi sebenarnya.
 const MATA = 1.62,
   NAIK = 0.5;
 export const LAJU = { jalan: 2.6, lari: 6.2, drone: 9, droneCepat: 24, tegak: 6 }; // meter per detik
@@ -23,7 +26,16 @@ const buka = (teks, n) => {
 const jepit = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180;
 
-export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas = () => {}, saatTongkat = () => {} }) {
+export async function buatJelajah({
+  T,
+  kamera,
+  kanvas,
+  info,
+  alamat,
+  tanah = () => 0,
+  saatBatas = () => {},
+  saatTongkat = () => {},
+}) {
   const r = await fetch(alamat + 'daftar.json');
   if (!r.ok) throw new Error('data jalur tidak ditemukan');
   const D = await r.json(),
@@ -105,10 +117,11 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
 
   // ---------- ruang terbang
   const atap = (x, z) => {
-    const i = Math.floor((x - F.x) / F.petak),
-      j = Math.floor((z - F.z) / F.petak);
-    return i < 0 || j < 0 || i >= F.lebar || j >= F.tinggi ? 0 : puncak[j * F.lebar + i] / 2;
-  };
+      const i = Math.floor((x - F.x) / F.petak),
+        j = Math.floor((z - F.z) / F.petak);
+      return tanah(x, z) + (i < 0 || j < 0 || i >= F.lebar || j >= F.tinggi ? 0 : puncak[j * F.lebar + i] / 2);
+    },
+    langit = (x, z) => info.tinggiDrone + tanah(x, z);
   const P = info.batasDrone,
     dalam = (x, z) => {
       let c = false;
@@ -118,7 +131,7 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
       return c;
     };
   const dasarDrone = (x, z) => {
-    let h = 0;
+    let h = -Infinity;
     for (const [a, b] of [
       [0, 0],
       [1, 0],
@@ -228,12 +241,13 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
       const naik = jepit(ada('KeyE') - ada('KeyQ') + sentuh.naik, -1, 1);
       S.vy += (naik * LAJU.tegak * (cepat ? 2 : 1) - S.vy) * k;
       const lantaiTerbang = dasarDrone(S.x, S.z);
-      S.y = Math.min(info.tinggiDrone, S.y + S.vy * dt);
+      const batasAtas = langit(S.x, S.z);
+      S.y = Math.min(batasAtas, S.y + S.vy * dt);
       if (S.y < lantaiTerbang) {
         S.y += Math.min(lantaiTerbang - S.y, 8 * dt);
         S.vy = Math.max(0, S.vy);
       }
-      if (naik > 0 && S.y >= info.tinggiDrone) saatBatas();
+      if (naik > 0 && S.y >= batasAtas) saatBatas();
       S.tinggi = S.y;
     } else {
       gerak(
@@ -253,7 +267,7 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
     pasangKamera();
   }
   function pasangKamera() {
-    kamera.position.set(S.x, S.tinggi + (S.mode === 'jalan' ? MATA : 0), S.z).add(S.geser);
+    kamera.position.set(S.x, S.tinggi + (S.mode === 'jalan' ? MATA + tanah(S.x, S.z) : 0), S.z).add(S.geser);
     const c = Math.cos(S.tunduk);
     kamera.lookAt(lihat.set(Math.cos(S.arah) * c, Math.sin(S.tunduk), Math.sin(S.arah) * c).add(kamera.position));
     const dekat = S.mode === 'jalan' ? 0.15 : 0.25;
@@ -289,8 +303,9 @@ export async function buatJelajah({ T, kamera, kanvas, info, alamat, saatBatas =
     if (mode === 'jalan') await sekitar(S.x, S.z, 90);
     const dulu = kamera.position.clone();
     S.mode = mode;
-    if (mode === 'drone') taruh(S.x, Math.min(info.tinggiDrone, Math.max(S.y + 6, dasarDrone(S.x, S.z) + 2)), S.z);
-    else taruh(...pijakan(S.x, S.z, S.y));
+    const h = tanah(S.x, S.z);
+    if (mode === 'drone') taruh(S.x, Math.min(langit(S.x, S.z), Math.max(S.y + h + 6, dasarDrone(S.x, S.z) + 2)), S.z);
+    else taruh(...pijakan(S.x, S.z, S.y - h));
     S.geser.set(0, 0, 0);
     pasangKamera();
     dulu.sub(kamera.position);

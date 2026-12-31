@@ -1,9 +1,10 @@
-// Mode irit (Ringan dan HP): susunan benda dicicil, yang tertutup gedung dilewati. Memberi { ikut } pengganti ikut.js.
+// Mode irit (Ringan dan HP): susunan benda dicicil, yang tertutup gedung dilewati. Memberi { ikut, longgar }; ikut
+// menggantikan ikut.js.
 import { halang } from '../halang.js';
 
 export function susunIrit(bekal) {
   const { irit, akar, T, pasang, gabung, kunciBentuk, jadiSatu, ulang, dorong, potong, milik, jauhDaun } = bekal;
-  const { geser: GESER, sudut: SUDUT, buah: BUAH, jauh: JAUHNYA } = irit,
+  const { geser: GESER, sudut: SUDUT, buah: BUAH } = irit,
     H = halang(akar, GESER * 1.35),
     Fr = new T.Frustum(),
     M4 = new T.Matrix4(),
@@ -13,7 +14,22 @@ export function susunIrit(bekal) {
     siap = new WeakSet();
   /* lemah: daerah yang dibuang tidak ikut tertahan */ let slot = null,
     tadi = '',
-    pr = 0;
+    jumlahTadi = '',
+    tunda = 0,
+    pr = 0,
+    JAUHNYA = irit.jauh,
+    dekatkan = 1;
+  // bentuk jauh dibuat sesudah cahaya dipasang, jadi belum punya data cahaya (aPg) dan akan tergambar hitam:
+  // semua titiknya memakai nilai titik pertama bentuk lengkapnya (kota tidak dipanggang, nilainya sama semua)
+  const terangi = (g, asal) => {
+    const a = asal.attributes.aPg;
+    if (!a || g.attributes.aPg) return g;
+    const n = g.attributes.position.count,
+      d = new a.array.constructor(n * a.itemSize);
+    for (let i = 0; i < d.length; i++) d[i] = a.array[i % a.itemSize];
+    g.setAttribute('aPg', new T.BufferAttribute(d, a.itemSize, a.normalized));
+    return g;
+  };
   // kota dan pohon jauh: semua yang bentuk dan bahannya sama jadi satu gambar
   const satukan = () => {
     for (const m of akar.getObjectByName('daerah')?.children || []) if (/^siluet-/.test(m.name)) pasang(m);
@@ -25,7 +41,10 @@ export function susunIrit(bekal) {
     gabung.length = 0;
     for (const L of K.values()) {
       const [q, induk] = jadiSatu(L, akar);
-      ulang(q, []);
+      ulang(
+        q,
+        (L[0].geometry.userData.jauh?.() || []).map(([mulai, g]) => ({ mulai, g: terangi(g, L[0].geometry) })),
+      );
       dorong.at(-1).induk = induk;
     }
   };
@@ -113,6 +132,7 @@ export function susunIrit(bekal) {
   };
   // satu benda berulang: daftar buah tiap tingkat dibandingkan dengan yang sudah terpasang, dan yang dikirim mulai dari yang pertama berbeda
   function satu(e, st, k, kasar) {
+    kasar *= dekatkan;
     if (e.daun) kasar *= jauhDaun.value;
     if (e.buang && bekal.tanpa) {
       st.p.copy(k.position);
@@ -267,7 +287,7 @@ export function susunIrit(bekal) {
       sl.lapis[i] = tutup ? 0 : 1;
       m.layers.mask = tutup ? 0 : asal;
       if (p && mata) {
-        const d = p.pusat.distanceTo(k.position) - p.r;
+        const d = (p.pusat.distanceTo(k.position) - p.r) * dekatkan;
         let n = p.batas[0][1];
         for (const [q, v] of p.batas) if (d >= q) n = v;
         p.g.setDrawRange(0, n);
@@ -340,11 +360,16 @@ export function susunIrit(bekal) {
     let sl = slots.get(jenis);
     if (!sl) slots.set(jenis, (sl = buatSlot(kasar === 1)));
     tukar(sl);
-    let t = dorong.length + '/' + potong.length;
+    let t = '';
     for (const g of akar.children) t += '/' + g.children.length;
     for (const e of dorong) if (e.induk) for (const g of (e.kel ||= [...new Set(e.induk)])) t += tampak(g) ? 1 : 0;
-    if (t !== tadi) {
+    // selama daerah dipasang jumlahnya berubah hampir tiap bingkai: dikumpulkan paling sering tiap 30 bingkai, sebab
+    // mengumpulkan ulang membuka lagi semua yang tertutup gedung
+    const jumlah = dorong.length + '/' + potong.length;
+    if (t !== tadi || (jumlah !== jumlahTadi && ++tunda > 30)) {
       tadi = t;
+      jumlahTadi = jumlah;
+      tunda = 0;
       kumpulkan();
       for (const e of dorong) if (e.induk) for (const s of slots.values()) s.E.get(e)?.p.setScalar(1e9);
     }
@@ -382,5 +407,18 @@ export function susunIrit(bekal) {
       sl.no += n;
     }
   }
-  return { ikut };
+  // HP yang masih tersendat: v di bawah 1 = bentuk yang lebih ringan dipakai lebih dekat, dan kota di kejauhan berhenti
+  // lebih awal (rinci di tampilan/grafis/lancar.js)
+  const longgar = v => {
+    const b = 1 / v;
+    if (b === dekatkan) return;
+    dekatkan = b;
+    JAUHNYA = irit.jauh * (0.4 + 0.6 * v);
+    for (const e of dorong) e.versi++;
+    for (const s of slots.values()) {
+      s.no = 0;
+      s.d.p.setScalar(1e9);
+    }
+  };
+  return { ikut, longgar };
 }

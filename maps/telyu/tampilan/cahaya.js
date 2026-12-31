@@ -18,6 +18,7 @@ import { pasca } from './grafis/pasca.js';
 import { rumput } from './grafis/rumput.js';
 import { air } from './grafis/air.js';
 import { ruang as muatRuang } from './panggang/ruang.js';
+import { tinggiLereng } from '../perkakas/lereng.js';
 export { SURYA };
 export const SKALA = { matahari: 5.3, langit: 1.15 }; // terang matahari dan cahaya langit; perbandingannya menentukan sedalam apa teduhnya
 
@@ -222,6 +223,8 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
     awal = true;
   function ikut(cam, dt = 0, J = null) {
     if (!susul) tajamkan();
+    const tanah = tinggiLereng(cam.position.x - akar.position.x, cam.position.z - akar.position.z);
+    bersama.gfUdara.value[3] = tanah; // kabut rendah dan pajanan dihitung dari tanah di bawah kamera
     bersama.gfWaktu.value[0] = (performance.now() / 1000) % 4000;
     B.ikut(cam, J);
     Gr?.ikut();
@@ -249,6 +252,7 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
     const h = Math.max(1e-4, Math.hypot(vd.x, vd.z)),
       brt = halus(0.1, 0.95, (vd.x * SURYA[0] + vd.z * SURYA[2]) / h),
       lgt = halus(-0.62, -0.05, vd.y);
+    const setinggi = cam.position.y - tanah;
     const tuju = P
       ? 1.3 -
         lgt *
@@ -258,9 +262,9 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
               halus(
                 12,
                 45,
-                cam.position.y,
+                setinggi,
               )) /* foto drone yang melawan matahari tetap terang lahannya, langitnya yang memutih */
-      : 1.3 - lgt * (0.14 + 0.16 * brt + 0.24 * halus(12, 45, cam.position.y));
+      : 1.3 - lgt * (0.14 + 0.16 * brt + 0.24 * halus(12, 45, setinggi));
     pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2));
     awal = false;
     r.toneMappingExposure = pj;

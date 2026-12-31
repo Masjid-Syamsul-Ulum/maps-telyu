@@ -1,6 +1,7 @@
 // Alat memasang lapisan di atas shader yang sudah ada: rantai onBeforeCompile, kunci program, dan sisipan teks,
 // juga kepala shader bersama (VERT, FR, FOTO). Dipakai pasang.js dan serasah.js.
 import { GLSL } from '../bahan.js';
+import { LERENG } from '../../perkakas/lereng.js';
 
 // ---------- rantai onBeforeCompile dan kunci program
 // Kuncinya nomor isi shader sesudah semua sisipan dijalankan, jadi bahan yang shadernya sama persis berbagi satu
@@ -42,7 +43,7 @@ export const VERT = `{vec4 q=vec4(transformed,1.);vec3 k=objectNormal;
 #ifdef USE_INSTANCING
 q=instanceMatrix*q;k=mat3(instanceMatrix)*k;
 #endif
-vNw=(modelMatrix*q).xyz+uAs;vNn=mat3(modelMatrix)*k;}`;
+vNw=(modelMatrix*q).xyz+uAs;${LERENG.aktif ? 'vNw.y-=lereng(vNw.xz);' : ''}vNn=mat3(modelMatrix)*k;}`;
 export const FR = `varying vec3 vNw;varying vec3 vNn;uniform sampler2D tNy;uniform float uNy;
 float nyL(vec3 c){return dot(c,vec3(.3,.59,.11));}
 `;
