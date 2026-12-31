@@ -282,9 +282,9 @@ const ACAK = `
     vec3 iBunga(vec3 c, vec3 w, vec3 b, vec3 pohon, float u);
     vec3 iPucuk(vec3 c, vec3 w, float j, float u);`;
 
-export async function impostor(T, { uniform, kulit, terunduh = () => {} }) {
+export async function impostor(T, { uniform, kulit, terunduh = () => {}, signal = null }) {
   const ambil = async f => {
-    const r = await fetch(new URL('../data/pohon/' + f, import.meta.url));
+    const r = await fetch(new URL('../data/pohon/' + f, import.meta.url), { signal });
     if (!r.ok) throw new Error(r.url);
     return r;
   };

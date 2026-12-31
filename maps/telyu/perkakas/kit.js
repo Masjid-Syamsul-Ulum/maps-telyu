@@ -9,7 +9,7 @@
 //
 // Semua warna diberi sebagai '#rrggbb'. Tekstur dilukis di sini, tidak ada piksel rekaman.
 import { kumpulan, bahanSekitar, pudar } from '../tempat/sekitar.js';
-export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
+export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar, luarSaja = false } = {}) {
   // rumah dan ruko pengisi: K.rumah(benih).rumah({...}), lalu K.jadiRumah(kumpulan)
   const rumah = benih => kumpulan(T, benih),
     jadiRumah = q => {
@@ -1091,6 +1091,7 @@ export function kit(T, { aniso = 8, hp = false, ringkas = hp, gambar } = {}) {
     BAHAN,
     hp,
     ringkas,
+    luarSaja, // game: bagian dalam gedung yang tidak bisa dimasuki mobil tidak dibuat
     air,
     tulisan,
     dalam,

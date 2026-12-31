@@ -9,6 +9,8 @@
 //   L.ikut(camera, dt, J);        // tiap bingkai: bayangan dan pajanan (J = hasil jarak(), boleh kosong)
 //   L.gambar(scene, camera);      // menggantikan renderer.render(): sekalian teduh, pendar, sinar, dan nada warna
 //   L.segarkan();                 // sesudah benda diam berpindah
+//   kaya: true = cahaya ruang (Tinggi dan Ultra di laptop). polos: true = kaca dan kota sederhana
+//   permainan: true = cahaya ruang dibuka sedikit demi sedikit, dan HP yang memilih Tinggi tidak membayar bayangan awan
 //   gerak: true menambah peta bayangan untuk benda bergerak (tampilan/grafis/gerak.js), dipakai lewat L.gerak
 // Bagian dalamnya ada di folder tampilan/grafis/.
 import { SURYA, KUNCI, PUSAT, siapkan, bersama, GLSL_LANGIT, keadaan } from './grafis/inti.js';
@@ -51,17 +53,32 @@ export function langit(x, y, z, o = [0, 0, 0]) {
   return o;
 }
 
-export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = false, gerak = false, kaya = false }) {
+export async function cahaya(
+  T,
+  { scene, renderer: r, akar = scene, mutu, hp = false, gerak = false, kaya = false, polos = false, permainan = false },
+) {
   const muatLangit = f => new T.TextureLoader().loadAsync(new URL('../data/langit/' + f, import.meta.url).href),
     sky = await muatLangit('awan-2k.webp');
   sky.colorSpace = T.SRGBColorSpace;
   sky.wrapS = T.RepeatWrapping;
   sky.minFilter = T.LinearMipmapLinearFilter;
   sky.generateMipmaps = true;
-  const Ru = kaya ? muatRuang(T) : null; // cahaya ruang: diunduh bersamaan dengan yang lain, ditunggu pakai() di tampilan/panggang/pakai.js
-  siapkan(T, sky, { ruang: Ru, dalam: siapDalam(T), gerak: gerak ? mutu.gerak || 1024 : 0, hemat: !!mutu.irit, hp });
-  keadaan.hemat = !!mutu.irit || mutu.nama === 'Ringan';
+  // cahaya ruang: diunduh bersamaan dengan yang lain, ditunggu pakai() di tampilan/panggang/pakai.js
+  let mulaiRuang = null;
+  const tunda = permainan ? new Promise(f => (mulaiRuang = f)) : null, // game: baru diunduh waktu map.perkaya() dipanggil
+    Ru = kaya ? muatRuang(T, { cicil: permainan, tunda }) : null;
+  siapkan(T, sky, {
+    ruang: Ru,
+    dalam: Ru && !permainan ? siapDalam(T) : '',
+    gerak: gerak ? mutu.gerak || 1024 : 0,
+    hemat: !!mutu.irit,
+    hp,
+    awan: !mutu.irit && !(permainan && hp),
+    enteng: !!mutu.enteng,
+  });
+  keadaan.hemat = !!mutu.irit || polos; // kaca dan kota ikut sederhana kalau rincian gedungnya dimatikan
   keadaan.hp = hp;
+  keadaan.enteng = !!mutu.enteng;
   bersama.gfWaktu.value[3] = mutu.rinciDekat ?? 1;
   r.toneMapping = T.CustomToneMapping;
   r.toneMappingExposure = 1;
@@ -218,16 +235,17 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
     : null;
   const A = air(T, { renderer: r, scene, besar: mutu.cermin, sembunyi: () => [G?.mesh, akar.getObjectByName('kota')] });
 
-  // bagian dalam masjid, hanya kalau cahaya ruangnya juga dipakai (Tinggi dan Ultra di komputer)
-  const Dl = Ru
-    ? dalam(T, {
-        renderer: r,
-        scene,
-        akar,
-        besar: mutu.cermin,
-        sembunyi: () => [G?.mesh, akar.getObjectByName('kota')],
-      })
-    : null;
+  // bagian dalam masjid, hanya kalau cahaya ruangnya juga dipakai (Tinggi dan Ultra di komputer). Game tidak masuk ke sana
+  const Dl =
+    Ru && !permainan
+      ? dalam(T, {
+          renderer: r,
+          scene,
+          akar,
+          besar: mutu.cermin,
+          sembunyi: () => [G?.mesh, akar.getObjectByName('kota')],
+        })
+      : null;
 
   // pajanan otomatis: makin banyak langit (dan makin ke matahari) makin gelap lahannya, seperti kamera drone di
   // rekaman. Dari ketinggian langitnya lebih luas, jadi turun lagi; tanpa pasca tidak ada mata, turunnya lebih banyak
@@ -316,6 +334,7 @@ export async function cahaya(T, { scene, renderer: r, akar = scene, mutu, hp = f
   return {
     matahari: B.lampu[0],
     ruang: Ru,
+    mulaiRuang,
     senada,
     ikut,
     gambar,

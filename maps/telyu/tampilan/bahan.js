@@ -49,8 +49,8 @@ const susunan = (T, n, aniso, derau, lebih) => {
   t.needsUpdate = true;
   return t;
 };
-const piksel = async alamat => {
-  const r = await fetch(alamat);
+const piksel = async (alamat, signal = null) => {
+  const r = await fetch(alamat, { signal });
   if (!r.ok) throw new Error(alamat + ' ' + r.status);
   const b = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }),
     c = document.createElement('canvas');
@@ -61,15 +61,15 @@ const piksel = async alamat => {
   b.close?.();
   return g.getImageData(0, 0, c.width, c.height).data;
 };
-async function isi(t, map) {
+async function isi(t, map, signal = null) {
   const n = t.image.width,
     m = n * n,
     d = t.image.data,
     h = n / 2,
     satu = async (nama, k) => {
       const [w, r] = await Promise.all([
-        piksel(new URL(`../data/bahan/${map}/${nama}.webp`, import.meta.url)),
-        piksel(new URL(`../data/bahan/${map}/${nama}-r.webp`, import.meta.url)),
+        piksel(new URL(`../data/bahan/${map}/${nama}.webp`, import.meta.url), signal),
+        piksel(new URL(`../data/bahan/${map}/${nama}-r.webp`, import.meta.url), signal),
       ]);
       const A = m * 4 * (1 + k * 2),
         B = A + m * 4;
@@ -89,7 +89,7 @@ async function isi(t, map) {
   else for (let k = 0; k < NAMA.length; k += 2) await Promise.all([k, k + 1].map(i => satu(NAMA[i], i))); // dua per dua: gambar mentahnya besar
   if (n > 512)
     for (let k = 0; k < TAMBAH.length; k++) {
-      const w = await piksel(new URL(`../data/bahan/${map}/${TAMBAH[k]}.webp`, import.meta.url));
+      const w = await piksel(new URL(`../data/bahan/${map}/${TAMBAH[k]}.webp`, import.meta.url), signal);
       d.set(w, m * 4 * (NAMA.length * 2 + 1 + k));
     }
   t.needsUpdate = true;
@@ -104,19 +104,21 @@ export function bahan(T, { aniso = 8, max = 1024, derau }) {
     ? isi(tS.value, '512').catch(e => console.warn('foto bahan gagal dimuat:', e.message))
     : Promise.resolve();
   let janji = null;
-  const penuh = async () => {
+  const penuh = async signal => {
     try {
       await siap;
       const t = susunan(T, max, tS.value.anisotropy, derau, true);
-      await isi(t, '1k');
+      await isi(t, '1k', signal);
       const lama = tS.value;
       tS.value = t;
       lama.dispose();
     } catch (e) {
-      console.warn('foto bahan ukuran penuh gagal dimuat:', e.message);
+      if (signal?.aborted)
+        janji = null; // dihentikan, boleh dicoba lagi
+      else console.warn('foto bahan ukuran penuh gagal dimuat:', e.message);
     }
   };
-  const susulkan = () => (janji ||= max > n && bisa ? penuh() : siap);
+  const susulkan = signal => (janji ||= max > n && bisa ? penuh(signal) : siap);
   // ketajaman foto di bidang miring diganti tanpa mengunggah ulang gambarnya
   const miring = (r, n) => {
     const t = tS.value,

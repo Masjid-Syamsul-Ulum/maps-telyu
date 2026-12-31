@@ -193,6 +193,10 @@ const CAT = `
     }
   }`;
 
+// game di HP dan Ringan: tanpa retak rambut, dan noda yang sama ramainya diambil dari bercak yang sudah dibaca (enam bacaan gambar kurang)
+const NODA = CAT.slice(CAT.indexOf('        // retak rambut'), CAT.indexOf('        float oli=')),
+  ringankan = s => s.replace(NODA, '        w*=mix(vec3(1.),vec3(.86,.72,.55),smoothstep(.50,.72,h2*.6+g*.4)*.8);\n');
+
 const FRAG = `${BERSAMA}${CAT}`,
   FRAG_ISI = `
     {
@@ -223,13 +227,14 @@ const FRAG = `${BERSAMA}${CAT}`,
       diffuseColor.rgb=hasil;
     }`;
 
-export function buatBahan(T, { tS, cahaya, aniso }) {
+export function buatBahan(T, { tS, cahaya, hemat = false }) {
   const uni = {
     bmL: { value: cahaya },
     tS: tS || { value: null },
     bmNol: { value: new T.Vector2() },
     bmNyala: { value: 0 },
   };
+  const isi = s => (hemat ? ringankan(s) : s);
   const dalam = new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide });
   dalam.name = 'basemendalam';
   dalam.onBeforeCompile = s => {
@@ -237,10 +242,10 @@ export function buatBahan(T, { tS, cahaya, aniso }) {
     s.vertexShader =
       VERT + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + VERT_ISI);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + FRAG)
+      .replace('#include <common>', '#include <common>\n' + isi(FRAG))
       .replace('#include <color_fragment>', '#include <color_fragment>' + FRAG_ISI);
   };
-  dalam.customProgramCacheKey = () => 'basemendalam4';
+  dalam.customProgramCacheKey = () => 'basemendalam4' + (hemat ? 'h' : '');
   // bagian ramp yang masih kena matahari: bahan biasa dengan cat dan beton yang sama
   const luar = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: T.DoubleSide });
   luar.name = 'basemenluar';
@@ -249,13 +254,13 @@ export function buatBahan(T, { tS, cahaya, aniso }) {
     s.vertexShader =
       VERT + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + VERT_ISI);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + CAT)
+      .replace('#include <common>', '#include <common>\n' + isi(CAT))
       .replace(
         '#include <color_fragment>',
         '#include <color_fragment>\n{float kasar;vec2 lr;vec3 w=diffuseColor.rgb;bmCat(floor(vB.z+.5),w,kasar,lr);diffuseColor.rgb=w;}',
       );
   };
-  luar.customProgramCacheKey = () => 'basemenluar3';
+  luar.customProgramCacheKey = () => 'basemenluar3' + (hemat ? 'h' : '');
   return { dalam, luar, uni };
 }
 

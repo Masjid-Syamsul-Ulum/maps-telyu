@@ -13,7 +13,20 @@ const LAPIS = 30,
   KB_MUAT = 12e6,
   GAMBAR = ['map', 'alphaMap', 'normalMap', 'roughnessMap', 'emissiveMap'];
 
+// C.pakai() = { ms, kb } kerja memuat daerah sejak dipanggil terakhir, C.tahap(teks) = sedang apa, C.saat = fungsi yang
+// dikabari tahapnya. Untuk perekam di halaman pemakai (map.muatan)
 export function cicil() {
+  let aktif = false,
+    ms = 0,
+    kb = 0,
+    tahap = null,
+    saat = null;
+  const tutup = () => {
+    if (aktif) {
+      ms += performance.now() - sejak;
+      aktif = false;
+    }
+  };
   let sejak = performance.now(),
     buru = 0,
     jatah = POTONG,
@@ -25,12 +38,14 @@ export function cicil() {
       const maju = () => {
           clearTimeout(t);
           sejak = performance.now();
+          aktif = true;
           const d = sejak - layar;
           layar = sejak;
           if (d < 400) jatah += (Math.min(11, Math.max(POTONG, d * 0.14)) - jatah) * 0.2;
           f();
         },
         t = setTimeout(maju, buru ? 0 : 150);
+      tutup();
       if (!buru) requestAnimationFrame(maju);
     });
   return {
@@ -41,6 +56,27 @@ export function cicil() {
     },
     get terburu() {
       return buru > 0;
+    },
+    kirim(n) {
+      kb += n / 1e3;
+    },
+    selesai: tutup,
+    tahap(t) {
+      tahap = t;
+      saat?.(t);
+    },
+    get kini() {
+      return tahap;
+    },
+    set saat(f) {
+      saat = f;
+    },
+    pakai() {
+      const q = { ms, kb: Math.round(kb) };
+      ms = kb = 0;
+      // dipanggil dari gambar halaman: potongan daerahnya pasti sudah berhenti, yang belum ditutup sedang menunggu unduhan
+      aktif = false;
+      return q;
     },
   };
 }
@@ -237,6 +273,8 @@ export function panas(T, { renderer: r, scene, L, C }) {
             keLayar(() => r.compile(m, kam, scene));
           }
       if (U.size) {
+        (r.userData ||= {}).gagal ||= new Set(); // dibaca halaman pemakai
+        for (const b of U) r.userData.gagal.add(b.name || b.type);
         console.warn('shader ditolak kartu grafis, diganti versi polos:', [...U].map(b => b.name || b.type).join(', '));
         for (let t0 = performance.now(); performance.now() - t0 < 8000 && r.info.programs.some(p => !p.isReady());)
           await C.napas();
@@ -250,6 +288,7 @@ export function panas(T, { renderer: r, scene, L, C }) {
     const kirim = async () => {
       if (!D.length) return;
       keLayar(() => gambar(D, scene));
+      C.kirim(n);
       kini += n;
       D = [];
       n = 0;

@@ -134,3 +134,47 @@ export function ruangSalat({ hp, D, F, LT, C, rinci, msu, petak, kotak, titik3, 
   kotak(-13.3, -5.7, 5.9, 6, LT, LT + 1.25, '#5c3324');
   kotak(-5.8, -5.7, 6, 13.2, LT, LT + 1.25, '#5c3324');
 }
+
+// Untuk game: halamannya tidak pernah masuk ke masjid, jadi yang dibuat hanya yang kelihatan lewat pintu dan sekat kacanya dari halaman:
+// lantai, dinding kiblat dengan mihrabnya, muka balkon, dan bidang gelap di belakangnya. Bahannya sama dengan ruangSalat
+export function ruangTampak({ D, F, LT, msu, petak }) {
+  const R = 11.05,
+    W = 16.45,
+    B = -16.55,
+    PL = 9,
+    ABU = '#7d8990',
+    PUTIH = '#d3d6d4',
+    dari = (u0, t0, u1, t1) => F.depan(msu(u0, t0), msu(u1, t1)),
+    polos = (f, a, b, v0, v1, w, maju = 0) => f(a, b, v0, v1, w, { b: 'tembok', maju });
+  for (const q of [
+    [-R, R, B, R],
+    [R, 13.6, -11, 11],
+    [-13.6, -R, -11, 11],
+    [-R, R, R, 13.6],
+  ])
+    D.plat(petak(...q), LT + 0.012, '#a3521a', { b: 'parket' });
+  D.plat(petak(-W, W, B, W), PL, '#74392a', { turun: true });
+  const q = dari(-R, B, R, B),
+    c = q.L / 2;
+  polos(q, 0, c - 2, LT, PL, PUTIH);
+  polos(q, c + 2, q.L, LT, PL, PUTIH);
+  polos(q, c - 2, c + 2, 3.5, PL, PUTIH);
+  polos(q, c - 2, c + 2, LT, 3.5, '#2f5a2a', -0.2);
+  F.kolom(q, [0.15, 4.6, 8.9, q.L - 8.9, q.L - 4.6, q.L - 0.15], LT, 8.3, { lebar: 0.42, tonjol: 0.4, warna: ABU });
+  polos(dari(R - 0.04, B, R - 0.04, -11), 0, -11 - B, LT, PL, '#c9bfad');
+  polos(dari(0.04 - R, -11, 0.04 - R, B), 0, -11 - B, LT, PL, '#c9bfad');
+  for (const [f, g] of [
+    [dari(R, -11, R, R), dari(W, -11, W, 11)],
+    [dari(-R, R, -R, -11), dari(-W, 11, -W, -11)],
+    [dari(R, R, -R, R), dari(W, W, -W, W)],
+  ]) {
+    polos(g, 0, g.L, 4.8, PL, '#cfcdc3');
+    polos(f, 0, f.L, 4.05, 5.8, '#d9d4c6', 0.05);
+    const L = f.L,
+      blk = F.depan(f.titik(L), f.titik(0));
+    for (const u of [0.25, L * 0.27, L * 0.73, L - 0.25]) {
+      f.kotak(u - 0.21, u + 0.21, LT, 8.4, 0.42, ABU, { mulai: -0.12 });
+      polos(blk, L - u - 0.21, L - u + 0.21, LT, 8.4, ABU, 0.12);
+    }
+  }
+}

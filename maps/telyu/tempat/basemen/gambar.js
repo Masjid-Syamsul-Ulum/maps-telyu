@@ -51,7 +51,7 @@ export async function muatCahaya(T) {
   return t;
 }
 
-export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } = {}) {
+export function basemen(T3, { aniso = 8, hp = false, hemat = false, tS = null, cahaya = null } = {}) {
   const warna = h => new T3.Color(h).toArray(),
     kali = (c, k) => c.map(v => v * k),
     g = new T3.Group();
@@ -852,7 +852,7 @@ export function basemen(T3, { aniso = 8, hp = false, tS = null, cahaya = null } 
   }
 
   // ---------- mesh
-  const bahan = buatBahan(T3, { tS, cahaya }),
+  const bahan = buatBahan(T3, { tS, cahaya, hemat }),
     mesh = (B, m, nama) => {
       const q = new T3.BufferGeometry();
       q.setAttribute('position', new T3.Float32BufferAttribute(B.p, 3));

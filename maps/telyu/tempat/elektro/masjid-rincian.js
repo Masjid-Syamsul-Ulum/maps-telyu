@@ -114,10 +114,8 @@ function batuHitam(T, undi) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 16;
-  return bahanDalam(T, new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3 }), {
-    lantai: 1,
-    kasar: 0.014,
-  });
+  const m = new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3 });
+  return bahanDalam(T, m, { lantai: 1, kasar: 0.014 });
 }
 
 // pasangan batu kali: bongkah beda ukuran dan nada, permukaannya berbintik, selanya sempit dan berlumut

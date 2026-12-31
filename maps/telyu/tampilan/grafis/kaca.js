@@ -137,6 +137,7 @@ const RUANG = `
 export function kacaBerisi(m, asal = { x: 0, z: 0 }) {
   if (m.userData.kaca) return;
   m.userData.kaca = true;
+  const polos = keadaan.enteng; // mutu "Super ringan": tanpa ruangan di baliknya
   const ringan = keadaan.hemat || keadaan.hp;
   m.metalness = 0.12;
   m.roughness = 0.05;
@@ -145,6 +146,15 @@ export function kacaBerisi(m, asal = { x: 0, z: 0 }) {
     k = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (s, r) => {
     lama?.call(m, s, r);
+    if (polos) {
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+          totalEmissiveRadiance += diffuseColor.rgb * .05;
+          diffuseColor.rgb *= .45;`,
+      );
+      return;
+    }
     const miring = kerutLereng(s),
       kaki = miring ? `kP.y -= lereng( kP.xz - vec2( ${asal.x.toFixed(3)}, ${asal.z.toFixed(3)} ) );` : '',
       ruang = (ringan ? RUANG_RINGAN : RUANG).replace('KAKI', kaki);
@@ -192,6 +202,6 @@ export function kacaBerisi(m, asal = { x: 0, z: 0 }) {
       );
     if (miring) s.fragmentShader = GLSL_LERENG() + s.fragmentShader;
   };
-  m.customProgramCacheKey = () => k() + (ringan ? '|gfkaca4' : '|gfkaca10');
+  m.customProgramCacheKey = () => k() + (polos ? '|gfkacapolos' : ringan ? '|gfkaca4' : '|gfkaca10');
   m.needsUpdate = true;
 }

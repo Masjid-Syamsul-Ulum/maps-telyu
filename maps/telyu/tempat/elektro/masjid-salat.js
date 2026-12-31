@@ -4,7 +4,7 @@
 // Bentuk dan warnanya dari foto 360 di dalam masjid. Cahayanya dihitung alat/cahaya/dalam.cpp dan dibaca tampilan/grafis/dalam.js:
 // bahan bernama "nyala" memancarkan cahaya di hitungan itu, dan jendela runcing di sini benar-benar berlubang.
 // Letak: [u, t] di sumbu masjid, u ke utara dan t ke timur.
-import { bahanDalam } from '../../tampilan/grafis/dalam.js';
+import { bahanDalam, tanpaRuang } from '../../tampilan/grafis/dalam.js';
 import { bahanSekat, sekat } from './masjid-sekat.js';
 import { perabot } from './masjid-perabot.js';
 import { bahanMihrab, mihrab, RELUNG } from './masjid-mihrab.js';
@@ -36,26 +36,28 @@ function foto(T, nama, rata, srgb = true) {
 
 export function bahanSalat(T, K) {
   if (K.BAHAN.catdalam) return;
+  tanpaRuang(!!K.luarSaja);
   const std = o => new T.MeshStandardMaterial({ vertexColors: true, ...o }),
     kayu = foto(T, 'kayu.webp', [109, 50, 16]);
   K.BAHAN.catdalam = ['catdalam', bahanDalam(T, std({ roughness: 0.7 }), { cat: 1 }), 1];
   K.BAHAN.besidalam = ['besidalam', bahanDalam(T, std({ roughness: 0.42, metalness: 0.3 })), 1];
   K.BAHAN.kayudalam = ['kayudalam', bahanDalam(T, std({ map: kayu, roughness: 0.42 })), 2.4];
   K.BAHAN.kayupernis = ['kayupernis', bahanDalam(T, std({ map: kayu, roughness: 0.2 })), 2.4];
-  K.BAHAN.lantaikayu = [
-    'lantaikayu',
-    bahanDalam(
-      T,
-      std({
-        map: foto(T, 'parket.webp', [164, 102, 54]),
-        normalMap: foto(T, 'parket-n.webp', [128, 128, 255], false),
-        normalScale: new T.Vector2(0.35, 0.35),
-        roughness: 0.3,
-      }),
-      { lantai: 1, kasar: 0.008 },
-    ),
-    2.36,
-  ];
+  if (!K.luarSaja)
+    K.BAHAN.lantaikayu = [
+      'lantaikayu',
+      bahanDalam(
+        T,
+        std({
+          map: foto(T, 'parket.webp', [164, 102, 54]),
+          normalMap: foto(T, 'parket-n.webp', [128, 128, 255], false),
+          normalScale: new T.Vector2(0.35, 0.35),
+          roughness: 0.3,
+        }),
+        { lantai: 1, kasar: 0.008 },
+      ),
+      2.36,
+    ];
   // plafon ruang salat: pernisnya sudah pudar, jadi sisi baloknya tidak memantulkan langit
   K.BAHAN.kayuplafon = [
     'kayuplafon',

@@ -102,9 +102,17 @@ function tembokCat(m) {
   return m;
 }
 // lantai: pantulannya tajam di dekat kaki benda dan makin kabur untuk yang tinggi, seperti kayu berpernis yang sudah lama dipakai
+// game tidak masuk ke masjid: bahannya jadi bahan biasa, tanpa cermin dan cahaya ruang
+let biasa = false;
+export const tanpaRuang = v => (biasa = v);
+
 export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
   // butir semen luar ruang (GF_MULUS mematikannya) terlalu kasar untuk cat dan kayu yang dilihat dari dekat
   m.defines = { ...m.defines, GF_DALAM: '', GF_MULUS: '' };
+  if (biasa) {
+    delete m.defines.GF_DALAM;
+    return m;
+  }
   if (cat) return tembokCat(m);
   if (!lantai) return m;
   U.gfLantaiM.value ||= new T.Matrix4();

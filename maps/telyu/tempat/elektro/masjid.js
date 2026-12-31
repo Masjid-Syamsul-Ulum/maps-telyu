@@ -4,7 +4,7 @@
 //   tanahMasjid({ datar, garis, kanstin })   halaman, dipanggil tanah.js
 //   kebunMasjid(terpakai, hp)        pohon dan semak, dipanggil pohon.js
 // Letak ditulis sebagai [u, t]: meter ke utara dan ke timur dari pusat masjid (lihat msu di denah.js).
-import { ruangSalat } from './masjid-dalam.js';
+import { ruangSalat, ruangTampak } from './masjid-dalam.js';
 import { salat, bahanSalat } from './masjid-salat.js';
 import { rincian } from './masjid-rincian.js';
 import { undakanAula, wudu as isiWudu } from './masjid-wudu.js';
@@ -79,7 +79,7 @@ function parket(T, hp) {
 const BETON = '#a29f94';
 
 export async function masjid(K, D, F, T) {
-  const hp = K.ringkas;
+  const hp = K.ringkas; // K.luarSaja = game: isi ruang salat tidak dibuat dan cerminnya tidak dimuat, yang tampak dari luar sama
   K.BAHAN.kisi ||= ['kisi', kisi(T, hp), 0.95];
   K.BAHAN.parket ||= ['parket', parket(T, hp), 1.2];
   if (!hp) bahanSalat(T, K);
@@ -342,7 +342,8 @@ export async function masjid(K, D, F, T) {
   await K.jeda();
   if (rinci) rinci.alih(isi.selasar);
   else isi.selasar();
-  if (rinci) rinci.ruang();
+  if (rinci && K.luarSaja) ruangTampak({ D, F, LT, msu, petak });
+  else if (rinci) rinci.ruang();
   else ruangSalat({ hp, D, F, LT, C, rinci: isi, msu, petak, kotak, titik3, runcing, undi });
   await K.jeda();
   // tritisan lebar berlangit-langit kayu di antara menara sudut

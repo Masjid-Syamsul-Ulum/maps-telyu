@@ -5,13 +5,14 @@
 //                                  apa adanya, bagian gedung yang cukup besar, dan daftar letak pohon untuk gambar pohon jauh
 // Jalankan ulang tiap kali data/mobil/mobil.glb atau isi sebuah daerah berubah, sebelum alat/jalur.mjs:
 //   node alat/ringan.mjs telyu [daerah…]     dengan nama daerah, cuma siluetnya yang dibuat
+//   --kendaraan                              mobil dan motor parkirnya ikut dihitung (game)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { AKAR } from './rumah.mjs';
-const nama = process.argv[2] || 'telyu',
-  cuma = process.argv.slice(3),
+const opsi = process.argv.slice(2).filter(a => a.startsWith('--')),
+  [nama = 'telyu', ...cuma] = process.argv.slice(2).filter(a => !a.startsWith('--')),
   F = path.join(AKAR, 'maps', nama),
   url = f => pathToFileURL(path.join(F, f)).href;
 const T = await import('three'),
@@ -61,6 +62,7 @@ const map = await M.muat({
   cahaya: false,
   rinci: true,
   siluet: false,
+  kendaraan: opsi.includes('--kendaraan'),
 });
 map.akar.updateMatrixWorld(true);
 const asal = map.akar.position;

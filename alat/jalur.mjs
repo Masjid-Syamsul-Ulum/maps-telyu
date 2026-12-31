@@ -3,7 +3,7 @@
 // Jalankan ulang tiap kali bentuk atau batas map berubah:
 //
 //   npm i --no-save @napi-rs/canvas
-//   node alat/jalur.mjs telyu
+//   node alat/jalur.mjs telyu [--kendaraan]     --kendaraan = mobil dan motor parkirnya ikut dihitung (game)
 //
 // Caranya: semua permukaan padat dipotong ke petak 20 cm, dicari lantai yang punya ruang setinggi orang,
 // lalu ditelusuri dari titik mulai. Tempat yang tidak tersambung dari situ dianggap tidak bisa didatangi.
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { createCanvas } from '@napi-rs/canvas';
 import { AKAR } from './rumah.mjs';
 
-const nama = process.argv[2] || 'telyu';
+const nama = process.argv.slice(2).find(a => !a.startsWith('--')) || 'telyu';
 const PETAK = 0.2,
   NAIK = 0.35,
   TINGGI = 1.7,
@@ -25,7 +25,13 @@ const T = await import('three'),
   M = await import(pathToFileURL(path.join(AKAR, 'maps', nama, 'index.js')).href);
 const peringatan = console.warn;
 console.warn = () => {};
-const map = await M.muat({ scene: new T.Scene(), renderer: { shadowMap: {} }, cahaya: false, rinci: true });
+const map = await M.muat({
+  scene: new T.Scene(),
+  renderer: { shadowMap: {} },
+  cahaya: false,
+  rinci: true,
+  kendaraan: process.argv.includes('--kendaraan'),
+});
 console.warn = peringatan;
 map.akar.updateMatrixWorld(true);
 const J = M.jelajah,
