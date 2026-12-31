@@ -101,12 +101,67 @@ function kisiBintang(T) {
   });
 }
 
+// sisi bawah atap aula (foto 910 dan 920): lembar krem abu berusuk tiap 25 cm, rusuknya bergaris kotor dan ada karat di beberapa tempat.
+// Satu gambar 2 m searah rusuk-rusuknya berjajar dan 4 m sepanjang rusuk
+function bawahAtap(T) {
+  const N = 1024,
+    k = document.createElement('canvas');
+  k.width = k.height = N;
+  const g = k.getContext('2d'),
+    M = N / 8;
+  for (let i = 0; i < 8; i++) {
+    const v = 0.94 + 0.12 * acak(i, 2, 140);
+    g.fillStyle = `rgb(${(176 * v) | 0},${(172 * v) | 0},${(156 * v) | 0})`;
+    g.fillRect(i * M, 0, M, N);
+  }
+  // kusam bercak lebar, diulang di tepi supaya sambungannya tidak tampak
+  for (let i = 0; i < 90; i++) {
+    const [a, b, r] = [N * acak(i, 1, 141), N * acak(i, 2, 141), 50 + 130 * acak(i, 3, 141)];
+    for (const x of [a, a - N, a + N])
+      for (const y of [b, b - N, b + N]) {
+        const w = g.createRadialGradient(x, y, 0, x, y, r);
+        w.addColorStop(0, acak(i, 4, 141) > 0.4 ? 'rgba(92,84,70,.12)' : 'rgba(226,224,212,.12)');
+        w.addColorStop(1, 'rgba(130,125,110,0)');
+        g.fillStyle = w;
+        g.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = (i + 0.5) * M;
+    for (let j = 0; j < 32; j++) {
+      // jelaga di samping rusuk, tebalnya berubah sepanjang lembar
+      const l = 5 + 15 * acak(i, j >> 1, 142) * acak(j >> 2, i, 143),
+        w = g.createLinearGradient(x - l, 0, x + l, 0);
+      w.addColorStop(0, 'rgba(66,58,48,0)');
+      w.addColorStop(0.5, `rgba(66,58,48,${(0.3 + 0.4 * acak(i, j >> 1, 144)).toFixed(2)})`);
+      w.addColorStop(1, 'rgba(66,58,48,0)');
+      g.fillStyle = w;
+      g.fillRect(x - l, (j * N) / 32, 2 * l, N / 32 + 1);
+    }
+    g.fillStyle = 'rgba(58,52,45,.75)';
+    g.fillRect(x - 2.5, 0, 5, N);
+    g.fillStyle = 'rgba(232,229,216,.5)';
+    g.fillRect(x + 3, 0, 3, N);
+    if (acak(i, 9, 145) > 0.55) {
+      const y = N * 0.8 * acak(i, 5, 145);
+      g.fillStyle = 'rgba(134,82,38,.5)';
+      g.fillRect(x - 5, y, 9, 30 + 80 * acak(i, 6, 145));
+    }
+  }
+  const t = new T.CanvasTexture(k);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 16;
+  return new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.6 });
+}
+
 export function bahanTeras(T, K, foto) {
   const std = o => new T.MeshStandardMaterial({ vertexColors: true, ...o });
   K.BAHAN.kisi = ['kisi', kisiBintang(T), 0.4];
   K.BAHAN.andesit = ['andesit', std({ map: foto(T, 'andesit.webp', [104, 101, 96]), roughness: 0.86 }), 3.6];
   K.BAHAN.batupecah = ['batupecah', std({ map: foto(T, 'pecah.webp', [104, 101, 90]), roughness: 0.92 }), 3];
-  K.BAHAN.lantaihijau = ['lantaihijau', std({ map: foto(T, 'hijau.webp', [72, 114, 89]), roughness: 0.64 }), 7];
+  K.BAHAN.lantaihijau = ['lantaihijau', std({ map: foto(T, 'hijau.webp', [72, 114, 89]), roughness: 0.5 }), 7];
+  K.BAHAN.bawahatap = ['bawahatap', bawahAtap(T), 2];
   K.BAHAN.ubinkrem = [
     'ubinkrem',
     bahanDalam(T, std({ map: foto(T, 'krem.webp', [188, 183, 174]), roughness: 0.25 }), { lantai: 1, kasar: 0.009 }),
@@ -561,7 +616,24 @@ export function teras({ D, F, msu, titik3, undi, S }) {
 
   // ---------- aula: lantai epoksi hijau yang sudah tergores, gording memanjang, dan lembar tembus cahaya dilihat dari bawah ----------
   function aula(y) {
-    hampar('lantaihijau', -13.98, 13.98, 18.96, 42.4, 0.146, 7, { w: [1.9, 0.85, 0.75] });
+    hampar('lantaihijau', -13.98, 13.98, 18.96, 42.4, 0.146, 7, { w: [1.42, 0.73, 0.62] });
+    // sisi bawah lembar atap yang tidak tembus cahaya, dan kedua tritisannya
+    const n = 12,
+      lembar = (a, b, ya, yb, l) => {
+        const P = [[a, 18.6, ya], [b, 18.6, yb], [b, 42.5, yb], [a, 42.5, ya]]; // prettier-ignore
+        S.bidang(
+          P.map(([u, t, h]) => [u, t, h - 0.03]),
+          [(yb - ya) / (b - a), -1, 0],
+          [1, 1, 1],
+          'bawahatap',
+          [[9.3, l], [9.3, l + Math.hypot(b - a, yb - ya) / 4], [21.25, l + Math.hypot(b - a, yb - ya) / 4], [21.25, l]], // prettier-ignore
+        );
+      };
+    for (let i = 0; i < n; i++)
+      if (Math.abs(i + 0.5 - n / 2) >= n / 6)
+        lembar(-12.4 + (24.8 * i) / n, -12.4 + (24.8 * (i + 1)) / n, y(i), y(i + 1), i * 0.6);
+    lembar(-14.9, -11.9, 3.5, 4.5, 0.3);
+    lembar(11.9, 14.9, 4.5, 3.5, 0.8);
     for (let i = 0; i <= 24; i++) {
       const u = -12.4 + (24.8 * i) / 24,
         h = i % 2 ? (y((i - 1) / 2) + y((i + 1) / 2)) / 2 : y(i / 2);

@@ -579,7 +579,12 @@ export async function masjid(K, D, F, T) {
         const c = titik3(e(i), t, y(i) - 0.65),
           d = titik3(e(i + 1), t, y(i + 1) - 0.65);
         D.balok(c, d, 0.07, hp ? '#54585a' : '#78746b');
-        D.balok(i % 2 ? a : c, i % 2 ? d : b, 0.05, hp ? '#54585a' : '#78746b');
+        // anyaman kuda-kuda: siku-siku kecil rapat di antara batang atas dan bawah (foto 890)
+        const p = (P, Q, r) => P.map((v, k) => v + (Q[k] - v) * r);
+        for (let r = 0; r < 4; r++) {
+          D.balok(p(c, d, r / 4), p(a, b, (r + 0.5) / 4), 0.035, '#716a5f');
+          D.balok(p(a, b, (r + 0.5) / 4), p(c, d, (r + 1) / 4), 0.035, '#716a5f');
+        }
       }
     }
     // tritisan landai di kedua sisi panjang, talangnya, dan tiang beton
