@@ -260,13 +260,17 @@ export async function muat({
         }
         const cicilkan = async G => {
           let q;
-          do {
-            await C.jeda();
-            q = G.next();
-          } while (!q.done);
+          try {
+            do {
+              await C.jeda();
+              q = G.next();
+            } while (!q.done);
+          } finally {
+            G.return();
+          }
           return q.value;
         };
-        if (D) for (const m of M) lepas.push(await cicilkan(D.cicil(m)));
+        if (D) lepas.push(await cicilkan(D.cicil(...M)));
         const pisah = GB && (await cicilkan(GB.cicil(g)));
         return {
           tampil: () => L?.segarkan(),

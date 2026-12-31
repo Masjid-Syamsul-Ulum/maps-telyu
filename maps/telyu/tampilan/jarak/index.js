@@ -6,7 +6,7 @@
 //   J.geser(mesh, i, letak)            // satu benda berulang dipindah
 //   J.longgar(v)                       // hanya mutu ringan: v di bawah 1 = benda jauh lebih cepat disederhanakan
 //   J.sederhana(ya)                    // balapan: kendaraan parkir dan daun gugur tidak digambar, daun pohon lebih cepat berkurang
-//   const lepas = J.pasang(grup);      // daerah yang dimuat belakangan; lepas() sebelum dibuang. J.cicil(grup) = sama, sedikit demi sedikit
+//   const lepas = J.pasang(grup);      // daerah yang dimuat belakangan; lepas() sebelum dibuang. J.cicil(...mesh) = sama, sedikit demi sedikit
 //
 // Tidak ada bentuk kedua yang dibuat tangan; versi ringannya diturunkan dari bentuk yang sama:
 //   pohon      kartu daun berkurang sedikit demi sedikit dan yang tersisa membesar, dihitung di shader. Tingkat yang lebih

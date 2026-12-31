@@ -112,7 +112,9 @@ async function mulai() {
     await tenang();
     map.cahaya.segarkan();
     jamBeku = 100000;
-    await putar(90); // mode Ringan menghitung benda yang tertutup gedung sedikit demi sedikit
+    // mode Ringan menghitung benda yang tertutup gedung sedikit demi sedikit; Tinggi dan Ultra mencicil peta bayangan,
+    // dan di kampus yang rimbun itu butuh lebih dari 90 bingkai
+    await putar(M.MUTU[mutu].irit ? 90 : 300);
     renderer.info.autoReset = false;
     map.gambar(adegan, kamera);
     renderer.info.reset();

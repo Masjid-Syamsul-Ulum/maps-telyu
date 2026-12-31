@@ -287,7 +287,8 @@ export function imporJarak(bekal) {
       });
     }
     bekal.tukarSlot(bekal.slotMata);
-    const lama = [...dorong];
+    // daerah yang sedang dicicil mengurus pohonnya sendiri begitu selesai (cicil.js)
+    const lama = dorong.filter(e => !bekal.dulu || bekal.dulu.has(e));
     pasangImpor(lama);
     for (const e of lama)
       if (e.daun || e.liar) {
