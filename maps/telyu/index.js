@@ -62,7 +62,9 @@ const NOL = [11.85, 4.6];
 //   siluet   false = tanpa siluet, atau alamat folder siluet milik halaman (dihitung dengan kendaraan menyala)
 //   rincian  yang berat di Tinggi dan Ultra laptop, bawaannya menyala semua. false = mati semua, atau per bagian:
 //            { gedung, tanah, ruang, pohon }: bentuk dan kaca rinci, foto tanah 1k dengan rumput dekat dan gulma,
-//            cahaya ruang (2,5 MB), pohon dari foto keliling (17 MB). HP, Ringan, dan Super tidak pernah memakainya
+//            cahaya ruang (2,5 MB), pohon dari foto keliling (17 MB). HP, Ringan, dan Super tidak pernah memakainya.
+//            gedung: 'selalu' = bentuk gedungnya juga lengkap di Ringan laptop, supaya letak dan bentuk benda yang bisa
+//            ditabrak sama dengan Tinggi. Kaca dan shadernya tetap yang ringan
 //   permainan true = halaman bergerak sejak awal (game): cahaya ruang dan pohon foto menyusul sesudah berjalan
 //   tahap    fungsi(teks), dipanggil tiap ganti langkah
 // pembatas air merah yang dulu menutup jalan lingkar TULT dan jalan keluarnya: jalannya sekarang terbuka
@@ -132,7 +134,7 @@ export async function muat({
     Q = MUTU[mutu] || MUTU[baku(hp)],
     hemat = hp || !Q.pasca,
     maks = hemat || !rinciannya('tanah') ? 512 : 1024,
-    ringkas = hp || !!Q.irit || !rinciannya('gedung'),
+    ringkas = hp || !rinciannya('gedung') || (!!Q.irit && rincian?.gedung !== 'selalu'),
     kaya = !hp && !Q.irit && !rinci && rinciannya('ruang'),
     /* bentuk gedung dan shader yang rinci hanya untuk Tinggi dan Ultra; beda dengan hp, yang juga menentukan jumlah pohon */ miring =
       q => Math.min(aniso, q.miring / (hp ? 2 : 1)); // titik layar HP jauh lebih rapat
@@ -510,6 +512,7 @@ export async function muat({
       biaya: () => ({ ...L.bayang.biaya(), gerak: L.gerak?.biaya().panggil || 0 }),
     },
     mutu,
+    susunan: hp ? 'hp' : ringkas ? 'ringkas' : 'lengkap', // letak dan bentuk bendanya beda sedikit di tiga susunan ini
     muatan, // { pakai(), kini, saat, saatGagal } untuk perekam
     longgar: v => D?.longgar(v), // v di bawah 1 = benda jauh lebih cepat disederhanakan; hanya mutu ringan
     olah: nama => {

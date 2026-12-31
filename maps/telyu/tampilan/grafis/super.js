@@ -2,10 +2,14 @@
 // Yang paling mahal di sana hitungan tiap titik layar, jadi hitungannya diganti, bukan cuma ketajamannya diturunkan.
 // Dipasang inti.js kalau enteng: true. Cahaya langit ke enam arah dihitung dari gambar langit yang sama dan sudah
 // diratakan: menggantikan dua bacaan peta pantul yang masing-masing dua ambilan. Langitnya diubah = angkanya ikut
+// (peta pantul di cahaya.js dibaca textureCubeUV pada kekasaran 1, urutan +x -x +y -y +z -z)
 const KUBUS = `
-	vec3 gfKubus( vec3 n ) { vec3 q = n * n;
-  return q.x * ( n.x > 0.0 ? vec3( .635, .606, .547 ) : vec3( .471, .467, .447 ) ) + q.y * ( n.y > 0.0 ? vec3( .802, .807, .787 ) : vec3( .239,
-  .218, .190 ) ) + q.z * ( n.z > 0.0 ? vec3( .756, .707, .618 ) : vec3( .455, .455, .439 ) ); }`;
+	vec3 gfKubus( vec3 n ) {
+		vec3 q = n * n;
+		return q.x * ( n.x > 0.0 ? vec3( .548, .539, .509 ) : vec3( .417, .429, .429 ) )
+			+ q.y * ( n.y > 0.0 ? vec3( .619, .664, .703 ) : vec3( .237, .217, .190 ) )
+			+ q.z * ( n.z > 0.0 ? vec3( .657, .629, .571 ) : vec3( .406, .420, .424 ) );
+	}`;
 // satu ambilan bayangan (2 x 2, disaring kartu grafis) dari satu peta saja
 export const BAYANG_SUPER = `
 #ifdef GF_DAUN
