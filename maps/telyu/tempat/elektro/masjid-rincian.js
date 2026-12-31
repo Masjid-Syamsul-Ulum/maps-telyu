@@ -91,7 +91,7 @@ function batuKali(T, undi) {
   return new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.95 });
 }
 
-export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi }) {
+export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi, tanam }) {
   // HP memakai bahan yang sudah ada saja, supaya tidak menambah panggilan gambar
   if (!hp) {
     K.BAHAN.anyam ||= ['anyam', anyam(T), 0.16];
@@ -227,15 +227,9 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         for (const e of [-3.9, 0, 3.9]) p.kotak(c + e - 0.09, c + e + 0.09, 0, v + 0.004, d + 0.004, '#26221f');
         p.kotak(c - 7.8, c + 7.8, v - 0.012, v + 0.006, 0.08, '#8d8270', { mulai: d - 0.075 });
       }
-    // lantai ubin terang bergaris gelap
-    D.plat(petak(18.2, 28, -11, 11), 0.056, '#cfcac0');
-    // plafon bilah kayu dibagi balok krem, dengan bidang turun di tengahnya
+    // tepi atap di luar kisi; plafon dan lantai yang rinci digambar masjid-teras.js
     D.plat(petak(17, 29.7, -12.9, 12.9), 3.83, '#9a5f3f', { turun: true, b: hp ? 'tembok' : 'bilah' });
-    if (hp) return;
-    // garis hitam searah, menyambung dengan garis di undakan yang sumbunya di t = -0,1
-    for (let i = -5; i <= 5; i++) kotak(18.2, 28, i * 1.95 - 0.19, i * 1.95 - 0.01, 0.056, 0.059, '#26221f');
-    for (const t of [-7.3, 0, 7.3]) kotak(17, 27.8, t - 0.12, t + 0.12, 3.62, 3.83, '#d9d2c2', { bawah: true });
-    for (const t of [-3.65, 3.65]) kotak(20.5, 25.5, t - 2.3, t + 2.3, 3.7, 3.83, '#a4684a', { bawah: true });
+    if (hp) D.plat(petak(18.2, 28, -11, 11), 0.056, '#cfcac0');
   }
 
   function aula() {
@@ -349,11 +343,12 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       atas = -18.4,
       bawah = -27.5,
       ujung = -36.4,
-      HIJAU = '#4c7a62',
+      HIJAU = hp ? '#4c7a62' : '#e2d2c8', // pengali gambar lantai hijau di Tinggi dan Ultra
+      CAT = hp ? 'tembok' : 'lantaihijau',
       TEPI = '#b5b9b4',
       q = (u, t, y) => titik3(u, t, y),
       landai = (u0, u1, y0, y1) => {
-        D.bidang('tembok', [q(u0, t0, y0), q(u1, t0, y1), q(u1, t1, y1), q(u0, t1, y0)], [0, 1, 0], C(HIJAU));
+        D.bidang(CAT, [q(u0, t0, y0), q(u1, t0, y1), q(u1, t1, y1), q(u0, t1, y0)], [0, 1, 0], C(HIJAU));
         for (const t of [t0, t1])
           for (const s of [-1, 1])
             D.bidang(
@@ -373,8 +368,8 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         }
       };
     kotak(atas, -16.8, -2.6, 2.6, 0, LT, '#a9a59a'); // bordes di depan pintu
-    kotak(ujung, atas, -1.3, t0 - 0.06, 0, JH, HIJAU);
-    kotak(ujung, bawah, t0 - 0.06, 2.62, 0, JH, HIJAU);
+    kotak(ujung, atas, -1.3, t0 - 0.06, 0, JH, HIJAU, { b: CAT });
+    kotak(ujung, bawah, t0 - 0.06, 2.62, 0, JH, HIJAU, { b: CAT });
     kotak(ujung, atas, -1.42, -1.3, 0, JH + 0.06, TEPI);
     kotak(ujung, bawah, 2.62, 2.74, 0, JH + 0.06, TEPI);
     landai(bawah, atas, JH, LT);
@@ -393,7 +388,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         LT - ((LT - JH) / 4) * i,
         i % 2 ? '#a19a90' : '#aea79c',
       );
-    kotak(ujung - 0.36, ujung, -1.3, t0 - 0.06, 0, JH / 2, HIJAU);
+    kotak(ujung - 0.36, ujung, -1.3, t0 - 0.06, 0, JH / 2, HIJAU, { b: CAT });
     // pegangan pipa di antara tangga dan ramp
     const Y0 = u => JH + ((u - bawah) / (atas - bawah)) * (LT - JH);
     for (const h of hp ? [0.85] : [0.45, 0.85])
@@ -481,6 +476,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   const arahTimur = s => [-0.355 * s, 0, 0.935 * s];
   // rumpun daun melengkung, tinggi r dari alas y
   const semai = (x, z, y, daun, r) => {
+    if (tanam) return tanam(x, z, y, daun, r);
     for (let i = 0; i < daun; i++) {
       const a = i * 2.4 + 6 * undi(x, z),
         k = r * (0.6 + 0.5 * undi(x, i, z)),

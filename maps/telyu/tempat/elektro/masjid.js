@@ -7,6 +7,7 @@
 import { ruangSalat } from './masjid-dalam.js';
 import { salat, bahanSalat } from './masjid-salat.js';
 import { rincian } from './masjid-rincian.js';
+import { teras } from './masjid-teras.js';
 import { luar } from './masjid-luar.js';
 import { atap, DAK } from './masjid-atap.js';
 import { msu, petakMsu as petak, SETAPAK_MSU } from './denah.js';
@@ -172,8 +173,9 @@ export async function masjid(K, D, F, T) {
   // ---------- ruang utama: empat sudut batu krem, di antaranya dinding biru abu berjendela runcing dan serambi terbuka ----------
   const HS = 10.7,
     LT = 1; // tinggi menara sudut dan lantai (enam anak tangga dari serambi)
-  const rinci = hp ? null : salat({ D, F, LT, msu, titik3, undi });
-  const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi }),
+  const rinci = hp ? null : salat({ D, F, LT, msu, titik3, undi }),
+    halamannya = rinci && teras({ D, F, msu, titik3, undi, S: rinci });
+  const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi, tanam: halamannya?.semai }),
     tepi = luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai: isi.semai }),
     genting = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU });
   for (const [u0, t0] of [
@@ -440,22 +442,24 @@ export async function masjid(K, D, F, T) {
   D.plat(petak(16.9, 29.8, -13, 13), 3.85, KAYU, { turun: true });
   D.dinding(petak(16.9, 29.8, -13, 13), 3.85, 4.6, LIS);
   D.plat(petak(16.9, 29.8, -13, 13), 4.6, '#8f9290');
+  halamannya?.serambi();
   if (rinci) rinci.alih(isi.serambi);
   else isi.serambi();
+  const SK = hp ? 0.95 : 0.4; // satu pola kisi, meter
   const panel = (f, a, b) => {
     // satu petak: kisi di sekeliling lubang runcing, bingkai putih, ambang di bawah
     const m = (a + b) / 2,
       w = Math.min(1.15, (b - a) * 0.5),
       [v0, vb, vp, v1] = [0.55, 2.2, 2.8, 3.5],
       N = f.N,
-      c = C('#d3d6d6'),
+      c = C(hp ? '#d3d6d6' : '#c3ccd4'),
       s = q =>
         D.bidang(
           'kisi',
           q.map(([u, v]) => F.L3(f, u, -0.1, v)),
           N,
           c,
-          { uv: q.map(([u, v]) => [(u - m) / 0.95, v / 0.95]) },
+          { uv: q.map(([u, v]) => [(u - m) / SK, v / (hp ? 0.95 : SK * Math.sqrt(3))]) },
         );
     s([
       [a, v0],
@@ -501,11 +505,7 @@ export async function masjid(K, D, F, T) {
   }
   if (!hp)
     for (let t = -9; t <= 9; t += 3.6) {
-      for (const u of [23, 28.9]) {
-        // di bawah bidang plafon yang turun, atau di plafon biasa
-        const y = u < 25 && Math.abs(t) > 1.35 && Math.abs(t) < 5.95 ? 3.7 : 3.83;
-        kotak(u - 0.09, u + 0.09, t - 0.09, t + 0.09, y - 0.04, y, '#f0ead9', { bawah: true });
-      }
+      kotak(28.81, 28.99, t - 0.09, t + 0.09, 3.79, 3.83, '#f0ead9', { bawah: true }); // lampu di bawah tritisan
     }
 
   // ---------- aula timur: atap lengkung rangka baja, tengahnya lembar tembus cahaya kejinggaan ----------
@@ -519,6 +519,7 @@ export async function masjid(K, D, F, T) {
     kotak(-14, 14, 17.8, 43, 0, 0.14, '#4f7a63');
     tepi.batasSuci();
     isi.aula();
+    halamannya?.aula(y);
     for (let i = 0; i < n; i++) {
       const tengah = Math.abs(i + 0.5 - n / 2) < n / 6,
         q = [
@@ -672,19 +673,25 @@ export async function masjid(K, D, F, T) {
       D.tabung(...msu(u, t), r, a, b, '#efe6cc', { n: hp ? 6 : 10, r1 });
   }
   kotak(20, 20.25, -27, -21, 0, 0.75, '#c4c0b2'); // tembok rendah di tepi plaza
-  for (const [u, t] of [
-    [20.9, -25],
-    [20.9, -22.6],
-    [27, -20],
-  ]) {
+  // HP dan Ringan: bangku dan bak dari kotak saja; yang rinci di masjid-teras.js
+  halamannya?.plaza();
+  if (hp) kotak(18.3, 22.6, -17.9, -12.8, 0, 0.55, '#5f6a48');
+  for (const [u, t] of hp
+    ? [
+        [20.9, -25],
+        [20.9, -22.6],
+        [27, -20],
+      ]
+    : []) {
+    // prettier-ignore
     kotak(u - 0.2, u + 0.2, t - 0.8, t + 0.8, 0.42, 0.48, '#26402f', { bawah: true });
     const b = u > 24 ? 0.22 : -0.22;
     kotak(u + b - 0.03, u + b + 0.03, t - 0.8, t + 0.8, 0.5, 0.92, '#26402f');
     for (const e of [-0.7, 0.7])
       kotak(u - 0.2, u + 0.2, t + e - 0.03, t + e + 0.03, 0, 0.42, '#1f2a24', { atap: false });
   }
-  F.tong(...msu(18.9, -15.5), F.cat('#c9a227'));
-  F.tong(...msu(18.9, -14.7), F.MR);
+  F.tong(...msu(19.1, -11.9), F.cat('#c9a227'));
+  F.tong(...msu(19.9, -11.9), F.MR);
   // bak tanaman berdinding batu di kaki dinding kiblat
   for (const [a, b] of [
     [6, 17.6],

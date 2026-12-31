@@ -7,6 +7,7 @@
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { perabot } from './masjid-perabot.js';
 import { bahanMihrab, mihrab, RELUNG } from './masjid-mihrab.js';
+import { bahanTeras } from './masjid-teras.js';
 const alamat = f => new URL('../../data/dalam/' + f, import.meta.url).href;
 
 // foto kayu menyusul sesudah map terbuka; sebelum itu (dan di alat/) warnanya rata-rata foto yang sama
@@ -57,6 +58,7 @@ export function bahanSalat(T, K) {
   // selasar dan serambi memakai gambar yang sama dengan dulu, hanya cahayanya yang dibaca dari kisi rapat
   K.BAHAN.bilahdalam = ['bilahdalam', bahanDalam(T, std({ map: K.BAHAN.bilah[1].map, roughness: 0.55 })), 1.6];
   bahanMihrab(T, K, foto);
+  bahanTeras(T, K, foto);
   // terangnya di warna titik, boleh lebih dari 1; alat/cahaya.mjs mengenalinya dari tanda ini
   const nyala = new T.MeshBasicMaterial({ vertexColors: true });
   nyala.userData.nyala = true;
@@ -509,7 +511,7 @@ export function salat({ D, F, LT, msu, titik3, undi, dinding = 13.6 }) {
     kiblat();
     balkon();
     jendelaAtas();
-    // lampu benam di plafon selasar dan serambi
+    // lampu benam di plafon selasar; lampu serambi ada di masjid-teras.js
     for (let i = 0; i < 6; i++) {
       const s = -9.2 + i * 3.7;
       for (const [u, t] of [
@@ -518,7 +520,6 @@ export function salat({ D, F, LT, msu, titik3, undi, dinding = 13.6 }) {
         [s, 15.1],
       ])
         lampu(u, t, 3.99, 0.09, 34);
-      if (i % 2) for (const u of [19.2, 23, 26.8]) lampu(u, s - 1.8, u === 23 ? 3.69 : 3.82, 0.09, 30);
     }
     perabot({ D, F, LT, R, B, kotak, batang, bidang, lampu, titik3, undi, cat, kali, rona, arah });
   }
