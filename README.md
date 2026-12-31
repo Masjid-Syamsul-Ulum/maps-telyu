@@ -114,7 +114,7 @@ Game Nyetir menyalin `maps/telyu/` dari sini apa adanya. Bentuk, warna, dan leta
 | Nama | Bawaan | Arti |
 | --- | --- | --- |
 | `mutu: 'super'` | - | Super ringan untuk HP lemah: hitungan tiap titik layar diganti yang paling sederhana (`tampilan/grafis/super.js`, `benda/tanah/shader-enteng.js`, `tampilan/panggang/enteng.js`). Situs ini belum menawarkannya |
-| `permainan` | `false` | `true` = cahaya ruang dan pohon foto menyusul sesudah map berjalan, tidak ditunggu |
+| `permainan` | `false` | `true` = foto tanah 1k, cahaya ruang, dan pohon foto tidak diunduh sendiri. Halamannya yang memintanya lewat `map.perkaya()`, satu bagian tiap panggilan. `map.perkaya(false)` menghentikan unduhan yang sedang berjalan, dan `map.sisaBerat` berisi nama yang belum |
 | `kendaraan` | `false` | `true` = mobil dan motor parkir tampil. Ikut menentukan undian dan jalur |
 | `siluet` | `true` | Boleh diisi alamat folder siluet milik game (dengan garis miring di ujung), hasil `node alat/ringan.mjs telyu --kendaraan`. Per 31 Desember 2026 hasilnya sama persis dengan yang bawaan, jadi belum perlu diisi |
 | `rincian` | `true` | Yang berat di Tinggi dan Ultra laptop. `false` = mati semua, atau per bagian: `gedung` (bentuk dan kaca rinci), `tanah` (foto 1k, rumput dekat, gulma), `ruang` (cahaya ruang 2,5 MB), `pohon` (pohon foto 17 MB) |

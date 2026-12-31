@@ -8,7 +8,8 @@
 export const KISI = { x: 398, z: 440, y: 12, dasar: 4, laju: 1.3, kotak: [-680, -214, 796, 880] };
 // Sebelum datanya datang isinya satu titik yang nisbahnya kira-kira satu, jadi boleh dipakai menggambar tanpa menunggu siap.
 // cicil = membukanya sambil memberi jeda, untuk halaman yang sudah bergerak (game)
-export function ruang(T, { cicil = false } = {}) {
+// tunda = janji yang ditunggu sebelum mulai mengunduh; sampai itu isinya tetap satu titik tadi
+export function ruang(T, { cicil = false, tunda = null } = {}) {
   const { x: X, z: Z, y: Y } = KISI,
     diam = t => {
       t.clone = function () {
@@ -38,6 +39,7 @@ export function ruang(T, { cicil = false } = {}) {
   };
   // tiap berkas satu bidang: 12 lapis disusun 4 x 3. Bidang 0-3 masuk separuh pertama tekstur, 4-7 separuh kedua
   const siap = (async () => {
+    await tunda;
     const d = new Uint8Array(X * Z * Y * 8),
       bidang = async k => {
         const b = await gambar(`ruang-${k}.webp`),

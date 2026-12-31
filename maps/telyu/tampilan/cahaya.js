@@ -62,7 +62,9 @@ export async function cahaya(
   sky.minFilter = T.LinearMipmapLinearFilter;
   sky.generateMipmaps = true;
   // cahaya ruang: diunduh bersamaan dengan yang lain, ditunggu pakai() di tampilan/panggang/pakai.js
-  const Ru = kaya ? muatRuang(T, { cicil: permainan }) : null;
+  let mulaiRuang = null;
+  const tunda = permainan ? new Promise(f => (mulaiRuang = f)) : null, // game: baru diunduh waktu map.perkaya() dipanggil
+    Ru = kaya ? muatRuang(T, { cicil: permainan, tunda }) : null;
   siapkan(T, sky, {
     ruang: Ru,
     gerak: gerak ? mutu.gerak || 1024 : 0,
@@ -312,6 +314,7 @@ export async function cahaya(
   return {
     matahari: B.lampu[0],
     ruang: Ru,
+    mulaiRuang,
     senada,
     ikut,
     gambar,

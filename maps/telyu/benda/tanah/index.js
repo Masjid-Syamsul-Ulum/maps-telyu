@@ -1,5 +1,5 @@
 // Lahan parkir TULT: aspal, paving, garis parkir, kanstin, dan lampu jalan. Isinya di folder benda/tanah/.
-//   enteng = shader paling sederhana, mutu "Super ringan"
+//   enteng = shader paling sederhana, mutu "Super ringan"      tunda = foto ukuran penuh diminta sendiri lewat userData.bahan
 //   const G = ground(T, { aniso, max, selatan, enteng });   // grup siap pakai; max = ukuran tekstur, di bawah 1024 = Ringan
 // Urutan bagiannya jangan ditukar: pengundi R dipakai berurutan, dan urutan mesh dicari modul lain.
 import { bahan } from '../../tampilan/bahan.js';
@@ -14,12 +14,15 @@ import { siapkanSusun } from './susun.js';
 import { tumpahkanLiar } from './liar.js';
 export { ROWS, BAYS, LAMPS } from './denah.js';
 
-export function ground(T, { aniso = 8, miring = aniso, max = 1024, selatan = false, enteng = false } = {}) {
+export function ground(
+  T,
+  { aniso = 8, miring = aniso, max = 1024, selatan = false, enteng = false, tunda = false } = {},
+) {
   const G = new T.Group(),
     R = rng(7),
     FB = bahan(T, { aniso: miring, max, derau: butir(max) });
   G.userData.bahan = FB;
-  const dasar = { G, R, FB, aniso, max, selatan, enteng, ...siapkanGaris({ selatan }) };
+  const dasar = { G, R, FB, aniso, max, selatan, enteng, tunda, ...siapkanGaris({ selatan }) };
   const peta = lukisPeta(T, dasar);
   const kumpul = siapkanPengumpul(T, dasar);
   const { datar, garis, kanstin, wadah } = kumpul;

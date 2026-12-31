@@ -23,7 +23,7 @@ const pasang = (m, vd, vi, fd, fi, nm, uni, key, hemat) => {
 };
 
 // F32 = pembuat atribut, dipakai juga untuk lampu
-export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, enteng = false, G, wadah }) {
+export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, enteng = false, tunda = false, G, wadah }) {
   // ---------- bahan dan mesh
   const uni = {
       tS: FB.tS,
@@ -61,8 +61,8 @@ export function siapkanSusun(T, { FB, tM, X0, Z0, SX, SZ, max, enteng = false, G
   }; // hitungan yang lebih sedikit, dipakai kalau mutunya turun ke ringan
   BL.onBeforeRender = () => {
     BL.onBeforeRender = () => {};
-    setTimeout(FB.susulkan, 2500);
-  }; // foto ukuran penuh menyusul sesudah gambar pertama
+    if (!tunda) setTimeout(() => FB.susulkan(), 2500);
+  }; // foto ukuran penuh menyusul sesudah gambar pertama. tunda = dipanggil sendiri oleh index.js (game)
   const TG = [0.007, 0.0065, 0.005, 0.003, 0.002, 0, -0.002]; // tinggi tiap lapisan
   const susun = H => {
     {

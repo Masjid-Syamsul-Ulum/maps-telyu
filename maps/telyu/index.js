@@ -65,7 +65,8 @@ const NOL = [11.85, 4.6];
 //            cahaya ruang (2,5 MB), pohon dari foto keliling (17 MB). HP, Ringan, dan Super tidak pernah memakainya.
 //            gedung: 'selalu' = bentuk gedungnya juga lengkap di Ringan laptop, supaya letak dan bentuk benda yang bisa
 //            ditabrak sama dengan Tinggi. Kaca dan shadernya tetap yang ringan
-//   permainan true = halaman bergerak sejak awal (game): cahaya ruang dan pohon foto menyusul sesudah berjalan
+//   permainan true = halaman bergerak sejak awal (game): foto tanah 1k, cahaya ruang, dan pohon foto tidak diunduh
+//            sendiri. Halamannya yang meminta lewat map.perkaya(), satu bagian tiap panggilan
 //   tahap    fungsi(teks), dipanggil tiap ganti langkah
 // pembatas air merah yang dulu menutup jalan lingkar TULT dan jalan keluarnya: jalannya sekarang terbuka
 const DIBUANG = [
@@ -161,7 +162,10 @@ export async function muat({
 
   // urutan ini jangan diubah: data bayangan panggang mencocokkan mesh lewat nama dan urutannya
   await langkah('Menyusun parkiran…');
-  pasang('tanah', ground(T, { aniso, miring: miring(Q), max: maks, selatan: true, enteng: Q.enteng }));
+  pasang(
+    'tanah',
+    ground(T, { aniso, miring: miring(Q), max: maks, selatan: true, enteng: Q.enteng, tunda: permainan }),
+  );
   pasang('detail', detail(T, { aniso, selatan: true }));
   await langkah('Menyusun gedung…');
   const gambar = await janjiGambar;
@@ -348,9 +352,10 @@ export async function muat({
 
   // pohon utuh dari foto keliling (17 MB), hanya Tinggi dan Ultra di laptop
   let janjiPohon = null,
+    henti = null,
     terunduh = false,
     ditunggu = false;
-  const susulPohon = () =>
+  const susulPohon = signal =>
     (janjiPohon ||= (async () => {
       if (!D) return;
       try {
@@ -359,6 +364,7 @@ export async function muat({
           I = await impostor(T, {
             uniform: lama.userData.uniform,
             kulit: lama.map,
+            signal,
             terunduh: () => {
               terunduh = true;
             },
@@ -394,11 +400,40 @@ export async function muat({
         await P?.siapkan(akar);
         L?.segarkan();
       } catch (e) {
-        console.warn('pohon impostor gagal dimuat, memakai yang lama:', e);
+        if (signal?.aborted)
+          janjiPohon = null; // dihentikan, boleh dicoba lagi
+        else console.warn('pohon impostor gagal dimuat, memakai yang lama:', e);
       }
     })());
   const berpohon = D && !hp && !Q.irit && rinciannya('pohon');
-  if (berpohon && !permainan) setTimeout(susulPohon, 0);
+  if (berpohon && !permainan) setTimeout(() => susulPohon(), 0);
+  // game: yang berat diminta halamannya, satu bagian tiap panggilan, dari yang paling terasa
+  const berat =
+    permainan && L && !rinci
+      ? [
+          maks > 512 && ['foto tanah', signal => benda.tanah.userData.bahan.susulkan(signal)],
+          L.ruang && ['cahaya ruang', () => (L.mulaiRuang(), L.ruang.siap.catch(() => {}))],
+          berpohon && ['pohon foto', susulPohon],
+        ].filter(Boolean)
+      : [];
+  const perkaya = async (ya = true) => {
+    if (!ya) {
+      henti?.abort();
+      return null;
+    }
+    if (henti || !berat.length) return null;
+    const { signal } = (henti = new AbortController()),
+      [nm, muatkan] = berat[0];
+    try {
+      await muatkan(signal);
+      if (signal.aborted && nm !== 'cahaya ruang') return null;
+      berat.shift();
+      L.segarkan();
+      return nm;
+    } finally {
+      henti = null;
+    }
+  };
   const tanah = nama => {
     const q = benda.tanah.userData;
     q.bahan.miring(renderer, miring(MUTU[nama]));
@@ -467,7 +502,6 @@ export async function muat({
       if (!menyusul) {
         menyusul = true;
         setTimeout(susulkan, 300);
-        if (berpohon && permainan) setTimeout(susulPohon, 6000); // tidak berebut unduhan dengan daerah pertama
       }
       W.ikut(
         pusat.x - akar.position.x,
@@ -513,6 +547,12 @@ export async function muat({
     },
     mutu,
     susunan: hp ? 'hp' : ringkas ? 'ringkas' : 'lengkap', // letak dan bentuk bendanya beda sedikit di tiga susunan ini
+    // hanya dengan permainan: true. Mengunduh dan memasang satu bagian berat berikutnya; hasilnya nama bagiannya, null
+    // kalau tidak ada lagi, masih berjalan, atau dihentikan. perkaya(false) menghentikan unduhan yang sedang berjalan
+    perkaya,
+    get sisaBerat() {
+      return berat.map(([nm]) => nm);
+    },
     muatan, // { pakai(), kini, saat, saatGagal } untuk perekam
     longgar: v => D?.longgar(v), // v di bawah 1 = benda jauh lebih cepat disederhanakan; hanya mutu ringan
     olah: nama => {
@@ -526,7 +566,7 @@ export async function muat({
     siap: async (x, z, radius) => {
       C.buru(1);
       try {
-        if (janjiPohon)
+        if (janjiPohon && !permainan)
           for (const ms of [2500, 30000])
             if (ms < 3000 ? !ditunggu && (ditunggu = true) : terunduh)
               await Promise.race([janjiPohon, new Promise(f => setTimeout(f, ms))]);
