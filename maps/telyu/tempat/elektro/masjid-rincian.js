@@ -3,6 +3,7 @@
 //   const R = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi });   sesudah alat gambar masjid.js siap
 //   R.sekatKayu(f, a, b, v0, v1)   dinding bingkai kayu berkaca bening dan berkisi, terlihat dari dua sisi; juga dipakai masjid-dalam.js
 //   R.selasar(), R.serambi(), R.aula(), R.ruang(q), R.balkon(), R.tangga(lembar)
+import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 const COKLAT = '#6b3b28',
   KUSEN = '#83492f';
 
@@ -54,7 +55,10 @@ function batuHitam(T, undi) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
-  return new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3, envMapIntensity: 0.6 });
+  return bahanDalam(T, new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.3 }), {
+    lantai: 1,
+    kasar: 0.02,
+  });
 }
 
 // pasangan batu kali: bongkah tak beraturan dengan sela gelap

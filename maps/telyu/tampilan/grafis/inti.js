@@ -427,6 +427,7 @@ const RUANG_PARS = `
     return ( n.x > 0.0 ? a.x : a.y ) * q.x + ( n.z > 0.0 ? a.z : a.w ) * q.z + ( n.y > 0.0 ? b.x : b.y ) * q.y;
   }
   void gfCahayaRuang( vec3 w, vec3 n, vec3 r, out vec3 difus, out float kilap ) {
+    vec3 w0 = w;
     // cahayanya dihitung alat/cahaya.mjs di tanah datar, jadi letaknya diturunkan dulu ke tanah datar itu
     w.y -= texture2D( gfLerengT, ( w.xz - gfRuangK.xy + vec2( ${ambilLereng.geser} ) ) * vec2( ${ambilLereng.skala} ) ).r;
     vec3 p = w + n * vec3( 1.25, .8, 1.25 );
@@ -460,6 +461,9 @@ const RUANG_PARS = `
     float luar = smoothstep( 0.0, .03, min( e.x, e.y ) ) * step( - 1.2, w.y );
     difus = mix( vec3( 1.0 ), difus, luar );
     kilap = mix( 1.0, kilap, luar );
+#ifdef GF_DALAM
+    gfDalam( w0, n, r, difus, kilap );
+#endif
   }
 #endif`;
 const RUANG = `
@@ -485,7 +489,7 @@ const ganti = (S, k, a, b) => {
   if (!S[k].includes(a)) throw new Error(`grafis: versi Three.js tidak cocok (${k})`);
   S[k] = S[k].replace(a, () => b);
 };
-export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false, ruang = null } = {}) {
+export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false, ruang = null, dalam = '' } = {}) {
   const S = T.ShaderChunk,
     gfDerau = { value: derau(T) };
   gambarLangit.clone = function () {
@@ -554,7 +558,7 @@ export function siapkan(T, gambarLangit, { gerak = 0, hemat = false, hp = false,
   // HP lemah: 5 dan 4 ambilan, bukan 9. Lebar tepinya hampir sama
   // HP yang memilih Tinggi tidak membayar ambilan tambahan untuk bayangan menara
   const PARS = (hemat ? '\n#define GF_HEMAT' : '') + (hp ? '\n#define GF_HP' : '') + BAYANG_PARS;
-  if (ruang) S.lights_physical_pars_fragment += RUANG_PARS;
+  if (ruang) S.lights_physical_pars_fragment += dalam + RUANG_PARS;
   S.shadowmap_pars_fragment += PARS + (gerak ? GERAK.replace('GF_GERAK_UKURAN', gerak.toFixed(1)) : '');
   const L = S.lights_fragment_begin,
     i = L.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'),
