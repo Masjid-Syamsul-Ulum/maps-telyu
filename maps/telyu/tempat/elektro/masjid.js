@@ -6,6 +6,7 @@
 // Letak ditulis sebagai [u, t]: meter ke utara dan ke timur dari pusat masjid (lihat msu di denah.js).
 import { ruangSalat } from './masjid-dalam.js';
 import { rincian } from './masjid-rincian.js';
+import { luar } from './masjid-luar.js';
 import { msu, petakMsu as petak, SETAPAK_MSU } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
 const PUTAR = 0.3661,
@@ -138,7 +139,8 @@ export async function masjid(K, D, F, T) {
   // ---------- ruang utama: empat sudut batu krem, di antaranya dinding biru abu berjendela runcing dan serambi terbuka ----------
   const HS = 10.7,
     LT = 1; // tinggi menara sudut dan lantai (enam anak tangga dari serambi)
-  const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi });
+  const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi }),
+    tepi = luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai: isi.semai });
   for (const [u0, t0] of [
     [11, -18],
     [11, 11],
@@ -207,6 +209,9 @@ export async function masjid(K, D, F, T) {
       const m = c - 8.25 + i * 5.5;
       runcing(f, m, 1.35, 5.1, 6.6, 7.6);
       for (const e of [-1.45, 1.45]) runcing(f, m + e, 0.8, 5.1, 6.1, 6.8);
+      if (hp) continue;
+      tepi.jendela(f, m, 1.35, 5.1, 6.6, 7.6, 4.72);
+      for (const e of [-1.45, 1.45]) tepi.jendela(f, m + e, 0.8, 5.1, 6.1, 6.8, 4.9);
     }
     F.kolom(
       f,
@@ -450,7 +455,7 @@ export async function masjid(K, D, F, T) {
       y = i => 4.3 + 4.4 * Math.sin((Math.PI * i) / n),
       e = i => -R + (2 * R * i) / n;
     kotak(-14, 14, 17.8, 43, 0, 0.14, '#4f7a63');
-    kotak(-8, 8, 19.2, 19.7, 0.13, 0.15, '#b98a5c');
+    tepi.batasSuci();
     isi.aula();
     for (let i = 0; i < n; i++) {
       const tengah = Math.abs(i + 0.5 - n / 2) < n / 6,
@@ -495,39 +500,7 @@ export async function masjid(K, D, F, T) {
 
   // ---------- tempat wudu di timur laut: ujungnya batu krem, sisi panjangnya hijau abu dengan kaca blok dan roster bata ----------
   await K.jeda();
-  {
-    const p = petak(15.6, 20.6, 27, 42.5),
-      m = muka(15.6, 20.6, 27, 42.5);
-    kotak(15.6, 20.6, 27, 42.5, 0, 3.7, '#a5b1a8', { atap: false });
-    for (const f of [m.B, m.T]) f(0, f.L, 0, 3.7, BATU, { b: 'tembok', maju: 0.04 });
-    const f = m.U;
-    for (let i = 0; i < 5; i++) {
-      const u = 0.6 + i * 3;
-      F.jendela(f, u, u + 2.2, 1.9, 3.1, {
-        bagi: 4,
-        baris: [1, 1],
-        kusen: '#d2d7d3',
-        kaca: '#7d8788',
-        tirai: 0,
-        sela: 0.07,
-      });
-      f.kotak(u + 2.45, u + 2.75, 0, 3.7, 0.12, '#b6c0b8');
-      if (i < 2) {
-        f(u, u + 2.2, 0.35, 1.6, F.cat('#b5653a'), { maju: 0.03 });
-        if (!hp)
-          for (let a = 0; a < 8; a++)
-            for (let b = 0; b < 5; b++)
-              f(u + 0.1 + a * 0.27, u + 0.22 + a * 0.27, 0.42 + b * 0.24, 0.55 + b * 0.24, '#4b2a1c', { maju: 0.045 });
-      }
-    }
-    // atapnya miring ke utara, tebal di tepi
-    const o = D.geser(p, 1.3);
-    D.plat(o, 3.7, KAYU, { turun: true });
-    D.dinding(o, 3.7, 4.3, LIS);
-    D.plat(o, 4.3, '#8f9290');
-    const g = m.S;
-    for (const u of [3, 7.6, 12]) g(u - 0.5, u + 0.5, 0.1, 2.2, '#6d4a34', { maju: 0.05 });
-  }
+  tepi.wudu({ BATU, KAYU, LIS });
 
   // ---------- paviliun di barat daya: atap datar bertepi abu, tiang miring ke luar, meja panjang berhias roster ----------
   await K.jeda();

@@ -228,8 +228,8 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
     // plafon bilah kayu dibagi balok krem, dengan bidang turun di tengahnya
     D.plat(petak(17, 29.7, -12.9, 12.9), 3.83, '#9a5f3f', { turun: true, b: hp ? 'tembok' : 'bilah' });
     if (hp) return;
-    for (let t = -7.3; t < 11; t += 3.65) kotak(18.2, 28, t - 0.03, t + 0.03, 0.056, 0.059, '#4b443d');
-    for (let u = 20.6; u < 28; u += 2.45) kotak(u - 0.03, u + 0.03, -11, 11, 0.056, 0.059, '#4b443d');
+    // garis hitam searah, menyambung dengan garis di undakan
+    for (let i = -5; i <= 5; i++) kotak(18.2, 28, i * 1.95 - 0.07, i * 1.95 + 0.07, 0.056, 0.059, '#26221f');
     for (const t of [-7.3, 0, 7.3]) kotak(17, 27.8, t - 0.12, t + 0.12, 3.62, 3.83, '#d9d2c2', { bawah: true });
     for (const t of [-3.65, 3.65]) kotak(20.5, 25.5, t - 2.3, t + 2.3, 3.7, 3.83, '#a4684a', { bawah: true });
   }
@@ -452,14 +452,20 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       [-22.3, -5.5],
     ]) {
       const [x, , z] = q(u, t, 0);
-      D.tabung(x, z, 1.05, 0, 0.46, '#8c908d', { n: 6 });
-      D.tabung(x, z, 0.55, 0.46, 0.8, '#9ea29e', { n: 6 });
-      D.tabung(x, z, 0.5, 0.8, 0.84, '#4a3f30', { n: 6 });
-      if (!hp) semai(x, z, 0.8, 10, 0.75);
+      // badan batu bertutup beton, pot bundar bergelang gelap di atasnya
+      D.tabung(x, z, 1.05, 0, 0.5, hp ? '#7c7a74' : '#8b8880', { n: 6, b: hp ? 'tembok' : 'batukali' });
+      D.tabung(x, z, 1.18, 0.5, 0.6, '#9aa09e', { n: 6 });
+      D.tabung(x, z, 0.36, 0.6, 1, '#a3a8a6', { n: hp ? 6 : 12, r1: 0.46 });
+      if (hp) continue;
+      D.tabung(x, z, 0.475, 0.9, 1.02, '#5f6463', { n: 12, tutup: false });
+      D.tabung(x, z, 0.43, 0.98, 1.01, '#4a3f30', { n: 12 });
+      semai(x, z, 1, 14, 0.8);
+      semai(x + 0.12, z - 0.1, 1, 9, 0.55);
     }
     for (let i = 0; i < 6; i++) {
       const t = -10.2 + i * 1.25;
-      kotak(-24.55, -24.3, t - 0.13, t + 0.13, 0, 0.75, '#7f8583');
+      kotak(-24.55, -24.3, t - 0.13, t + 0.13, 0, 0.72, '#4b4d4a');
+      kotak(-24.6, -24.25, t - 0.18, t + 0.18, 0.72, 0.8, '#8d9492');
       if (hp) continue;
       const [x, , z] = q(-24.9, t + 0.6, 0);
       semai(x, z, 0, 8, 0.6);
@@ -482,5 +488,5 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       D.balok(m, [x + c * k * 0.85, y + k * 0.6, z + s * k * 0.85], 0.08, w, { h: 0.015 });
     }
   };
-  return { sekatKayu, selasar, serambi, aula, ruang, balkon, tangga };
+  return { sekatKayu, selasar, serambi, aula, ruang, balkon, tangga, semai };
 }
