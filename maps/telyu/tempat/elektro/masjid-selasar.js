@@ -153,7 +153,29 @@ export function selasar({ F, S, undi, LT }) {
     kotak(u + 0.1, u + 0.5, t + 0.05, t + 1.2, LT + 0.6, LT + 0.72, K, o);
   }
 
+  // rak pendek berisi mushaf bersampul hijau di kaki tiang selasar selatan (foto 952 dan 966)
+  function rakMushaf(u, t) {
+    const K = [0.32, 0.24, 0.22],
+      o = { b: 'kayudalam' };
+    for (const q of [t, t + 0.68]) kotak(u - 0.3, u, q, q + 0.02, LT + 0.02, LT + 0.72, K, o);
+    kotak(u - 0.02, u, t, t + 0.7, LT + 0.02, LT + 0.72, K, o);
+    for (const y of [0.06, 0.38, 0.7]) kotak(u - 0.3, u, t, t + 0.7, LT + y, LT + y + 0.02, K, o);
+    for (const y of [0.08, 0.4])
+      for (let q = t + 0.03, i = 0; q < t + 0.63; i++) {
+        const l = 0.028 + 0.022 * undi(i, y * 100, 71),
+          h = 0.2 + 0.04 * undi(i, y * 100, 72),
+          w =
+            undi(i, y * 100, 73) > 0.18
+              ? cat('#2f7a4a').map(v => v * (0.7 + 0.6 * undi(i, y * 100, 74)))
+              : cat('#8a2f2a');
+        if (undi(i, y * 100, 75) > 0.08)
+          kotak(u - 0.27 + 0.04 * undi(i, 76), u - 0.03, q, q + l, LT + y, LT + y + h, w);
+        q += l + 0.004;
+      }
+  }
+
   kantor();
+  rakMushaf(-13.72, -5.15);
   meja(-16.52, -7.1);
   loker(-13.68, -1, -10.25, -8.6, 5, 5, 401);
   loker(16.62, -1, 5.6, 7.4, 5, 5, 402);

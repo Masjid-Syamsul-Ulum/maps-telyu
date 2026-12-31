@@ -59,12 +59,12 @@ export function bahanVip(T, K) {
   ];
   K.BAHAN.marmerjingga = [
     'marmerjingga',
-    std({ map: ubin(T, 2, [206, 142, 96], 'rgba(120,80,55,.8)', 0.07), roughness: 0.32 }),
+    std({ map: ubin(T, 2, [190, 134, 94], 'rgba(120,80,55,.6)', 0.035), roughness: 0.32 }),
     1.24,
   ];
   K.BAHAN.ubinteras = [
     'ubinteras',
-    std({ map: ubin(T, 4, [138, 126, 120], 'rgba(70,64,60,.85)', 0.12, true), roughness: 0.42 }),
+    std({ map: ubin(T, 4, [104, 95, 90], 'rgba(62,57,54,.7)', 0.16, true), roughness: 0.42 }),
     1.6,
   ];
 }
@@ -191,6 +191,54 @@ export function vip({ D, F, S, C, titik3, undi }) {
       kotak(s * 0.52 - 0.13, s * 0.52 + 0.13, -20.42, -20.414, 1.62, 1.75, cat('#1d8a55'));
       kotak(s * 0.52 - 0.09, s * 0.52 + 0.09, -20.42, -20.414, 1.86, 2.02, cat('#e39aa5'));
     }
+    // nama gerbang di atas pintu, huruf timbul hijau (foto 669)
+    for (const [d, w] of [
+      [0.03, '#0c5a34'],
+      [0, '#15824c'],
+    ]) {
+      const P = [[0.72, 3.06], [-0.72, 3.06], [-0.72, 3.36], [0.72, 3.36]]; // prettier-ignore
+      F.tulis(
+        null,
+        0,
+        1.44,
+        0,
+        0.3,
+        { teks: ['VIP GATE'], warna: w, tebal: 800 },
+        { titik: 140, P: P.map(([u, y]) => titik3(u - d * 0.4, -20.66 + d, y)), N: S.arah(0, 0, -1) },
+      );
+    }
+    // sepasang sandal jepit biru dan satu sandal cokelat yang tertinggal di undakan
+    const sandal = (u, t, y, a, w) => {
+      const [c, s] = [Math.cos(a), Math.sin(a)],
+        L = [[-0.13, 0.034], [-0.1, 0.044], [0, 0.036], [0.08, 0.05], [0.125, 0.036], [0.14, 0]], // prettier-ignore
+        tepinya = [...L, ...L.slice(0, -1).reverse().map(([p, q]) => [p, -q])].map(([p, q]) => [u + p * c - q * s, t + p * s + q * c]); // prettier-ignore
+      S.bidang(tepinya.map(p => [...p, y + 0.022]), [0, 1, 0], w, 'tembok'); // prettier-ignore
+      for (let i = 0; i < tepinya.length; i++) {
+        const [p, q] = [tepinya[i], tepinya[(i + 1) % tepinya.length]];
+        S.bidang(
+          [
+            [...p, y],
+            [...q, y],
+            [...q, y + 0.022],
+            [...p, y + 0.022],
+          ],
+          [p[0] + q[0] - 2 * u, 0, p[1] + q[1] - 2 * t],
+          w.map(v => v * 0.6),
+          'tembok',
+        );
+      }
+      for (const k of [-1, 1])
+        S.batang(
+          [u + 0.07 * c, t + 0.07 * s, y + 0.045],
+          [u - 0.02 * c - k * 0.036 * s, t - 0.02 * s + k * 0.036 * c, y + 0.024],
+          0.012,
+          w.map(v => v * 0.8),
+          'tembok',
+        );
+    };
+    sandal(-1.35, -23.16, 0.48, 1.3, cat('#23479b'));
+    sandal(-1.5, -23.13, 0.48, 1.62, cat('#23479b'));
+    sandal(-2.1, -23.55, 0.34, 0.7, cat('#5b4a40'));
     // teras berubin, keset merah tua, dan papan kecil hijau berkaki tiga di utara pintu
     kotak(-4.58, 4.58, -22.98, -17.7, Y - 0.05, Y + 0.012, [1, 1, 1], { b: 'ubinteras', muka: 'Y', m: 1.6 });
     kotak(-1, 1, -21.75, -21.05, Y + 0.012, Y + 0.03, cat('#4e2723'));

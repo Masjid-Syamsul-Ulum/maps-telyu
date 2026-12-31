@@ -313,6 +313,8 @@ export function teras({ D, F, msu, titik3, undi, S }) {
         6,
         w.map(v => v * k),
         tegak ? 0.08 : 0.62,
+        tegak ? 4 : 5,
+        tegak ? 0.7 : 0.45,
       );
     }
   };

@@ -367,8 +367,8 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       if (y < 0.8 || y > 9) return 0;
       const s = Math.max(Math.abs(u), Math.abs(v)),
         q = Math.min(1, Math.max(0, (18.6 - s) / 3.5));
-      // di dalam ruang imam mata menyesuaikan lagi, seperti kamera ponsel
-      const imam = Math.abs(u) < 2.2 && v < -8.35 ? Math.min(1, (-8.35 - v) / 2) : 0;
+      // di dalam ruang imam mata menyesuaikan lagi, seperti kamera ponsel; berhenti di pintu gerbang VIP
+      const imam = Math.abs(u) < 2.2 && v < -8.35 ? Math.min(1, (-8.35 - v) / 2, Math.max(0, (v + 20.4) / 1.4)) : 0;
       // serambi beratap rendah: terbuka penuh sesudah 2,5 m masuk dari kisinya
       const e = Math.min(1, Math.max(0, Math.min(28 - u, u - 14, 11 - Math.abs(v)) / 2.5)) * (y < 3.8 ? 0.85 : 0);
       return Math.max(q * q * (3 - 2 * q), e * e * (3 - 2 * e), imam) * (1 + 0.45 * imam);

@@ -29,7 +29,7 @@ export function taman({ D, titik3, undi }) {
   const arah = (u, y, t) => [0.934 * u - 0.355 * t, y, 0.358 * u + 0.935 * t],
     TAU = Math.PI * 2;
   // helai panjang yang melengkung. kol: 0 pakis, 1 sarang burung, 2 pita, 3 pita bertepi pucat, atau [kolom, baris] daun lebar
-  const helai = (p, a, n, l, b, kol, w, jatuh = 0.5, seg = 3) => {
+  const helai = (p, a, n, l, b, kol, w, jatuh = 0.5, seg = 3, lipat = 0) => {
     const [c, s] = [Math.cos(a), Math.sin(a)],
       d = Math.sqrt(Math.max(0, 1 - n * n)),
       lebar = Array.isArray(kol),
@@ -38,6 +38,33 @@ export function taman({ D, titik3, undi }) {
       const e = [i / seg, (i + 1) / seg],
         [A, B] = e.map(q),
         turun = Math.max(-0.9, Math.min(0.9, n - 2 * jatuh * e[0]));
+      // daun pot yang dilihat dekat: dua belah yang menekuk di tulang tengahnya, menyempit di pangkal dan ujung
+      if (lipat) {
+        const L = e.map(v => b * (0.62 + 0.38 * Math.sin(Math.PI * Math.min(1, v * 1.5 + 0.1)))),
+          gelap = e.map(v => 0.45 + 0.55 * Math.min(1, v * 1.7));
+        for (const k of [-1, 1])
+          D.bidang(
+            'helaian',
+            [
+              [...A.slice(0, 2), A[2] - lipat * b],
+              [A[0] + k * s * L[0], A[1] - k * c * L[0], A[2]],
+              [B[0] + k * s * L[1], B[1] - k * c * L[1], B[2]],
+              [...B.slice(0, 2), B[2] - lipat * b],
+            ].map(v => titik3(...v)),
+            arah(-c * turun * 0.7 - k * s * lipat, 1, -s * turun * 0.7 + k * c * lipat),
+            w,
+            {
+              uv: [
+                [0.5, e[0]],
+                [0.5 + k / 2, e[0]],
+                [0.5 + k / 2, e[1]],
+                [0.5, e[1]],
+              ].map(([x, y]) => [(kol + 0.01 + 0.98 * x) / 4, 0.004 + 0.992 * y]),
+              gelap: [gelap[0] * 0.8, gelap[0], gelap[1], gelap[1] * 0.8],
+            },
+          );
+        continue;
+      }
       D.bidang(
         lebar ? 'dauntaman' : 'helaian',
         [
