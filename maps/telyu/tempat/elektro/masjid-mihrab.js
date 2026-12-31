@@ -90,7 +90,7 @@ export function mihrab({ D, LT, B: Z, kotak, batang, bidang, lampu, titik3, undi
     const [p, q] = s > 0 ? [M, M + 0.4] : [-M - 0.4, -M];
     kotak(p, q, Z - 0.02, MUKA, LT, 8.3, BIRU, { muka: 'uUT' });
     kotak(s > 0 ? M - 0.004 : -M, s > 0 ? M : -M + 0.004, BELAKANG, MUKA - 0.012, LT, AT, ABU, { muka: 'uU' });
-    kotak(s > 0 ? M : -L, s > 0 ? L : -M, BELAKANG - 0.004, BELAKANG, LT, AT, ABU, { muka: 't' });
+    kotak(s > 0 ? M - 0.012 : -L, s > 0 ? L : -M + 0.012, BELAKANG - 0.004, BELAKANG, LT, AT, ABU, { muka: 't' });
     kotak(s > 0 ? M - 0.016 : -M, s > 0 ? M : -M + 0.016, BELAKANG, MUKA + 0.01, LT, LT + 0.11, BIRU);
     // cat terkelupas di sudut tiang
     for (let i = 0; i < 7; i++) {
@@ -118,7 +118,9 @@ export function mihrab({ D, LT, B: Z, kotak, batang, bidang, lampu, titik3, undi
       w = rona(i, 2, 41, 0.95);
     kotak(u0, u1, D0, BELAKANG, AT - 0.012, AT, w, { ...kayu, muka: 'y', serat: 't' });
     const g = lengkung(Math.max(Math.abs(u0), Math.abs(u1)));
-    bidang([[u0 - 0.03, D0, AT], [u1 + 0.03, D0, AT], [u1 + 0.03, g, AT], [u0 - 0.03, g, AT]], [0, -1, 0], [0.008, 0.005, 0.004], 'nyala'); // prettier-ignore
+    // sedikit di bawah AT, karena tepi bawah tembok luar persis di AT
+    const [a, b, y] = [u0 - 0.03, u1 + 0.03, AT - 0.006];
+    bidang([[a, D0, y], [b, D0, y], [b, g, y], [a, g, y]], [0, -1, 0], [0.008, 0.005, 0.004], 'nyala'); // prettier-ignore
     const P = [[u0, BELAKANG, AT - 0.012], [u1, BELAKANG, AT - 0.012], [u1, lengkung(u1), AT - 0.012], [u0, lengkung(u0), AT - 0.012]]; // prettier-ignore
     bidang(P, [0, -1, 0], w, 'kayudalam', P.map(p => [(p[0] + i * 0.37) / 2.4, p[1] / 2.4])); // prettier-ignore
   }

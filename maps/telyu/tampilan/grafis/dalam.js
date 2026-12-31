@@ -154,13 +154,13 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
           float lR = KASAR * lK * gfLantaiS.y;
           vec2 lA = lU + lB * lK;
           // tanpa undian per titik layar: bintiknya kelihatan. Celah antar ambilan ditutup tingkat gambar yang lebih kecil
-          float lL = max( log2( lR * 1.25 ), 0.0 );
+          float lL = max( log2( lR * 1.9 ), 0.0 );
           // dijumlah sesudah diredam, supaya tepi jendela yang menyilaukan tetap lembut
           vec3 lS = vec3( 0.0 );
           float lW = 0.0;
           for ( int i = 0; i < 28; i ++ ) {
             float e = ( float( i ) + .5 ) / 28.0, a = float( i ) * 2.3999632, q = sqrt( e ), w = exp( - e * 2.2 );
-            vec2 u = clamp( lA + vec2( cos( a ) * .9, sin( a ) * 3.8 ) * q * KASAR * lK, .002, .998 );
+            vec2 u = clamp( lA + vec2( cos( a ) * 2.0, sin( a ) * 4.2 ) * q * KASAR * lK, .002, .998 );
             vec3 c = textureLod( gfLantaiT, u, lL ).rgb;
             lS += c / ( 1.0 + dot( c, vec3( .3 ) ) ) * w;
             lW += w;
@@ -178,7 +178,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
       .replaceAll('LAPIS', lantai.toFixed(2));
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gflantai3' + lantai + kasar;
+  m.customProgramCacheKey = () => k() + '|gflantai4' + lantai + kasar;
   return m;
 }
 
