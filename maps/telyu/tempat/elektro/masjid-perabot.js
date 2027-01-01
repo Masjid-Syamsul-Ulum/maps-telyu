@@ -1,8 +1,9 @@
 // Barang di ruang salat Masjid Syamsul Ulum: pengeras suara, kipas dinding, lampu bola, papan berjalan,
-// kaligrafi, rak mushaf, dan sekat saf.
-//   perabot({ D, F, LT, R, B, kotak, batang, bidang, … })   dipanggil masjid-salat.js dengan alat gambarnya
+// lafaz di dinding kiblat, rak mushaf, dan sekat saf.
+//   perabot({ T, D, F, LT, R, B, kotak, batang, bidang, … })   dipanggil masjid-salat.js dengan alat gambarnya
 // Semuanya ada di foto 360. Letaknya kira-kira, dan sengaja tidak dibuat lurus benar. Tulisan yang tidak terbaca tidak dikarang.
-export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat, rona }) {
+import { gambarLafaz } from './masjid-lafaz.js';
+export function perabot({ T, D, LT, R, B, kotak, batang, bidang, titik3, undi, cat, rona, arah }) {
   const HITAM = cat('#17191a'),
     PUTIH = cat('#dfe0dc'),
     tabung = (u, t, r, y0, y1, w, o = {}) => {
@@ -124,23 +125,29 @@ export function perabot({ D, LT, R, B, kotak, batang, bidang, titik3, undi, cat,
     }
   }
 
-  // kaligrafi bundar dari besi di panel cembung. Lafaznya tidak terbaca di foto, jadi hanya cincin dan jalinannya
+  // lafaz Allah di kanan mihrab dan Muhammad di kirinya, kuningan timbul di tengah panel cembung
   for (const s of [-1, 1]) {
     const u = s * 5.1,
-      t = B + 0.76,
-      y = 6.2,
-      P = (a, q) => [u + q * Math.cos(a), t, y + q * Math.sin(a)];
-    for (const [q, w] of [
-      [0.5, 0.05],
-      [0.41, 0.022],
-    ])
-      for (let i = 0; i < 28; i++)
-        batang(P((2 * Math.PI * i) / 28, q), P((2 * Math.PI * (i + 1)) / 28, q), w, cat('#8f8e88'), 'besidalam', 0.03);
-    for (let i = 0; i < 9; i++) {
-      const a = 6.28 * undi(i, s, 12),
-        b = a + 1.6 + 2 * undi(i, s, 13);
-      batang(P(a, 0.38 * undi(i, s, 14)), P(b, 0.36), 0.05, cat('#9a9992'), 'besidalam', 0.025);
-    }
+      KUNINGAN = cat('#c9ab55');
+    gambarLafaz(T, {
+      nama: s > 0 ? 'allah' : 'muhammad',
+      // pangkalnya masuk sedikit ke panel, karena panelnya melengkung
+      titik: (x, y, e) => [u + 0.52 * x, B + 0.69 + 0.085 * e, 6.2 + 0.52 * y],
+      pasang: (P, [nu, ny, nt], gelap, M) =>
+        D.bidang(
+          'besidalam',
+          P.map(p => titik3(...p)),
+          arah(nu, ny, nt),
+          KUNINGAN,
+          {
+            gelap,
+            arah: M.map(n => {
+              const k = Math.hypot(...n);
+              return arah(n[0] / k, n[1] / k, n[2] / k);
+            }),
+          },
+        ),
+    });
     // pengeras suara di bawahnya, dan sakelar
     kotak(u - 0.13, u + 0.13, B + 0.7, B + 0.92, 3.55, 3.95, cat('#8e908e'));
     bidang(

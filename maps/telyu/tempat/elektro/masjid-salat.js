@@ -1,6 +1,6 @@
 // Ruang salat Masjid Syamsul Ulum yang rinci, untuk Tinggi dan Ultra di komputer (HP dan Ringan memakai masjid-dalam.js).
 //   bahanSalat(T, K)              bahan bagian dalam: kayu, parket, cat, dan yang menyala
-//   const S = salat({ D, F, LT, msu, titik3, undi });  S.ruang();  S.sekat(sisi);  S.pasangCahaya(D)
+//   const S = salat({ T, D, F, LT, msu, titik3, undi });  S.ruang();  S.sekat(sisi);  S.pasangCahaya(D)
 // Bentuk dan warnanya dari foto 360 di dalam masjid. Cahayanya dihitung alat/cahaya/dalam.cpp dan dibaca tampilan/grafis/dalam.js:
 // bahan bernama "nyala" memancarkan cahaya di hitungan itu, dan jendela runcing di sini benar-benar berlubang.
 // Letak: [u, t] di sumbu masjid, u ke utara dan t ke timur.
@@ -82,7 +82,7 @@ export function bahanSalat(T, K) {
   K.BAHAN.nyala = ['nyala', nyala, 1];
 }
 
-export function salat({ D, F, LT, msu, titik3, undi }) {
+export function salat({ T, D, F, LT, msu, titik3, undi }) {
   const cat = F.cat,
     R = 13.6, // garis tiang, sekat, dan tepi balkon; lebarnya dihitung dari foto 882: lima bentang di dinding kiblat
     B = -11.3, // dinding kiblat: di foto 962 sekatnya mulai tepat di sebelahnya
@@ -565,7 +565,7 @@ export function salat({ D, F, LT, msu, titik3, undi }) {
         if (t > 15 && i > 0 && i < 4) lampuMati(u, t, 4.05, 0.11);
         else lampu(u, t, 4.06, 0.11, u < -15 ? 0.6 : 26); // yang selatan mati: foto 968
     }
-    perabot({ D, F, LT, R, B, kotak, batang, bidang, lampu, titik3, undi, cat, kali, rona, arah });
+    perabot({ T, D, F, LT, R, B, kotak, batang, bidang, lampu, titik3, undi, cat, kali, rona, arah });
   }
   // bagian lama yang digambar masjid-rincian.js: dialihkan ke bahan bagian dalam
   const alih = f => {

@@ -1,9 +1,10 @@
 // Rincian Masjid Syamsul Ulum dari foto 360: lantai batu dan plafon bilah di selasar, sekat dan pintu kayu berkisi, lampu bola,
-// loker, kaligrafi, papan waktu salat, undakan serambi, kantor di ujung selasar, serta sekat dan lampu di aula.
+// loker, lafaz, papan waktu salat, undakan serambi, kantor di ujung selasar, serta sekat dan lampu di aula.
 //   const R = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi });   sesudah alat gambar masjid.js siap
 //   R.sekatKayu(f, a, b, v0, v1)   dinding bingkai kayu berkaca bening dan berkisi, terlihat dari dua sisi; juga dipakai masjid-dalam.js
 //   R.selasar(), R.serambi(), R.aula(), R.ruang(q), R.balkon(), R.tangga(lembar)
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
+import { gambarLafaz } from './masjid-lafaz.js';
 const COKLAT = '#6b3b28',
   KUSEN = '#83492f';
 
@@ -377,28 +378,18 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
     kotak(-13.6, 13.6, 42.4, 42.7, 0.14, 0.152, '#d8cfb8');
   }
 
-  // ruang salat: kaligrafi bundar di dua panel yang mengapit mihrab, papan waktu salat, lampu bola, dan kipas
+  // ruang salat di HP dan Ringan: lafaz di dua panel yang mengapit mihrab, papan waktu salat, dan lampu bola
   function ruang(q) {
-    const c = q.L / 2;
-    for (const s of [-1, 1]) {
-      const u = c + s * 5.3,
-        n = hp ? 8 : 20,
-        d = 0.66;
-      for (let i = 0; i < n; i++) {
-        const [a, b] = [i, i + 1].map(j => (2 * Math.PI * j) / n),
-          P = w => F.L3(q, u + 0.52 * Math.cos(w), d, 6.35 + 0.52 * Math.sin(w));
-        D.balok(P(a), P(b), 0.06, '#5b5b57');
-      }
-      if (hp) continue;
-      // cincin dalam saja: tulisannya belum ada foto dekatnya, jadi tidak dikarang
-      for (let i = 0; i < n; i++) {
-        const [a, b] = [i, i + 1].map(j => (2 * Math.PI * j) / n),
-          P = w => F.L3(q, u + 0.4 * Math.cos(w), d, 6.35 + 0.4 * Math.sin(w));
-        D.balok(P(a), P(b), 0.025, '#77766f');
-      }
-      // pengeras suara kecil di bawahnya
-      q.kotak(u - 0.12, u + 0.12, 3.6, 3.95, 0.26, '#9b9d9b', { mulai: 0.6 });
-    }
+    const c = q.L / 2,
+      KUNINGAN = C('#b98d3c');
+    for (const s of [-1, 1])
+      gambarLafaz(T, {
+        nama: s > 0 ? 'allah' : 'muhammad',
+        halus: 1,
+        sisi: false,
+        titik: (x, y, e) => F.L3(q, c + s * 5.3 + 0.52 * x, 0.6 + 0.06 * e, 6.35 + 0.52 * y),
+        pasang: (P, N, gelap) => D.bidang('tembok', P, q.N, KUNINGAN, { gelap }),
+      });
     // papan waktu salat menyala merah di balok selatan
     kotak(-13.55, -13.47, -1.1, 1.1, 4.25, 4.6, '#1a1210');
     kotak(-13.47, -13.455, -1, 1, 4.33, 4.52, '#ff2a1c');
