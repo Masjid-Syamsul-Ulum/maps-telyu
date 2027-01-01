@@ -18,11 +18,11 @@
    "panggilan": 247
   },
   "gedung-fit": {
-   "segitiga": 3652696,
-   "panggilan": 328
+   "segitiga": 3661801,
+   "panggilan": 331
   },
   "convention-hall": {
-   "segitiga": 5749878,
+   "segitiga": 5753604,
    "panggilan": 323
   }
  },
@@ -882,20 +882,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "plaza: tult/daerah/siluet-gku/siluet": [
-   "11132 2b1fcc8d siluet",
-   "18460 49eff73f siluet"
+  "plaza: tult/daerah/siluet-timur/siluet": [
+   "4108 b8f8d99a siluet",
+   "824 8a314354 siluet"
   ],
-  "plaza: tult/daerah/siluet-gku/pohonjauh": [
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "plaza: tult/daerah/siluet-tengah/siluet": [
-   "10121 683cd9bb siluet",
-   "4328 30adb2b9 siluet"
-  ],
-  "plaza: tult/daerah/siluet-tengah/pohonjauh": [
+  "plaza: tult/daerah/siluet-timur/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -909,6 +900,15 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
+  "plaza: tult/daerah/siluet-aula/siluet": [
+   "10202 6d0e25b1 siluet",
+   "20602 09172bd9 siluet"
+  ],
+  "plaza: tult/daerah/siluet-aula/pohonjauh": [
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor"
+  ],
   "plaza: tult/daerah/siluet-sukapura/siluet": [
    "2342 829b1519 siluet",
    "3208 672867ea siluet"
@@ -918,11 +918,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "plaza: tult/daerah/siluet-aula/siluet": [
-   "10202 6d0e25b1 siluet",
-   "20602 09172bd9 siluet"
+  "plaza: tult/daerah/siluet-gku/siluet": [
+   "11132 2b1fcc8d siluet",
+   "18460 49eff73f siluet"
   ],
-  "plaza: tult/daerah/siluet-aula/pohonjauh": [
+  "plaza: tult/daerah/siluet-gku/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -945,17 +945,17 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "plaza: tult/daerah/siluet-timur/siluet": [
-   "4108 b8f8d99a siluet",
-   "824 8a314354 siluet"
+  "plaza: tult/daerah/siluet-tengah/siluet": [
+   "10121 683cd9bb siluet",
+   "4328 30adb2b9 siluet"
   ],
-  "plaza: tult/daerah/siluet-timur/pohonjauh": [
+  "plaza: tult/daerah/siluet-tengah/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
   "plaza: tult/daerah/siluet-elektro/siluet": [
-   "23790 ae1332d9 siluet",
+   "27506 64f12e54 siluet",
    "29838 2160227a siluet"
   ],
   "plaza: tult/daerah/siluet-elektro/pohonjauh": [
@@ -1014,204 +1014,6 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
-   "72964 7660cf04 pohondekat",
-   "74269 e837c67a pohondekat",
-   "74312 de38de2d pohondekat",
-   "74541 358e6781 pohondekat",
-   "75666 6638446d pohondekat"
-  ],
-  "plaza: tult/daerah/tengah/lahan": [
-   "10363 36203643"
-  ],
-  "plaza: tult/daerah/tengah/gulma": [
-   "18 6031da17 gulma"
-  ],
-  "plaza: tult/daerah/tengah/air": [
-   "11 beca19dd",
-   "6 7fc39495"
-  ],
-  "plaza: tult/daerah/tengah/bilah": [
-   "20 fb4ce59d",
-   "60 4c0cdb38",
-   "96 3b6c01e8"
-  ],
-  "plaza: tult/daerah/tengah/hias": [
-   "434 967c8ceb",
-   "808 b788ab9c"
-  ],
-  "plaza: tult/daerah/tengah/kacagedung": [
-   "192 c107a3ef",
-   "192 d927aba9",
-   "224 1ae1ea7b"
-  ],
-  "plaza: tult/daerah/tengah/atapkebun": [
-   "468 65eb9b7f"
-  ],
-  "plaza: tult/daerah/tengah/seng": [
-   "112 3480e2ac",
-   "18 85d97d6f",
-   "24 4477cecc"
-  ],
-  "plaza: tult/daerah/tengah/jala": [
-   "46 d9f8ab9d"
-  ],
-  "plaza: tult/daerah/tengah/genteng": [
-   "24 179a30f9",
-   "38 aec90360"
-  ],
-  "plaza: tult/daerah/tengah/polos": [
-   "1046 fa5bb9ad",
-   "116 ec19a3cf",
-   "1176 f0c9f5c3",
-   "12374 fa5bb9ad",
-   "1454 f55cb043",
-   "14659 f0c9f5c3",
-   "156 f0c9f5c3",
-   "196 f0c9f5c3",
-   "20 f0c9f5c3",
-   "209 f0c9f5c3",
-   "2189 f0c9f5c3",
-   "2320 f0c9f5c3",
-   "248 f0c9f5c3",
-   "3070 f0c9f5c3",
-   "3125 56231749",
-   "33219 fa5bb9ad",
-   "4041 f0c9f5c3",
-   "454 f0c9f5c3",
-   "4959 fa5bb9ad",
-   "4984 fa5bb9ad",
-   "580 f0c9f5c3",
-   "6801 f55cb043",
-   "8255 f55cb043",
-   "8860 fa5bb9ad",
-   "996 fa5bb9ad"
-  ],
-  "plaza: tult/daerah/tengah/tulisandaerah": [
-   "16 73d4aff5"
-  ],
-  "plaza: tult/daerah/tengah/granit": [
-   "1297 b84f01af"
-  ],
-  "plaza: tult/daerah/tengah/rumput": [
-   "1186 308b8243"
-  ],
-  "plaza: tult/daerah/tengah/tulisan": [
-   "2 0580cb29",
-   "2 3e2848a5",
-   "2 4bba3767",
-   "2 4e23fd58",
-   "2 6434a8a3",
-   "2 7acee51a",
-   "2 80df34ae",
-   "2 8bb2f7ff",
-   "2 b8192158",
-   "2 c7400266",
-   "2 cd6dcab8",
-   "2 ceea2a2e",
-   "40 4c6330c2"
-  ],
-  "plaza: tult/daerah/tengah/peneduhrimbatengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "plaza: tult/daerah/tengah/peneduhtengah": [
-   "1296 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "21224 c6b0e832 daun",
-   "2932 fc4aae68 daun",
-   "44 fc4aae68 daun",
-   "520 fc4aae68 daun"
-  ],
-  "plaza: tult/daerah/tengah/peneduhpelatarantengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "plaza: tult/daerah/tengah/cemaratengah": [
-   "1130 f1666e96 daun",
-   "228 f1666e96 daun",
-   "580 f1666e96 daun",
-   "68 f1666e96 daun",
-   "74 f1666e96 daun"
-  ],
-  "plaza: tult/daerah/tengah/peneduhketapangtengah": [
-   "2128 a218f64c daun",
-   "238 a218f64c daun",
-   "238 a218f64c daun",
-   "5476 a218f64c daun",
-   "778 a218f64c daun"
-  ],
-  "plaza: tult/daerah/tengah/pohontengah": [
-   "1048 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "18526 a3a975d1 daun",
-   "2682 f8cb98a3 daun",
-   "32 f8cb98a3 daun",
-   "362 f8cb98a3 daun"
-  ],
-  "plaza: tult/daerah/tengah/perdubelukartengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "plaza: tult/daerah/tengah/semakrambattengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "plaza: tult/daerah/tengah/semakgulmatengah": [
-   "0 a247e9e5 daun",
-   "0 a247e9e5 daun",
-   "120 a247e9e5 daun",
-   "20 a247e9e5 daun",
-   "60 a247e9e5 daun"
-  ],
-  "plaza: tult/daerah/tengah/perdutengah": [
-   "16150 5387c78f daun",
-   "1870 f912f687 daun",
-   "278 f912f687 daun",
-   "622 f912f687 daun",
-   "94 f912f687 daun",
-   "94 f912f687 daun"
-  ],
-  "plaza: tult/daerah/tengah/kanstin": [
-   "104 22a248df",
-   "1074 22a248df",
-   "1185 22a248df",
-   "23 22a248df",
-   "2502 22a248df",
-   "284 22a248df",
-   "338 22a248df",
-   "400 22a248df",
-   "571 22a248df",
-   "6 22a248df",
-   "7248 22a248df",
-   "761 22a248df"
-  ],
-  "plaza: tult/daerah/tengah/impostor": [
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "plaza: tult/daerah/tengah/pohondekat": [
-   "11548 cdec1c3a pohondekat",
-   "13520 156fff2e pohondekat",
-   "24414 7660cf04 pohondekat",
-   "24851 358e6781 pohondekat",
-   "26030 6638446d pohondekat",
-   "26224 de38de2d pohondekat",
-   "27033 e837c67a pohondekat",
-   "4400 cdec1c3a pohondekat",
-   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -1511,6 +1313,204 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
+   "72964 7660cf04 pohondekat",
+   "74269 e837c67a pohondekat",
+   "74312 de38de2d pohondekat",
+   "74541 358e6781 pohondekat",
+   "75666 6638446d pohondekat"
+  ],
+  "plaza: tult/daerah/tengah/lahan": [
+   "10363 36203643"
+  ],
+  "plaza: tult/daerah/tengah/gulma": [
+   "18 6031da17 gulma"
+  ],
+  "plaza: tult/daerah/tengah/air": [
+   "11 beca19dd",
+   "6 7fc39495"
+  ],
+  "plaza: tult/daerah/tengah/bilah": [
+   "20 fb4ce59d",
+   "60 4c0cdb38",
+   "96 3b6c01e8"
+  ],
+  "plaza: tult/daerah/tengah/hias": [
+   "434 967c8ceb",
+   "808 b788ab9c"
+  ],
+  "plaza: tult/daerah/tengah/kacagedung": [
+   "192 c107a3ef",
+   "192 d927aba9",
+   "224 1ae1ea7b"
+  ],
+  "plaza: tult/daerah/tengah/atapkebun": [
+   "468 65eb9b7f"
+  ],
+  "plaza: tult/daerah/tengah/seng": [
+   "112 3480e2ac",
+   "18 85d97d6f",
+   "24 4477cecc"
+  ],
+  "plaza: tult/daerah/tengah/jala": [
+   "46 d9f8ab9d"
+  ],
+  "plaza: tult/daerah/tengah/genteng": [
+   "24 179a30f9",
+   "38 aec90360"
+  ],
+  "plaza: tult/daerah/tengah/polos": [
+   "1046 fa5bb9ad",
+   "116 ec19a3cf",
+   "1176 f0c9f5c3",
+   "12374 fa5bb9ad",
+   "1454 f55cb043",
+   "14659 f0c9f5c3",
+   "156 f0c9f5c3",
+   "196 f0c9f5c3",
+   "20 f0c9f5c3",
+   "209 f0c9f5c3",
+   "2189 f0c9f5c3",
+   "2320 f0c9f5c3",
+   "248 f0c9f5c3",
+   "3070 f0c9f5c3",
+   "3125 56231749",
+   "33219 fa5bb9ad",
+   "4041 f0c9f5c3",
+   "454 f0c9f5c3",
+   "4959 fa5bb9ad",
+   "4984 fa5bb9ad",
+   "580 f0c9f5c3",
+   "6801 f55cb043",
+   "8255 f55cb043",
+   "8860 fa5bb9ad",
+   "996 fa5bb9ad"
+  ],
+  "plaza: tult/daerah/tengah/tulisandaerah": [
+   "16 73d4aff5"
+  ],
+  "plaza: tult/daerah/tengah/granit": [
+   "1297 b84f01af"
+  ],
+  "plaza: tult/daerah/tengah/rumput": [
+   "1186 308b8243"
+  ],
+  "plaza: tult/daerah/tengah/tulisan": [
+   "2 0580cb29",
+   "2 3e2848a5",
+   "2 4bba3767",
+   "2 4e23fd58",
+   "2 6434a8a3",
+   "2 7acee51a",
+   "2 80df34ae",
+   "2 8bb2f7ff",
+   "2 b8192158",
+   "2 c7400266",
+   "2 cd6dcab8",
+   "2 ceea2a2e",
+   "40 4c6330c2"
+  ],
+  "plaza: tult/daerah/tengah/peneduhrimbatengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "plaza: tult/daerah/tengah/peneduhtengah": [
+   "1296 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "21224 c6b0e832 daun",
+   "2932 fc4aae68 daun",
+   "44 fc4aae68 daun",
+   "520 fc4aae68 daun"
+  ],
+  "plaza: tult/daerah/tengah/peneduhpelatarantengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "plaza: tult/daerah/tengah/cemaratengah": [
+   "1130 f1666e96 daun",
+   "228 f1666e96 daun",
+   "580 f1666e96 daun",
+   "68 f1666e96 daun",
+   "74 f1666e96 daun"
+  ],
+  "plaza: tult/daerah/tengah/peneduhketapangtengah": [
+   "2128 a218f64c daun",
+   "238 a218f64c daun",
+   "238 a218f64c daun",
+   "5476 a218f64c daun",
+   "778 a218f64c daun"
+  ],
+  "plaza: tult/daerah/tengah/pohontengah": [
+   "1048 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "18526 a3a975d1 daun",
+   "2682 f8cb98a3 daun",
+   "32 f8cb98a3 daun",
+   "362 f8cb98a3 daun"
+  ],
+  "plaza: tult/daerah/tengah/perdubelukartengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "plaza: tult/daerah/tengah/semakrambattengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "plaza: tult/daerah/tengah/semakgulmatengah": [
+   "0 a247e9e5 daun",
+   "0 a247e9e5 daun",
+   "120 a247e9e5 daun",
+   "20 a247e9e5 daun",
+   "60 a247e9e5 daun"
+  ],
+  "plaza: tult/daerah/tengah/perdutengah": [
+   "16150 5387c78f daun",
+   "1870 f912f687 daun",
+   "278 f912f687 daun",
+   "622 f912f687 daun",
+   "94 f912f687 daun",
+   "94 f912f687 daun"
+  ],
+  "plaza: tult/daerah/tengah/kanstin": [
+   "104 22a248df",
+   "1074 22a248df",
+   "1185 22a248df",
+   "23 22a248df",
+   "2502 22a248df",
+   "284 22a248df",
+   "338 22a248df",
+   "400 22a248df",
+   "571 22a248df",
+   "6 22a248df",
+   "7248 22a248df",
+   "761 22a248df"
+  ],
+  "plaza: tult/daerah/tengah/impostor": [
+   "2 448c3fd0 pohonimpostor"
+  ],
+  "plaza: tult/daerah/tengah/pohondekat": [
+   "11548 cdec1c3a pohondekat",
+   "13520 156fff2e pohondekat",
+   "24414 7660cf04 pohondekat",
+   "24851 358e6781 pohondekat",
+   "26030 6638446d pohondekat",
+   "26224 de38de2d pohondekat",
+   "27033 e837c67a pohondekat",
+   "4400 cdec1c3a pohondekat",
+   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -2612,20 +2612,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "asrama: tult/daerah/siluet-gku/siluet": [
-   "11132 2b1fcc8d siluet",
-   "18460 49eff73f siluet"
+  "asrama: tult/daerah/siluet-timur/siluet": [
+   "4108 b8f8d99a siluet",
+   "824 8a314354 siluet"
   ],
-  "asrama: tult/daerah/siluet-gku/pohonjauh": [
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "asrama: tult/daerah/siluet-tengah/siluet": [
-   "10121 683cd9bb siluet",
-   "4328 30adb2b9 siluet"
-  ],
-  "asrama: tult/daerah/siluet-tengah/pohonjauh": [
+  "asrama: tult/daerah/siluet-timur/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -2639,6 +2630,15 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
+  "asrama: tult/daerah/siluet-aula/siluet": [
+   "10202 6d0e25b1 siluet",
+   "20602 09172bd9 siluet"
+  ],
+  "asrama: tult/daerah/siluet-aula/pohonjauh": [
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor"
+  ],
   "asrama: tult/daerah/siluet-sukapura/siluet": [
    "2342 829b1519 siluet",
    "3208 672867ea siluet"
@@ -2648,11 +2648,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "asrama: tult/daerah/siluet-aula/siluet": [
-   "10202 6d0e25b1 siluet",
-   "20602 09172bd9 siluet"
+  "asrama: tult/daerah/siluet-gku/siluet": [
+   "11132 2b1fcc8d siluet",
+   "18460 49eff73f siluet"
   ],
-  "asrama: tult/daerah/siluet-aula/pohonjauh": [
+  "asrama: tult/daerah/siluet-gku/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -2675,17 +2675,17 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "asrama: tult/daerah/siluet-timur/siluet": [
-   "4108 b8f8d99a siluet",
-   "824 8a314354 siluet"
+  "asrama: tult/daerah/siluet-tengah/siluet": [
+   "10121 683cd9bb siluet",
+   "4328 30adb2b9 siluet"
   ],
-  "asrama: tult/daerah/siluet-timur/pohonjauh": [
+  "asrama: tult/daerah/siluet-tengah/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
   "asrama: tult/daerah/siluet-elektro/siluet": [
-   "23790 ae1332d9 siluet",
+   "27506 64f12e54 siluet",
    "29838 2160227a siluet"
   ],
   "asrama: tult/daerah/siluet-elektro/pohonjauh": [
@@ -2744,204 +2744,6 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
-   "72964 7660cf04 pohondekat",
-   "74269 e837c67a pohondekat",
-   "74312 de38de2d pohondekat",
-   "74541 358e6781 pohondekat",
-   "75666 6638446d pohondekat"
-  ],
-  "asrama: tult/daerah/tengah/lahan": [
-   "10363 36203643"
-  ],
-  "asrama: tult/daerah/tengah/gulma": [
-   "18 6031da17 gulma"
-  ],
-  "asrama: tult/daerah/tengah/air": [
-   "11 beca19dd",
-   "6 7fc39495"
-  ],
-  "asrama: tult/daerah/tengah/bilah": [
-   "20 fb4ce59d",
-   "60 4c0cdb38",
-   "96 3b6c01e8"
-  ],
-  "asrama: tult/daerah/tengah/hias": [
-   "434 967c8ceb",
-   "808 b788ab9c"
-  ],
-  "asrama: tult/daerah/tengah/kacagedung": [
-   "192 c107a3ef",
-   "192 d927aba9",
-   "224 1ae1ea7b"
-  ],
-  "asrama: tult/daerah/tengah/atapkebun": [
-   "468 65eb9b7f"
-  ],
-  "asrama: tult/daerah/tengah/seng": [
-   "112 3480e2ac",
-   "18 85d97d6f",
-   "24 4477cecc"
-  ],
-  "asrama: tult/daerah/tengah/jala": [
-   "46 d9f8ab9d"
-  ],
-  "asrama: tult/daerah/tengah/genteng": [
-   "24 179a30f9",
-   "38 aec90360"
-  ],
-  "asrama: tult/daerah/tengah/polos": [
-   "1046 fa5bb9ad",
-   "116 ec19a3cf",
-   "1176 f0c9f5c3",
-   "12374 fa5bb9ad",
-   "1454 f55cb043",
-   "14659 f0c9f5c3",
-   "156 f0c9f5c3",
-   "196 f0c9f5c3",
-   "20 f0c9f5c3",
-   "209 f0c9f5c3",
-   "2189 f0c9f5c3",
-   "2320 f0c9f5c3",
-   "248 f0c9f5c3",
-   "3070 f0c9f5c3",
-   "3125 56231749",
-   "33219 fa5bb9ad",
-   "4041 f0c9f5c3",
-   "454 f0c9f5c3",
-   "4959 fa5bb9ad",
-   "4984 fa5bb9ad",
-   "580 f0c9f5c3",
-   "6801 f55cb043",
-   "8255 f55cb043",
-   "8860 fa5bb9ad",
-   "996 fa5bb9ad"
-  ],
-  "asrama: tult/daerah/tengah/tulisandaerah": [
-   "16 73d4aff5"
-  ],
-  "asrama: tult/daerah/tengah/granit": [
-   "1297 b84f01af"
-  ],
-  "asrama: tult/daerah/tengah/rumput": [
-   "1186 308b8243"
-  ],
-  "asrama: tult/daerah/tengah/tulisan": [
-   "2 0580cb29",
-   "2 3e2848a5",
-   "2 4bba3767",
-   "2 4e23fd58",
-   "2 6434a8a3",
-   "2 7acee51a",
-   "2 80df34ae",
-   "2 8bb2f7ff",
-   "2 b8192158",
-   "2 c7400266",
-   "2 cd6dcab8",
-   "2 ceea2a2e",
-   "40 4c6330c2"
-  ],
-  "asrama: tult/daerah/tengah/peneduhrimbatengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "asrama: tult/daerah/tengah/peneduhtengah": [
-   "1296 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "21224 c6b0e832 daun",
-   "2932 fc4aae68 daun",
-   "44 fc4aae68 daun",
-   "520 fc4aae68 daun"
-  ],
-  "asrama: tult/daerah/tengah/peneduhpelatarantengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "asrama: tult/daerah/tengah/cemaratengah": [
-   "1130 f1666e96 daun",
-   "228 f1666e96 daun",
-   "580 f1666e96 daun",
-   "68 f1666e96 daun",
-   "74 f1666e96 daun"
-  ],
-  "asrama: tult/daerah/tengah/peneduhketapangtengah": [
-   "2128 a218f64c daun",
-   "238 a218f64c daun",
-   "238 a218f64c daun",
-   "5476 a218f64c daun",
-   "778 a218f64c daun"
-  ],
-  "asrama: tult/daerah/tengah/pohontengah": [
-   "1048 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "18526 a3a975d1 daun",
-   "2682 f8cb98a3 daun",
-   "32 f8cb98a3 daun",
-   "362 f8cb98a3 daun"
-  ],
-  "asrama: tult/daerah/tengah/perdubelukartengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "asrama: tult/daerah/tengah/semakrambattengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "asrama: tult/daerah/tengah/semakgulmatengah": [
-   "0 a247e9e5 daun",
-   "0 a247e9e5 daun",
-   "120 a247e9e5 daun",
-   "20 a247e9e5 daun",
-   "60 a247e9e5 daun"
-  ],
-  "asrama: tult/daerah/tengah/perdutengah": [
-   "16150 5387c78f daun",
-   "1870 f912f687 daun",
-   "278 f912f687 daun",
-   "622 f912f687 daun",
-   "94 f912f687 daun",
-   "94 f912f687 daun"
-  ],
-  "asrama: tult/daerah/tengah/kanstin": [
-   "104 22a248df",
-   "1074 22a248df",
-   "1185 22a248df",
-   "23 22a248df",
-   "2502 22a248df",
-   "284 22a248df",
-   "338 22a248df",
-   "400 22a248df",
-   "571 22a248df",
-   "6 22a248df",
-   "7248 22a248df",
-   "761 22a248df"
-  ],
-  "asrama: tult/daerah/tengah/impostor": [
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "asrama: tult/daerah/tengah/pohondekat": [
-   "11548 cdec1c3a pohondekat",
-   "13520 156fff2e pohondekat",
-   "24414 7660cf04 pohondekat",
-   "24851 358e6781 pohondekat",
-   "26030 6638446d pohondekat",
-   "26224 de38de2d pohondekat",
-   "27033 e837c67a pohondekat",
-   "4400 cdec1c3a pohondekat",
-   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -3241,6 +3043,204 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
+   "72964 7660cf04 pohondekat",
+   "74269 e837c67a pohondekat",
+   "74312 de38de2d pohondekat",
+   "74541 358e6781 pohondekat",
+   "75666 6638446d pohondekat"
+  ],
+  "asrama: tult/daerah/tengah/lahan": [
+   "10363 36203643"
+  ],
+  "asrama: tult/daerah/tengah/gulma": [
+   "18 6031da17 gulma"
+  ],
+  "asrama: tult/daerah/tengah/air": [
+   "11 beca19dd",
+   "6 7fc39495"
+  ],
+  "asrama: tult/daerah/tengah/bilah": [
+   "20 fb4ce59d",
+   "60 4c0cdb38",
+   "96 3b6c01e8"
+  ],
+  "asrama: tult/daerah/tengah/hias": [
+   "434 967c8ceb",
+   "808 b788ab9c"
+  ],
+  "asrama: tult/daerah/tengah/kacagedung": [
+   "192 c107a3ef",
+   "192 d927aba9",
+   "224 1ae1ea7b"
+  ],
+  "asrama: tult/daerah/tengah/atapkebun": [
+   "468 65eb9b7f"
+  ],
+  "asrama: tult/daerah/tengah/seng": [
+   "112 3480e2ac",
+   "18 85d97d6f",
+   "24 4477cecc"
+  ],
+  "asrama: tult/daerah/tengah/jala": [
+   "46 d9f8ab9d"
+  ],
+  "asrama: tult/daerah/tengah/genteng": [
+   "24 179a30f9",
+   "38 aec90360"
+  ],
+  "asrama: tult/daerah/tengah/polos": [
+   "1046 fa5bb9ad",
+   "116 ec19a3cf",
+   "1176 f0c9f5c3",
+   "12374 fa5bb9ad",
+   "1454 f55cb043",
+   "14659 f0c9f5c3",
+   "156 f0c9f5c3",
+   "196 f0c9f5c3",
+   "20 f0c9f5c3",
+   "209 f0c9f5c3",
+   "2189 f0c9f5c3",
+   "2320 f0c9f5c3",
+   "248 f0c9f5c3",
+   "3070 f0c9f5c3",
+   "3125 56231749",
+   "33219 fa5bb9ad",
+   "4041 f0c9f5c3",
+   "454 f0c9f5c3",
+   "4959 fa5bb9ad",
+   "4984 fa5bb9ad",
+   "580 f0c9f5c3",
+   "6801 f55cb043",
+   "8255 f55cb043",
+   "8860 fa5bb9ad",
+   "996 fa5bb9ad"
+  ],
+  "asrama: tult/daerah/tengah/tulisandaerah": [
+   "16 73d4aff5"
+  ],
+  "asrama: tult/daerah/tengah/granit": [
+   "1297 b84f01af"
+  ],
+  "asrama: tult/daerah/tengah/rumput": [
+   "1186 308b8243"
+  ],
+  "asrama: tult/daerah/tengah/tulisan": [
+   "2 0580cb29",
+   "2 3e2848a5",
+   "2 4bba3767",
+   "2 4e23fd58",
+   "2 6434a8a3",
+   "2 7acee51a",
+   "2 80df34ae",
+   "2 8bb2f7ff",
+   "2 b8192158",
+   "2 c7400266",
+   "2 cd6dcab8",
+   "2 ceea2a2e",
+   "40 4c6330c2"
+  ],
+  "asrama: tult/daerah/tengah/peneduhrimbatengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "asrama: tult/daerah/tengah/peneduhtengah": [
+   "1296 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "21224 c6b0e832 daun",
+   "2932 fc4aae68 daun",
+   "44 fc4aae68 daun",
+   "520 fc4aae68 daun"
+  ],
+  "asrama: tult/daerah/tengah/peneduhpelatarantengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "asrama: tult/daerah/tengah/cemaratengah": [
+   "1130 f1666e96 daun",
+   "228 f1666e96 daun",
+   "580 f1666e96 daun",
+   "68 f1666e96 daun",
+   "74 f1666e96 daun"
+  ],
+  "asrama: tult/daerah/tengah/peneduhketapangtengah": [
+   "2128 a218f64c daun",
+   "238 a218f64c daun",
+   "238 a218f64c daun",
+   "5476 a218f64c daun",
+   "778 a218f64c daun"
+  ],
+  "asrama: tult/daerah/tengah/pohontengah": [
+   "1048 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "18526 a3a975d1 daun",
+   "2682 f8cb98a3 daun",
+   "32 f8cb98a3 daun",
+   "362 f8cb98a3 daun"
+  ],
+  "asrama: tult/daerah/tengah/perdubelukartengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "asrama: tult/daerah/tengah/semakrambattengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "asrama: tult/daerah/tengah/semakgulmatengah": [
+   "0 a247e9e5 daun",
+   "0 a247e9e5 daun",
+   "120 a247e9e5 daun",
+   "20 a247e9e5 daun",
+   "60 a247e9e5 daun"
+  ],
+  "asrama: tult/daerah/tengah/perdutengah": [
+   "16150 5387c78f daun",
+   "1870 f912f687 daun",
+   "278 f912f687 daun",
+   "622 f912f687 daun",
+   "94 f912f687 daun",
+   "94 f912f687 daun"
+  ],
+  "asrama: tult/daerah/tengah/kanstin": [
+   "104 22a248df",
+   "1074 22a248df",
+   "1185 22a248df",
+   "23 22a248df",
+   "2502 22a248df",
+   "284 22a248df",
+   "338 22a248df",
+   "400 22a248df",
+   "571 22a248df",
+   "6 22a248df",
+   "7248 22a248df",
+   "761 22a248df"
+  ],
+  "asrama: tult/daerah/tengah/impostor": [
+   "2 448c3fd0 pohonimpostor"
+  ],
+  "asrama: tult/daerah/tengah/pohondekat": [
+   "11548 cdec1c3a pohondekat",
+   "13520 156fff2e pohondekat",
+   "24414 7660cf04 pohondekat",
+   "24851 358e6781 pohondekat",
+   "26030 6638446d pohondekat",
+   "26224 de38de2d pohondekat",
+   "27033 e837c67a pohondekat",
+   "4400 cdec1c3a pohondekat",
+   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -4342,20 +4342,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "asrama-putri: tult/daerah/siluet-gku/siluet": [
-   "11132 2b1fcc8d siluet",
-   "18460 49eff73f siluet"
+  "asrama-putri: tult/daerah/siluet-timur/siluet": [
+   "4108 b8f8d99a siluet",
+   "824 8a314354 siluet"
   ],
-  "asrama-putri: tult/daerah/siluet-gku/pohonjauh": [
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "asrama-putri: tult/daerah/siluet-tengah/siluet": [
-   "10121 683cd9bb siluet",
-   "4328 30adb2b9 siluet"
-  ],
-  "asrama-putri: tult/daerah/siluet-tengah/pohonjauh": [
+  "asrama-putri: tult/daerah/siluet-timur/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -4369,6 +4360,15 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
+  "asrama-putri: tult/daerah/siluet-aula/siluet": [
+   "10202 6d0e25b1 siluet",
+   "20602 09172bd9 siluet"
+  ],
+  "asrama-putri: tult/daerah/siluet-aula/pohonjauh": [
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor"
+  ],
   "asrama-putri: tult/daerah/siluet-sukapura/siluet": [
    "2342 829b1519 siluet",
    "3208 672867ea siluet"
@@ -4378,11 +4378,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "asrama-putri: tult/daerah/siluet-aula/siluet": [
-   "10202 6d0e25b1 siluet",
-   "20602 09172bd9 siluet"
+  "asrama-putri: tult/daerah/siluet-gku/siluet": [
+   "11132 2b1fcc8d siluet",
+   "18460 49eff73f siluet"
   ],
-  "asrama-putri: tult/daerah/siluet-aula/pohonjauh": [
+  "asrama-putri: tult/daerah/siluet-gku/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -4405,17 +4405,17 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "asrama-putri: tult/daerah/siluet-timur/siluet": [
-   "4108 b8f8d99a siluet",
-   "824 8a314354 siluet"
+  "asrama-putri: tult/daerah/siluet-tengah/siluet": [
+   "10121 683cd9bb siluet",
+   "4328 30adb2b9 siluet"
   ],
-  "asrama-putri: tult/daerah/siluet-timur/pohonjauh": [
+  "asrama-putri: tult/daerah/siluet-tengah/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
   "asrama-putri: tult/daerah/siluet-elektro/siluet": [
-   "23790 ae1332d9 siluet",
+   "27506 64f12e54 siluet",
    "29838 2160227a siluet"
   ],
   "asrama-putri: tult/daerah/siluet-elektro/pohonjauh": [
@@ -4474,204 +4474,6 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
-   "72964 7660cf04 pohondekat",
-   "74269 e837c67a pohondekat",
-   "74312 de38de2d pohondekat",
-   "74541 358e6781 pohondekat",
-   "75666 6638446d pohondekat"
-  ],
-  "asrama-putri: tult/daerah/tengah/lahan": [
-   "10363 36203643"
-  ],
-  "asrama-putri: tult/daerah/tengah/gulma": [
-   "18 6031da17 gulma"
-  ],
-  "asrama-putri: tult/daerah/tengah/air": [
-   "11 beca19dd",
-   "6 7fc39495"
-  ],
-  "asrama-putri: tult/daerah/tengah/bilah": [
-   "20 fb4ce59d",
-   "60 4c0cdb38",
-   "96 3b6c01e8"
-  ],
-  "asrama-putri: tult/daerah/tengah/hias": [
-   "434 967c8ceb",
-   "808 b788ab9c"
-  ],
-  "asrama-putri: tult/daerah/tengah/kacagedung": [
-   "192 c107a3ef",
-   "192 d927aba9",
-   "224 1ae1ea7b"
-  ],
-  "asrama-putri: tult/daerah/tengah/atapkebun": [
-   "468 65eb9b7f"
-  ],
-  "asrama-putri: tult/daerah/tengah/seng": [
-   "112 3480e2ac",
-   "18 85d97d6f",
-   "24 4477cecc"
-  ],
-  "asrama-putri: tult/daerah/tengah/jala": [
-   "46 d9f8ab9d"
-  ],
-  "asrama-putri: tult/daerah/tengah/genteng": [
-   "24 179a30f9",
-   "38 aec90360"
-  ],
-  "asrama-putri: tult/daerah/tengah/polos": [
-   "1046 fa5bb9ad",
-   "116 ec19a3cf",
-   "1176 f0c9f5c3",
-   "12374 fa5bb9ad",
-   "1454 f55cb043",
-   "14659 f0c9f5c3",
-   "156 f0c9f5c3",
-   "196 f0c9f5c3",
-   "20 f0c9f5c3",
-   "209 f0c9f5c3",
-   "2189 f0c9f5c3",
-   "2320 f0c9f5c3",
-   "248 f0c9f5c3",
-   "3070 f0c9f5c3",
-   "3125 56231749",
-   "33219 fa5bb9ad",
-   "4041 f0c9f5c3",
-   "454 f0c9f5c3",
-   "4959 fa5bb9ad",
-   "4984 fa5bb9ad",
-   "580 f0c9f5c3",
-   "6801 f55cb043",
-   "8255 f55cb043",
-   "8860 fa5bb9ad",
-   "996 fa5bb9ad"
-  ],
-  "asrama-putri: tult/daerah/tengah/tulisandaerah": [
-   "16 73d4aff5"
-  ],
-  "asrama-putri: tult/daerah/tengah/granit": [
-   "1297 b84f01af"
-  ],
-  "asrama-putri: tult/daerah/tengah/rumput": [
-   "1186 308b8243"
-  ],
-  "asrama-putri: tult/daerah/tengah/tulisan": [
-   "2 0580cb29",
-   "2 3e2848a5",
-   "2 4bba3767",
-   "2 4e23fd58",
-   "2 6434a8a3",
-   "2 7acee51a",
-   "2 80df34ae",
-   "2 8bb2f7ff",
-   "2 b8192158",
-   "2 c7400266",
-   "2 cd6dcab8",
-   "2 ceea2a2e",
-   "40 4c6330c2"
-  ],
-  "asrama-putri: tult/daerah/tengah/peneduhrimbatengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/peneduhtengah": [
-   "1296 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "21224 c6b0e832 daun",
-   "2932 fc4aae68 daun",
-   "44 fc4aae68 daun",
-   "520 fc4aae68 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/peneduhpelatarantengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/cemaratengah": [
-   "1130 f1666e96 daun",
-   "228 f1666e96 daun",
-   "580 f1666e96 daun",
-   "68 f1666e96 daun",
-   "74 f1666e96 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/peneduhketapangtengah": [
-   "2128 a218f64c daun",
-   "238 a218f64c daun",
-   "238 a218f64c daun",
-   "5476 a218f64c daun",
-   "778 a218f64c daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/pohontengah": [
-   "1048 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "18526 a3a975d1 daun",
-   "2682 f8cb98a3 daun",
-   "32 f8cb98a3 daun",
-   "362 f8cb98a3 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/perdubelukartengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/semakrambattengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/semakgulmatengah": [
-   "0 a247e9e5 daun",
-   "0 a247e9e5 daun",
-   "120 a247e9e5 daun",
-   "20 a247e9e5 daun",
-   "60 a247e9e5 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/perdutengah": [
-   "16150 5387c78f daun",
-   "1870 f912f687 daun",
-   "278 f912f687 daun",
-   "622 f912f687 daun",
-   "94 f912f687 daun",
-   "94 f912f687 daun"
-  ],
-  "asrama-putri: tult/daerah/tengah/kanstin": [
-   "104 22a248df",
-   "1074 22a248df",
-   "1185 22a248df",
-   "23 22a248df",
-   "2502 22a248df",
-   "284 22a248df",
-   "338 22a248df",
-   "400 22a248df",
-   "571 22a248df",
-   "6 22a248df",
-   "7248 22a248df",
-   "761 22a248df"
-  ],
-  "asrama-putri: tult/daerah/tengah/impostor": [
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "asrama-putri: tult/daerah/tengah/pohondekat": [
-   "11548 cdec1c3a pohondekat",
-   "13520 156fff2e pohondekat",
-   "24414 7660cf04 pohondekat",
-   "24851 358e6781 pohondekat",
-   "26030 6638446d pohondekat",
-   "26224 de38de2d pohondekat",
-   "27033 e837c67a pohondekat",
-   "4400 cdec1c3a pohondekat",
-   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -4971,6 +4773,204 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
+   "72964 7660cf04 pohondekat",
+   "74269 e837c67a pohondekat",
+   "74312 de38de2d pohondekat",
+   "74541 358e6781 pohondekat",
+   "75666 6638446d pohondekat"
+  ],
+  "asrama-putri: tult/daerah/tengah/lahan": [
+   "10363 36203643"
+  ],
+  "asrama-putri: tult/daerah/tengah/gulma": [
+   "18 6031da17 gulma"
+  ],
+  "asrama-putri: tult/daerah/tengah/air": [
+   "11 beca19dd",
+   "6 7fc39495"
+  ],
+  "asrama-putri: tult/daerah/tengah/bilah": [
+   "20 fb4ce59d",
+   "60 4c0cdb38",
+   "96 3b6c01e8"
+  ],
+  "asrama-putri: tult/daerah/tengah/hias": [
+   "434 967c8ceb",
+   "808 b788ab9c"
+  ],
+  "asrama-putri: tult/daerah/tengah/kacagedung": [
+   "192 c107a3ef",
+   "192 d927aba9",
+   "224 1ae1ea7b"
+  ],
+  "asrama-putri: tult/daerah/tengah/atapkebun": [
+   "468 65eb9b7f"
+  ],
+  "asrama-putri: tult/daerah/tengah/seng": [
+   "112 3480e2ac",
+   "18 85d97d6f",
+   "24 4477cecc"
+  ],
+  "asrama-putri: tult/daerah/tengah/jala": [
+   "46 d9f8ab9d"
+  ],
+  "asrama-putri: tult/daerah/tengah/genteng": [
+   "24 179a30f9",
+   "38 aec90360"
+  ],
+  "asrama-putri: tult/daerah/tengah/polos": [
+   "1046 fa5bb9ad",
+   "116 ec19a3cf",
+   "1176 f0c9f5c3",
+   "12374 fa5bb9ad",
+   "1454 f55cb043",
+   "14659 f0c9f5c3",
+   "156 f0c9f5c3",
+   "196 f0c9f5c3",
+   "20 f0c9f5c3",
+   "209 f0c9f5c3",
+   "2189 f0c9f5c3",
+   "2320 f0c9f5c3",
+   "248 f0c9f5c3",
+   "3070 f0c9f5c3",
+   "3125 56231749",
+   "33219 fa5bb9ad",
+   "4041 f0c9f5c3",
+   "454 f0c9f5c3",
+   "4959 fa5bb9ad",
+   "4984 fa5bb9ad",
+   "580 f0c9f5c3",
+   "6801 f55cb043",
+   "8255 f55cb043",
+   "8860 fa5bb9ad",
+   "996 fa5bb9ad"
+  ],
+  "asrama-putri: tult/daerah/tengah/tulisandaerah": [
+   "16 73d4aff5"
+  ],
+  "asrama-putri: tult/daerah/tengah/granit": [
+   "1297 b84f01af"
+  ],
+  "asrama-putri: tult/daerah/tengah/rumput": [
+   "1186 308b8243"
+  ],
+  "asrama-putri: tult/daerah/tengah/tulisan": [
+   "2 0580cb29",
+   "2 3e2848a5",
+   "2 4bba3767",
+   "2 4e23fd58",
+   "2 6434a8a3",
+   "2 7acee51a",
+   "2 80df34ae",
+   "2 8bb2f7ff",
+   "2 b8192158",
+   "2 c7400266",
+   "2 cd6dcab8",
+   "2 ceea2a2e",
+   "40 4c6330c2"
+  ],
+  "asrama-putri: tult/daerah/tengah/peneduhrimbatengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/peneduhtengah": [
+   "1296 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "21224 c6b0e832 daun",
+   "2932 fc4aae68 daun",
+   "44 fc4aae68 daun",
+   "520 fc4aae68 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/peneduhpelatarantengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/cemaratengah": [
+   "1130 f1666e96 daun",
+   "228 f1666e96 daun",
+   "580 f1666e96 daun",
+   "68 f1666e96 daun",
+   "74 f1666e96 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/peneduhketapangtengah": [
+   "2128 a218f64c daun",
+   "238 a218f64c daun",
+   "238 a218f64c daun",
+   "5476 a218f64c daun",
+   "778 a218f64c daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/pohontengah": [
+   "1048 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "18526 a3a975d1 daun",
+   "2682 f8cb98a3 daun",
+   "32 f8cb98a3 daun",
+   "362 f8cb98a3 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/perdubelukartengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/semakrambattengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/semakgulmatengah": [
+   "0 a247e9e5 daun",
+   "0 a247e9e5 daun",
+   "120 a247e9e5 daun",
+   "20 a247e9e5 daun",
+   "60 a247e9e5 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/perdutengah": [
+   "16150 5387c78f daun",
+   "1870 f912f687 daun",
+   "278 f912f687 daun",
+   "622 f912f687 daun",
+   "94 f912f687 daun",
+   "94 f912f687 daun"
+  ],
+  "asrama-putri: tult/daerah/tengah/kanstin": [
+   "104 22a248df",
+   "1074 22a248df",
+   "1185 22a248df",
+   "23 22a248df",
+   "2502 22a248df",
+   "284 22a248df",
+   "338 22a248df",
+   "400 22a248df",
+   "571 22a248df",
+   "6 22a248df",
+   "7248 22a248df",
+   "761 22a248df"
+  ],
+  "asrama-putri: tult/daerah/tengah/impostor": [
+   "2 448c3fd0 pohonimpostor"
+  ],
+  "asrama-putri: tult/daerah/tengah/pohondekat": [
+   "11548 cdec1c3a pohondekat",
+   "13520 156fff2e pohondekat",
+   "24414 7660cf04 pohondekat",
+   "24851 358e6781 pohondekat",
+   "26030 6638446d pohondekat",
+   "26224 de38de2d pohondekat",
+   "27033 e837c67a pohondekat",
+   "4400 cdec1c3a pohondekat",
+   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -5689,6 +5689,9 @@
   "asrama-putri: tult/daerah/elektro/batukali": [
    "78 076e545b"
   ],
+  "asrama-putri: tult/daerah/elektro/plafonluar": [
+   "14 c30258c8"
+  ],
   "asrama-putri: tult/daerah/elektro/kacagedung": [
    "116 cf922677",
    "22176 2e12d620",
@@ -5741,7 +5744,7 @@
    "6 919a547c"
   ],
   "asrama-putri: tult/daerah/elektro/kisimasjid": [
-   "160 660c32a0"
+   "160 e2000ace"
   ],
   "asrama-putri: tult/daerah/elektro/lantaihijau": [
    "620 b21bd005"
@@ -5768,10 +5771,10 @@
    "149 842b1711"
   ],
   "asrama-putri: tult/daerah/elektro/kerikil": [
-   "26 f02d3014"
+   "432 30d93581"
   ],
   "asrama-putri: tult/daerah/elektro/helaian": [
-   "154439 7275ea02"
+   "154439 d318de8b"
   ],
   "asrama-putri: tult/daerah/elektro/pavingmerah": [
    "374 83593099"
@@ -5878,9 +5881,9 @@
    "5827 bbda3621"
   ],
   "asrama-putri: tult/daerah/elektro/catmasjid": [
-   "15330 70bdfa38",
-   "46562 70bdfa38",
-   "61892 70bdfa38"
+   "17492 d55f9953",
+   "71406 d55f9953",
+   "88898 d55f9953"
   ],
   "asrama-putri: tult/daerah/elektro/kayudalam": [
    "12694 90948485"
@@ -5916,13 +5919,18 @@
    "3880 e3575888",
    "691 e3575888"
   ],
+  "asrama-putri: tult/daerah/elektro/tanahmerah": [
+   "26 97b491dd",
+   "3771 97b491dd",
+   "3797 97b491dd"
+  ],
   "asrama-putri: tult/daerah/elektro/rumpun": [
    "1029 46e7090c",
    "2623 46e7090c",
    "3652 46e7090c"
   ],
   "asrama-putri: tult/daerah/elektro/rimbun": [
-   "5894 9437624a"
+   "5894 a61f22ac"
   ],
   "asrama-putri: tult/daerah/elektro/sekitar": [
    "3674 09c5abe7 sekitar"
@@ -6641,20 +6649,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "danau: tult/daerah/siluet-gku/siluet": [
-   "11132 2b1fcc8d siluet",
-   "18460 49eff73f siluet"
+  "danau: tult/daerah/siluet-timur/siluet": [
+   "4108 b8f8d99a siluet",
+   "824 8a314354 siluet"
   ],
-  "danau: tult/daerah/siluet-gku/pohonjauh": [
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "danau: tult/daerah/siluet-tengah/siluet": [
-   "10121 683cd9bb siluet",
-   "4328 30adb2b9 siluet"
-  ],
-  "danau: tult/daerah/siluet-tengah/pohonjauh": [
+  "danau: tult/daerah/siluet-timur/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -6668,6 +6667,15 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
+  "danau: tult/daerah/siluet-aula/siluet": [
+   "10202 6d0e25b1 siluet",
+   "20602 09172bd9 siluet"
+  ],
+  "danau: tult/daerah/siluet-aula/pohonjauh": [
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor"
+  ],
   "danau: tult/daerah/siluet-sukapura/siluet": [
    "2342 829b1519 siluet",
    "3208 672867ea siluet"
@@ -6677,11 +6685,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "danau: tult/daerah/siluet-aula/siluet": [
-   "10202 6d0e25b1 siluet",
-   "20602 09172bd9 siluet"
+  "danau: tult/daerah/siluet-gku/siluet": [
+   "11132 2b1fcc8d siluet",
+   "18460 49eff73f siluet"
   ],
-  "danau: tult/daerah/siluet-aula/pohonjauh": [
+  "danau: tult/daerah/siluet-gku/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -6704,17 +6712,17 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "danau: tult/daerah/siluet-timur/siluet": [
-   "4108 b8f8d99a siluet",
-   "824 8a314354 siluet"
+  "danau: tult/daerah/siluet-tengah/siluet": [
+   "10121 683cd9bb siluet",
+   "4328 30adb2b9 siluet"
   ],
-  "danau: tult/daerah/siluet-timur/pohonjauh": [
+  "danau: tult/daerah/siluet-tengah/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
   "danau: tult/daerah/siluet-elektro/siluet": [
-   "23790 ae1332d9 siluet",
+   "27506 64f12e54 siluet",
    "29838 2160227a siluet"
   ],
   "danau: tult/daerah/siluet-elektro/pohonjauh": [
@@ -6773,204 +6781,6 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
-   "72964 7660cf04 pohondekat",
-   "74269 e837c67a pohondekat",
-   "74312 de38de2d pohondekat",
-   "74541 358e6781 pohondekat",
-   "75666 6638446d pohondekat"
-  ],
-  "danau: tult/daerah/tengah/lahan": [
-   "10363 36203643"
-  ],
-  "danau: tult/daerah/tengah/gulma": [
-   "18 6031da17 gulma"
-  ],
-  "danau: tult/daerah/tengah/air": [
-   "11 beca19dd",
-   "6 7fc39495"
-  ],
-  "danau: tult/daerah/tengah/bilah": [
-   "20 fb4ce59d",
-   "60 4c0cdb38",
-   "96 3b6c01e8"
-  ],
-  "danau: tult/daerah/tengah/hias": [
-   "434 967c8ceb",
-   "808 b788ab9c"
-  ],
-  "danau: tult/daerah/tengah/kacagedung": [
-   "192 c107a3ef",
-   "192 d927aba9",
-   "224 1ae1ea7b"
-  ],
-  "danau: tult/daerah/tengah/atapkebun": [
-   "468 65eb9b7f"
-  ],
-  "danau: tult/daerah/tengah/seng": [
-   "112 3480e2ac",
-   "18 85d97d6f",
-   "24 4477cecc"
-  ],
-  "danau: tult/daerah/tengah/jala": [
-   "46 d9f8ab9d"
-  ],
-  "danau: tult/daerah/tengah/genteng": [
-   "24 179a30f9",
-   "38 aec90360"
-  ],
-  "danau: tult/daerah/tengah/polos": [
-   "1046 fa5bb9ad",
-   "116 ec19a3cf",
-   "1176 f0c9f5c3",
-   "12374 fa5bb9ad",
-   "1454 f55cb043",
-   "14659 f0c9f5c3",
-   "156 f0c9f5c3",
-   "196 f0c9f5c3",
-   "20 f0c9f5c3",
-   "209 f0c9f5c3",
-   "2189 f0c9f5c3",
-   "2320 f0c9f5c3",
-   "248 f0c9f5c3",
-   "3070 f0c9f5c3",
-   "3125 56231749",
-   "33219 fa5bb9ad",
-   "4041 f0c9f5c3",
-   "454 f0c9f5c3",
-   "4959 fa5bb9ad",
-   "4984 fa5bb9ad",
-   "580 f0c9f5c3",
-   "6801 f55cb043",
-   "8255 f55cb043",
-   "8860 fa5bb9ad",
-   "996 fa5bb9ad"
-  ],
-  "danau: tult/daerah/tengah/tulisandaerah": [
-   "16 73d4aff5"
-  ],
-  "danau: tult/daerah/tengah/granit": [
-   "1297 b84f01af"
-  ],
-  "danau: tult/daerah/tengah/rumput": [
-   "1186 308b8243"
-  ],
-  "danau: tult/daerah/tengah/tulisan": [
-   "2 0580cb29",
-   "2 3e2848a5",
-   "2 4bba3767",
-   "2 4e23fd58",
-   "2 6434a8a3",
-   "2 7acee51a",
-   "2 80df34ae",
-   "2 8bb2f7ff",
-   "2 b8192158",
-   "2 c7400266",
-   "2 cd6dcab8",
-   "2 ceea2a2e",
-   "40 4c6330c2"
-  ],
-  "danau: tult/daerah/tengah/peneduhrimbatengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "danau: tult/daerah/tengah/peneduhtengah": [
-   "1296 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "21224 c6b0e832 daun",
-   "2932 fc4aae68 daun",
-   "44 fc4aae68 daun",
-   "520 fc4aae68 daun"
-  ],
-  "danau: tult/daerah/tengah/peneduhpelatarantengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "danau: tult/daerah/tengah/cemaratengah": [
-   "1130 f1666e96 daun",
-   "228 f1666e96 daun",
-   "580 f1666e96 daun",
-   "68 f1666e96 daun",
-   "74 f1666e96 daun"
-  ],
-  "danau: tult/daerah/tengah/peneduhketapangtengah": [
-   "2128 a218f64c daun",
-   "238 a218f64c daun",
-   "238 a218f64c daun",
-   "5476 a218f64c daun",
-   "778 a218f64c daun"
-  ],
-  "danau: tult/daerah/tengah/pohontengah": [
-   "1048 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "18526 a3a975d1 daun",
-   "2682 f8cb98a3 daun",
-   "32 f8cb98a3 daun",
-   "362 f8cb98a3 daun"
-  ],
-  "danau: tult/daerah/tengah/perdubelukartengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "danau: tult/daerah/tengah/semakrambattengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "danau: tult/daerah/tengah/semakgulmatengah": [
-   "0 a247e9e5 daun",
-   "0 a247e9e5 daun",
-   "120 a247e9e5 daun",
-   "20 a247e9e5 daun",
-   "60 a247e9e5 daun"
-  ],
-  "danau: tult/daerah/tengah/perdutengah": [
-   "16150 5387c78f daun",
-   "1870 f912f687 daun",
-   "278 f912f687 daun",
-   "622 f912f687 daun",
-   "94 f912f687 daun",
-   "94 f912f687 daun"
-  ],
-  "danau: tult/daerah/tengah/kanstin": [
-   "104 22a248df",
-   "1074 22a248df",
-   "1185 22a248df",
-   "23 22a248df",
-   "2502 22a248df",
-   "284 22a248df",
-   "338 22a248df",
-   "400 22a248df",
-   "571 22a248df",
-   "6 22a248df",
-   "7248 22a248df",
-   "761 22a248df"
-  ],
-  "danau: tult/daerah/tengah/impostor": [
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "danau: tult/daerah/tengah/pohondekat": [
-   "11548 cdec1c3a pohondekat",
-   "13520 156fff2e pohondekat",
-   "24414 7660cf04 pohondekat",
-   "24851 358e6781 pohondekat",
-   "26030 6638446d pohondekat",
-   "26224 de38de2d pohondekat",
-   "27033 e837c67a pohondekat",
-   "4400 cdec1c3a pohondekat",
-   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -7270,6 +7080,204 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
+   "72964 7660cf04 pohondekat",
+   "74269 e837c67a pohondekat",
+   "74312 de38de2d pohondekat",
+   "74541 358e6781 pohondekat",
+   "75666 6638446d pohondekat"
+  ],
+  "danau: tult/daerah/tengah/lahan": [
+   "10363 36203643"
+  ],
+  "danau: tult/daerah/tengah/gulma": [
+   "18 6031da17 gulma"
+  ],
+  "danau: tult/daerah/tengah/air": [
+   "11 beca19dd",
+   "6 7fc39495"
+  ],
+  "danau: tult/daerah/tengah/bilah": [
+   "20 fb4ce59d",
+   "60 4c0cdb38",
+   "96 3b6c01e8"
+  ],
+  "danau: tult/daerah/tengah/hias": [
+   "434 967c8ceb",
+   "808 b788ab9c"
+  ],
+  "danau: tult/daerah/tengah/kacagedung": [
+   "192 c107a3ef",
+   "192 d927aba9",
+   "224 1ae1ea7b"
+  ],
+  "danau: tult/daerah/tengah/atapkebun": [
+   "468 65eb9b7f"
+  ],
+  "danau: tult/daerah/tengah/seng": [
+   "112 3480e2ac",
+   "18 85d97d6f",
+   "24 4477cecc"
+  ],
+  "danau: tult/daerah/tengah/jala": [
+   "46 d9f8ab9d"
+  ],
+  "danau: tult/daerah/tengah/genteng": [
+   "24 179a30f9",
+   "38 aec90360"
+  ],
+  "danau: tult/daerah/tengah/polos": [
+   "1046 fa5bb9ad",
+   "116 ec19a3cf",
+   "1176 f0c9f5c3",
+   "12374 fa5bb9ad",
+   "1454 f55cb043",
+   "14659 f0c9f5c3",
+   "156 f0c9f5c3",
+   "196 f0c9f5c3",
+   "20 f0c9f5c3",
+   "209 f0c9f5c3",
+   "2189 f0c9f5c3",
+   "2320 f0c9f5c3",
+   "248 f0c9f5c3",
+   "3070 f0c9f5c3",
+   "3125 56231749",
+   "33219 fa5bb9ad",
+   "4041 f0c9f5c3",
+   "454 f0c9f5c3",
+   "4959 fa5bb9ad",
+   "4984 fa5bb9ad",
+   "580 f0c9f5c3",
+   "6801 f55cb043",
+   "8255 f55cb043",
+   "8860 fa5bb9ad",
+   "996 fa5bb9ad"
+  ],
+  "danau: tult/daerah/tengah/tulisandaerah": [
+   "16 73d4aff5"
+  ],
+  "danau: tult/daerah/tengah/granit": [
+   "1297 b84f01af"
+  ],
+  "danau: tult/daerah/tengah/rumput": [
+   "1186 308b8243"
+  ],
+  "danau: tult/daerah/tengah/tulisan": [
+   "2 0580cb29",
+   "2 3e2848a5",
+   "2 4bba3767",
+   "2 4e23fd58",
+   "2 6434a8a3",
+   "2 7acee51a",
+   "2 80df34ae",
+   "2 8bb2f7ff",
+   "2 b8192158",
+   "2 c7400266",
+   "2 cd6dcab8",
+   "2 ceea2a2e",
+   "40 4c6330c2"
+  ],
+  "danau: tult/daerah/tengah/peneduhrimbatengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "danau: tult/daerah/tengah/peneduhtengah": [
+   "1296 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "21224 c6b0e832 daun",
+   "2932 fc4aae68 daun",
+   "44 fc4aae68 daun",
+   "520 fc4aae68 daun"
+  ],
+  "danau: tult/daerah/tengah/peneduhpelatarantengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "danau: tult/daerah/tengah/cemaratengah": [
+   "1130 f1666e96 daun",
+   "228 f1666e96 daun",
+   "580 f1666e96 daun",
+   "68 f1666e96 daun",
+   "74 f1666e96 daun"
+  ],
+  "danau: tult/daerah/tengah/peneduhketapangtengah": [
+   "2128 a218f64c daun",
+   "238 a218f64c daun",
+   "238 a218f64c daun",
+   "5476 a218f64c daun",
+   "778 a218f64c daun"
+  ],
+  "danau: tult/daerah/tengah/pohontengah": [
+   "1048 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "18526 a3a975d1 daun",
+   "2682 f8cb98a3 daun",
+   "32 f8cb98a3 daun",
+   "362 f8cb98a3 daun"
+  ],
+  "danau: tult/daerah/tengah/perdubelukartengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "danau: tult/daerah/tengah/semakrambattengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "danau: tult/daerah/tengah/semakgulmatengah": [
+   "0 a247e9e5 daun",
+   "0 a247e9e5 daun",
+   "120 a247e9e5 daun",
+   "20 a247e9e5 daun",
+   "60 a247e9e5 daun"
+  ],
+  "danau: tult/daerah/tengah/perdutengah": [
+   "16150 5387c78f daun",
+   "1870 f912f687 daun",
+   "278 f912f687 daun",
+   "622 f912f687 daun",
+   "94 f912f687 daun",
+   "94 f912f687 daun"
+  ],
+  "danau: tult/daerah/tengah/kanstin": [
+   "104 22a248df",
+   "1074 22a248df",
+   "1185 22a248df",
+   "23 22a248df",
+   "2502 22a248df",
+   "284 22a248df",
+   "338 22a248df",
+   "400 22a248df",
+   "571 22a248df",
+   "6 22a248df",
+   "7248 22a248df",
+   "761 22a248df"
+  ],
+  "danau: tult/daerah/tengah/impostor": [
+   "2 448c3fd0 pohonimpostor"
+  ],
+  "danau: tult/daerah/tengah/pohondekat": [
+   "11548 cdec1c3a pohondekat",
+   "13520 156fff2e pohondekat",
+   "24414 7660cf04 pohondekat",
+   "24851 358e6781 pohondekat",
+   "26030 6638446d pohondekat",
+   "26224 de38de2d pohondekat",
+   "27033 e837c67a pohondekat",
+   "4400 cdec1c3a pohondekat",
+   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -7988,6 +7996,9 @@
   "danau: tult/daerah/elektro/batukali": [
    "78 076e545b"
   ],
+  "danau: tult/daerah/elektro/plafonluar": [
+   "14 c30258c8"
+  ],
   "danau: tult/daerah/elektro/kacagedung": [
    "116 cf922677",
    "22176 2e12d620",
@@ -8040,7 +8051,7 @@
    "6 919a547c"
   ],
   "danau: tult/daerah/elektro/kisimasjid": [
-   "160 660c32a0"
+   "160 e2000ace"
   ],
   "danau: tult/daerah/elektro/lantaihijau": [
    "620 b21bd005"
@@ -8067,10 +8078,10 @@
    "149 842b1711"
   ],
   "danau: tult/daerah/elektro/kerikil": [
-   "26 f02d3014"
+   "432 30d93581"
   ],
   "danau: tult/daerah/elektro/helaian": [
-   "154439 7275ea02"
+   "154439 d318de8b"
   ],
   "danau: tult/daerah/elektro/pavingmerah": [
    "374 83593099"
@@ -8177,9 +8188,9 @@
    "5827 bbda3621"
   ],
   "danau: tult/daerah/elektro/catmasjid": [
-   "15330 70bdfa38",
-   "46562 70bdfa38",
-   "61892 70bdfa38"
+   "17492 d55f9953",
+   "71406 d55f9953",
+   "88898 d55f9953"
   ],
   "danau: tult/daerah/elektro/kayudalam": [
    "12694 90948485"
@@ -8215,13 +8226,18 @@
    "3880 e3575888",
    "691 e3575888"
   ],
+  "danau: tult/daerah/elektro/tanahmerah": [
+   "26 97b491dd",
+   "3771 97b491dd",
+   "3797 97b491dd"
+  ],
   "danau: tult/daerah/elektro/rumpun": [
    "1029 46e7090c",
    "2623 46e7090c",
    "3652 46e7090c"
   ],
   "danau: tult/daerah/elektro/rimbun": [
-   "5894 9437624a"
+   "5894 a61f22ac"
   ],
   "danau: tult/daerah/elektro/sekitar": [
    "3674 09c5abe7 sekitar"
@@ -9121,20 +9137,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "gedung-fit: tult/daerah/siluet-gku/siluet": [
-   "11132 2b1fcc8d siluet",
-   "18460 49eff73f siluet"
+  "gedung-fit: tult/daerah/siluet-timur/siluet": [
+   "4108 b8f8d99a siluet",
+   "824 8a314354 siluet"
   ],
-  "gedung-fit: tult/daerah/siluet-gku/pohonjauh": [
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "gedung-fit: tult/daerah/siluet-tengah/siluet": [
-   "10121 683cd9bb siluet",
-   "4328 30adb2b9 siluet"
-  ],
-  "gedung-fit: tult/daerah/siluet-tengah/pohonjauh": [
+  "gedung-fit: tult/daerah/siluet-timur/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -9148,6 +9155,15 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
+  "gedung-fit: tult/daerah/siluet-aula/siluet": [
+   "10202 6d0e25b1 siluet",
+   "20602 09172bd9 siluet"
+  ],
+  "gedung-fit: tult/daerah/siluet-aula/pohonjauh": [
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor"
+  ],
   "gedung-fit: tult/daerah/siluet-sukapura/siluet": [
    "2342 829b1519 siluet",
    "3208 672867ea siluet"
@@ -9157,11 +9173,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "gedung-fit: tult/daerah/siluet-aula/siluet": [
-   "10202 6d0e25b1 siluet",
-   "20602 09172bd9 siluet"
+  "gedung-fit: tult/daerah/siluet-gku/siluet": [
+   "11132 2b1fcc8d siluet",
+   "18460 49eff73f siluet"
   ],
-  "gedung-fit: tult/daerah/siluet-aula/pohonjauh": [
+  "gedung-fit: tult/daerah/siluet-gku/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -9184,17 +9200,17 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "gedung-fit: tult/daerah/siluet-timur/siluet": [
-   "4108 b8f8d99a siluet",
-   "824 8a314354 siluet"
+  "gedung-fit: tult/daerah/siluet-tengah/siluet": [
+   "10121 683cd9bb siluet",
+   "4328 30adb2b9 siluet"
   ],
-  "gedung-fit: tult/daerah/siluet-timur/pohonjauh": [
+  "gedung-fit: tult/daerah/siluet-tengah/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
   "gedung-fit: tult/daerah/siluet-elektro/siluet": [
-   "23790 ae1332d9 siluet",
+   "27506 64f12e54 siluet",
    "29838 2160227a siluet"
   ],
   "gedung-fit: tult/daerah/siluet-elektro/pohonjauh": [
@@ -9253,204 +9269,6 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
-   "72964 7660cf04 pohondekat",
-   "74269 e837c67a pohondekat",
-   "74312 de38de2d pohondekat",
-   "74541 358e6781 pohondekat",
-   "75666 6638446d pohondekat"
-  ],
-  "gedung-fit: tult/daerah/tengah/lahan": [
-   "10363 36203643"
-  ],
-  "gedung-fit: tult/daerah/tengah/gulma": [
-   "18 6031da17 gulma"
-  ],
-  "gedung-fit: tult/daerah/tengah/air": [
-   "11 beca19dd",
-   "6 7fc39495"
-  ],
-  "gedung-fit: tult/daerah/tengah/bilah": [
-   "20 fb4ce59d",
-   "60 4c0cdb38",
-   "96 3b6c01e8"
-  ],
-  "gedung-fit: tult/daerah/tengah/hias": [
-   "434 967c8ceb",
-   "808 b788ab9c"
-  ],
-  "gedung-fit: tult/daerah/tengah/kacagedung": [
-   "192 c107a3ef",
-   "192 d927aba9",
-   "224 1ae1ea7b"
-  ],
-  "gedung-fit: tult/daerah/tengah/atapkebun": [
-   "468 65eb9b7f"
-  ],
-  "gedung-fit: tult/daerah/tengah/seng": [
-   "112 3480e2ac",
-   "18 85d97d6f",
-   "24 4477cecc"
-  ],
-  "gedung-fit: tult/daerah/tengah/jala": [
-   "46 d9f8ab9d"
-  ],
-  "gedung-fit: tult/daerah/tengah/genteng": [
-   "24 179a30f9",
-   "38 aec90360"
-  ],
-  "gedung-fit: tult/daerah/tengah/polos": [
-   "1046 fa5bb9ad",
-   "116 ec19a3cf",
-   "1176 f0c9f5c3",
-   "12374 fa5bb9ad",
-   "1454 f55cb043",
-   "14659 f0c9f5c3",
-   "156 f0c9f5c3",
-   "196 f0c9f5c3",
-   "20 f0c9f5c3",
-   "209 f0c9f5c3",
-   "2189 f0c9f5c3",
-   "2320 f0c9f5c3",
-   "248 f0c9f5c3",
-   "3070 f0c9f5c3",
-   "3125 56231749",
-   "33219 fa5bb9ad",
-   "4041 f0c9f5c3",
-   "454 f0c9f5c3",
-   "4959 fa5bb9ad",
-   "4984 fa5bb9ad",
-   "580 f0c9f5c3",
-   "6801 f55cb043",
-   "8255 f55cb043",
-   "8860 fa5bb9ad",
-   "996 fa5bb9ad"
-  ],
-  "gedung-fit: tult/daerah/tengah/tulisandaerah": [
-   "16 73d4aff5"
-  ],
-  "gedung-fit: tult/daerah/tengah/granit": [
-   "1297 b84f01af"
-  ],
-  "gedung-fit: tult/daerah/tengah/rumput": [
-   "1186 308b8243"
-  ],
-  "gedung-fit: tult/daerah/tengah/tulisan": [
-   "2 0580cb29",
-   "2 3e2848a5",
-   "2 4bba3767",
-   "2 4e23fd58",
-   "2 6434a8a3",
-   "2 7acee51a",
-   "2 80df34ae",
-   "2 8bb2f7ff",
-   "2 b8192158",
-   "2 c7400266",
-   "2 cd6dcab8",
-   "2 ceea2a2e",
-   "40 4c6330c2"
-  ],
-  "gedung-fit: tult/daerah/tengah/peneduhrimbatengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/peneduhtengah": [
-   "1296 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "21224 c6b0e832 daun",
-   "2932 fc4aae68 daun",
-   "44 fc4aae68 daun",
-   "520 fc4aae68 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/peneduhpelatarantengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/cemaratengah": [
-   "1130 f1666e96 daun",
-   "228 f1666e96 daun",
-   "580 f1666e96 daun",
-   "68 f1666e96 daun",
-   "74 f1666e96 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/peneduhketapangtengah": [
-   "2128 a218f64c daun",
-   "238 a218f64c daun",
-   "238 a218f64c daun",
-   "5476 a218f64c daun",
-   "778 a218f64c daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/pohontengah": [
-   "1048 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "18526 a3a975d1 daun",
-   "2682 f8cb98a3 daun",
-   "32 f8cb98a3 daun",
-   "362 f8cb98a3 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/perdubelukartengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/semakrambattengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/semakgulmatengah": [
-   "0 a247e9e5 daun",
-   "0 a247e9e5 daun",
-   "120 a247e9e5 daun",
-   "20 a247e9e5 daun",
-   "60 a247e9e5 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/perdutengah": [
-   "16150 5387c78f daun",
-   "1870 f912f687 daun",
-   "278 f912f687 daun",
-   "622 f912f687 daun",
-   "94 f912f687 daun",
-   "94 f912f687 daun"
-  ],
-  "gedung-fit: tult/daerah/tengah/kanstin": [
-   "104 22a248df",
-   "1074 22a248df",
-   "1185 22a248df",
-   "23 22a248df",
-   "2502 22a248df",
-   "284 22a248df",
-   "338 22a248df",
-   "400 22a248df",
-   "571 22a248df",
-   "6 22a248df",
-   "7248 22a248df",
-   "761 22a248df"
-  ],
-  "gedung-fit: tult/daerah/tengah/impostor": [
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "gedung-fit: tult/daerah/tengah/pohondekat": [
-   "11548 cdec1c3a pohondekat",
-   "13520 156fff2e pohondekat",
-   "24414 7660cf04 pohondekat",
-   "24851 358e6781 pohondekat",
-   "26030 6638446d pohondekat",
-   "26224 de38de2d pohondekat",
-   "27033 e837c67a pohondekat",
-   "4400 cdec1c3a pohondekat",
-   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -9647,6 +9465,204 @@
    "2 448c3fd0 pohonimpostor"
   ],
   "gedung-fit: tult/daerah/gku/pohondekat": [
+   "11548 cdec1c3a pohondekat",
+   "13520 156fff2e pohondekat",
+   "24414 7660cf04 pohondekat",
+   "24851 358e6781 pohondekat",
+   "26030 6638446d pohondekat",
+   "26224 de38de2d pohondekat",
+   "27033 e837c67a pohondekat",
+   "4400 cdec1c3a pohondekat",
+   "5028 156fff2e pohondekat",
+   "72964 7660cf04 pohondekat",
+   "74269 e837c67a pohondekat",
+   "74312 de38de2d pohondekat",
+   "74541 358e6781 pohondekat",
+   "75666 6638446d pohondekat"
+  ],
+  "gedung-fit: tult/daerah/tengah/lahan": [
+   "10363 36203643"
+  ],
+  "gedung-fit: tult/daerah/tengah/gulma": [
+   "18 6031da17 gulma"
+  ],
+  "gedung-fit: tult/daerah/tengah/air": [
+   "11 beca19dd",
+   "6 7fc39495"
+  ],
+  "gedung-fit: tult/daerah/tengah/bilah": [
+   "20 fb4ce59d",
+   "60 4c0cdb38",
+   "96 3b6c01e8"
+  ],
+  "gedung-fit: tult/daerah/tengah/hias": [
+   "434 967c8ceb",
+   "808 b788ab9c"
+  ],
+  "gedung-fit: tult/daerah/tengah/kacagedung": [
+   "192 c107a3ef",
+   "192 d927aba9",
+   "224 1ae1ea7b"
+  ],
+  "gedung-fit: tult/daerah/tengah/atapkebun": [
+   "468 65eb9b7f"
+  ],
+  "gedung-fit: tult/daerah/tengah/seng": [
+   "112 3480e2ac",
+   "18 85d97d6f",
+   "24 4477cecc"
+  ],
+  "gedung-fit: tult/daerah/tengah/jala": [
+   "46 d9f8ab9d"
+  ],
+  "gedung-fit: tult/daerah/tengah/genteng": [
+   "24 179a30f9",
+   "38 aec90360"
+  ],
+  "gedung-fit: tult/daerah/tengah/polos": [
+   "1046 fa5bb9ad",
+   "116 ec19a3cf",
+   "1176 f0c9f5c3",
+   "12374 fa5bb9ad",
+   "1454 f55cb043",
+   "14659 f0c9f5c3",
+   "156 f0c9f5c3",
+   "196 f0c9f5c3",
+   "20 f0c9f5c3",
+   "209 f0c9f5c3",
+   "2189 f0c9f5c3",
+   "2320 f0c9f5c3",
+   "248 f0c9f5c3",
+   "3070 f0c9f5c3",
+   "3125 56231749",
+   "33219 fa5bb9ad",
+   "4041 f0c9f5c3",
+   "454 f0c9f5c3",
+   "4959 fa5bb9ad",
+   "4984 fa5bb9ad",
+   "580 f0c9f5c3",
+   "6801 f55cb043",
+   "8255 f55cb043",
+   "8860 fa5bb9ad",
+   "996 fa5bb9ad"
+  ],
+  "gedung-fit: tult/daerah/tengah/tulisandaerah": [
+   "16 73d4aff5"
+  ],
+  "gedung-fit: tult/daerah/tengah/granit": [
+   "1297 b84f01af"
+  ],
+  "gedung-fit: tult/daerah/tengah/rumput": [
+   "1186 308b8243"
+  ],
+  "gedung-fit: tult/daerah/tengah/tulisan": [
+   "2 0580cb29",
+   "2 3e2848a5",
+   "2 4bba3767",
+   "2 4e23fd58",
+   "2 6434a8a3",
+   "2 7acee51a",
+   "2 80df34ae",
+   "2 8bb2f7ff",
+   "2 b8192158",
+   "2 c7400266",
+   "2 cd6dcab8",
+   "2 ceea2a2e",
+   "40 4c6330c2"
+  ],
+  "gedung-fit: tult/daerah/tengah/peneduhrimbatengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/peneduhtengah": [
+   "1296 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "21224 c6b0e832 daun",
+   "2932 fc4aae68 daun",
+   "44 fc4aae68 daun",
+   "520 fc4aae68 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/peneduhpelatarantengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/cemaratengah": [
+   "1130 f1666e96 daun",
+   "228 f1666e96 daun",
+   "580 f1666e96 daun",
+   "68 f1666e96 daun",
+   "74 f1666e96 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/peneduhketapangtengah": [
+   "2128 a218f64c daun",
+   "238 a218f64c daun",
+   "238 a218f64c daun",
+   "5476 a218f64c daun",
+   "778 a218f64c daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/pohontengah": [
+   "1048 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "18526 a3a975d1 daun",
+   "2682 f8cb98a3 daun",
+   "32 f8cb98a3 daun",
+   "362 f8cb98a3 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/perdubelukartengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/semakrambattengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/semakgulmatengah": [
+   "0 a247e9e5 daun",
+   "0 a247e9e5 daun",
+   "120 a247e9e5 daun",
+   "20 a247e9e5 daun",
+   "60 a247e9e5 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/perdutengah": [
+   "16150 5387c78f daun",
+   "1870 f912f687 daun",
+   "278 f912f687 daun",
+   "622 f912f687 daun",
+   "94 f912f687 daun",
+   "94 f912f687 daun"
+  ],
+  "gedung-fit: tult/daerah/tengah/kanstin": [
+   "104 22a248df",
+   "1074 22a248df",
+   "1185 22a248df",
+   "23 22a248df",
+   "2502 22a248df",
+   "284 22a248df",
+   "338 22a248df",
+   "400 22a248df",
+   "571 22a248df",
+   "6 22a248df",
+   "7248 22a248df",
+   "761 22a248df"
+  ],
+  "gedung-fit: tult/daerah/tengah/impostor": [
+   "2 448c3fd0 pohonimpostor"
+  ],
+  "gedung-fit: tult/daerah/tengah/pohondekat": [
    "11548 cdec1c3a pohondekat",
    "13520 156fff2e pohondekat",
    "24414 7660cf04 pohondekat",
@@ -10208,6 +10224,9 @@
   "gedung-fit: tult/daerah/elektro/batukali": [
    "78 076e545b"
   ],
+  "gedung-fit: tult/daerah/elektro/plafonluar": [
+   "14 c30258c8"
+  ],
   "gedung-fit: tult/daerah/elektro/kacagedung": [
    "116 cf922677",
    "22176 2e12d620",
@@ -10260,7 +10279,7 @@
    "6 919a547c"
   ],
   "gedung-fit: tult/daerah/elektro/kisimasjid": [
-   "160 660c32a0"
+   "160 e2000ace"
   ],
   "gedung-fit: tult/daerah/elektro/lantaihijau": [
    "620 b21bd005"
@@ -10287,10 +10306,10 @@
    "149 842b1711"
   ],
   "gedung-fit: tult/daerah/elektro/kerikil": [
-   "26 f02d3014"
+   "432 30d93581"
   ],
   "gedung-fit: tult/daerah/elektro/helaian": [
-   "154439 7275ea02"
+   "154439 d318de8b"
   ],
   "gedung-fit: tult/daerah/elektro/pavingmerah": [
    "374 83593099"
@@ -10397,9 +10416,9 @@
    "5827 bbda3621"
   ],
   "gedung-fit: tult/daerah/elektro/catmasjid": [
-   "15330 70bdfa38",
-   "46562 70bdfa38",
-   "61892 70bdfa38"
+   "17492 d55f9953",
+   "71406 d55f9953",
+   "88898 d55f9953"
   ],
   "gedung-fit: tult/daerah/elektro/kayudalam": [
    "12694 90948485"
@@ -10435,13 +10454,18 @@
    "3880 e3575888",
    "691 e3575888"
   ],
+  "gedung-fit: tult/daerah/elektro/tanahmerah": [
+   "26 97b491dd",
+   "3771 97b491dd",
+   "3797 97b491dd"
+  ],
   "gedung-fit: tult/daerah/elektro/rumpun": [
    "1029 46e7090c",
    "2623 46e7090c",
    "3652 46e7090c"
   ],
   "gedung-fit: tult/daerah/elektro/rimbun": [
-   "5894 9437624a"
+   "5894 a61f22ac"
   ],
   "gedung-fit: tult/daerah/elektro/sekitar": [
    "3674 09c5abe7 sekitar"
@@ -11341,20 +11365,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "convention-hall: tult/daerah/siluet-gku/siluet": [
-   "11132 2b1fcc8d siluet",
-   "18460 49eff73f siluet"
+  "convention-hall: tult/daerah/siluet-timur/siluet": [
+   "4108 b8f8d99a siluet",
+   "824 8a314354 siluet"
   ],
-  "convention-hall: tult/daerah/siluet-gku/pohonjauh": [
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor",
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "convention-hall: tult/daerah/siluet-tengah/siluet": [
-   "10121 683cd9bb siluet",
-   "4328 30adb2b9 siluet"
-  ],
-  "convention-hall: tult/daerah/siluet-tengah/pohonjauh": [
+  "convention-hall: tult/daerah/siluet-timur/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -11368,6 +11383,15 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
+  "convention-hall: tult/daerah/siluet-aula/siluet": [
+   "10202 6d0e25b1 siluet",
+   "20602 09172bd9 siluet"
+  ],
+  "convention-hall: tult/daerah/siluet-aula/pohonjauh": [
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor",
+   "2 448c3fd0 pohonimpostor"
+  ],
   "convention-hall: tult/daerah/siluet-sukapura/siluet": [
    "2342 829b1519 siluet",
    "3208 672867ea siluet"
@@ -11377,11 +11401,11 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "convention-hall: tult/daerah/siluet-aula/siluet": [
-   "10202 6d0e25b1 siluet",
-   "20602 09172bd9 siluet"
+  "convention-hall: tult/daerah/siluet-gku/siluet": [
+   "11132 2b1fcc8d siluet",
+   "18460 49eff73f siluet"
   ],
-  "convention-hall: tult/daerah/siluet-aula/pohonjauh": [
+  "convention-hall: tult/daerah/siluet-gku/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
@@ -11404,17 +11428,17 @@
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
-  "convention-hall: tult/daerah/siluet-timur/siluet": [
-   "4108 b8f8d99a siluet",
-   "824 8a314354 siluet"
+  "convention-hall: tult/daerah/siluet-tengah/siluet": [
+   "10121 683cd9bb siluet",
+   "4328 30adb2b9 siluet"
   ],
-  "convention-hall: tult/daerah/siluet-timur/pohonjauh": [
+  "convention-hall: tult/daerah/siluet-tengah/pohonjauh": [
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor",
    "2 448c3fd0 pohonimpostor"
   ],
   "convention-hall: tult/daerah/siluet-elektro/siluet": [
-   "23790 ae1332d9 siluet",
+   "27506 64f12e54 siluet",
    "29838 2160227a siluet"
   ],
   "convention-hall: tult/daerah/siluet-elektro/pohonjauh": [
@@ -11473,204 +11497,6 @@
    "26030 6638446d pohondekat",
    "26224 de38de2d pohondekat",
    "27033 e837c67a pohondekat",
-   "72964 7660cf04 pohondekat",
-   "74269 e837c67a pohondekat",
-   "74312 de38de2d pohondekat",
-   "74541 358e6781 pohondekat",
-   "75666 6638446d pohondekat"
-  ],
-  "convention-hall: tult/daerah/tengah/lahan": [
-   "10363 36203643"
-  ],
-  "convention-hall: tult/daerah/tengah/gulma": [
-   "18 6031da17 gulma"
-  ],
-  "convention-hall: tult/daerah/tengah/air": [
-   "11 beca19dd",
-   "6 7fc39495"
-  ],
-  "convention-hall: tult/daerah/tengah/bilah": [
-   "20 fb4ce59d",
-   "60 4c0cdb38",
-   "96 3b6c01e8"
-  ],
-  "convention-hall: tult/daerah/tengah/hias": [
-   "434 967c8ceb",
-   "808 b788ab9c"
-  ],
-  "convention-hall: tult/daerah/tengah/kacagedung": [
-   "192 c107a3ef",
-   "192 d927aba9",
-   "224 1ae1ea7b"
-  ],
-  "convention-hall: tult/daerah/tengah/atapkebun": [
-   "468 65eb9b7f"
-  ],
-  "convention-hall: tult/daerah/tengah/seng": [
-   "112 3480e2ac",
-   "18 85d97d6f",
-   "24 4477cecc"
-  ],
-  "convention-hall: tult/daerah/tengah/jala": [
-   "46 d9f8ab9d"
-  ],
-  "convention-hall: tult/daerah/tengah/genteng": [
-   "24 179a30f9",
-   "38 aec90360"
-  ],
-  "convention-hall: tult/daerah/tengah/polos": [
-   "1046 fa5bb9ad",
-   "116 ec19a3cf",
-   "1176 f0c9f5c3",
-   "12374 fa5bb9ad",
-   "1454 f55cb043",
-   "14659 f0c9f5c3",
-   "156 f0c9f5c3",
-   "196 f0c9f5c3",
-   "20 f0c9f5c3",
-   "209 f0c9f5c3",
-   "2189 f0c9f5c3",
-   "2320 f0c9f5c3",
-   "248 f0c9f5c3",
-   "3070 f0c9f5c3",
-   "3125 56231749",
-   "33219 fa5bb9ad",
-   "4041 f0c9f5c3",
-   "454 f0c9f5c3",
-   "4959 fa5bb9ad",
-   "4984 fa5bb9ad",
-   "580 f0c9f5c3",
-   "6801 f55cb043",
-   "8255 f55cb043",
-   "8860 fa5bb9ad",
-   "996 fa5bb9ad"
-  ],
-  "convention-hall: tult/daerah/tengah/tulisandaerah": [
-   "16 73d4aff5"
-  ],
-  "convention-hall: tult/daerah/tengah/granit": [
-   "1297 b84f01af"
-  ],
-  "convention-hall: tult/daerah/tengah/rumput": [
-   "1186 308b8243"
-  ],
-  "convention-hall: tult/daerah/tengah/tulisan": [
-   "2 0580cb29",
-   "2 3e2848a5",
-   "2 4bba3767",
-   "2 4e23fd58",
-   "2 6434a8a3",
-   "2 7acee51a",
-   "2 80df34ae",
-   "2 8bb2f7ff",
-   "2 b8192158",
-   "2 c7400266",
-   "2 cd6dcab8",
-   "2 ceea2a2e",
-   "40 4c6330c2"
-  ],
-  "convention-hall: tult/daerah/tengah/peneduhrimbatengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/peneduhtengah": [
-   "1296 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "158 fc4aae68 daun",
-   "21224 c6b0e832 daun",
-   "2932 fc4aae68 daun",
-   "44 fc4aae68 daun",
-   "520 fc4aae68 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/peneduhpelatarantengah": [
-   "1272 beb60030 daun",
-   "164 beb60030 daun",
-   "164 beb60030 daun",
-   "2652 beb60030 daun",
-   "544 beb60030 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/cemaratengah": [
-   "1130 f1666e96 daun",
-   "228 f1666e96 daun",
-   "580 f1666e96 daun",
-   "68 f1666e96 daun",
-   "74 f1666e96 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/peneduhketapangtengah": [
-   "2128 a218f64c daun",
-   "238 a218f64c daun",
-   "238 a218f64c daun",
-   "5476 a218f64c daun",
-   "778 a218f64c daun"
-  ],
-  "convention-hall: tult/daerah/tengah/pohontengah": [
-   "1048 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "140 f8cb98a3 daun",
-   "18526 a3a975d1 daun",
-   "2682 f8cb98a3 daun",
-   "32 f8cb98a3 daun",
-   "362 f8cb98a3 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/perdubelukartengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "convention-hall: tult/daerah/tengah/semakrambattengah": [
-   "20 ddaf6b4a daun",
-   "20 ddaf6b4a daun",
-   "242 ddaf6b4a daun",
-   "460 ddaf6b4a daun",
-   "92 ddaf6b4a daun"
-  ],
-  "convention-hall: tult/daerah/tengah/semakgulmatengah": [
-   "0 a247e9e5 daun",
-   "0 a247e9e5 daun",
-   "120 a247e9e5 daun",
-   "20 a247e9e5 daun",
-   "60 a247e9e5 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/perdutengah": [
-   "16150 5387c78f daun",
-   "1870 f912f687 daun",
-   "278 f912f687 daun",
-   "622 f912f687 daun",
-   "94 f912f687 daun",
-   "94 f912f687 daun"
-  ],
-  "convention-hall: tult/daerah/tengah/kanstin": [
-   "104 22a248df",
-   "1074 22a248df",
-   "1185 22a248df",
-   "23 22a248df",
-   "2502 22a248df",
-   "284 22a248df",
-   "338 22a248df",
-   "400 22a248df",
-   "571 22a248df",
-   "6 22a248df",
-   "7248 22a248df",
-   "761 22a248df"
-  ],
-  "convention-hall: tult/daerah/tengah/impostor": [
-   "2 448c3fd0 pohonimpostor"
-  ],
-  "convention-hall: tult/daerah/tengah/pohondekat": [
-   "11548 cdec1c3a pohondekat",
-   "13520 156fff2e pohondekat",
-   "24414 7660cf04 pohondekat",
-   "24851 358e6781 pohondekat",
-   "26030 6638446d pohondekat",
-   "26224 de38de2d pohondekat",
-   "27033 e837c67a pohondekat",
-   "4400 cdec1c3a pohondekat",
-   "5028 156fff2e pohondekat",
    "72964 7660cf04 pohondekat",
    "74269 e837c67a pohondekat",
    "74312 de38de2d pohondekat",
@@ -11867,6 +11693,204 @@
    "2 448c3fd0 pohonimpostor"
   ],
   "convention-hall: tult/daerah/gku/pohondekat": [
+   "11548 cdec1c3a pohondekat",
+   "13520 156fff2e pohondekat",
+   "24414 7660cf04 pohondekat",
+   "24851 358e6781 pohondekat",
+   "26030 6638446d pohondekat",
+   "26224 de38de2d pohondekat",
+   "27033 e837c67a pohondekat",
+   "4400 cdec1c3a pohondekat",
+   "5028 156fff2e pohondekat",
+   "72964 7660cf04 pohondekat",
+   "74269 e837c67a pohondekat",
+   "74312 de38de2d pohondekat",
+   "74541 358e6781 pohondekat",
+   "75666 6638446d pohondekat"
+  ],
+  "convention-hall: tult/daerah/tengah/lahan": [
+   "10363 36203643"
+  ],
+  "convention-hall: tult/daerah/tengah/gulma": [
+   "18 6031da17 gulma"
+  ],
+  "convention-hall: tult/daerah/tengah/air": [
+   "11 beca19dd",
+   "6 7fc39495"
+  ],
+  "convention-hall: tult/daerah/tengah/bilah": [
+   "20 fb4ce59d",
+   "60 4c0cdb38",
+   "96 3b6c01e8"
+  ],
+  "convention-hall: tult/daerah/tengah/hias": [
+   "434 967c8ceb",
+   "808 b788ab9c"
+  ],
+  "convention-hall: tult/daerah/tengah/kacagedung": [
+   "192 c107a3ef",
+   "192 d927aba9",
+   "224 1ae1ea7b"
+  ],
+  "convention-hall: tult/daerah/tengah/atapkebun": [
+   "468 65eb9b7f"
+  ],
+  "convention-hall: tult/daerah/tengah/seng": [
+   "112 3480e2ac",
+   "18 85d97d6f",
+   "24 4477cecc"
+  ],
+  "convention-hall: tult/daerah/tengah/jala": [
+   "46 d9f8ab9d"
+  ],
+  "convention-hall: tult/daerah/tengah/genteng": [
+   "24 179a30f9",
+   "38 aec90360"
+  ],
+  "convention-hall: tult/daerah/tengah/polos": [
+   "1046 fa5bb9ad",
+   "116 ec19a3cf",
+   "1176 f0c9f5c3",
+   "12374 fa5bb9ad",
+   "1454 f55cb043",
+   "14659 f0c9f5c3",
+   "156 f0c9f5c3",
+   "196 f0c9f5c3",
+   "20 f0c9f5c3",
+   "209 f0c9f5c3",
+   "2189 f0c9f5c3",
+   "2320 f0c9f5c3",
+   "248 f0c9f5c3",
+   "3070 f0c9f5c3",
+   "3125 56231749",
+   "33219 fa5bb9ad",
+   "4041 f0c9f5c3",
+   "454 f0c9f5c3",
+   "4959 fa5bb9ad",
+   "4984 fa5bb9ad",
+   "580 f0c9f5c3",
+   "6801 f55cb043",
+   "8255 f55cb043",
+   "8860 fa5bb9ad",
+   "996 fa5bb9ad"
+  ],
+  "convention-hall: tult/daerah/tengah/tulisandaerah": [
+   "16 73d4aff5"
+  ],
+  "convention-hall: tult/daerah/tengah/granit": [
+   "1297 b84f01af"
+  ],
+  "convention-hall: tult/daerah/tengah/rumput": [
+   "1186 308b8243"
+  ],
+  "convention-hall: tult/daerah/tengah/tulisan": [
+   "2 0580cb29",
+   "2 3e2848a5",
+   "2 4bba3767",
+   "2 4e23fd58",
+   "2 6434a8a3",
+   "2 7acee51a",
+   "2 80df34ae",
+   "2 8bb2f7ff",
+   "2 b8192158",
+   "2 c7400266",
+   "2 cd6dcab8",
+   "2 ceea2a2e",
+   "40 4c6330c2"
+  ],
+  "convention-hall: tult/daerah/tengah/peneduhrimbatengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/peneduhtengah": [
+   "1296 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "158 fc4aae68 daun",
+   "21224 c6b0e832 daun",
+   "2932 fc4aae68 daun",
+   "44 fc4aae68 daun",
+   "520 fc4aae68 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/peneduhpelatarantengah": [
+   "1272 beb60030 daun",
+   "164 beb60030 daun",
+   "164 beb60030 daun",
+   "2652 beb60030 daun",
+   "544 beb60030 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/cemaratengah": [
+   "1130 f1666e96 daun",
+   "228 f1666e96 daun",
+   "580 f1666e96 daun",
+   "68 f1666e96 daun",
+   "74 f1666e96 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/peneduhketapangtengah": [
+   "2128 a218f64c daun",
+   "238 a218f64c daun",
+   "238 a218f64c daun",
+   "5476 a218f64c daun",
+   "778 a218f64c daun"
+  ],
+  "convention-hall: tult/daerah/tengah/pohontengah": [
+   "1048 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "140 f8cb98a3 daun",
+   "18526 a3a975d1 daun",
+   "2682 f8cb98a3 daun",
+   "32 f8cb98a3 daun",
+   "362 f8cb98a3 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/perdubelukartengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "convention-hall: tult/daerah/tengah/semakrambattengah": [
+   "20 ddaf6b4a daun",
+   "20 ddaf6b4a daun",
+   "242 ddaf6b4a daun",
+   "460 ddaf6b4a daun",
+   "92 ddaf6b4a daun"
+  ],
+  "convention-hall: tult/daerah/tengah/semakgulmatengah": [
+   "0 a247e9e5 daun",
+   "0 a247e9e5 daun",
+   "120 a247e9e5 daun",
+   "20 a247e9e5 daun",
+   "60 a247e9e5 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/perdutengah": [
+   "16150 5387c78f daun",
+   "1870 f912f687 daun",
+   "278 f912f687 daun",
+   "622 f912f687 daun",
+   "94 f912f687 daun",
+   "94 f912f687 daun"
+  ],
+  "convention-hall: tult/daerah/tengah/kanstin": [
+   "104 22a248df",
+   "1074 22a248df",
+   "1185 22a248df",
+   "23 22a248df",
+   "2502 22a248df",
+   "284 22a248df",
+   "338 22a248df",
+   "400 22a248df",
+   "571 22a248df",
+   "6 22a248df",
+   "7248 22a248df",
+   "761 22a248df"
+  ],
+  "convention-hall: tult/daerah/tengah/impostor": [
+   "2 448c3fd0 pohonimpostor"
+  ],
+  "convention-hall: tult/daerah/tengah/pohondekat": [
    "11548 cdec1c3a pohondekat",
    "13520 156fff2e pohondekat",
    "24414 7660cf04 pohondekat",
