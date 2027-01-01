@@ -88,7 +88,7 @@ export function salat({ D, F, LT, msu, titik3, undi }) {
     B = -11.3, // dinding kiblat: di foto 962 sekatnya mulai tepat di sebelahnya
     PL = 9,
     W = 16.45,
-    ABU = cat('#5f7382'),
+    ABU = cat('#606b77'),
     PUTIH = cat('#e9e8e2'),
     KREM = cat('#d5cfc0'),
     arah = (u, y, t) => [0.934 * u - 0.355 * t, y, 0.358 * u + 0.935 * t],

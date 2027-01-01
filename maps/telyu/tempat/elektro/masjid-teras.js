@@ -467,7 +467,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
   }
   // tiang abu di garis sekat, berkepala kayu, dengan lampu bola menghadap selasar
   function tiang() {
-    const ABU = cat('#8794a0'),
+    const ABU = cat('#868d95'),
       KAYU = [1.9, 1.15, 0.8],
       LIS = [1.7, 0.92, 0.58];
     // lantai batu hitam: ubinnya melintang lorong dan sejajar dinding

@@ -164,7 +164,13 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
             }
             lK = n / 9.0;
           }
-          float lR = KASAR * lK * gfLantaiS.y;
+          // yang tinggi dan jauh (jendela atas) nyaris lebur di pernis yang kusam; kaki sekat dan pintu tetap terbaca
+          vec3 lQ = gfDalamPutar( lP - gfDalamL.xyz ), lD = gfDalamPutar( vec3( - lE.x, lE.y, - lE.z ) );
+          vec2 lT = ( vec2( lD.x > 0.0 ? 13.6 : -13.6, lD.z > 0.0 ? 13.6 : -11.3 ) - lQ.xz ) / ( sign( lD.xz ) * ( abs( lD.xz ) + 1e-4 ) );
+          // tinggi titik di dinding ruang salat yang terpantul di sini
+          float lY = max( abs( lQ.x ), lQ.z ) < 13.6 && lQ.z > -11.3 ? lD.y * min( lT.x, lT.y ) : 0.0, lH = smoothstep( 4.5, 7.0, lY );
+          float lJ = lK * ( 1.0 + 3.2 * lH );
+          float lR = KASAR * lJ * gfLantaiS.y;
           vec2 lA = lU + lB * lK;
           // tanpa undian per titik layar: bintiknya kelihatan. Celah antar ambilan ditutup tingkat gambar yang lebih kecil
           float lL = max( log2( lR * 1.9 ), 0.0 );
@@ -173,7 +179,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
           float lW = 0.0;
           for ( int i = 0; i < 28; i ++ ) {
             float e = ( float( i ) + .5 ) / 28.0, a = float( i ) * 2.3999632, q = sqrt( e ), w = exp( - e * 2.2 );
-            vec2 u = clamp( lA + vec2( cos( a ) * 2.0, sin( a ) * 4.2 ) * q * KASAR * lK, .002, .998 );
+            vec2 u = clamp( lA + vec2( cos( a ) * 2.0, sin( a ) * 4.2 ) * q * KASAR * lJ, .002, .998 );
             vec3 c = textureLod( gfLantaiT, u, lL ).rgb;
             lS += c / ( 1.0 + dot( c, vec3( .3 ) ) ) * w;
             lW += w;
@@ -182,7 +188,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
           lS /= max( 1.0 - dot( lS, vec3( .3 ) ), .03 );
           // jendela dan langit yang terpantul diredam: lapisan pernisnya sudah kusam, di foto 960 hanya samar
           float lM = dot( lS, vec3( .3, .5, .2 ) );
-          lS /= 1.0 + lM / 1.1;
+          lS *= mix( 1.0, .4, lH ) / ( 1.0 + lM / .9 );
           float lF = .045 + .955 * pow( 1.0 - max( lE.y, 0.0 ), 5.0 );
           lF *= mix( 1.0, .55, smoothstep( .02, .5, lF ) ) * LAPIS;
           outgoingLight = totalDiffuse * ( 1.0 - lF ) + lS * lF + reflectedLight.directSpecular;
@@ -194,7 +200,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
       .replaceAll('LAPIS', lantai.toFixed(2));
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gflantai9' + lantai + kasar;
+  m.customProgramCacheKey = () => k() + '|gflantai12' + lantai + kasar;
   return m;
 }
 
