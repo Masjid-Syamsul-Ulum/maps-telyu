@@ -294,7 +294,6 @@ export const JALAN = {
   // jalan raya di selatan kampus, jalan masuk gerbang tengah, dan jalan di belakang gedung ekonomi
   raya: [
     [
-      [-641.1, 505.1],
       [-628.4, 490.8],
       [-612, 473],
       [-582, 459],

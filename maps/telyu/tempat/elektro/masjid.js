@@ -791,8 +791,10 @@ export function tanahMasjid({ datar, garis, kanstin }) {
   datar(7, 3, petak(-29.6, -19.6, -24.8, -22), 0.03, beton);
   datar(7, 3, petak(-4.6, 4.6, -25, -23), 0.03, beton);
   datar(7, 3, petak(-41.4, -37, -1.3, 2.6), 0.033, beton);
-  datar(9, 3, petak(20.2, 28, -29, -11), 0.034, { a: 0.366, o: msu(20.2, -29) });
-  datar(9, 3, petak(28, 30.4, -13, 13), 0.034, { a: 0.366, o: msu(20.2, -29) });
+  // plaza: paving abu dan bedeng hijau. Komputer menutupinya dengan batu andesit dan tanaman (masjid-teras.js, masjid-taman.js)
+  datar(5, 3, petak(28, 33.6, -26.5, -13), 0.034, { sd: 16 });
+  datar(0, 3, petak(20.2, 28, -29, -11), 0.034, { a: 0.366, o: msu(20.2, -29) });
+  datar(0, 3, petak(28, 30.4, -13, 13), 0.034, { a: 0.366, o: msu(20.2, -29) });
   for (const [a, b] of [
     [6, 17.6],
     [-18, -6],
@@ -889,6 +891,13 @@ export function kebunMasjid(terpakai, hp) {
         k = 0.17 + 0.09 * undi(i, 73);
       if (!terpakai(x, z) && peneduh.every(p => Math.hypot(p[0] - x, p[1] - z) > 2.2))
         peneduh.push([x, z, 0.5 + 0.3 * undi(i, 74), 6.28 * undi(i, 75), [k * 0.95, k, k * 0.84], 0]);
+    }
+  // HP dan Ringan tidak memakai helai daun, jadi bedeng plazanya diisi beberapa semak
+  if (hp)
+    for (let i = 0; i < 16; i++) {
+      const [x, z] = msu(28.9 + 3.6 * undi(i, 81), -25.8 + i * 0.78),
+        k = 0.42 + 0.2 * undi(i, 82);
+      semak.push([x, z, 0.5 + 0.35 * undi(i, 83), 6.28 * undi(i, 84), [k * 0.86, k, k * 0.72], 0]);
     }
   // timur aula: pohon lebar dan rapat di keliling pelataran aspal, bersemak di kakinya (foto 822 sampai 834)
   const pelataran = [

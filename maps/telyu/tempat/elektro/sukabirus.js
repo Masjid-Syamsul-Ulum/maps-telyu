@@ -43,6 +43,7 @@ export function tanahSukabirus({ datar, garis, kanstin }) {
     KAMPUNG = [[-116, 124], [-64, 126], [-62, 150], [64, 150], [68, 92]];
   datar(4, 6, peta([...garisan(0, panjang, 3, 4), ...KEBUN]), 0.004, { sd: 43 });
   datar(4, 6, peta([...garisan(0, panjang, -3, 4), ...KAMPUNG]), 0.004, { sd: 44 });
+  garis(6, 3, peta([[74.6, 56], [70, 68.5], di(1, 0)]), 7.6, 0.029); // sambungan ke jalan raya selatan
   garis(6, 3, peta(garisan(0, panjang, 0, 2)), LEBAR, 0.03);
   garis(7, 3, peta(garisan(0, UJUNG, -4.1, 2)), 1.7, 0.05, { sd: 1 });
   for (const [a, b] of [

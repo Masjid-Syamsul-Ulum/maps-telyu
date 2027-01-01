@@ -57,7 +57,7 @@ const BATU = [[20.25, -29], [28, -29], di(PLAZA[1], 4.85), di(PLAZA[0], 4.85)]; 
 export function tanahMasuk({ datar, garis, msu }) {
   garis(0, 3, garisan(3, 46, 0).map(q => msu(...q)), 5.2, 0.024); // prettier-ignore
   garis(7, 3, garisan(MULAI, HABIS, 3.8).map(q => msu(...q)), 2, 0.06, { sd: 1 }); // prettier-ignore
-  datar(9, 3, BATU.map(q => msu(...q)), 0.033); // prettier-ignore
+  datar(0, 3, BATU.map(q => msu(...q)), 0.033); // prettier-ignore
   datar(4, 3, [di(MULAI, 5), di(14, 5), di(PLAZA[0], 5), [20, -29], [18, -31], [17.4, -46]].map(q => msu(...q)), 0.03, { sd: 43 }); // prettier-ignore
 }
 
