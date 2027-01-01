@@ -566,6 +566,9 @@ export async function masjid(K, D, F, T, luaran = null) {
       e = i => -R + (2 * R * i) / n;
     kotak(-14, 14, 17.8, 43, 0, 0.14, '#4f7a63');
     tepi.batasSuci();
+    // bagian yang selalu di bawah atapnya memakai bahan teduh; lembar atapnya sendiri kena matahari
+    const teduh = () => !hp && D.sulih({ ...D.sulihDasar, tembok: 'tembokteduh', catmasjid: 'tembokteduh' });
+    teduh();
     isi.aula();
     halamannya?.aula(y);
     for (let i = 0; i < n; i++) {
@@ -617,6 +620,7 @@ export async function masjid(K, D, F, T, luaran = null) {
         }
       }
     }
+    if (!hp) D.sulih(D.sulihDasar);
   }
 
   // ---------- tempat wudu di timur laut: ujungnya batu krem, sisi panjangnya hijau abu dengan kaca blok dan roster bata ----------

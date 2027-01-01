@@ -388,7 +388,9 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       const imam = Math.abs(u) < 2.2 && v < -8.35 ? Math.min(1, (-8.35 - v) / 2, Math.max(0, (v + 20.4) / 1.4)) : 0;
       // serambi beratap rendah: terbuka penuh sesudah 2,5 m masuk dari kisinya
       const e = Math.min(1, Math.max(0, Math.min(28 - u, u - 14, 11 - Math.abs(v)) / 2.5)) * (y < 3.8 ? 0.85 : 0);
-      return Math.max(q * q * (3 - 2 * q), e * e * (3 - 2 * e), imam) * (1 + 0.45 * imam);
+      // di bawah atap aula yang teduh bukaannya separuh jalan: halaman di luarnya menyilaukan (foto 895 dan 910)
+      const a = Math.min(1, Math.max(0, Math.min(14.5 - Math.abs(u), v - 16.5, 43 - v) / 2.5)) * (y < 4.5 ? 1 : 0);
+      return Math.max(q * q * (3 - 2 * q), e * e * (3 - 2 * e), imam, 0.3 * a * a * (3 - 2 * a)) * (1 + 0.45 * imam);
     },
     get siap() {
       return muat;

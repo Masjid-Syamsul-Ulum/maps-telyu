@@ -153,7 +153,12 @@ function bawahAtap(T) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 16;
-  return new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.6 });
+  return new T.MeshStandardMaterial({
+    map: t,
+    vertexColors: true,
+    roughness: 0.6,
+    color: new T.Color(0.32, 0.32, 0.335),
+  });
 }
 
 export function bahanTeras(T, K, foto) {
@@ -661,7 +666,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
             [a + 0.03, d - 0.012, y(i) - 0.012],
           ],
           [0, -1, 0],
-          [1.5 * k, 1.34 * k, 1.24 * k],
+          [1.7 * k, 1.5 * k, 1.38 * k],
           'nyala',
         );
       }

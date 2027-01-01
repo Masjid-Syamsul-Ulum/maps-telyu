@@ -232,8 +232,8 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
   };
 
   // loker putih: kotak berpintu kecil-kecil, sebagian lubangnya gelap
-  const loker = (f, a, b, v0, v1, dalam) => {
-    f.kotak(a, b, v0, v1, dalam, '#8a5a3a', { mulai: 0 });
+  const loker = (f, a, b, v0, v1, dalam, putih = false) => {
+    f.kotak(a, b, v0, v1, dalam, putih ? '#8f9492' : '#8a5a3a', { mulai: 0 });
     if (hp) return f(a + 0.04, b - 0.04, v0 + 0.05, v1 - 0.05, '#e4e6e6', { maju: dalam + 0.01 });
     const n = Math.round((b - a) / 0.34),
       m = Math.round((v1 - v0) / 0.3);
@@ -243,8 +243,19 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
           v = v0 + 0.03 + (j * (v1 - v0 - 0.06)) / m,
           l = (b - a - 0.06) / n - 0.025,
           h = (v1 - v0 - 0.06) / m - 0.025,
-          buka = undi(i, j, a) > 0.86;
-        f(u, u + l, v, v + h, buka ? '#2c2a28' : '#e6e8e8', { maju: dalam + 0.01 });
+          buka = undi(i, j, f.N[0] + a) > 0.78,
+          k = 0.78 + 0.22 * undi(i, j, f.N[2] + 2), // tiap pintu kusamnya sendiri
+          kn = 0.05 * undi(j, i, f.N[0] + 3);
+        f(u, u + l, v, v + h, buka ? '#1d1b19' : [0.79 * k, (0.8 - kn) * k, (0.79 - 2 * kn) * k], {
+          maju: dalam + 0.01,
+        });
+        // pintu yang terbuka berayun keluar di engselnya
+        if (buka && undi(j, i, f.N[2] + 4) > 0.35) {
+          const b = 0.35 + 1.1 * undi(i, j, 5),
+            P = (x, y) => F.L3(f, u + l * x * Math.cos(b), dalam + 0.012 + l * x * Math.sin(b), y);
+          for (const s of [1, -1])
+            D.bidang('tembok', [P(0, v), P(1, v), P(1, v + h), P(0, v + h)], f.N.map(n => n * s), [0.66 * k, 0.66 * k, 0.64 * k]); // prettier-ignore
+        }
         if (!buka) f(u + l * 0.7, u + l * 0.82, v + h * 0.45, v + h * 0.75, '#4a4d50', { maju: dalam + 0.016 });
       }
   };
@@ -330,9 +341,17 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
           for (const y of [0.17, 1.39]) kotak(u - e - 0.006, u + e + 0.006, p, q, y, y + 0.03, '#a08a7d');
         }
       }
-      const kaki = kotakKaki(s * 6, 25.5);
-      for (const f of hp ? [kaki.B] : Object.values(kaki)) loker(f, 0.02, f.L - 0.02, 0.14, 1.95, 0.02);
     }
+    // loker logam putih: dua tumpuk mengapit tiang sisi utara, pintunya menghadap tempat wudu (foto 910). Tiang yang mana kira-kira
+    for (const t of [19.4, 32.6])
+      for (const k of [-1, 1]) {
+        const [a, b] = [t + k * 0.24, t + k * 1.34].sort((x, y) => x - y),
+          [u0, u1] = [11.5, 11.9],
+          H = k > 0 ? 1.96 : 1.66;
+        kotak(u0, u1, a, b, 0.14, H, hp ? '#dfe2e1' : '#a8adab');
+        if (!hp) for (const f of Object.values(muka(u0, u1, a, b))) f(0.015, f.L - 0.015, 0.16, H - 0.015, '#cfd3d0', { maju: 0.004 }); // prettier-ignore
+        loker(muka(u0, u1, a, b).U, 0.01, b - a - 0.01, 0.16, H, 0.01, true);
+      }
     if (hp) return;
     for (const u of [-7, 0, 7])
       for (const t of [23.8, 30.5, 37.2]) {
@@ -345,10 +364,6 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
     // garis ubin krem di tepi timur, di luar garis ini alas kaki dipakai
     kotak(-13.6, 13.6, 42.4, 42.7, 0.14, 0.152, '#d8cfb8');
   }
-  const kotakKaki = (u, t) => {
-    kotak(u - 0.42, u + 0.42, t - 0.75, t + 0.75, 0.14, 1.95, '#8a5a3a');
-    return muka(u - 0.42, u + 0.42, t - 0.75, t + 0.75);
-  };
 
   // ruang salat: kaligrafi bundar di dua panel yang mengapit mihrab, papan waktu salat, lampu bola, dan kipas
   function ruang(q) {
