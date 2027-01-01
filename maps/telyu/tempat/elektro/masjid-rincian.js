@@ -324,8 +324,8 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         ]) {
           const [p, q] = [t + k * 0.25, t + k * 1.42].sort((x, y) => x - y),
             e = !hp && i === 2 && k < 0 ? 0.17 : 0.05; // yang dekat wudu berupa kotak tebal
-          kotak(u - e, u + e, p, q, 0.17, 1.42, c);
-          if (hp) continue;
+          kotak(u - e, u + e, p, q, 0.17, 1.42, c, hp ? {} : { b: 'catmasjid' });
+          if (hp || e > 0.1) continue; // kotak tebalnya terakota polos sampai ke ujung
           for (const x of [p, q - 0.03]) kotak(u - e - 0.006, u + e + 0.006, x, x + 0.03, 0.17, 1.42, '#a08a7d');
           for (const y of [0.17, 1.39]) kotak(u - e - 0.006, u + e + 0.006, p, q, y, y + 0.03, '#a08a7d');
         }
@@ -408,7 +408,7 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
       atas = -18.4,
       bawah = -27.5,
       ujung = -36.4,
-      HIJAU = hp ? '#4c7a62' : '#f4d4b8', // pengali gambar lantai hijau di Tinggi dan Ultra
+      HIJAU = hp ? '#4c7a62' : '#f0dcd0', // pengali gambar lantai hijau di Tinggi dan Ultra
       CAT = hp ? 'tembok' : 'lantaihijau',
       TEPI = '#b5b9b4',
       q = (u, t, y) => titik3(u, t, y),

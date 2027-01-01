@@ -1,4 +1,4 @@
-# Gambar lantai teras, serambi, dan aula Masjid Syamsul Ulum: maps/telyu/data/dalam/{andesit,pecah,krem,hijau}.webp
+# Gambar lantai teras, dan serambi Masjid Syamsul Ulum: maps/telyu/data/dalam/{andesit,pecah,krem}.webp (lantai hijau: hijau.py)
 #   python3 -I alat/bahan/teras.py
 # Semuanya digambar dari hitungan di sini, tanpa foto. Tiap gambar bersambung di keempat tepinya; ukurannya di masjid-teras.js.
 import sys
@@ -34,19 +34,20 @@ c = c * celah[..., None] + warna(.36 + .03 * der(1.5), [1, .95, .86]) * (1 - cel
 simpan('andesit', c * (1 - lumut[..., None]) + np.array([.29, .31, .2]) * lumut[..., None])
 
 # ---------- batu pecah tak beraturan, satu gambar 3 m ----------
-n = 11; p = np.array([[(i + .5 + 1.15 * (R.random() - .5)) / n, (j + .5 + 1.15 * (R.random() - .5)) / n] for j in range(n) for i in range(n)]) % 1
+n = 12; p = np.array([[(i + .5 + 1.5 * (R.random() - .5)) / n, (j + .5 + 1.5 * (R.random() - .5)) / n] for j in range(n) for i in range(n)]) % 1
 semua = np.concatenate([p + [a, e] for a in (-1, 0, 1) for e in (-1, 0, 1)])
 q = np.dstack([X / N + .0008 * der(20), Y / N + .0008 * der(20)]).reshape(-1, 2)
 d, i = cKDTree(semua).query(q, k=2)
 A, B = semua[i[:, 0]], semua[i[:, 1]]
 s = (((A + B) / 2 - q) * (B - A)).sum(1) / np.linalg.norm(B - A, axis=1)
-s = s.reshape(N, N) * 3 + .0018 * der(2.5); k = (i[:, 0] % len(p)).reshape(N, N)
-g = (.6 + .035 * R.normal(size=len(p)))[k] * (1 + .03 * der(18) + .025 * der(3) + .035 * der(.8))
+s = s.reshape(N, N) * 3 + .0024 * der(3.5); k = (i[:, 0] % len(p)).reshape(N, N)
+s -= (.012 * R.random(len(p)))[k]
+g = (.585 + .05 * R.normal(size=len(p)))[k] * (1 + .03 * der(18) + .025 * der(3) + .035 * der(.8))
 celah = np.clip((s - .011) / .007, 0, 1); g *= .82 + .18 * np.clip(s / .05, 0, 1)
 h = R.normal(size=len(p))[k]
-c = warna(g, [1, .945, .85]) * (1 + .006 * h[..., None] * np.array([1, 0, -1]))
+c = warna(g, [1, .965, .9]) * (1 + .006 * h[..., None] * np.array([1, 0, -1]))
 l = np.clip(.45 + .35 * der(30), 0, 1)[..., None]
-c = c * celah[..., None] + (np.array([.4, .365, .29]) * (1 - l) + np.array([.37, .365, .25]) * l) * (1 + .12 * der(1))[..., None] * (1 - celah[..., None])
+c = c * celah[..., None] + (np.array([.43, .42, .35]) * (1 - l) + np.array([.35, .375, .26]) * l) * (1 + .12 * der(1))[..., None] * (1 - celah[..., None])
 simpan('pecah', c)
 
 # ---------- ubin krem 60 cm mengilap bergaris batu hitam, satu gambar 3,9 x 3,9 m: garisnya mendatar, dua per gambar ----------
@@ -60,20 +61,3 @@ g *= 1 - .22 * np.exp(-(np.minimum(nat, nb) / .0026) ** 2)
 c = warna(g, [1, .972, .925])
 hitam = warna(.085 * (1 + .25 * der(3) + .5 * (der(2, 9) > 2.4)), [1, .98, .95])
 simpan('krem', np.where(br[..., None], hitam, c), 80)
-
-# ---------- cat epoksi hijau yang tergores dan menipis, satu gambar 7 m ----------
-g = 1 + .055 * der(60) + .05 * der(17) + .025 * der(1.1)
-c = np.dstack([.275 * g, .44 * g, .345 * g])
-kotor = np.clip(der(75) * .5 + der(20) * .2 - .1, 0, 1)[..., None] * .38
-c = c * (1 - kotor) + np.array([.36, .41, .31]) * kotor
-gores = np.zeros((N, N))
-for _ in range(420):
-    x, y, a, r = R.random() * N, R.random() * N, R.random() * 6.28, R.uniform(4, 46)
-    t = np.arange(0, r, .5); bl = R.normal() * .012
-    px, py = (x + np.cos(a + bl * t) * t).astype(int) % N, (y + np.sin(a + bl * t) * t).astype(int) % N
-    gores[py, px] = np.maximum(gores[py, px], R.uniform(.15, .8) * (R.random(len(t)) > .25))
-kelupas = np.clip((der(4) + .9 * der(33) - 3.6) * 1.6, 0, 1) * .75
-m = np.maximum(nd.gaussian_filter(gores, .55, mode='wrap') * 1.1, kelupas)[..., None]
-c = c * (1 - m) + np.array([.66, .69, .6]) * m
-sam = np.minimum(X % (N // 2), Y % (N // 2)); c *= (1 - .22 * np.exp(-(sam / 1.2) ** 2) * np.clip(der(30) + .8, 0, 1))[..., None]
-simpan('hijau', c, 76)

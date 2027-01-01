@@ -235,6 +235,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/elektro/masjid-mihrab.js` | Ruang imam: dinding daun berkaligrafi, rumput sintetis, sajadah, mimbar |
 | `tempat/elektro/masjid-perabot.js` | Barang di ruang salat: kipas dinding, lampu bola, pengeras suara, rak mushaf, sekat saf |
 | `tempat/elektro/masjid-teras.js` | Teras masjid untuk Tinggi dan Ultra: lantai dan plafon serambi, plaza batu andesit, bak dan pot tanaman, bangku besi, kisi bintang, lantai aula |
+| `tempat/elektro/masjid-hijau.js` | Lantai hijau di bawah atap lengkung masjid: cat aus di jalur orang, kilapnya dihitung dari atap dan bukaannya |
 | `tempat/elektro/masjid-lobi.js` | Lobi di balik pintu kaca gerbang VIP, dihitung di dalam kaca supaya berkedalaman dari luar |
 | `tempat/elektro/masjid-kebun.js` | Kebun barat masjid: letak pohonnya, tanah merah, akar yang menjalar, daun kering, dan jalur orang berkanstin krem |
 | `tempat/elektro/masjid-taman.js` | Taman masjid untuk Tinggi dan Ultra: hamparan daun rapat, pakis, pakis sarang burung, dan puring merah di plaza dan kaki dinding kiblat |
@@ -454,7 +455,8 @@ Gambar yang diolah dari foto CC0 dibuat ulang dengan Python (`pillow` dan `numpy
 | --- | --- |
 | `alat/bahan/bahan.py` | `data/bahan/`, sumbernya diunduh sendiri dari Poly Haven |
 | `alat/bahan/taman.py` | helai daun, hamparan daun rapat, dan tanah berserasah dan tanah merah taman masjid di `data/dalam/`; dari foto Poly Haven yang diunduh dulu. Kerikilnya digambar dari hitungan |
-| `alat/bahan/teras.py` | gambar batu andesit, batu pecah, ubin krem, dan lantai hijau teras masjid di `data/dalam/`; digambar dari hitungan, tanpa foto |
+| `alat/bahan/teras.py` | gambar batu andesit, batu pecah, dan ubin krem teras masjid di `data/dalam/`; digambar dari hitungan, tanpa foto |
+| `alat/bahan/hijau.py` | gambar cat lantai hijau aula masjid di `data/dalam/`; digambar dari hitungan, tanpa foto |
 | `alat/bahan/masjid.py` | daun, rumput sintetis, dan sajadah ruang imam di `data/dalam/`; daunnya diunduh sendiri dari ambientCG |
 | `alat/bahan/tanah.py` | delapan foto tanah di `data/bahan/1k/` (rumput, gulma, tanah, aspal, beton), sumbernya diunduh sendiri dari ambientCG dan Poly Haven |
 | `alat/tanaman/atlas.py` | `data/daun/`, sumbernya diunduh dulu dari Poly Haven dan ambientCG |

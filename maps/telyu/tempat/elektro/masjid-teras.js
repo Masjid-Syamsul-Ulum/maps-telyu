@@ -3,9 +3,10 @@
 //   bahanTeras(T, K, foto)       bahan lantai, daun, dan kisi; dipanggil bahanSalat di masjid-salat.js
 //   const E = teras({ D, F, msu, titik3, undi, S });   S = salat(…) dari masjid-salat.js, dipakai alat gambarnya
 //   E.serambi(), E.pipi(), E.tiang(), E.plaza(), E.aula(y), E.pagar(u0, u1, t0, t1, y0, y1), E.semak(u, t, y, r, n), E.pot(u, t, y, jenis)
-// Bentuk dan warnanya dari foto 360. Letak pot dan daun kira-kira. Gambar lantainya dibuat alat/bahan/teras.py.
+// Bentuk dan warnanya dari foto 360. Letak pot dan daun kira-kira. Gambar lantainya dibuat alat/bahan/teras.py dan hijau.py.
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { bahanVip } from './masjid-vip.js';
+import { bahanHijau } from './masjid-hijau.js';
 import { bahanWudu } from './masjid-wudu.js';
 import { bahanTaman, taman } from './masjid-taman.js';
 import { undi as acak } from '../../perkakas/fasad.js';
@@ -160,7 +161,7 @@ export function bahanTeras(T, K, foto) {
   K.BAHAN.kisi = ['kisimasjid', kisiBintang(T), 0.4];
   K.BAHAN.andesit = ['andesit', std({ map: foto(T, 'andesit.webp', [104, 101, 96]), roughness: 0.86 }), 3.6];
   K.BAHAN.batupecah = ['batupecah', std({ map: foto(T, 'pecah.webp', [104, 101, 90]), roughness: 0.92 }), 3];
-  K.BAHAN.lantaihijau = ['lantaihijau', std({ map: foto(T, 'hijau.webp', [72, 114, 89]), roughness: 0.5 }), 7];
+  bahanHijau(T, K, foto);
   K.BAHAN.bawahatap = ['bawahatap', bawahAtap(T), 2];
   K.BAHAN.ubinkrem = [
     'ubinkrem',
@@ -618,7 +619,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
 
   // ---------- aula: lantai epoksi hijau yang sudah tergores, gording memanjang, dan lembar tembus cahaya dilihat dari bawah ----------
   function aula(y) {
-    hampar('lantaihijau', -13.98, 13.98, 18.96, 42.4, 0.146, 7, { w: [1.42, 0.73, 0.62] });
+    hampar('lantaiaula', -13.98, 13.98, 18.96, 42.4, 0.146, 7, { w: [0.86, 0.66, 0.6] });
     // sisi bawah lembar atap yang tidak tembus cahaya, dan kedua tritisannya
     const n = 12,
       lembar = (a, b, ya, yb, l) => {
@@ -660,7 +661,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
             [a + 0.03, d - 0.012, y(i) - 0.012],
           ],
           [0, -1, 0],
-          [1.45 * k, 1.14 * k, 0.96 * k],
+          [1.5 * k, 1.34 * k, 1.24 * k],
           'nyala',
         );
       }
