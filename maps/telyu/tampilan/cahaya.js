@@ -25,7 +25,9 @@ import { tinggiLereng } from '../perkakas/lereng.js';
 export { SURYA };
 export const SKALA = { matahari: 5.3, langit: 1.15 }; // terang matahari dan cahaya langit; perbandingannya menentukan sedalam apa teduhnya
 
-const BUKA = 4.2; // di dalam masjid kamera membuka pajanannya sekian kali lebih banyak
+// di dalam masjid kamera membuka pajanannya sekian kali lebih banyak. Mata di pasca.js masih menambah sampai 2,1 kali,
+// jadi kalau angka ini besar ruangannya lebih terang daripada halaman
+const BUKA = 2;
 const halus = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -301,7 +303,7 @@ export async function cahaya(
                   setinggi,
                 )) /* foto drone yang melawan matahari tetap terang lahannya, langitnya yang memutih */
         : 1.3 - lgt * (0.14 + 0.16 * brt + 0.24 * halus(12, 45, setinggi)));
-    pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * 2.2));
+    pj = awal || !dt ? tuju : pj + (tuju - pj) * (1 - Math.exp(-dt * (didalam ? 1.3 : 2.2))); // masuk ruang: pelan, supaya tidak terasa melonjak
     awal = false;
     r.toneMappingExposure = pj;
     return pj;
