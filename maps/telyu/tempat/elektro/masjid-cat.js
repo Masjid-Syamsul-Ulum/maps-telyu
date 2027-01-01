@@ -24,9 +24,15 @@ const butir = (g, n, jumlah, kuat, z) => {
 
 export function catMasjid(T, K, D) {
   const std = (map, roughness) => new T.MeshStandardMaterial({ vertexColors: true, map, roughness });
+  // butir semen kasar untuk dinding kampus dimatikan: dari dekat cat masjid rata dan halus (foto 950)
+  const halus = (map, roughness) => {
+    const m = std(map, roughness);
+    m.defines = { ...m.defines, GF_MULUS: '' };
+    return m;
+  };
   K.BAHAN.catmasjid ||= [
     'catmasjid',
-    std(
+    halus(
       gambar(T, 512, (g, n) => {
         g.fillStyle = '#eeeeec';
         g.fillRect(0, 0, n, n);
