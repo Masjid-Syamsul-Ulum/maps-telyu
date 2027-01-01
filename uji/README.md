@@ -4,7 +4,7 @@ Memastikan perubahan tidak merusak bagian lain. Sekali saja di awal: `npm instal
 
 | Perintah | Yang diperiksa | Waktu di mesin 4 inti tanpa kartu grafis |
 | --- | --- | --- |
-| `npm run uji:kode` | tulisan rapi, import, sisa konflik git, kunci shader kembar, berkas dan baris yang kepanjangan | beberapa detik |
+| `npm run uji:kode` | tulisan rapi, import, sisa konflik git, kunci shader kembar, berkas dan baris yang kepanjangan, dan rute kamera antar tempat tidak menembus dinding | beberapa detik |
 | `npm run uji:cepat` | map di mutu Ringan dan HP dibanding patokan | sekitar 1 menit |
 | `npm run uji:halaman` | halaman situs dibuka di ukuran laptop dan HP, tombol dan pindah tempat | sekitar 1 menit |
 | `npm run uji` | ketiganya | 2 sampai 3 menit |
@@ -26,6 +26,7 @@ Jumlah segitiga di mode Ringan dan HP boleh bergeser sampai 12%, karena benda di
 | Berkas | Guna |
 | --- | --- |
 | `kode.mjs`, `regresi.mjs`, `halaman.mjs` | ketiga ujinya |
+| `rute.mjs` | perpindahan kamera dari dan ke tiap tempat di daftar, tanpa browser |
 | `panggung.html`, `panggung.js` | halaman yang membuka map dan mencatat isinya, waktunya dibekukan supaya hasilnya tetap |
 | `sudut.json` | tempat yang dipotret, dan di mutu apa saja |
 | `boleh-panjang.json` | pengecualian batas panjang berkas. Sekarang kosong, sebaiknya tetap begitu |

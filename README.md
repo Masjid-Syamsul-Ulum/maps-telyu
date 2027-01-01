@@ -19,7 +19,7 @@ Map yang sudah ada:
 | Lebih cepat | `Shift` | Dorong penuh |
 | Naik dan turun (drone) | `E` dan `Q` | Tombol Naik dan Turun |
 
-Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Menu** memindahkanmu ke lokasi lain.
+Tombol **Jalan** dan **Drone** mengganti cara bergerak, dan **Pindah** membawamu ke lokasi lain: kameranya keluar lewat pintu, melintas di atas kampus, lalu turun di tujuan. Ketuk layar untuk langsung sampai. Di perangkat yang berat pindahnya selalu langsung.
 
 Waktu pertama dibuka, situs bertanya dulu gambar mana yang mau dipakai: Ringan, Tinggi, atau Ultra. Map baru diunduh sesudah itu. Perangkatmu diuji kira-kira satu detik, lalu pilihan yang cocok diberi tanda; hasilnya tidak dikirim ke mana pun. Pilihannya disimpan di browser dan bisa diganti lewat **Ubah gambar** di Menu. Kalau tersendat, ketajamannya diturunkan sendiri sampai lancar. Kalau masih kurang, mutunya diturunkan dengan pemberitahuan, dan kamu bisa menolaknya. `?mutu=ultra` di alamat melewati pertanyaan itu.
 
@@ -93,6 +93,7 @@ Yang dikembalikan:
 | `susun(camera, kasar)` | Memilih bentuk jauh dan dekat menurut kamera lain, misalnya kamera spion |
 | `olah(mutu)`, `hemat()` | Mengganti atau mematikan pengolahan akhir tanpa memuat ulang |
 | `tinggi(x, z)` | Tinggi tanah di titik itu karena tanjakan dan turunan, meter terhadap lantai parkir TULT. Tambahkan ke benda milikmu yang berdiri di tanah |
+| `tajuk()` | Tajuk pohon yang sedang termuat, `[x, puncak, z, jari-jari]`. Untuk kamera yang melintas di udara |
 | `longgar(k)` | `k` di bawah 1 = benda jauh lebih cepat disederhanakan. Hanya berlaku di mutu Ringan |
 | `siap(x, z)` | Promise yang selesai waktu daerah di sekitar titik itu sudah dimuat |
 | `jauh` | Nilai `camera.far` yang disarankan |
@@ -316,7 +317,7 @@ Cara semuanya digambar.
 | `tampilan/lereng-gambar.js` | Menaikkan semua bentuk mengikuti tanjakan sesudah map tersusun di tanah datar, dan gambar tinggi tanah untuk shader |
 | `tampilan/daun-foto.js`, `data/daun/` | Foto daun, ranting, dan kulit pohon |
 | `tampilan/impostor.js`, `data/pohon/` | Pohon asli untuk Tinggi dan Ultra di laptop: dari jauh satu lembar per pohon yang dipotret dari 81 arah, di dekat kamera daunnya satu per satu. Ketapang, perdu plaza, tanaman selokan, belukar, dan rumput tinggi ikut di sini (`kecil*`, `lain.*`). Diunduh belakangan (17 MB); pohon lama tampil dulu. Ringan dan HP tidak mengunduhnya |
-| `tampilan/pembuka/`, `data/pembuka/garis.bin` | Adegan pembuka selama memuat: kampus digambar garis demi garis, lalu warnanya menyebar dari TULT dan kamera turun ke parkiran. `index.js` urutannya, `garis.js` penggambarnya, `pekerja.js` jalur terpisahnya supaya tidak tersendat, `sudut.js` letak kameranya |
+| `tampilan/pembuka/`, `data/pembuka/garis.bin` | Adegan pembuka selama memuat: kampus digambar garis demi garis, lalu warnanya menyebar dari Masjid Syamsul Ulum dan kamera turun ke plaza, lewat pintu, sampai shaf paling depan (gerak kameranya dari `lintasan.js`). `index.js` urutannya, `garis.js` penggambarnya, `pekerja.js` jalur terpisahnya supaya tidak tersendat, `sudut.js` letak kameranya |
 | `tampilan/grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `dalam.js` (cahaya rapat dan lantai mengilap di dalam masjid), `lancar.js` (menurunkan gambar sampai dapat 60 bingkai per detik), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
 | `tampilan/nyata/index.js` | Debu, noda, lumut, daun kering: menyusun bagian di `tampilan/nyata/` secara berurutan |
 | `tampilan/nyata/topeng.js` | Topeng ubin: derau, butiran, garis air, daun gugur |
@@ -414,7 +415,7 @@ Cahaya di `data/panggang/` dihitung oleh `alat/cahaya.mjs`: cahaya langit yang s
 
 ## Mengubah kode
 
-Panduan singkatnya di `CLAUDE.md` (untuk orang maupun AI), dan ujinya di `uji/README.md`. Halamannya sendiri: `index.html`, `gaya.css`, `aplikasi.js`, dan `jelajah.js`.
+Panduan singkatnya di `CLAUDE.md` (untuk orang maupun AI), dan ujinya di `uji/README.md`. Halamannya sendiri: `index.html`, `gaya.css`, `aplikasi.js`, `jelajah.js`, `pindah.js` (tawaran "Mau ke mana?" dan perpindahannya), dan `lintasan.js` (rute kameranya: keluar lewat pintu, melintas, lalu masuk). Di perangkat yang berat, pindahnya langsung sampai. `?sinema=1` atau `?sinema=0` di alamat memaksa caranya.
 
 ```bash
 npm install && npx playwright install chromium   # sekali saja, hanya untuk pengembangan
@@ -431,7 +432,7 @@ Setiap kali bentuk atau batas map berubah, hitung ulang lantai yang bisa dipijak
 ```bash
 npm i --no-save @napi-rs/canvas
 node alat/ringan.mjs nama-map   # bentuk ringan mobil dan siluet daerah
-node alat/pembuka.mjs           # garis adegan pembuka, lagi kalau TULT, parkiran, atau asrama berubah
+node alat/pembuka.mjs           # garis adegan pembuka, lagi kalau masjid, plaza, atau sekitarnya berubah
 node alat/jalur.mjs nama-map    # lantai yang bisa dipijak
 ```
 

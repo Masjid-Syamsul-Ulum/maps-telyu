@@ -15,17 +15,19 @@
   <div id="alat" hidden>
     <div id="mode" role="group" aria-label="Cara menjelajah"><button data-mode="jalan" aria-pressed="true">Jalan</button><button data-mode="drone" aria-pressed="false">Drone</button></div>
     <button id="pulang" hidden>Kembali ke map</button>
+    <button id="bukaPindah" aria-expanded="false" aria-controls="tawaran">Pindah</button>
     <button id="bukaMenu" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
 </header>
 <section id="menu" hidden>
   <div id="mutu"><h2>Kualitas gambar</h2><button id="ubahMutu" class="tombol"><span>Ubah gambar</span><small></small></button></div>
   <div id="rekaman" hidden><h2>Rekaman asli</h2><button id="bukaRekaman" class="tombol"><span></span><small></small></button></div>
-  <h2>Pindah ke</h2><div id="tempat"></div>
   <h2 id="unduhJudul" hidden>Pakai di aplikasi 3D</h2><a id="unduh" class="tombol" hidden></a><p id="unduhIsi" hidden></p>
   <h2>Kontrol</h2><p id="kontrol"></p>
   <small id="kredit"></small>
 </section>
+<section id="tawaran" aria-label="Pindah tempat" hidden><h2>Mau ke mana?</h2><div id="pilihan"></div><div id="tempat"></div><p id="caranya"></p></section>
+<div id="tirai"></div>
 <div id="terbang" hidden><button data-naik="1">Naik</button><button data-naik="-1">Turun</button></div>
 <div id="tongkat" hidden><i></i></div>
 <div id="kabar" role="status"></div>

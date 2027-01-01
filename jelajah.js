@@ -394,6 +394,9 @@ export async function buatJelajah({
     sekitar,
     ganti,
     lantai,
+    pijakan,
+    atap,
+    tanah,
     keadaan: S,
     naik: v => {
       sentuh.naik = v;

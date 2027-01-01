@@ -1,6 +1,6 @@
 // Penggambar garis adegan pembuka: WebGL polos tanpa three.js, supaya tampil sebelum three.js selesai diunduh.
 //   const g = await buatGaris(kanvas, { hp, tenang });  g.ukur(lebar, tinggi, rasio);  g.maju(0.4);  g.langkah(ms);
-//   g.cepat() garisnya menyusul lebih lekas;  g.buka(detik) latarnya terbuka dari TULT
+//   g.cepat() garisnya menyusul lebih lekas;  g.buka(detik) latarnya terbuka dari tengah masjid
 // Biasanya jalan di pekerja.js, terpisah dari halaman. Isi datanya dijelaskan di alat/pembuka.mjs.
 import { matriks, POROS } from './sudut.js';
 
@@ -18,14 +18,14 @@ float tepi(vec2 p) {
 
 const V_GARIS = `${KEPALA}
 in vec2 sisi; in vec3 a, b; in float tult; in vec2 saat;
-uniform mat4 M; uniform float tebal, maju;
+uniform mat4 M; uniform vec2 poros; uniform float tebal, maju;
 out vec3 letak; out float emas, pinggir, u; flat out vec3 jadwal;
 void main() {
   jadwal = vec3(saat.x, abs(saat.y), step(saat.y, 0.)) / vec3(30000., 30000., 1.);
   gl_Position = vec4(2., 2., 2., 1.);
   if (maju < jadwal.x) return;                                           // belum gilirannya
   u = sisi.x;
-  vec3 A = a * .02, B = b * .02;
+  vec3 pusat = vec3(poros.x, 0., poros.y), A = a * .02 + pusat, B = b * .02 + pusat;
   vec4 p = M * vec4(A, 1.), q = M * vec4(B, 1.);
   vec2 arah = (q.xy / q.w - p.xy / p.w) * layar, n = normalize(vec2(-arah.y, arah.x) + 1e-6);
   vec4 r = sisi.x < .5 ? p : q;

@@ -34,6 +34,7 @@ try {
   tahap('Mengunduh map…');
   const T = await import('three');
   const { buatJelajah } = await import('./jelajah.js');
+  const { buatPindah } = await import('./pindah.js');
   const M = await import(`./maps/${id}/index.js`);
   document.title = M.nama + ' | Maps Tel-U';
   el('judul').textContent = M.nama;
@@ -128,6 +129,7 @@ try {
     for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
     el('terbang').hidden = !(hp && mode === 'drone');
     el('kontrol').textContent = petunjuk();
+    el('caranya').textContent = 'Atau jalan sendiri. ' + petunjuk();
   };
   const menu = buka => {
     el('menu').hidden = !buka;
@@ -136,7 +138,7 @@ try {
   for (const b of document.querySelectorAll('[data-mode]'))
     b.onclick = async () => {
       b.blur();
-      if (b.dataset.mode === J.mode) return;
+      if (b.dataset.mode === J.mode || K.aktif) return;
       await pilih(b.dataset.mode);
       kabar(petunjuk(), 7);
     };
@@ -156,29 +158,11 @@ try {
   addEventListener('keydown', e => {
     if (e.key === 'Escape') menu(false);
   });
-  // tunggu daerah di sekitar tujuan supaya tidak mendarat di map yang belum lengkap
-  let tujuan;
-  const kunjungi = async t => {
-    tujuan = t;
-    const p = J.mode === 'drone' ? [t.drone[0], t.drone[2]] : t.jalan,
-      tunda = setTimeout(() => kabar(`Memuat ${t.nama}…`, 20), 250);
-    try {
-      await map.siap(...p);
-      if (tujuan === t) await J.pindah(t);
-    } finally {
-      clearTimeout(tunda);
-      if (el('kabar').textContent.startsWith('Memuat')) el('kabar').classList.remove('tampil');
-    }
-  };
-  for (const t of M.jelajah.tempat) {
-    const b = document.createElement('button');
-    b.textContent = t.nama;
-    b.onclick = () => {
-      menu(false);
-      return kunjungi(t);
-    };
-    el('tempat').append(b);
-  }
+  const sinema = new URLSearchParams(location.search).get('sinema'),
+    K = buatPindah({ T, kamera, J, map, info: M.jelajah, kabar, paksa: sinema === null ? null : sinema === '1' });
+  renderer.domElement.addEventListener('pointerdown', () => K.potong());
+  el('bukaMenu').addEventListener('click', K.tutup);
+  el('bukaPindah').addEventListener('click', () => menu(false));
 
   // mengganti kualitas memuat ulang halaman, lalu kembali ke tempat dan arah yang sama
   let diam = false;
@@ -295,11 +279,12 @@ try {
     await J.pindah({ jalan: [x, z], tinggi: y, arah: d, drone: [x, y, z], arahDrone: d, tunduk: (t * 180) / Math.PI });
   };
   const kepala = ya => {
-    for (const k of ['mode', 'bukaMenu']) el(k).hidden = ya;
+    K.tutup();
+    for (const k of ['mode', 'bukaPindah', 'bukaMenu']) el(k).hidden = ya;
     el('pulang').hidden = !ya;
   };
   const bukaRekaman = async () => {
-    if (rekam || !bolehRekam()) return;
+    if (rekam || K.aktif || !bolehRekam()) return;
     const S = J.keadaan,
       ini = (rekam = { henti: new AbortController(), asal: [S.mode, S.x, S.y, S.z, S.arah, S.tunduk] });
     menu(false);
@@ -385,15 +370,20 @@ try {
   tahap('Menyalakan matahari…');
   map.ikut(kamera, 0);
   if (map.panaskan) await Promise.race([map.panaskan(), new Promise(f => setTimeout(f, 60000))]);
+  // daerah tempat mulai ikut ditunggu sebentar, karena kamera pembuka langsung memandangnya. Sesudah ikut(): peta bayangannya
+  // baru ada di sana. Kalau belum selesai, sisanya ditunggu waktu tombolnya ditekan
+  const siapMulai = letakLama ? Promise.resolve() : map.siap(...M.jelajah.tempat[0].jalan, 60).catch(() => {});
+  await Promise.race([siapMulai, new Promise(f => setTimeout(f, 8000))]);
   el('pesan').remove();
   const masuk = () => {
     ukur();
     J.segarkan();
     el('alat').hidden = false;
     kabar(petunjuk(), 9);
+    if (!letakLama) K.tawarkan();
   };
   if (P) {
-    P.siap(kamera);
+    P.siap(kamera, { K, tujuan: M.jelajah.tempat[0], tunggu: siapMulai });
     P.usai.then(masuk);
   } else masuk();
 
@@ -413,6 +403,7 @@ try {
       return;
     } // tertutup layar pilihan: map berhenti digambar
     const dt = Math.min(0.1, Math.max(0, kini - lalu) / 1000);
+    K.catat((kini - lalu) / 1000);
     lalu = kini;
     if (rekam?.R) {
       if (!rekam.beku) {
@@ -426,11 +417,11 @@ try {
       }
     } else {
       if (P?.aktif) P.langkah();
-      else {
+      else if (!K.langkah(dt)) {
         if (jaga?.bingkai(dt)) pasang(); // tepat sebelum menggambar, jadi kanvasnya tidak pernah tampil kosong
         J.langkah(dt);
       }
-      map.ikut(kamera, dt, null, null, P?.aktif ? P.pusat : undefined);
+      map.ikut(kamera, dt, null, null, P?.aktif ? P.pusat : K.pusat);
       waktu?.mulai();
       map.gambar ? map.gambar(scene, kamera) : renderer.render(scene, kamera);
       waktu?.selesai();

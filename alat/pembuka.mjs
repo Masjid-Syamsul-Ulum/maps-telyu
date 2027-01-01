@@ -1,10 +1,10 @@
 // Membuat garis adegan pembuka dari map yang sebenarnya: node alat/pembuka.mjs
-// Jalankan lagi kalau bentuk TULT, parkiran, atau asrama berubah, atau letak kamera di tampilan/pembuka/sudut.js diganti.
+// Jalankan lagi kalau bentuk masjid, plaza, atau sekitarnya berubah, atau letak kamera di tampilan/pembuka/sudut.js diganti.
 //
-// Map dibuka di browser dengan mutu HP. Rusuk benda dikumpulkan, TULT juga diiris tiap lantai, lalu hanya potongan yang
-// kelihatan dari kamera pembuka yang disimpan. Karena itu berkasnya kecil dan garisnya tidak saling menembus.
-// Isi data/pembuka/garis.bin (deflate): Uint32 jumlah garis TULT, Uint32 jumlah semua garis, lalu delapan bidang Int16:
-// x0 y0 z0, selisih ke x1 y1 z1 (satuan 2 cm), t0 (selisih dari garis sebelumnya), dan lamanya. Tiap bidang: semua bait
+// Map dibuka di browser dengan mutu HP. Rusuk benda dikumpulkan, lalu hanya potongan yang kelihatan dari
+// kamera pembuka yang disimpan. Karena itu berkasnya kecil dan garisnya tidak saling menembus.
+// Isi data/pembuka/garis.bin (deflate): Uint32 jumlah garis masjid, Uint32 jumlah semua garis, lalu delapan bidang Int16:
+// x0 y0 z0 dari POROS, selisih ke x1 y1 z1 (satuan 2 cm), t0 (selisih dari garis sebelumnya), dan lamanya. Tiap bidang: semua bait
 // rendah dulu, lalu semua bait tinggi. t = kapan penanya sampai di ujung itu, 0..30000 dari seluruh gambar; lama negatif =
 // tarikannya hanya satu potong, jadi pelan di awal dan akhirnya dihitung di shader.
 import fs from 'node:fs';
@@ -27,16 +27,16 @@ const hasil = await h.evaluate(async () => {
   const renderer = new T.WebGLRenderer(),
     scene = new T.Scene(),
     map = await M.muat({ scene, renderer, hp: true, mutu: 'ringan' }),
-    { dari } = sudut(1),
+    { dari, ke } = sudut(1),
     LEBAR = 2048;
-  await map.siap(0, 0);
+  await map.siap(...POROS, 260);
   // satu kamera lebar yang mencakup layar lebar maupun tegak: letaknya sama, hanya arahnya yang beda
   const kam = new T.PerspectiveCamera(96, 1, 1, 3200);
   kam.position.set(...dari);
-  kam.lookAt(28, 28, -78);
+  kam.lookAt(...ke);
   kam.updateMatrixWorld();
   for (let i = 0; i < 40; i++) {
-    map.ikut(kam, 0.05);
+    map.ikut(kam, 0.05, null, null, { x: POROS[0], z: POROS[1] });
     await new Promise(f => setTimeout(f, 30));
   }
   const TANAMAN =
@@ -90,21 +90,22 @@ const hasil = await h.evaluate(async () => {
       return [(v.x * 0.5 + 0.5) * LEBAR, (v.y * 0.5 + 0.5) * LEBAR, d];
     };
   // terdepan di salah satu dari 9 titik sekitarnya: garis persis di tepi benda, jadi satu titik saja sering meleset
-  const terlihat = (p, longgar = 0) => {
+  const terlihat = p => {
     const [x, y, d] = layar(p);
     if (d < 2 || x < 2 || y < 2 || x > LEBAR - 3 || y > LEBAR - 3) return false;
     for (let j = -1; j <= 1; j++)
       for (let i = -1; i <= 1; i++)
-        if (dalam[((Math.floor(y) + j) * LEBAR + Math.floor(x) + i) * 4] > d - 0.12 - d * 0.0015 - longgar) return true;
+        if (dalam[((Math.floor(y) + j) * LEBAR + Math.floor(x) + i) * 4] > d - 0.12 - d * 0.0015) return true;
     return false;
   };
-  const S = { tult: [], lain: [] },
+  const alas = map.tinggi(...POROS),
+    S = { utama: [], lain: [] },
     sudah = new Set(),
     r2 = q => Math.hypot(q.x - POROS[0], q.z - POROS[1]),
     a = new T.Vector3(),
     b = new T.Vector3(),
     c = new T.Vector3();
-  const simpan = (p, q, ke, pendek, longgar, nama) => {
+  const simpan = (p, q, ke, pendek, nama) => {
     const [x0, y0, d0] = layar(p),
       [x1, y1, d1] = layar(q),
       l = Math.hypot(x1 - x0, y1 - y0);
@@ -115,7 +116,7 @@ const hasil = await h.evaluate(async () => {
     const n = Math.max(1, Math.min(200, Math.round(l / 5)));
     let mulai = -1;
     for (let i = 0; i <= n; i++) {
-      const ya = i < n && terlihat(c.lerpVectors(p, q, (i + 0.5) / n), longgar);
+      const ya = i < n && terlihat(c.lerpVectors(p, q, (i + 0.5) / n));
       if (ya && mulai < 0) mulai = i;
       if (!ya && mulai >= 0) {
         const L = ((i - mulai) / n) * l;
@@ -133,37 +134,12 @@ const hasil = await h.evaluate(async () => {
     for (let i = 0; i < e.count; i += 2) {
       a.fromBufferAttribute(e, i).applyMatrix4(W);
       b.fromBufferAttribute(e, i + 1).applyMatrix4(W);
-      const di = r2(a) < 47 && r2(b) < 47 && (Math.max(a.y, b.y) > 1.2 || r2(a) < 38);
-      simpan(a, b, di ? S.tult : S.lain, di ? 5 : 9, 0, nama);
-    }
-  }
-  // irisan TULT tiap lantai
-  const t = [new T.Vector3(), new T.Vector3(), new T.Vector3()];
-  for (const [nama, g, W] of G) {
-    if (!/^(putih|gelang|kaca|polos|pita)$/.test(nama)) continue;
-    const P = g.attributes.position,
-      I = g.index,
-      n = I ? I.count : P.count;
-    for (let i = 0; i < n; i += 3) {
-      for (let k = 0; k < 3; k++) t[k].fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(W);
-      if (t.some(q => r2(q) > 46)) continue;
-      const y0 = Math.min(t[0].y, t[1].y, t[2].y),
-        y1 = Math.max(t[0].y, t[1].y, t[2].y);
-      for (let L = Math.ceil((y0 - 13) / 4.2); 13 + L * 4.2 < y1; L++) {
-        const y = 13 + L * 4.2,
-          ujung = [];
-        if (L < 0) continue;
-        for (let k = 0; k < 3; k++) {
-          const p = t[k],
-            q = t[(k + 1) % 3];
-          if (p.y < y !== q.y < y) ujung.push(new T.Vector3().lerpVectors(p, q, (y - p.y) / (q.y - p.y)));
-        }
-        if (ujung.length === 2) simpan(...ujung, S.tult, 1, 0.7, nama);
-      }
+      const di = r2(a) < 47 && r2(b) < 47 && Math.max(a.y, b.y) > alas + 0.9;
+      simpan(a, b, di ? S.utama : S.lain, di ? 4 : 9, nama);
     }
   }
   const pilih = (D, n) => D.sort((p, q) => q[2] - p[2]).slice(0, n);
-  const semua = [S.tult.length, S.lain.length];
+  const semua = [S.utama.length, S.lain.length];
   // potongan yang bersambung lurus digabung jadi satu tarikan pena
   const tarikan = D => {
     const kunci = q => [q.x, q.y, q.z].map(n => Math.round(n * 8)) + '',
@@ -208,13 +184,13 @@ const hasil = await h.evaluate(async () => {
     });
     return hasil;
   };
-  // jadwal 0..1: jalan dan parkiran, lalu gedung, terakhir TULT lantai demi lantai. Acaknya tetap, jadi hasilnya bisa diulang
+  // jadwal 0..1: jalan dan parkiran, lalu gedung, terakhir masjid dari bawah ke atas. Acaknya tetap, jadi hasilnya bisa diulang
   let benih = 7;
   const acak = () => (benih = (benih * 16807) % 2147483647) / 2147483647,
     jepit = (v, a, b) => Math.min(b, Math.max(a, v)),
     // kebalikan smoothstep: tarikan pelan di awal dan akhirnya
     balik = u => 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3),
-    jadwal = (K, tult) =>
+    jadwal = (K, utama) =>
       K.flatMap(k => {
         const L = k.map(([p, q]) => p.distanceTo(q)),
           total = L.reduce((a, b) => a + b, 0);
@@ -222,9 +198,9 @@ const hasil = await h.evaluate(async () => {
           y1 = -Infinity;
         for (const [p, q] of k) [y0, y1] = [Math.min(y0, p.y, q.y), Math.max(y1, p.y, q.y)];
         let mulai, lama;
-        if (tult) {
-          // garis tegak naik bersama lantainya; garis datar mengelilingi lantainya
-          const saat = y => 0.42 + 0.5 * jepit((y + 3) / 112, 0, 1);
+        if (utama) {
+          // garis tegak naik dari bawah; garis datar mengelilingi bangunannya
+          const saat = y => 0.42 + 0.5 * jepit((y - alas) / 30, 0, 1);
           mulai = saat(y0) + 0.02 * acak();
           lama = Math.max(saat(y1) - saat(y0), jepit(total / 900, 0.012, 0.06));
           if (k[0][0].y > k.at(-1)[1].y) {
@@ -232,7 +208,7 @@ const hasil = await h.evaluate(async () => {
             L.reverse();
           }
         } else {
-          const jalan = /kanstin|lampu|kecil/.test(k[0][2]) || y1 < 0.6,
+          const jalan = /kanstin|lampu|kecil/.test(k[0][2]) || y1 < alas + 0.6,
             jauh = jepit(r2(k[0][0]) / 420, 0, 1);
           mulai = jalan ? 0.3 * jauh ** 0.8 + 0.05 * acak() : 0.2 + 0.3 * jauh ** 0.7 + 0.08 * acak();
           lama = jepit(total / 500, 0.03, 0.12);
@@ -244,9 +220,13 @@ const hasil = await h.evaluate(async () => {
           return [p, q, mulai + a * lama, (mulai + balik(Math.min(1, s / total)) * lama) * (k.length > 1 ? 1 : -1)];
         });
       }).sort((p, q) => p[2] - q[2]);
-  const A = jadwal(tarikan(pilih(S.tult, 4200)), true),
+  const A = jadwal(tarikan(pilih(S.utama, 4200)), true),
     B = jadwal(tarikan(pilih(S.lain, 7000)), false);
-  return { semua, tult: A.length, garis: [...A, ...B].map(([p, q, a, b]) => [...p.toArray(), ...q.toArray(), a, b]) };
+  return {
+    semua,
+    utama: A.length,
+    garis: [...A, ...B].map(([p, q, a, b]) => [p, q].flatMap(t => [t.x - POROS[0], t.y, t.z - POROS[1]]).concat(a, b)),
+  };
 });
 await browser.close();
 server.tutup();
@@ -255,7 +235,7 @@ server.tutup();
 const n = hasil.garis.length,
   isi = Buffer.alloc(8 + n * 16),
   bulat = (g, k) => Math.max(-32767, Math.min(32767, Math.round(g[k] * (k < 6 ? 50 : 30000))));
-isi.writeUInt32LE(hasil.tult, 0);
+isi.writeUInt32LE(hasil.utama, 0);
 isi.writeUInt32LE(n, 4);
 hasil.garis.forEach((g, i) => {
   const v = Array.from({ length: 8 }, (_, k) => bulat(g, k)),
@@ -270,5 +250,5 @@ const padat = deflateSync(isi, { level: 9 });
 fs.mkdirSync(new URL('.', KELUAR), { recursive: true });
 fs.writeFileSync(KELUAR, padat);
 console.log(
-  `garis TULT ${hasil.tult} dari ${hasil.semua[0]}, lain ${n - hasil.tult} dari ${hasil.semua[1]}, ${Math.round(padat.length / 1024)} KB`,
+  `garis masjid ${hasil.utama} dari ${hasil.semua[0]}, lain ${n - hasil.utama} dari ${hasil.semua[1]}, ${Math.round(padat.length / 1024)} KB`,
 );

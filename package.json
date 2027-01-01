@@ -6,7 +6,7 @@
   "scripts": {
     "rapi": "prettier --write \"**/*.{js,mjs,css}\"",
     "uji": "npm run uji:kode && npm run uji:cepat && npm run uji:halaman",
-    "uji:kode": "prettier --check \"**/*.{js,mjs,css}\" && node uji/kode.mjs",
+    "uji:kode": "prettier --check \"**/*.{js,mjs,css}\" && node uji/kode.mjs && node uji/rute.mjs",
     "uji:cepat": "node uji/regresi.mjs hp ringan",
     "uji:lengkap": "node uji/regresi.mjs",
     "uji:halaman": "node uji/halaman.mjs",

@@ -1,11 +1,15 @@
 // Data untuk menjelajahi map TULT. Koordinat dunia: titik nol = petak parkir kosong, [x, z] dalam meter.
 // Setelah mengubah batas, titik mulai, atau bentuk map, jalankan: node alat/jalur.mjs telyu
 import { bawah } from './tempat/basemen/denah.js';
+import { msu } from './tempat/elektro/denah.js';
 const JARI = 0.28,
   KELILING = Array.from({ length: 8 }, (_, i) => [
     Math.cos((i * Math.PI) / 4) * JARI,
     Math.sin((i * Math.PI) / 4) * JARI,
   ]);
+// letak di masjid: u = meter ke utara, t = meter ke timur dari pusatnya; -11,85 dan -4,6 menggeser ke titik nol dunia
+const DI = (u, t) => msu(u, t).map((v, i) => v - [11.85, 4.6][i]),
+  DARI_ATAS = [DI(-4, 78)[0], 30, DI(-4, 78)[1]];
 export const jelajah = {
   // tepi daerah yang sudah dipetakan dan enak dilihat dari dekat. Tambah titiknya kalau map meluas.
   batas: [
@@ -101,9 +105,23 @@ export const jelajah = {
     [-235, -50],
   ],
   tinggiDrone: 125,
+  // pintu yang dipakai kamera waktu berpindah tempat (lintasan.js): dari dalam daerah ini ia keluar lewat titik-titiknya.
+  // Tempat lain mencari sendiri jalan terdekat ke langit terbuka
+  lewat: [
+    {
+      dalam: (x, z) => {
+        const [a, b] = DI(0, 0),
+          u = (x - a) * 0.934 + (z - b) * 0.358,
+          t = (b - z) * -0.935 - (x - a) * 0.355;
+        return Math.abs(u) < 18 && t > -17 && t < 44;
+      },
+      titik: [DI(-1, 20), DI(-1, 51)], // pintu timur, lalu ujung plaza
+    },
+  ],
   // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat
   // kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
+    { nama: 'Masjid Syamsul Ulum', jalan: DI(0, -5.6), arah: 291, drone: DARI_ATAS, arahDrone: 291, tunduk: -18 },
     { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
     { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
     { nama: 'Tangga TULT', jalan: [9.4, -67.4], tinggi: 7, arah: 200, drone: [-26, 9, -50], arahDrone: 38, tunduk: 4 },

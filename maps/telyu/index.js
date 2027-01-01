@@ -529,6 +529,15 @@ export async function muat({
     susun: (kamera, kasar = 1) => D?.ikut(kamera, kasar),
     // satu benda berulang (mobil parkir) dipindah ke matriks letak; false kalau meshnya harus diubah sendiri lewat setMatrixAt
     berulang: () => D?.berulang || [], // benda berulang yang letaknya bisa dipindah lewat geser(): { n, dari: [matriks], L: [{ m }], daun }
+    // tajuk pohon yang sedang termuat, di dunia: [x, puncaknya, z, jari-jari]. Untuk kamera yang melintas di udara (lintasan.js)
+    tajuk: () => {
+      const o = [];
+      for (const { n, pusat: p, L: T } of D?.berulang || [])
+        if (/pohon|peneduh|ketapang|trembesi|jarang|teduh|palem|cemara/.test(T[0].m.name))
+          for (let i = 0; i < n * 5; i += 5)
+            if (p[i + 3] > 2) o.push([p[i], p[i + 1] + p[i + 3] * 0.85, p[i + 2], p[i + 3] * 0.7]);
+      return o;
+    },
     geser: (m, i, letak) => {
       const ya = D?.geser(m, i, letak) || false;
       L?.bayang.goyang();

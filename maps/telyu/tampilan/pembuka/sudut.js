@@ -1,11 +1,11 @@
-// Letak kamera adegan pembuka: dari atas barat daya parkiran, TULT di kanan (layar lebar) atau di atas judul (layar tegak).
+// Letak kamera adegan pembuka: dari atas ujung timur plaza, memandang Masjid Syamsul Ulum ke arah kiblat.
 // Dipakai penggambar garis (tanpa three.js), kamera map, dan alat/pembuka.mjs, supaya garis dan map jatuh di titik yang sama.
-export const POROS = [52, -67]; // tengah TULT, tempat garis dan warna mulai menyebar
+export const POROS = [-687.7, 404.9]; // tengah masjid, tempat garis dan warna mulai menyebar
 
 export function sudut(aspek) {
   const t = Math.min(1, Math.max(0, (aspek - 0.7) / 0.8)),
     antara = (a, b) => a + (b - a) * t;
-  return { dari: [-75, 60, 85], ke: [antara(47, 8), antara(20, 30), antara(-60, -95)], fov: antara(62, 50) };
+  return { dari: [-735, 44, 513], ke: [antara(-690, -682), antara(0, 10), antara(408, 400)], fov: antara(62, 50) };
 }
 
 // matriks proyeksi x pandangan, urutan kolom seperti WebGL. mundur = meter di belakang letaknya

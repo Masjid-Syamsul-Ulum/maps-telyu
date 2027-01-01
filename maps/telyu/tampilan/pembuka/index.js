@@ -1,7 +1,8 @@
-// Adegan pembuka: kampus digambar dari garis selama map dimuat, lalu warnanya menyebar dari TULT dan kamera turun ke parkiran.
+// Adegan pembuka: kampus digambar dari garis selama map dimuat, lalu warnanya menyebar dari Masjid
+// Syamsul Ulum dan kamera turun ke plaza, lewat pintu, sampai shaf paling depan. Perangkat yang berat langsung sampai.
 //   const P = pembuka({ hp, langsung });      sebelum three.js diunduh. langsung = habis memuat ulang, tidak usah upacara
 //   P.tahap('Menanam pohon…');                tiap tahap pemuatan
-//   P.siap(kamera);                           map selesai, kamera sudah di tempat mulai
+//   P.siap(kamera, { K, tujuan });            map selesai, kamera sudah di tempat mulai. K dari pindah.js, tujuan = tempatnya
 //   P.langkah();                              tiap bingkai selama P.aktif, menggantikan gerak pejalan kaki
 //   await P.usai;                             kameranya sudah kembali di tempat mulai dan lapisannya hilang
 // Garisnya digambar di pekerja.js. Browser yang tidak bisa memakai jalur dasar di halaman ini, dan kalau itu pun gagal
@@ -124,8 +125,12 @@ export function pembuka({ hp = false, langsung = false } = {}) {
     lalu = 0,
     bingkai = 0,
     cepat = langsung,
-    awal = null, // letak dan arah kamera waktu mulai turun
-    arah0 = null,
+    K = null, // perpindahan kamera (pindah.js)
+    tujuan = null,
+    rute = null,
+    ditekan = false,
+    menyerah = false,
+    terisi = false, // daerah tujuannya sudah termuat
     selesai;
   const usai = new Promise(f => (selesai = f));
   const pindah = k => {
@@ -141,11 +146,21 @@ export function pembuka({ hp = false, langsung = false } = {}) {
   };
   mulai.onclick = () => {
     mulai.disabled = true;
-    if (keadaan === 'diam') tenang ? tamat() : berangkat();
+    mulai.textContent = 'Sebentar…';
+    ditekan = true;
+    lewati.hidden = false;
   };
   function berangkat() {
     lapis.classList.add('pergi');
+    try {
+      const dari = { letak: kam.position.clone(), arah: kam.quaternion.clone() };
+      rute = K?.mampu() ? K.rute({ tujuan, dari, maks: pernah ? 5 : 9.5 }) : null;
+    } catch (e) {
+      console.warn('rute pembuka:', e);
+    }
+    lewati.hidden = !rute;
     pindah('terbang');
+    if (!rute) K ? K.redup(tamat) : tamat();
   }
   function pasangAwal(ayun = 0) {
     const { dari, ke: tuju, fov } = sudut(kam.aspect);
@@ -193,7 +208,11 @@ export function pembuka({ hp = false, langsung = false } = {}) {
       teks.textContent = t;
       catat(TAHAP[Math.min(ke++, TAHAP.length - 1)]);
     },
-    siap(kamera) {
+    siap(kamera, isi = {}) {
+      ({ K = null, tujuan = null } = isi);
+      // belum selesai sesudah 45 detik: tidak usah diputar, karena dindingnya masih bentuk ringan
+      Promise.resolve(isi.tunggu).then(() => (terisi = true));
+      setTimeout(() => (menyerah = true), 45000);
       kam = kamera;
       akhir = { letak: kamera.position.clone(), arah: kamera.quaternion.clone(), fov: kamera.fov, near: kamera.near };
       kirim('cepat');
@@ -201,9 +220,9 @@ export function pembuka({ hp = false, langsung = false } = {}) {
       pindah('tunggu');
     },
     langkah() {
-      // waktunya sendiri: di perangkat yang tersendat, turunnya tetap selesai sekitar 3 detik
+      // waktunya sendiri. Waktu turun, satu bingkai yang tersendat tidak boleh membuat kameranya melompat
       const kini = performance.now();
-      lama += Math.min(1.5, (kini - (lalu || kini)) / 1000);
+      lama += Math.min(keadaan === 'terbang' ? 0.1 : 1.5, (kini - (lalu || kini)) / 1000);
       lalu = kini;
       bingkai++;
       if (keadaan === 'tunggu') {
@@ -224,29 +243,23 @@ export function pembuka({ hp = false, langsung = false } = {}) {
         pasangAwal();
         if (!(terbuka || lama > (tenang || !adaGaris ? 0.6 : 4))) return;
         kanvas?.remove();
-        if (pernah && !tenang) return berangkat();
-        mulai.hidden = false;
-        lewati.hidden = true;
+        ditekan = pernah && !tenang;
+        mulai.hidden = ditekan;
+        lewati.hidden = !ditekan;
         mulai.focus({ preventScroll: true });
         pindah('diam');
       } else if (keadaan === 'diam') {
         // mengayun pelan ke samping, mulai dari diam
         pasangAwal(tenang ? 0 : 7 * (1 - Math.cos(lama * 0.16)));
-        arah0 = kam.quaternion.clone();
-      } else if (keadaan === 'terbang') {
-        if (!arah0) {
-          pasangAwal();
-          arah0 = kam.quaternion.clone();
-        }
-        awal ??= kam.position.clone();
-        const t = Math.min(1, lama / (pernah ? 2.2 : 3)),
-          s = halus(t);
-        kam.position.lerpVectors(awal, akhir.letak, s);
-        kam.quaternion.slerpQuaternions(arah0, akhir.arah, halus(Math.min(1, t * 1.1)));
+        if (ditekan && (terisi || menyerah)) tenang || !terisi ? tamat() : berangkat();
+      } else if (keadaan === 'terbang' && rute) {
+        const t = Math.min(rute.lama, lama),
+          y = rute.pasang(t),
+          s = halus(Math.min(1, t / rute.lama / 0.7));
         kam.fov = sudut(kam.aspect).fov * (1 - s) + akhir.fov * s;
-        kam.near = 1 - (1 - akhir.near) * s;
+        kam.near = akhir.near + (1 - akhir.near) * Math.min(1, Math.max(0, (y - 3) / 15));
         kam.updateProjectionMatrix();
-        if (t >= 1) tamat();
+        if (t >= rute.lama) tamat();
       }
     },
   };

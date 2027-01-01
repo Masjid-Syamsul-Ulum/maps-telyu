@@ -367,7 +367,8 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
         d = Math.hypot(Math.max(0, Math.abs(u) - 17), Math.max(0, Math.abs(v) - 17)),
         y = tanah() + LANTAI;
       if (d < 70 && !muat) muat = unduh().catch(e => console.warn('cahaya dalam masjid gagal dimuat:', e));
-      const dekat = besar && d < 14 && k.position.y > y && k.position.y < y + 9;
+      // bahan lantainya baru ada sesudah daerah masjid termuat; sebelum itu belum ada yang memantul
+      const dekat = besar && U.gfLantaiV.value && d < 14 && k.position.y > y && k.position.y < y + 9;
       if (!dekat) {
         U.gfLantaiS.value[3] = 0;
         return;
