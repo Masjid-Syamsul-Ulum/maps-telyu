@@ -571,7 +571,7 @@ export function salat({ D, F, LT, msu, titik3, undi }) {
   const alih = f => {
     D.sulih({ tembok: 'catdalam', hias: 'catdalam', bilah: 'bilahdalam' });
     f();
-    D.sulih();
+    D.sulih(D.sulihDasar);
   };
   return { alih, arah, titik: titik3, ruang, sekat: isiSekat.bawah, kotak, batang, bidang, plafon, lampu };
 }

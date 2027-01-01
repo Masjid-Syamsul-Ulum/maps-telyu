@@ -89,8 +89,8 @@ function papan(g, x0, y0, w, h, i) {
     x += l + h * 0.1;
   }
   g.fillRect(x0 + w * 0.16, y0 + h * 0.8, w * (0.4 + 0.28 * undi(i, 1)), h * 0.07);
-  // luntur, debu, dan lelehan air dari tepi atas
-  for (let k = 0; k < 46; k++) {
+  // sedikit luntur karena matahari
+  for (let k = 0; k < 20; k++) {
     const x = x0 + w * undi(i, k, 2),
       t = h * (0.2 + 0.8 * undi(i, k, 3));
     g.fillStyle = k & 1 ? `rgba(40,36,30,${0.1 * undi(k, i, 4)})` : `rgba(206,200,186,${0.16 * undi(k, i, 4)})`;

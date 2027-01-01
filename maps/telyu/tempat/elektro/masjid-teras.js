@@ -157,7 +157,7 @@ function bawahAtap(T) {
 
 export function bahanTeras(T, K, foto) {
   const std = o => new T.MeshStandardMaterial({ vertexColors: true, ...o });
-  K.BAHAN.kisi = ['kisi', kisiBintang(T), 0.4];
+  K.BAHAN.kisi = ['kisimasjid', kisiBintang(T), 0.4];
   K.BAHAN.andesit = ['andesit', std({ map: foto(T, 'andesit.webp', [104, 101, 96]), roughness: 0.86 }), 3.6];
   K.BAHAN.batupecah = ['batupecah', std({ map: foto(T, 'pecah.webp', [104, 101, 90]), roughness: 0.92 }), 3];
   K.BAHAN.lantaihijau = ['lantaihijau', std({ map: foto(T, 'hijau.webp', [72, 114, 89]), roughness: 0.5 }), 7];

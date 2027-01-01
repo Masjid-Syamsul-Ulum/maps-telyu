@@ -241,6 +241,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/elektro/masjid-wudu.js` | Tempat wudu untuk Tinggi dan Ultra: granit mengilap, roster bata tembus, papan berkeran, rak siku, dan alas karet |
 | `tempat/elektro/masjid-vip.js` | Gerbang VIP dan dinding kiblat dari luar untuk Tinggi dan Ultra: sayap melengkung, tiang marmer jingga, ubin teras, dan cat mengelupas |
 | `tempat/elektro/masjid-rincian.js` | Rincian masjid: sekat kayu berkisi, lantai batu dan plafon selasar, loker, undakan serambi, lampu dan sekat aula |
+| `tempat/elektro/masjid-cat.js` | Cat dinding luar dan ubin batu menara masjid: bersih seperti di foto, tidak ikut noda dinding kampus |
 | `tempat/elektro/masjid-jalan.js` | Jalan masuk masjid dari jalan kampus: paving bermotif merah, trotoar, selokan, rangka baliho, dan hamparan batu sampai plaza |
 | `tempat/elektro/sukabirus.js` | Jalan Sukabirus di timur masjid: gerbang keluar motor, pagar dan pohon kampus, pos jaga, dan deret kios di seberangnya. Hanya sejauh yang terlihat di foto |
 | `tempat/elektro/sukabirus-gambar.js` | Gambar isi kios dan papan namanya, dilukis di kanvas |

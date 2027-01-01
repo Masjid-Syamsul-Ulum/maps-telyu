@@ -1,6 +1,7 @@
 // Bangunan lingkar Fakultas Elektro: gedung C sampai G, N, O, P, Student Center, kantin, los, dan masjid. Dipanggil index.js.
 import { GEDUNG, PI, kot, S, LORONG, LOS, PENDOPO, PUSAT, PARKIR, PMOTOR, TOKO } from './denah.js';
 import { masjid } from './masjid.js';
+import { catMasjid } from './masjid-cat.js';
 import { sukabirus } from './sukabirus.js';
 import { rinci } from '../../perkakas/rinci.js';
 import { fasad, undi } from '../../perkakas/fasad.js';
@@ -873,7 +874,10 @@ export async function bangunan(K, T) {
     D.limas(p, 2.5, 0.9, '#c9c8c1', { b: 'seng', lebih: 0.8 });
   }
   await K.jeda();
-  await masjid(K, D, F, T);
+  const luaran = K.ringkas ? null : catMasjid(T, K, D);
+  luaran?.dinding();
+  await masjid(K, D, F, T, luaran);
+  luaran?.selesai();
   // pendopo joglo dan pagar batu bergaya candi di depannya
   await K.jeda();
   D.kotak(-866.7, 206, 18, 16, 0, 0.75, 0.02, '#d8c48c');

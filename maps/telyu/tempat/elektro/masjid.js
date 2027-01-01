@@ -19,7 +19,7 @@ import { undi } from '../../perkakas/fasad.js';
 const PUTAR = 0.3661,
   BATU = '#c9bfad',
   GADING = '#dcd6c8',
-  BIRU = '#a9b7bb',
+  BIRU = '#acb6b4',
   LIS = '#8d99a1',
   KAYU = '#8a563c',
   GELAP = '#1d2224';
@@ -79,7 +79,7 @@ function parket(T, hp) {
 
 const BETON = '#a29f94';
 
-export async function masjid(K, D, F, T) {
+export async function masjid(K, D, F, T, luaran = null) {
   const hp = K.ringkas; // K.luarSaja = game: isi ruang salat tidak dibuat dan cerminnya tidak dimuat, yang tampak dari luar sama
   K.BAHAN.kisi ||= ['kisi', kisi(T, hp), 0.95];
   K.BAHAN.parket ||= ['parket', parket(T, hp), 1.2];
@@ -182,7 +182,7 @@ export async function masjid(K, D, F, T) {
     kiblat = rinci && vip({ D, F, S: rinci, C, titik3, undi });
   const isi = rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, undi, tanam: halamannya?.semai }),
     tepi = luar({ hp, D, F, C, muka, petak, kotak, titik3, undi, semai: isi.semai }),
-    genting = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU });
+    genting = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU, luaran });
   for (const [u0, t0] of [
     [11, -18],
     [11, 11],
@@ -190,6 +190,7 @@ export async function masjid(K, D, F, T) {
     [-18, 11],
   ]) {
     const m = muka(u0, u0 + 7, t0, t0 + 7);
+    luaran?.menara();
     // sisi yang menghadap ruang salat dibuka: di sana dindingnya digambar bersama ruangnya, di garis 13,6 m
     D.dinding(petak(u0, u0 + 7, t0, t0 + 7), 0, DAK, BATU, { lewat: [t0 > 0 ? 0 : 2, u0 > 0 ? 3 : 1] });
     {
@@ -204,6 +205,7 @@ export async function masjid(K, D, F, T) {
       if (u0 > 0 === t0 > 0) g(7 - lg, 7, 0, DAK, BATU, { b: 'tembok' });
       else g(0, lg, 0, DAK, BATU, { b: 'tembok' });
     }
+    luaran?.dinding();
     D.plat(petak(u0, u0 + 7, t0, t0 + 7), DAK, BETON);
     genting.tepiMenara(u0, t0, HS);
     for (const n of ['B', 'U', 'T', 'S']) {
@@ -214,9 +216,6 @@ export async function masjid(K, D, F, T) {
         continue;
       }
       if (!hp) {
-        // sambungan batu tempel 60 x 120 cm
-        for (let v = 0.6; v < HS - 0.1; v += 0.6) f(0, f.L, v - 0.01, v + 0.01, '#b3a37f', { maju: 0.012 });
-        for (let u = 1.2; u < f.L - 0.3; u += 1.2) f(u - 0.01, u + 0.01, 0.6, HS, '#b5a583', { maju: 0.012 });
         // kaki dinding lembap dan berlumut
         kiblat.kaki(f, 0, f.L, 0.15, 0.95, '#a08d69', 0.02);
       }

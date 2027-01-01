@@ -1,11 +1,11 @@
 // Atap Masjid Syamsul Ulum dari foto udara: genteng dua tingkat yang belang karena diganti sebagian demi sebagian, dak beton di
 // sekelilingnya, tembok tepi, kaca limas di atas dinding kiblat, dan tandon air. Tingginya dihitung dari dua foto dengan menyamakan
 // letak kameranya: dak 9,5 m, tepi genteng 11 m, patahan 14,4 m, puncak 22 m.
-//   const A = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU });   sesudah alat gambar masjid.js siap
+//   const A = atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU, luaran });   sesudah alat gambar masjid.js siap
 //   A.tengah(), A.kiblat(), A.tandon(), A.seng(lembar)      DAK = tinggi dak, dipakai menara sudut dan tritisan
 export const DAK = 9.5;
 
-export function atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU }) {
+export function atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU, luaran }) {
   const cat = F.cat,
     MARUN = cat('#6f3a3a'),
     MERAH = cat('#b3262d'),
@@ -187,8 +187,10 @@ export function atap({ hp, D, F, C, petak, kotak, titik3, undi, msu, LIS, BATU }
   function tepiMenara(u0, t0, HS) {
     const s = u0 > 0 ? u0 + 7 - 0.25 : u0,
       e = t0 > 0 ? t0 + 7 - 0.25 : t0;
+    luaran?.menara();
     kotak(s, s + 0.25, t0, t0 + 7, DAK, HS, BATU);
     kotak(u0 > 0 ? u0 : u0 + 0.25, u0 > 0 ? u0 + 6.75 : u0 + 7, e, e + 0.25, DAK, HS, BATU);
+    luaran?.dinding();
   }
 
   // paviliun: lembar seng gelombang miring di balik lisplang, dan dinding panelnya
