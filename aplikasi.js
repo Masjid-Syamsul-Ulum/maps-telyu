@@ -370,10 +370,10 @@ try {
   tahap('Menyalakan matahari…');
   map.ikut(kamera, 0);
   if (map.panaskan) await Promise.race([map.panaskan(), new Promise(f => setTimeout(f, 60000))]);
-  // daerah tempat mulai ikut ditunggu sebentar, karena kamera pembuka langsung memandangnya. Sesudah ikut(): peta bayangannya
-  // baru ada di sana. Kalau belum selesai, sisanya ditunggu waktu tombolnya ditekan
+  // daerah tempat mulai ikut ditunggu, karena kamera pembuka langsung masuk ke sana. Sesudah ikut(): peta bayangannya baru
+  // ada di sana. Ditunggu di sini, bukan sambil menggambar, karena di perangkat lambat keduanya saling menahan
   const siapMulai = letakLama ? Promise.resolve() : map.siap(...M.jelajah.tempat[0].jalan, 60).catch(() => {});
-  await Promise.race([siapMulai, new Promise(f => setTimeout(f, 8000))]);
+  await Promise.race([siapMulai, new Promise(f => setTimeout(f, 40000))]);
   el('pesan').remove();
   const masuk = () => {
     ukur();

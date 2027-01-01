@@ -365,7 +365,7 @@ export function lintasan({ T, kamera, J, info, tajuk = () => [] }) {
         if (A && mundur && separuh < 0.16) mau = arah;
         else if (Math.hypot(dx, dz) < 0.3 * P[b].distanceTo(P[a])) mau = separuh > 0.5 && B ? arahAwal(B) : arah;
         tunduk = -jepit(y / 75, 0, 0.42) + (tegak < 0 ? Math.max(-0.42, tegak * 0.35) : 0);
-        if (dari) tunduk = Math.asin(jepit(tegak, -1, 1)) * 0.8;
+        if (dari) tunduk = Math.max(-0.36, Math.asin(jepit(tegak, -1, 1)) * 0.7); // masjidnya tetap di layar
       }
       if (luar && separuh > 0.5 && turun === lama && tegak < -0.15) turun = t;
       arah = putar(arah, mau);
