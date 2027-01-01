@@ -288,7 +288,13 @@ export async function cahaya(
       lgt = halus(-0.62, -0.05, vd.y);
     const setinggi = cam.position.y - tanah;
     const didalam = Dl?.terang(cam) || 0;
-    if (P) P.atur.y = 0.07 + 0.09 * didalam + 0.3 * (Dl?.aula(cam) || 0); // jendela yang menyilaukan memendar di lensa
+    if (P) {
+      const aula = Dl?.aula(cam) || 0;
+      P.atur.y = 0.07 + 0.02 * didalam + 0.3 * aula; // jendela yang terang memendar tipis di lensa
+      // pajanan ruang dibatalkan untuk yang di luar; di aula tidak, karena aulanya sendiri di luar kotak ruang salat
+      const luar = Math.max(0, didalam - 0.42 * aula);
+      P.luar(Math.min(1, 1.5 * luar), luar && Dl.sumbu(cam));
+    }
     const tuju =
       (1 + BUKA * didalam) *
       (P

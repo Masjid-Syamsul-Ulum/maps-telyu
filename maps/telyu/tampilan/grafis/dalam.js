@@ -2,7 +2,7 @@
 //   bahanDalam(T, bahan, { lantai })   dipanggil masjid-salat.js untuk tiap bahan di dalam masjid
 //   const D = dalam(T, { renderer, scene, akar, besar, sembunyi })   dipanggil tampilan/cahaya.js
 //   D.ikut(kamera, J)   memuat cahayanya waktu kamera mendekat, dan menggambar pantulan lantai kalau kamera di dalam
-//   D.terang(kamera)    0 di luar, 1 di tengah ruang: kamera di dalam ruang membuka pajanannya, jadi luar jendela menyilaukan
+//   D.terang(kamera)    0 di luar, 1 di tengah ruang: kamera di dalam ruang membuka pajanannya, dan luar jendelanya diredupkan pasca.js
 // Kisi umum (tampilan/panggang/ruang.js) selnya 2 meter, terlalu kasar untuk satu ruangan. Di sini selnya 1/3 meter, dan
 // tiap sel menyimpan enam arah berwarna: langit-langit ikut jingga oleh lantai, dinding ikut terang oleh jendela.
 // Isinya dihitung alat/cahaya/dalam.cpp, disimpan di data/panggang/dalam-0..5.webp (+u -u +t -t atas bawah).
@@ -188,7 +188,9 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
           lS /= max( 1.0 - dot( lS, vec3( .3 ) ), .03 );
           // jendela dan langit yang terpantul diredam: lapisan pernisnya sudah kusam, di foto 960 hanya samar
           float lM = dot( lS, vec3( .3, .5, .2 ) );
-          lS *= mix( 1.0, .4, lH ) / ( 1.0 + lM / .9 );
+          // halaman yang terik mentok sedikit di atas terang dinding: matanya sudah terbiasa dengan ruangan
+          float lSilau = max( lM - .05, 0.0 );
+          lS *= mix( 1.0, .4, lH ) * ( min( lM, .05 ) + lSilau / ( 1.0 + lSilau / .05 ) ) / max( lM, 1e-4 );
           float lF = .045 + .955 * pow( 1.0 - max( lE.y, 0.0 ), 5.0 );
           lF *= mix( 1.0, .55, smoothstep( .02, .5, lF ) ) * LAPIS;
           outgoingLight = totalDiffuse * ( 1.0 - lF ) + lS * lF + reflectedLight.directSpecular;
@@ -200,7 +202,7 @@ export function bahanDalam(T, m, { lantai = 0, kasar = 0.05, cat = 0 } = {}) {
       .replaceAll('LAPIS', lantai.toFixed(2));
   };
   const k = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k() + '|gflantai12' + lantai + kasar;
+  m.customProgramCacheKey = () => k() + '|gflantai14' + lantai + kasar;
   return m;
 }
 
@@ -210,6 +212,7 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
     p = new T.Vector3(),
     t = new T.Vector3(),
     bid = new T.Plane(),
+    mS = new T.Matrix4(),
     v4 = new T.Vector4(),
     q4 = new T.Vector4(),
     letak = bersama.gfDalamL.value;
@@ -378,6 +381,15 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       const rendah = u > 17.4 && Math.abs(v) < 16 && k.position.y < y + 3;
       if (rendah) cermin(k, tanah() + SERAMBI, J, bentuk.serambi);
       else cermin(k, y, J, bentuk.ruang);
+    },
+    // matriks dari ruang kamera ke sumbu masjid (u, tinggi, t), untuk memilah mana yang di luar bangunan (pasca.js)
+    sumbu(k) {
+      const [x, z] = [akar.position.x + DALAM.pusat[0], akar.position.z + DALAM.pusat[1]],
+        [a, b, c, d] = [...DALAM.U, ...DALAM.T];
+      k.updateMatrixWorld();
+      return mS
+        .set(a, 0, b, -a * x - b * z, 0, 1, 0, -tanah(), c, 0, d, -c * x - d * z, 0, 0, 0, 1)
+        .multiply(k.matrixWorld);
     },
     // 0..1: kamera di bawah atap lengkung aula
     aula(k) {

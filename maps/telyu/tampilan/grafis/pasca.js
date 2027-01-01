@@ -10,8 +10,11 @@ const VS = 'varying vec2 v; void main() { v = uv; gl_Position = vec4( position.x
 // pajanan, mata, nada, lalu warna: dipakai gambar utama dan gambar kecil di atasnya
 const WARNA = `${GLSL_NADA} uniform sampler2D tMata;
   uniform vec4 uAtur;
+  float gfBuka() {
+    return uAtur.x * clamp( pow( .32 / max( texture2D( tMata, vec2( .5 ) ).r, .01 ), .62 ), .82, 2.1 );
+  }
   vec3 gfCahaya( vec3 c ) {
-    return c * uAtur.x * clamp( pow( .32 / max( texture2D( tMata, vec2( .5 ) ).r, .01 ), .62 ), .82, 2.1 );
+    return c * gfBuka();
   }
   vec3 gfWarnai( vec3 c ) {
     c = gfNada( c * vec3( 1.02, .978, 1.0 ) + vec3( .0052, .0041, .0039 ) );
@@ -40,6 +43,8 @@ const DALAM = `uniform sampler2D tDalam;
 
 // Penajaman tepi dimatikan: foto drone kampus lebih lembut dari gambar ini di tiap jarak, dan penajaman memberi garis putih bergerigi di tepi atap
 const TAJAMKAN = 0;
+// bukaan untuk halaman yang dilihat dari dalam ruang: setara bukaan waktu berdiri di luar, berapa pun terang ruangannya
+const SILAU = 1.75;
 export function pasca(T, { renderer: r, mutu }) {
   const kam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
     segi = new T.Mesh(new T.PlaneGeometry(2, 2));
@@ -242,8 +247,17 @@ export function pasca(T, { renderer: r, mutu }) {
   const mAkhir = bahan(
     `${WARNA} ${DALAM} uniform sampler2D a, tTeduh, tPendar, tBerkas;
       uniform vec2 px;
-      uniform float uBerkas, uWaktu;
+      uniform float uBerkas, uWaktu, uLuar;
+      uniform mat4 uRuang;
       varying vec2 v;
+      // 1 = di luar bangunan tempat kamera berada. Kotaknya: ruang salat dengan selasarnya, dan serambi utara
+      float diLuar( vec2 u ) {
+        vec3 p = ( uRuang * vec4( letak( u, jauhnya( u ) ), 1.0 ) ).xyz;
+        vec2 a = max( vec2( - 16.1, - 20.5 ) - p.xz, p.xz - vec2( 16.1, 16.1 ) ), b = abs( p.xz - vec2( 22.5, 0.0 ) ) - vec2( 6.0, 11.6 );
+        // langit di balik jendela atas menempel di luar dindingnya
+        float atas = min( p.y - 8.28, max( abs( p.x ) - 13.64, max( p.z - 13.64, - 11.34 - p.z ) ) ) * 40.0;
+        return smoothstep( 0.0, .5, max( max( min( max( a.x, a.y ), max( b.x, b.y ) ), p.y - 9.3 ), atas ) );
+      }
       void main() {
         vec3 c = texture2D( a, v ).rgb;
         float j = jauhnya( v );
@@ -278,6 +292,13 @@ export function pasca(T, { renderer: r, mutu }) {
         c *= mix( ao, 1.0, smoothstep( .8, 3.5, l ) * .55 ) * mix( vec3( 1.0 ), vec3( 1.03, 1.0, .97 ),
           ( 1.0 - ao ) * .5 );
         c *= mix( .62, 1.0, t.y );
+        // mata menyesuaikan diri ke tiap bagian: halaman yang terlihat dari dalam ruang tidak ikut diterangkan bersama ruangannya.
+        // Lima titik, supaya tepi kusen dan daun tidak bergerigi
+        if ( uLuar > 0.0 ) {
+          float q = diLuar( v ) * 2.0 + diLuar( v + vec2( px.x, 0.0 ) ) + diLuar( v - vec2( px.x, 0.0 ) )
+            + diLuar( v + vec2( 0.0, px.y ) ) + diLuar( v - vec2( 0.0, px.y ) );
+          c *= mix( 1.0, min( 1.0, SILAU / gfBuka() ), uLuar * q / 6.0 );
+        }
         // makin tebal udaranya makin kelihatan
         c += texture2D( tPendar, v ).rgb * uAtur.y;
         c += vec3( 1.0, .93, .82 ) * texture2D( tBerkas, v ).r * uBerkas * ( 1.0 - exp( - j / 420.0 ) );
@@ -298,10 +319,13 @@ export function pasca(T, { renderer: r, mutu }) {
       px: px(),
       uAtur: { value: new T.Vector4(1, 0.07, 1.11, 0.2) },
       uBerkas: { value: 0 },
+      uLuar: { value: 0 },
+      uRuang: { value: new T.Matrix4() },
       uWaktu: { value: 0 },
     },
     {
       defines: {
+        SILAU: SILAU.toFixed(2),
         ...(mutu.teduh ? { TEDUH: mutu.teduh.toFixed(1) } : {}),
         ...(mutu.tajam * TAJAMKAN ? { TAJAM: (mutu.tajam * TAJAMKAN).toFixed(2) } : {}),
       },
@@ -466,6 +490,11 @@ export function pasca(T, { renderer: r, mutu }) {
       mataSiap = false;
     },
     atur: mAkhir.uniforms.uAtur.value,
+    // seberapa penuh yang di luar bangunan memakai bukaan halaman (0 = tidak diubah); m = dari ruang kamera ke sumbu bangunan, lihat dalam.js
+    luar(penuh, m) {
+      mAkhir.uniforms.uLuar.value = penuh;
+      if (m) mAkhir.uniforms.uRuang.value.copy(m);
+    },
     get wadah() {
       return utama;
     },
