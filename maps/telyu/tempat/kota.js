@@ -3,7 +3,7 @@
 //   akar.add(kota(T, { gambar, guna, papan, hp }));     guna(x, z) = peta guna lahan di tempat/tult/
 import { kumpulan, bahanSekitar, ragamAtap, jalanSelatan } from './sekitar.js';
 import { keadaan } from '../tampilan/grafis/inti.js';
-import { diKampus } from './kampus.js';
+import { diKampus, diSukabirus } from './kampus.js';
 const PUSAT = [-25, -30],
   PI = Math.PI,
   SEL = 62;
@@ -1093,7 +1093,7 @@ export function kota(T, { gambar, guna, papan, hp = false }) {
               pohon.push([X, Z, R(3, 5.6), R(3.6, 6.4)]);
             continue;
           }
-          const bentrok = kena(X, Z, L * 0.35),
+          const bentrok = kena(X, Z, L * 0.35) || diSukabirus(X, Z, L * 0.45),
             taruh = p => {
               if (bentrok) lewat++;
               else pohon.push(p);

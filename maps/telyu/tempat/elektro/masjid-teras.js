@@ -673,5 +673,5 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     roset(u, t, y, daun * 4, r * 1.15, 0.045, [1.25, 1.45, 0.8], false);
     semak(u, t, y, r * 0.5, daun * 4, { tinggi: 0.8, besar: 0.15, w: [1.1, 1.25, 0.8] });
   };
-  return { semai, pagar, pipi, tiang, serambi, plaza, aula, semak, roset, pot };
+  return { hijau, hampar, semai, pagar, pipi, tiang, serambi, plaza, aula, semak, roset, pot };
 }

@@ -119,6 +119,14 @@ const dalam = (p, x, z) => {
   return c;
 };
 // aspal lapangan latihan: x0, z0, x1, z1 (latihan.js)
+// sekitar Jalan Sukabirus di timur masjid: rumah dan kiosnya dibuat sendiri (elektro/sukabirus.js), jadi kampung acak tidak ditaruh
+// di sini. sela = meter tambahan di sekelilingnya
+export const diSukabirus = (x, z, sela = 0) => {
+  const u = (x + 675.8) * 0.934 + (z - 409.5) * 0.358,
+    t = (x + 675.8) * -0.355 + (z - 409.5) * 0.935;
+  if (u > -66 - sela && u < 64 + sela && t > 56 - sela && t < 150 + sela) return true;
+  return u > -118 - sela && u < 0 && Math.abs(t - 115) < 9 + sela; // lewat batas foto hanya badan jalannya yang dikosongkan
+};
 export const diKampus = (x, z) => WILAYAH.some(p => dalam(p, x, z));
 // sumbu jalan yang dipakai lebih dari satu daerah: [titik, lebar]
 export const JALAN = {
@@ -286,7 +294,8 @@ export const JALAN = {
   // jalan raya di selatan kampus, jalan masuk gerbang tengah, dan jalan di belakang gedung ekonomi
   raya: [
     [
-      [-640, 484],
+      [-641.1, 505.1],
+      [-628.4, 490.8],
       [-612, 473],
       [-582, 459],
       [-552, 451.5],

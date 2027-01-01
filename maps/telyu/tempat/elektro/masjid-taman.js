@@ -1,38 +1,29 @@
 // Taman di halaman Masjid Syamsul Ulum untuk Tinggi dan Ultra: hamparan daun rapat, pakis, pakis sarang burung, dan puring merah.
 //   bahanTaman(T, K, foto)   bahan daunnya; dipanggil bahanTeras di masjid-teras.js
 //   const E = taman({ D, msu, titik3, undi });  E.barat();  E.plaza();  E.hamparan(b, u0, u1, t0, t1, y, tinggi)
-// Jenis dan letaknya dari foto halaman. Gambar daunnya buatan sendiri, lihat alat/bahan/taman.py. HP dan Ringan tidak memuatnya.
-// daun di foto lebih kelabu daripada gambarnya (perbandingan merah, hijau, dan birunya diukur di foto 653, 661, dan 669)
-export const PUDAR = T => new T.Color(1.3, 0.98, 2.6);
-
+// Jenis dan letaknya dari foto halaman. Daunnya foto CC0, lihat alat/bahan/taman.py. HP dan Ringan tidak memuatnya.
 export function bahanTaman(T, K, foto) {
   // tanpa kilap: hamparan daun sungguhan tidak memutih waktu dilihat rata melawan matahari
   const std = o =>
     new T.MeshPhysicalMaterial({ vertexColors: true, specularIntensity: 0, roughness: 1, envMapIntensity: 0, ...o });
   K.BAHAN.helaian = [
     'helaian',
-    std({
-      color: PUDAR(T),
-      map: foto(T, 'helaian.webp', [84, 122, 52]),
-      alphaTest: 0.4,
-      side: T.DoubleSide,
-      roughness: 0.85,
-    }),
+    std({ map: foto(T, 'helaian.webp', [84, 122, 52]), alphaTest: 0.4, side: T.DoubleSide, roughness: 0.85 }),
     1,
   ];
-  K.BAHAN.rimbun = ['rimbun', std({ color: PUDAR(T), map: foto(T, 'rimbun.webp', [66, 104, 36]) }), 1.5];
+  K.BAHAN.rimbun = ['rimbun', std({ map: foto(T, 'rimbun.webp', [66, 104, 36]) }), 1.5];
+  K.BAHAN.serasah = ['serasah', std({ map: foto(T, 'serasah.webp', [96, 74, 54]) }), 2.3];
   K.BAHAN.kerikil = ['kerikil', std({ map: foto(T, 'kerikil.webp', [112, 108, 100]) }), 1.5];
-  K.BAHAN.rumpun = ['rumpun', std({ color: new T.Color(1.4, 1, 1.7), map: foto(T, 'rumpun.webp', [48, 76, 34]) }), 1.3];
+  K.BAHAN.rumpun = ['rumpun', std({ map: foto(T, 'rumpun.webp', [48, 76, 34]) }), 1.3];
 }
 
 export function taman({ D, titik3, undi }) {
   const arah = (u, y, t) => [0.934 * u - 0.355 * t, y, 0.358 * u + 0.935 * t],
     TAU = Math.PI * 2;
-  // helai panjang yang melengkung. kol: 0 pakis, 1 sarang burung, 2 pita, 3 pita bertepi pucat, atau [kolom, baris] daun lebar
+  // helai yang melengkung. kol: 0 dan 7 pakis, 1 sarang burung, 2 pita, 3 pita bertepi pucat, 4 lonjong, 5 bergerigi, 6 jelatang
   const helai = (p, a, n, l, b, kol, w, jatuh = 0.5, seg = 3, lipat = 0) => {
     const [c, s] = [Math.cos(a), Math.sin(a)],
       d = Math.sqrt(Math.max(0, 1 - n * n)),
-      lebar = Array.isArray(kol),
       q = e => [p[0] + c * d * l * e, p[1] + s * d * l * e, p[2] + n * l * e - jatuh * l * e * e];
     for (let i = 0; i < seg; i++) {
       const e = [i / seg, (i + 1) / seg],
@@ -59,14 +50,14 @@ export function taman({ D, titik3, undi }) {
                 [0.5 + k / 2, e[0]],
                 [0.5 + k / 2, e[1]],
                 [0.5, e[1]],
-              ].map(([x, y]) => [(kol + 0.01 + 0.98 * x) / 4, 0.004 + 0.992 * y]),
+              ].map(([x, y]) => [(kol + 0.01 + 0.98 * x) / 8, 0.004 + 0.992 * y]),
               gelap: [gelap[0] * 0.8, gelap[0], gelap[1], gelap[1] * 0.8],
             },
           );
         continue;
       }
       D.bidang(
-        lebar ? 'dauntaman' : 'helaian',
+        'helaian',
         [
           [A[0] - s * b, A[1] + c * b, A[2]],
           [A[0] + s * b, A[1] - c * b, A[2]],
@@ -81,11 +72,7 @@ export function taman({ D, titik3, undi }) {
             [1, e[0]],
             [1, e[1]],
             [0, e[1]],
-          ].map(([x, y]) =>
-            lebar
-              ? [(kol[0] + 0.03 + 0.94 * x) / 4, (kol[1] + 0.02 + 0.96 * y) / 4]
-              : [(kol + 0.01 + 0.98 * x) / 4, 0.004 + 0.992 * y],
-          ),
+          ].map(([x, y]) => [(kol + 0.01 + 0.98 * x) / 8, 0.004 + 0.992 * y]),
           gelap: [e[0], e[0], e[1], e[1]].map(v => 0.42 + 0.58 * Math.min(1, v * 1.7)),
         },
       );
@@ -96,53 +83,96 @@ export function taman({ D, titik3, undi }) {
     0.22 * Math.sin(u * 2.3 + 1.7 * Math.sin(t * 1.1)) +
     0.18 * Math.sin(t * 3.1 + u * 0.9) +
     0.1 * Math.sin(u * 5.7 - t * 4.3);
-  // gundukan daun: permukaan bergelombang bergambar daun rapat, lalu daun sungguhan yang mencuat di atasnya
-  const hamparan = (b, u0, u1, t0, t1, y, tinggi, { w = [1, 1, 1], rapat = 55 } = {}) => {
-    const m = b === 'rimbun' ? 1.5 : 1.3,
-      nu = Math.ceil((u1 - u0) / 0.34),
-      nt = Math.ceil((t1 - t0) / 0.34),
-      // tepinya tidak lurus: mundur-maju sampai 0,3 m, dan tingginya habis di sana
-      h = (u, t) => {
-        const g = 0.3 * gelombang(u * 1.7 + 3, t * 1.7),
+  // satu rumpun kecil. Jenisnya: pita = ruellia, belang = lili paris, lonjong dan gerigi = penutup tanah berdaun kecil
+  const serumpun = (u, t, y, jenis, l, w) => {
+    const daunan = jenis === 'lonjong' || jenis === 'gerigi',
+      n = daunan ? 15 : jenis === 'belang' ? 13 : 9;
+    for (let i = 0; i < n; i++) {
+      const q = undi(i, u, 206),
+        a = i * 2.39996 + TAU * undi(u, t, 204),
+        k = 0.62 + 0.62 * undi(i, t, 203),
+        W = [w[0] * k * (0.92 + 0.3 * undi(t, i, 205)), w[1] * k, w[2] * k];
+      if (daunan) {
+        // daun kecil di tangkai yang menyebar: makin ke tengah makin tinggi
+        const e = Math.sqrt((i + 0.5) / n),
+          r = 0.17 * e + 0.05 * q;
+        helai([u + r * Math.cos(a), t + r * Math.sin(a), y + l * (1.05 - 0.75 * e * e) * (0.7 + 0.5 * q)], a + q - 0.5, 0.5 - 0.6 * e + 0.3 * q,
+          0.085 + 0.055 * undi(i, t, 207), jenis === 'gerigi' ? 0.036 : 0.021, jenis === 'gerigi' ? 5 + (i & 1) : 4, W, 0.35, 1); // prettier-ignore
+      } else
+        helai([u + 0.05 * Math.cos(a), t + 0.05 * Math.sin(a), y], a, jenis === 'belang' ? 0.35 + 0.5 * q : 0.5 + 0.48 * q,
+          l * (0.75 + 0.6 * undi(i, t, 207)), jenis === 'belang' ? 0.013 : 0.019,
+          jenis === 'belang' ? 3 : 2, W, jenis === 'belang' ? 0.75 : 0.5, 2); // prettier-ignore
+    }
+  };
+  // bedeng yang tumbuhnya tidak rata: daun rapat hanya di gerumbul, di sela-selanya tanah berserasah tampak.
+  // penuh 0..1 = berapa banyak tanahnya yang tertutup; tiap jenis mengelompok sendiri-sendiri
+  const hamparan = (
+    b,
+    u0,
+    u1,
+    t0,
+    t1,
+    y,
+    tinggi,
+    { w = [1, 1, 1], rapat = 13, penuh = 0.8, jenis = ['lonjong', 'gerigi'] } = {},
+  ) => {
+    const m = b === 'rimbun' ? 1.1 : 1.2,
+      nu = Math.ceil((u1 - u0) / 0.28),
+      nt = Math.ceil((t1 - t0) / 0.28),
+      // 0 = tanah terbuka, 1 = tengah gerumbul; habis tak beraturan di tepi bedeng
+      lebat = (u, t) => {
+        const g = 0.45 * gelombang(u * 1.7 + 3, t * 1.7),
           e = Math.min(u - u0, u1 - u, t - t0, t1 - t) - g;
-        return e <= 0 ? -0.12 : tinggi * Math.min(1, e / 0.32) ** 0.6 * (0.3 + 1.2 * gelombang(u, t));
+        return Math.min(
+          1,
+          e / 0.35 + 0.35,
+          (gelombang(u * 0.8, t * 0.8) + 0.35 * gelombang(u * 2.9, t * 3.3) - 1.2 + penuh) * 3.2,
+        );
       },
       P = (i, j) => {
         const u = u0 + ((u1 - u0) * i) / nu,
-          t = t0 + ((t1 - t0) * j) / nt;
-        return [u, t, h(u, t)];
+          t = t0 + ((t1 - t0) * j) / nt,
+          f = lebat(u, t);
+        return [u, t, f <= 0 ? -0.06 : tinggi * 0.5 * f * (0.45 + gelombang(u * 2, t * 2)), f];
       };
     for (let i = 0; i < nu; i++)
       for (let j = 0; j < nt; j++) {
         const Q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)];
-        if (Q.every(q => q[2] < 0)) continue;
+        if (Q.every(q => q[3] <= 0)) continue;
         const du = Q[0][2] + Q[3][2] - Q[1][2] - Q[2][2],
           dt = Q[0][2] + Q[1][2] - Q[2][2] - Q[3][2];
         D.bidang(
           b,
           Q.map(([u, t, z]) => titik3(u, t, y + z)),
           arah(du / 2.6, 1, dt / 2.6),
-          w,
-          {
-            uv: Q.map(([u, t]) => [u / m, t / m]),
-            gelap: Q.map(q => 0.4 + 0.6 * Math.min(1, Math.max(0, q[2]) / (tinggi * 0.95))),
-          },
+          w.map(v => v * 0.8),
+          { uv: Q.map(([u, t]) => [u / m, t / m]), gelap: Q.map(q => 0.3 + 0.55 * Math.min(1, Math.max(0, q[3]))) },
         );
       }
     const N = Math.round((u1 - u0) * (t1 - t0) * rapat);
     for (let i = 0; i < N; i++) {
       const u = u0 + (u1 - u0) * undi(i, u0, 201),
         t = t0 + (t1 - t0) * undi(i, t0, 202),
-        z = h(u, t);
-      if (z < 0.03) continue;
-      const k = 0.7 + 0.75 * undi(i, u1, 203),
-        a = TAU * undi(i, t1, 204),
-        l = 0.1 + 0.07 * undi(i, 207, u0),
-        W = [w[0] * k * (0.95 + 0.3 * undi(i, 205, u0)), w[1] * k, w[2] * k * 0.85];
-      if (b === 'rimbun') {
-        const terang = [1.35 * W[0], 1.45 * W[1], 1.2 * W[2]]; // gambar daunnya sendiri lebih gelap daripada hamparannya
-        helai([u, t, y + z - 0.02], a, 0.1 + 0.6 * undi(i, 206, t0), l, 0.036, [i % 4, 2], terang, 0.3, 2);
-      } else helai([u, t, y + z - 0.05], a, 0.3 + 0.55 * undi(i, 206, t0), l * 2, 0.026, 2, W, 0.5, 2);
+        f = lebat(u, t) + 0.25 * undi(i, u1, 208); // satu dua tumbuh lepas di luar gerumbulnya
+      if (f < 0.12) continue;
+      const z = Math.max(0, f) * tinggi * 0.5 * (0.45 + gelombang(u * 2, t * 2)),
+        j =
+          jenis[
+            Math.floor(
+              Math.min(
+                0.999,
+                Math.max(0, gelombang(u * 0.45 + 9, t * 0.5) * 1.5 - 0.25 + 0.3 * (undi(i, t1, 209) - 0.5)),
+              ) * jenis.length,
+            )
+          ];
+      serumpun(
+        u,
+        t,
+        y + Math.max(-0.02, z - 0.08),
+        j,
+        tinggi * (0.55 + 0.55 * undi(i, u0, 210)) * (0.6 + 0.4 * Math.min(1, f)),
+        w,
+      );
     }
   };
   // pakis: pelepah menyirip yang memancar lalu merunduk
@@ -206,8 +236,8 @@ export function taman({ D, titik3, undi }) {
 
   // bedeng di kaki dinding kiblat: penutup tanah lebat, pakis di tepi jalan, puring di kaki menara barat daya
   function barat() {
-    hamparan('rimbun', 5.9, 17.5, -23.8, -18, 0.05, 0.34, { w: [0.66, 0.6, 0.62] });
-    hamparan('rimbun', -18.2, -5.1, -25.3, -18, 0.04, 0.5, { w: [0.68, 0.6, 0.6] });
+    hamparan('rimbun', 5.9, 17.5, -23.8, -18, 0.05, 0.3, { penuh: 0.9 });
+    hamparan('rimbun', -18.2, -5.1, -25.3, -18, 0.04, 0.42, { penuh: 0.95 });
     sebar(-17.6, -5.6, -24.9, -20.4, 34, (u, t) => pakis(u, t, 0.4, 24, 0.7 + 0.22 * undi(u, t, 242)));
     sebar(6.6, 16.8, -22.9, -19.2, 16, (u, t) => pakis(u, t, 0.32, 22, 0.6 + 0.2 * undi(u, t, 242)));
     // lili paris bertepi pucat di dekat undakan
@@ -230,13 +260,41 @@ export function taman({ D, titik3, undi }) {
     );
   }
 
+  // tanah merah berserasah; terangnya berubah pelan supaya ulangan gambarnya tidak terbaca
+  const alas = (u0, u1, t0, t1, y = 0.038) => {
+    const nu = Math.ceil((u1 - u0) / 1.1),
+      nt = Math.ceil((t1 - t0) / 1.1);
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nt; j++) {
+        const Q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [u0 + ((u1 - u0) * a) / nu, t0 + ((t1 - t0) * b) / nt]); // prettier-ignore
+        D.bidang(
+          'serasah',
+          Q.map(([u, t]) => titik3(u, t, y)),
+          [0, 1, 0],
+          [1, 1, 1],
+          {
+            uv: Q.map(([u, t]) => [(u + 0.5 * gelombang(t, u)) / 2.3, (t + 0.5 * gelombang(u * 0.7, t * 0.6)) / 2.3]),
+            gelap: Q.map(([u, t]) => 0.62 + 0.42 * gelombang(u * 0.55, t * 0.5)),
+          },
+        );
+      }
+  };
   // kiri jalur plaza sampai depan serambi, balik tembok rendah, dan bak segi enam di kaki menara
   function plaza(yBak) {
-    hamparan('rumpun', 28.1, 32.2, -25.8, -13.4, 0.03, 0.4, { rapat: 95, w: [1.25, 1.3, 1.1] });
-    hamparan('rumpun', 18.2, 20, -26.7, -19, 0.03, 0.32, { rapat: 95, w: [1.25, 1.3, 1.1] });
+    alas(28, 39, -29.5, -13);
+    alas(30.4, 39, -13, 24);
+    alas(25.5, 38, 24, 46);
+    alas(18.1, 20, -28.5, -18.2);
+    hamparan('rumpun', 28.1, 33.4, -26.4, -13.2, 0.03, 0.36, {
+      penuh: 0.72,
+      jenis: ['pita', 'pita', 'lonjong', 'belang', 'pita', 'gerigi'],
+    });
+    hamparan('rumpun', 30.5, 32.6, -12, -4.5, 0.03, 0.3, { penuh: 0.6, jenis: ['pita', 'lonjong', 'pita'] });
+    hamparan('rumpun', 30.5, 33.4, 3, 13, 0.03, 0.34, { penuh: 0.5, jenis: ['gerigi', 'pita', 'lonjong'] });
+    hamparan('rumpun', 18.1, 20, -28, -18.6, 0.03, 0.3, { penuh: 0.7, jenis: ['gerigi', 'pita', 'lonjong'] });
     sebar(28.6, 31.6, -25.2, -14, 6, (u, t) => pakis(u, t, 0.2, 15, 0.55));
-    hamparan('rimbun', 18.4, 21.7, -17.7, -13, yBak, 0.3, { rapat: 60, w: [0.78, 0.7, 0.66] });
-    hamparan('rimbun', 21.4, 22.6, -16.6, -14, yBak, 0.24, { rapat: 60, w: [0.78, 0.7, 0.66] });
+    hamparan('rimbun', 18.4, 21.7, -17.7, -13, yBak, 0.3, { penuh: 1.05, rapat: 16 });
+    hamparan('rimbun', 21.4, 22.6, -16.6, -14, yBak, 0.24, { penuh: 1.05, rapat: 16 });
     sebar(19, 22, -17.2, -13.5, 12, (u, t) => pakis(u, t, yBak + 0.14, 20, 0.6 + 0.15 * undi(u, t, 242)));
     // yang merambat turun di dinding baknya
     for (const [u, t] of [
@@ -339,10 +397,10 @@ export function taman({ D, titik3, undi }) {
         D.tabung(x, z, q(j), y(j), y(j + 1), '#ece3c8', { n: 14, r1: q(j + 1) });
       }
     }
-    hamparan('rimbun', -24.4, -19.2, -2.75, -1.55, 0.02, 0.34, { w: [0.85, 0.85, 0.7] });
+    hamparan('rimbun', -24.4, -19.2, -2.75, -1.55, 0.02, 0.34, { penuh: 0.85 });
     sebar(-24, -19.8, -2.5, -1.8, 9, (u, t) => pakis(u, t, 0.16, 20, 0.62));
-    hamparan('rimbun', -26.2, -25, -10.4, -3.2, 0.02, 0.26, { w: [0.85, 0.85, 0.7] });
+    hamparan('rimbun', -26.2, -25, -10.4, -3.2, 0.02, 0.26, { penuh: 0.85 });
     sebar(-25.9, -25.2, -10, -3.6, 8, (u, t) => pakis(u, t, 0.12, 18, 0.6));
   }
-  return { beringin, selatan, helai, hamparan, pakis, sarang, puring, barat, plaza };
+  return { alas, serumpun, beringin, selatan, helai, hamparan, pakis, sarang, puring, barat, plaza };
 }

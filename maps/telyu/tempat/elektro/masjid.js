@@ -12,6 +12,7 @@ import { selasar as isiSelasar } from './masjid-selasar.js';
 import { vip } from './masjid-vip.js';
 import { teras } from './masjid-teras.js';
 import { luar } from './masjid-luar.js';
+import { jalanMasuk, tanahMasuk } from './masjid-jalan.js';
 import { atap, DAK } from './masjid-atap.js';
 import { msu, petakMsu as petak, SETAPAK_MSU } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
@@ -728,6 +729,7 @@ export async function masjid(K, D, F, T) {
   kotak(20, 20.25, -27, -21, 0, 0.75, '#c4c0b2'); // tembok rendah di tepi plaza
   // HP dan Ringan: bangku dan bak dari kotak saja; yang rinci di masjid-teras.js
   halamannya?.plaza();
+  jalanMasuk({ T, K, D, F, msu, titik3, undi, hp, S: rinci, teras: halamannya });
   if (hp) kotak(18.3, 22.6, -17.9, -12.8, 0, 0.55, '#5f6a48');
   for (const [u, t] of hp
     ? [
@@ -796,6 +798,7 @@ export function tanahMasjid({ datar, garis, kanstin }) {
     [-18, -6],
   ])
     datar(5, 2, petak(a, b, -24, -17.6), 0.05, { sd: 16 });
+  tanahMasuk({ datar, garis, msu });
   const S = [
     [20, -26],
     [0, -26],
@@ -873,13 +876,20 @@ export function kebunMasjid(terpakai, hp) {
     [30.5, 25],
     [27.5, 35],
     [25.5, 42.5],
-    [31.5, -28],
   ]) {
     const [x, z] = msu(u, t),
       k = 0.18 + 0.08 * undi(u, t);
     if (!terpakai(x, z))
       peneduh.push([x, z, 0.7 + 0.25 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.95, k, k * 0.84], 0]);
   }
+  // foto 766 sampai 786: di sela yang besar berdiri banyak pohon ramping, sampai lapangannya hampir tertutup
+  if (!hp)
+    for (let i = 0; i < 20; i++) {
+      const [x, z] = msu(33.2 + 4.6 * undi(i, 71) + (i % 2), -25 + i * 3.5 + 2 * undi(i, 72)),
+        k = 0.17 + 0.09 * undi(i, 73);
+      if (!terpakai(x, z) && peneduh.every(p => Math.hypot(p[0] - x, p[1] - z) > 2.2))
+        peneduh.push([x, z, 0.5 + 0.3 * undi(i, 74), 6.28 * undi(i, 75), [k * 0.95, k, k * 0.84], 0]);
+    }
   // timur aula: pohon lebar dan rapat di keliling pelataran aspal, bersemak di kakinya (foto 822 sampai 834)
   const pelataran = [
     [24, 50.5],

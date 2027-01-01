@@ -18,6 +18,7 @@ import {
   SETAPAK_MSU,
 } from './denah.js';
 import { kebunMasjid } from './masjid.js';
+import { pohonSukabirus, semakSukabirus } from './sukabirus.js';
 import { diJalan, geserGaris } from '../../perkakas/simpang.js';
 import { susurPagar } from '../../benda/tanaman/index.js';
 import { tanaman, LARANG, JALANMASUK, HALAMAN, tanamanBelakang, kulitPohon } from '../gsg/index.js';
@@ -268,6 +269,7 @@ export async function pohon(K, tanam) {
       ...W(luar, 0.78, 1.12, 0.17, 0.28),
       ...GSG.peneduh,
       ...MSU.peneduh,
+      ...pohonSukabirus(),
     ]),
     kulitPohon(await tanam('peneduhgsb', 'peneduhtinggi', GSB.peneduh), K.ringkas),
     await tanam('trembesielektro', 'trembesi', MSU.trembesi(W(kebun, 0.85, 1.12, 0.24, 0.36))),
@@ -321,7 +323,7 @@ export async function pohon(K, tanam) {
               ? [...q.slice(0, 4), q[4].map(v => v * 0.5), q[5]]
               : q /* di balik lorong gedung H teduh */,
         )
-        .concat(GSG.semak, GSB.semak, MSU.semak),
+        .concat(GSG.semak, GSB.semak, MSU.semak, semakSukabirus(K.ringkas)),
     ),
     await tanam('palemgsg', 'palempendek', GSG.palem.concat(GSB.palem)),
   );

@@ -18,30 +18,30 @@ def simpan(nama, a, q=78):
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(OUT / (nama + '.webp'), quality=q, method=6)
 def warna(g, w): return g[..., None] * np.array(w)
 
-# ---------- papan andesit 20 x 60 cm bersusun bata, satu gambar 3,6 m: 18 baris x 6 papan ----------
+# ---------- papan andesit 20 x 72 cm bersusun bata, satu gambar 3,6 m: 18 baris x 5 papan ----------
 sy = Y * 18 / N; b = sy.astype(int); geser = R.random(18)[b]
-sx = (X * 6 / N + geser) % 6; k = sx.astype(int)
-nada = R.normal(size=(18, 6)); hangat = R.normal(size=(18, 6)); miring = R.normal(size=(18, 6))
+sx = (X * 5 / N + geser) % 5; k = sx.astype(int)
+nada = R.normal(size=(18, 5)); hangat = R.normal(size=(18, 5)); miring = R.normal(size=(18, 5))
 fy, fx = sy - b, sx - k
-tepi = np.minimum(np.minimum(fy, 1 - fy) * .2, np.minimum(fx, 1 - fx) * .6) + .0011 * der(3)
-g = .43 * (1 + .11 * nada[b, k] + .05 * der(26) + .035 * der(5, 1.4) + .055 * der(.8) + .04 * miring[b, k] * (fx - .5))
+tepi = np.minimum(np.minimum(fy, 1 - fy) * .2, np.minimum(fx, 1 - fx) * .72) + .0011 * der(3)
+g = .47 * (1 + .05 * nada[b, k] + .05 * der(40) + .025 * der(5, 1.4) + .05 * der(.8) + .03 * miring[b, k] * (fx - .5))
 g *= np.where(der(1.3) > 2.35, .72, 1)
 celah = np.clip((tepi - .0022) / .0035, 0, 1); pinggir = np.clip((tepi - .004) / .02, 0, 1)
 g *= .9 + .1 * pinggir
 lumut = np.clip(der(38) * .5 + .1, 0, 1) * (1 - np.clip(tepi / .03, 0, 1)) * .5
-c = warna(g, [1, .965, .93]) * (1 + .016 * hangat[b, k][..., None] * np.array([1, .1, -1]))
+c = warna(g, [1, .95, .905]) * (1 + .012 * hangat[b, k][..., None] * np.array([1, .1, -1]))
 c = c * celah[..., None] + warna(.17 + .02 * der(1.5), [1, .95, .84]) * (1 - celah[..., None])
 simpan('andesit', c * (1 - lumut[..., None]) + np.array([.29, .31, .2]) * lumut[..., None])
 
 # ---------- batu pecah tak beraturan, satu gambar 3 m ----------
-n = 13; p = np.array([[(i + .5 + .62 * (R.random() - .5) + .5 * (j % 2)) / n, (j + .5 + .62 * (R.random() - .5)) / n] for j in range(n) for i in range(n)]) % 1
+n = 11; p = np.array([[(i + .5 + 1.15 * (R.random() - .5)) / n, (j + .5 + 1.15 * (R.random() - .5)) / n] for j in range(n) for i in range(n)]) % 1
 semua = np.concatenate([p + [a, e] for a in (-1, 0, 1) for e in (-1, 0, 1)])
-q = np.dstack([X / N + .0045 * der(20), Y / N + .0045 * der(20)]).reshape(-1, 2)
+q = np.dstack([X / N + .0008 * der(20), Y / N + .0008 * der(20)]).reshape(-1, 2)
 d, i = cKDTree(semua).query(q, k=2)
 A, B = semua[i[:, 0]], semua[i[:, 1]]
 s = (((A + B) / 2 - q) * (B - A)).sum(1) / np.linalg.norm(B - A, axis=1)
-s = s.reshape(N, N) * 3 + .003 * der(2.5); k = (i[:, 0] % len(p)).reshape(N, N)
-g = (.47 + .06 * R.normal(size=len(p)))[k] * (1 + .06 * der(18) + .04 * der(3) + .05 * der(.8))
+s = s.reshape(N, N) * 3 + .0018 * der(2.5); k = (i[:, 0] % len(p)).reshape(N, N)
+g = (.53 + .035 * R.normal(size=len(p)))[k] * (1 + .06 * der(18) + .04 * der(3) + .05 * der(.8))
 celah = np.clip((s - .011) / .007, 0, 1); g *= .82 + .18 * np.clip(s / .05, 0, 1)
 h = R.normal(size=len(p))[k]
 c = warna(g, [1, .97, .9]) * (1 + .014 * h[..., None] * np.array([1, 0, -1]))

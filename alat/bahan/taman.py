@@ -1,96 +1,80 @@
-#!/usr/bin/env python3
-"""Daun taman Masjid Syamsul Ulum untuk maps/telyu/data/dalam/, seluruhnya dari hitungan dan daun CC0 di rambat.webp.
+"""Daun taman Masjid Syamsul Ulum untuk maps/telyu/data/dalam/. Daunnya foto CC0 dari Poly Haven, dipotong satu per satu.
 
-    python3 -I alat/bahan/taman.py
+    python3 -I alat/bahan/taman.py FOLDER_SUMBER
 
-- helaian.webp  empat helai berdampingan: pakis, pakis sarang burung, daun pita (ruellia), daun pita bertepi pucat (lili paris)
+- helaian.webp  delapan helai berdampingan: pakis, pakis sarang burung, daun pita (ruellia), pita bertepi pucat (lili paris),
+                daun lonjong, daun bergerigi, daun jelatang, pakis kedua
 - rimbun.webp   hamparan daun lebar yang rapat, berulang mulus
 - rumpun.webp   hamparan daun pita yang rapat, berulang mulus
-- kerikil.webp  kerikil abu yang rapat, berulang mulus
-Tidak memakai foto kampus. Perlu pillow dan numpy.
+- serasah.webp  tanah merah tertutup daun kering dan ranting, berulang mulus
+- kerikil.webp  kerikil abu yang rapat, berulang mulus; satu-satunya yang dari hitungan
+FOLDER_SUMBER berisi berkas 1k PNG dari polyhaven.com, dinamai <aset>__<peta>.png: fern_02, anthurium_botany_01, shrub_01, shrub_02,
+nettle_plant (Diffuse dan Alpha), periwinkle_plant (Diffuse dan opacity), dan tex_forest_leaves_04.jpg, tex_dry_decay_leaves.jpg.
+Tidak memakai foto kampus. Perlu pillow, numpy, dan scipy.
 """
 import math
 import pathlib
 import random
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage as nd
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / 'maps/telyu/data/dalam'
-SS = 3
+SUMBER = pathlib.Path(sys.argv[1])
+W, H = 128, 512
 
 
-def serat(w, h, benih):
-    """Corak halus memanjang, supaya permukaan daun tidak rata."""
-    r = np.random.default_rng(benih)
-    a = Image.fromarray((r.random((h // 24, w // 3)) * 255).astype('uint8')).resize((w, h), 3)
-    return np.asarray(a, 'float32') / 255 - 0.5
-
-
-def pakis(w, h):
-    g = Image.new('RGBA', (w * SS, h * SS), (60, 104, 34, 0))
-    d = ImageDraw.Draw(g)
-    acak = random.Random(4)
-    x0 = w * SS / 2
-    for i in range(46):
-        e = (i + 0.5) / 46
-        y = (1 - e) * h * SS
-        l = w * SS * 0.49 * min(1, (e + 0.05) * 5) ** 0.7 * (1 - e) ** 0.62 * acak.uniform(0.92, 1.06)
-        for s in (-1, 1):
-            naik = 0.34 + 0.35 * e
-            tebal = h * SS / 46 * 0.44
-            c = acak.uniform(0.82, 1.15)
-            warna = (int(74 * c), int(122 * c), int(40 * c), 255)
-            # anak daun bergerigi: deret tonjolan yang mengecil ke ujung
-            for k in range(14):
-                f = k / 14
-                x, yy = x0 + s * l * f, y - l * naik * f
-                r = tebal * (1 - f) ** 0.55 * 0.86
-                d.ellipse((x - l / 15, yy - r, x + l / 15, yy + r), fill=warna)
-            d.line((x0, y, x0 + s * l * 0.95, y - l * naik * 0.95), fill=(46, 84, 26, 255), width=SS)
-    d.line((x0, h * SS, x0, h * SS * 0.02), fill=(88, 96, 44, 255), width=4 * SS)
-    return g.resize((w, h), 1)
-
-
-def bilah(w, h, bentuk, warna, tulang, benih, tepi=None, ombak=0.0):
-    y, x = np.mgrid[0:h, 0:w].astype('float32')
-    e = 1 - (y + 0.5) / h
-    s = (x + 0.5) / w * 2 - 1
-    r = np.random.default_rng(benih)
-    goyang = sum(np.sin(e * f + r.random() * 6) * a for f, a in ((19, 0.5), (34, 0.35), (53, 0.2)))
-    lebar = bentuk(e) * (1 + ombak * goyang)
-    q = np.abs(s) / np.maximum(lebar, 1e-3)
-    alfa = np.clip((1 - q) * lebar * w / 2 + 0.5, 0, 1)
-    k = 0.86 + 0.28 * serat(w, h, benih) + 0.16 * (1 - q)
-    # tulang samping miring ke ujung
-    k += 0.05 * np.sin((e * h - np.abs(s) * w * 0.55) * 0.55)
-    c = np.array(warna, 'float32')[None, None] * k[..., None]
-    t = np.exp(-((s / 0.07) ** 2))[..., None]
-    c = c * (1 - t) + np.array(tulang, 'float32') * t
+def potong(aset, x, y, balik=False, alfa='Alpha', buka=3, warna=(1, 1, 1), tepi=None, halus=False):
+    """Satu daun di sekitar titik (x, y): dipisah dari tetangganya, ditegakkan dengan pangkal di bawah, lalu dipaskan ke satu kolom."""
+    c = Image.open(SUMBER / f'{aset}__Diffuse.png').convert('RGB')
+    c = np.asarray(c.filter(ImageFilter.MedianFilter(11)) if halus else c, 'float32')
+    m = np.asarray(Image.open(SUMBER / f'{aset}__{alfa}.png').convert('L')) > 110
+    if buka:
+        m = nd.binary_opening(m, iterations=buka)
+    L, _ = nd.label(m)
+    k = L[y, x] or L[max(0, y - 25):y + 25, max(0, x - 25):x + 25].max()
+    m = nd.binary_erosion(nd.binary_fill_holes(L == k), iterations=2) if buka else L == k
+    Y, X = np.nonzero(m)
+    q = np.cov(np.stack([X, Y]))
+    v = np.linalg.eigh(q)[1][:, 1]
+    sudut = math.degrees(math.atan2(v[0], v[1]))
+    a = np.dstack([c * np.array(warna, 'float32'), m * 255.0]).clip(0, 255).astype('uint8')
+    i = Image.fromarray(a, 'RGBA').crop((X.min(), Y.min(), X.max() + 1, Y.max() + 1)).rotate(-sudut + (180 if balik else 0), 3, True)
+    i = i.crop(i.getchannel('A').point(lambda w: 255 * (w > 90)).getbbox())
+    i = i.resize((W - 6, H - 6), 1)
     if tepi is not None:
-        t = np.clip((q - 0.62) * 7, 0, 1)[..., None]
-        c = c * (1 - t) + np.array(tepi, 'float32') * t
-    return Image.fromarray(np.dstack([np.clip(c, 0, 255), alfa * 255]).astype('uint8'), 'RGBA')
+        b = np.asarray(i, 'float32').copy()
+        d = nd.distance_transform_edt(b[..., 3] > 90, sampling=(0.3, 1))
+        t = np.clip((11 - d) / 5, 0, 1)[..., None]
+        b[..., :3] = b[..., :3] * (1 - t) + np.array(tepi, 'float32') * (b[..., :3].mean(2, keepdims=True) / 105) * t
+        i = Image.fromarray(b.clip(0, 255).astype('uint8'), 'RGBA')
+    o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    o.paste(i, (3, 3))
+    return o
 
 
 def helaian():
-    w, h = 128, 512
-    lem = Image.new('RGBA', (w * 4, h), (70, 110, 40, 0))
-    lem.paste(pakis(w, h), (0, 0))
-    lem.paste(bilah(w, h, lambda e: 0.86 * np.clip(e * 3 + 0.16, 0, 1) ** 0.6 * np.clip((1 - e) * 5, 0, 1) ** 0.6,
-                    (104, 160, 46), (52, 62, 26), 7, ombak=0.09), (w, 0))
-    lem.paste(bilah(w, h, lambda e: 0.6 * np.clip(e * 4, 0.12, 1) * np.clip((1 - e) * 1.9, 0, 1) ** 0.8,
-                    (58, 98, 44), (116, 142, 84), 8, ombak=0.02), (2 * w, 0))
-    lem.paste(bilah(w, h, lambda e: 0.5 * np.clip((1 - e) * 1.6, 0, 1) ** 0.8,
-                    (92, 132, 60), (120, 156, 86), 9, tepi=(204, 206, 150)), (3 * w, 0))
+    daun = [
+        potong('fern_02', 180, 555, buka=0),
+        potong('anthurium_botany_01', 390, 885, warna=(2.1, 2.05, 1.5)),
+        potong('shrub_02', 583, 600, buka=9, halus=True, warna=(0.74, 0.9, 0.72)),
+        potong('shrub_02', 583, 600, buka=9, halus=True, warna=(0.9, 1.02, 0.72), tepi=(205, 205, 150)),
+        potong('periwinkle_plant', 484, 911, alfa='opacity', warna=(0.9, 1, 1.1)),
+        potong('shrub_01', 381, 583, buka=14, warna=(0.72, 0.86, 0.8)),
+        potong('nettle_plant', 487, 752, warna=(1.1, 1.15, 1)),
+        potong('fern_02', 400, 420, buka=0),
+    ]
+    lem = Image.new('RGBA', (W * 8, H), (70, 90, 50, 0))
+    for k, d in enumerate(daun):
+        lem.paste(d, (k * W, 0))
     # warna di luar daun disamakan supaya tepinya tidak bergaris terang
     a = np.asarray(lem, 'float32')
-    al = a[..., 3:] / 255
-    kabur = np.asarray(Image.fromarray((a * np.concatenate([al.repeat(3, 2), np.ones_like(al)], 2)).astype('uint8'), 'RGBA')
-                       .filter(ImageFilter.GaussianBlur(9)), 'float32')
-    isi = kabur[..., :3] / np.maximum(kabur[..., 3:] / 255, 0.02)
-    b = np.where(al > 0.3, a[..., :3], np.clip(isi, 0, 255))
-    Image.fromarray(np.dstack([b, a[..., 3]]).astype('uint8'), 'RGBA').save(DATA / 'helaian.webp', quality=86, method=6)
+    j = nd.distance_transform_edt(a[..., 3] < 200, return_distances=False, return_indices=True)
+    b = np.where(a[..., 3:] >= 200, a[..., :3], a[j[0], j[1], :3])
+    Image.fromarray(np.dstack([b, a[..., 3]]).astype('uint8'), 'RGBA').save(DATA / 'helaian.webp', quality=84, method=6)
+    return daun
 
 
 def tikar(nama, daun, jumlah, panjang, benih, gelap):
@@ -115,7 +99,7 @@ def tikar(nama, daun, jumlah, panjang, benih, gelap):
             for oy in (0, -n):
                 lem.paste(bayang, (x + ox + 5, y + oy + 6), bayang)
                 lem.paste(q, (x + ox, y + oy), q)
-    lem.resize((640, 640), 1).save(DATA / nama, quality=80, method=6)
+    lem.resize((640, 640), 1).save(DATA / nama, quality=78, method=6)
 
 
 def kerikil():
@@ -140,20 +124,24 @@ def kerikil():
     lem.resize((640, 640), 1).save(DATA / 'kerikil.webp', quality=76, method=6)
 
 
+def serasah():
+    """Serasah berranting ditimpa daun lapuk merah di sebagian tempat, lalu warnanya dibawa ke tanah merah."""
+    a = np.asarray(Image.open(SUMBER / 'tex_forest_leaves_04.jpg').convert('RGB'), 'float32')
+    b = np.asarray(Image.open(SUMBER / 'tex_dry_decay_leaves.jpg').convert('RGB'), 'float32')
+    r = nd.gaussian_filter(np.random.default_rng(8).normal(size=a.shape[:2]), 60, mode='wrap')
+    t = np.clip(r / r.std() * 0.5 - 0.1, 0, 0.45)[..., None]
+    c = (a * (1 - t) + b * t * 0.9) * np.array([0.78, 0.84, 0.95])
+    c = c * 0.62 + c.mean(-1, keepdims=True) * 0.38 * np.array([1.06, 0.99, 0.9])
+    Image.fromarray(c.clip(0, 255).astype('uint8')).resize((768, 768), 1).save(DATA / 'serasah.webp', quality=68, method=6)
+
+
 def utama():
     kerikil()
-    helaian()
-    r = Image.open(DATA / 'rambat.webp').convert('RGBA')
-    s = r.width // 4
-    lebar = []
-    for i in range(4):
-        d = r.crop((i * s, s, (i + 1) * s, 2 * s))
-        a = np.asarray(d, 'float32').copy()
-        a[..., :3] = np.clip(a[..., :3] * [1.25, 1.3, 1.0], 0, 255)
-        lebar.append(Image.fromarray(a.astype('uint8'), 'RGBA'))
-    tikar('rimbun.webp', lebar, 2600, 92, 3, (14, 22, 8))
-    h = Image.open(DATA / 'helaian.webp').convert('RGBA')
-    tikar('rumpun.webp', [h.crop((256, 0, 384, 512))], 3600, 120, 5, (14, 22, 8))
+    serasah()
+    d = helaian()
+    lonjong = [d[4].resize((230, 512), 1), d[5].resize((330, 512), 1), d[6].resize((380, 512), 1), d[4].resize((230, 512), 1)]
+    tikar('rimbun.webp', lonjong, 3000, 74, 3, (16, 18, 10))
+    tikar('rumpun.webp', [d[2].resize((96, 512), 1), d[3].resize((80, 512), 1), d[2].resize((96, 512), 1)], 4200, 118, 5, (18, 18, 10))
 
 
 utama()

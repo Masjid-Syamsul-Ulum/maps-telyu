@@ -2,7 +2,7 @@
 // Cara pakai: bangunRumah(bersama), dipanggil berurutan oleh ../buildings.js.
 // Letaknya mengikuti guna(x, z) dari lahan-jauh.js.
 import { diKompleks as diAsrama } from '../asrama/index.js';
-import { diKampus } from '../kampus.js';
+import { diKampus, diSukabirus } from '../kampus.js';
 import { blokPadat } from '../kota.js';
 const diKompleks = (x, z) => diAsrama(x, z) || diKampus(x, z);
 
@@ -26,7 +26,7 @@ export function bangunRumah(bersama) {
     const rumah = (x, z, w, d, h, r, tb = R(1.4, 2.4)) => {
       nr++;
       for (let i = 0; i < 8; i++) rnd();
-      if (diKompleks(x, z) || (!HP && blokPadat(x, z, guna))) return;
+      if (diKompleks(x, z) || diSukabirus(x, z, 6) || (!HP && blokPadat(x, z, guna))) return;
       adaRumah.push([x, z, Math.max(w, d) / 2 + 1.5]);
       if (w > 17 || d > 17)
         RM.kotak(x, z, d > w ? d : w, h, d > w ? w : d, d > w ? r + PI / 2 : r, 19, 9, 6, {
