@@ -447,12 +447,12 @@ export async function masjid(K, D, F, T, luaran = null) {
     const ceruk = rinci
       ? [[5.2, -17.6], [2.3, -17.6], [2.3, -19.05], [-2.3, -19.05], [-2.3, -17.6], [-5.2, -17.6]].map(q => msu(...q)) // prettier-ignore
       : kan.slice(0, 2);
-    const bawah = [...ceruk, ...kan.slice(2)];
-    D.plat(bawah, 3.55, '#c9c6bd', { turun: true });
+    const bawah = [...ceruk, ...(rinci ? depan.map(([u, t]) => msu(u * 0.9, t < -21 ? t + 0.62 : t)) : kan.slice(2))]; // tepi miringnya digambar masjid-vip.js
+    D.plat(bawah, 3.55, rinci ? '#dedfd9' : '#c9c6bd', { turun: true });
     D.dinding(bawah, 3.55, 4, '#d9d5c9');
     D.plat(kan, 4, '#b5b1a6');
     kotak(-4.6, 4.6, -23, -17.6, 0, 0.6, '#8f8983');
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < (rinci ? 0 : 4); i++)
       kotak(-4.6 - 0.02 * i, 4.6 + 0.02 * i, -23 - 0.36 * (i + 1), -22, 0, 0.6 - 0.14 * (i + 1) + 0.02, '#99958e');
     if (!rinci) {
       for (const u of [-3.3, 3.3])
@@ -637,6 +637,29 @@ export async function masjid(K, D, F, T, luaran = null) {
     for (let i = 0; i < (hp ? 1 : 4); i++) m.S(1, 4.2, 2.45 + i * 0.2, 2.6 + i * 0.2, KAYU, { maju: 0.05 });
     for (const u of [u0 + 0.25, -26.4, -23, u1 - 0.25])
       D.balok(titik3(u, t0 + 0.3, 0.3), titik3(u, t0 - 0.35, H), 0.34, w, { h: 0.5 });
+    if (rinci) {
+      // foto 681 dan 701: dalamnya teduh dan gelap, di antara tiang tergantung bilah kayu, dan di muka tiangnya ada saklar
+      const teduh = '#5d605d';
+      kotak(u0 + 0.2, u0 + 0.22, t0, t1, 0.32, H, teduh, { atap: false });
+      kotak(u1 - 0.22, u1 - 0.2, t0 + 3, t1, 0.32, H, teduh, { atap: false });
+      const tiang = [u0 + 0.25, -26.4, -23, u1 - 0.25];
+      for (let i = 0; i < 3; i++) {
+        const [a, b] = [tiang[i] + 0.2, tiang[i + 1] - 0.2];
+        for (let y = 2.42, k = 0; y < H - 0.06; y += 0.115, k++) {
+          const t = t0 + 0.3 - (0.65 * (y - 0.3)) / (H - 0.3);
+          kotak(a, b, t - 0.02, t + 0.02, y, y + 0.085, ['#6b4230', '#5c3829', '#754a35'][(k * 7 + i) % 3], {
+            bawah: true,
+          });
+        }
+        kotak(a, b, t0 - 0.06, t0 + 0.0, 2.34, 2.4, '#3f4443', { bawah: true });
+        kotak(tiang[i + 1] - 0.05, tiang[i + 1] + 0.05, t0 - 0.28, t0 - 0.17, 1.68, 1.8, '#26292a');
+      }
+      // lis tepi lantai yang lebih terang, dan nat panel dinding selatan sampai ke kusen jendelanya
+      kotak(u0, u1, t0 - 0.24, t0 - 0.2, 0.24, 0.335, '#a39a8d');
+      m.S(0.9, 1.0, 0.95, 3.25, '#c3c8c4', { maju: 0.07 });
+      m.S(4.3, 4.4, 0.95, 3.25, '#c3c8c4', { maju: 0.07 });
+      m.S(0.9, 4.4, 0.95, 1.05, '#c3c8c4', { maju: 0.07 });
+    }
     const o = petak(u0 - 1.2, u1 + 1.2, t0 - 1.8, t1 + 0.6);
     D.plat(o, H, KAYU, { turun: true });
     D.dinding(o, H, H + 0.75, '#a3adb0');

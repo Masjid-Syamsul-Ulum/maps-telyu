@@ -235,6 +235,7 @@ Tempat di kampus dan sekitarnya. Satu tempat satu berkas, atau satu folder kalau
 | `tempat/elektro/masjid-mihrab.js` | Ruang imam: dinding daun berkaligrafi, rumput sintetis, sajadah, mimbar |
 | `tempat/elektro/masjid-perabot.js` | Barang di ruang salat: kipas dinding, lampu bola, pengeras suara, rak mushaf, sekat saf |
 | `tempat/elektro/masjid-teras.js` | Teras masjid untuk Tinggi dan Ultra: lantai dan plafon serambi, plaza batu andesit, bak dan pot tanaman, bangku besi, kisi bintang, lantai aula |
+| `tempat/elektro/masjid-lobi.js` | Lobi di balik pintu kaca gerbang VIP, dihitung di dalam kaca supaya berkedalaman dari luar |
 | `tempat/elektro/masjid-kebun.js` | Kebun barat masjid: letak pohonnya, tanah merah, akar yang menjalar, daun kering, dan jalur orang berkanstin krem |
 | `tempat/elektro/masjid-taman.js` | Taman masjid untuk Tinggi dan Ultra: hamparan daun rapat, pakis, pakis sarang burung, dan puring merah di plaza dan kaki dinding kiblat |
 | `tempat/elektro/masjid-sekat.js` | Sekat kayu berkaca di antara ruang salat dan selasar dan di tepi balkon: susunan petak per bentang dari foto, pintu geser, dan kisi |
