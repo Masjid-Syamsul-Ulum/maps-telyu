@@ -1,6 +1,7 @@
 # Panduan untuk AI dan pengembang
 
 Map 3D kampus di browser: three.js r170, statis, tanpa proses build. Tayang dari cabang `main` lewat GitHub Pages.
+Yang belum beres dan langkah berikutnya: `SERAH-TERIMA.md`. Baca itu dulu kalau melanjutkan pekerjaan masjid atau pembuka.
 Bahasa di kode, komentar, dan pesan commit: Indonesia. Penjelasan lengkap ada di `README.md`, uji di `uji/README.md`.
 
 ## Alur kerja

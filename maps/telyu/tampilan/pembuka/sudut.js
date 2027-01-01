@@ -1,11 +1,16 @@
-// Letak kamera adegan pembuka: dari atas ujung timur plaza, memandang Masjid Syamsul Ulum ke arah kiblat.
+// Letak kamera adegan pembuka: berdiri di jalan depan plaza, memandang Masjid Syamsul Ulum di baliknya.
+// Tanah di sana 2,27 m di bawah titik nol, jadi y -0,55 itu setinggi mata orang.
 // Dipakai penggambar garis (tanpa three.js), kamera map, dan alat/pembuka.mjs, supaya garis dan map jatuh di titik yang sama.
 export const POROS = [-687.7, 404.9]; // tengah masjid, tempat garis dan warna mulai menyebar
 
 export function sudut(aspek) {
   const t = Math.min(1, Math.max(0, (aspek - 0.7) / 0.8)),
     antara = (a, b) => a + (b - a) * t;
-  return { dari: [-735, 44, 513], ke: [antara(-690, -682), antara(0, 10), antara(408, 400)], fov: antara(62, 50) };
+  return {
+    dari: [-721.1, -0.55, 456.4],
+    ke: [antara(-690, -692), antara(1.8, 2.8), antara(415, 419.3)],
+    fov: antara(74, 62),
+  };
 }
 
 // matriks proyeksi x pandangan, urutan kolom seperti WebGL. mundur = meter di belakang letaknya

@@ -264,7 +264,8 @@ export function lintasan({ T, kamera, J, info, tajuk = () => [] }) {
     // ---------- bagian udara
     let udara = [];
     // pembuka: meluncur lurus dari atas. Kalau terhalang pohon, turunnya lebih curam lewat atasnya
-    const dekat = dari && bebas(akhir, awal, 2);
+    const rendah = dari && awal.y - tanah(awal.x, awal.z) < 3, // berdiri di jalan: tinggal maju
+      dekat = dari && (rendah || bebas(akhir, awal, 2));
     if (dari && !dekat)
       for (const d of [10, 14, 18, 24])
         for (const h of [8, 11, 14, 18, 22]) {
@@ -289,6 +290,7 @@ export function lintasan({ T, kamera, J, info, tajuk = () => [] }) {
       jari = titik.map((_, i) => {
         const nA = A?.length || 1;
         if (i >= nA && i < nA + udara.length) return udara.length > 1 ? 26 : 9;
+        if (rendah && i === 1) return 12;
         return i === nA - 1 || i === titik.length - (B?.length || 1) ? 2.5 : 1.1;
       }),
       P = bulat(titik, jari),
@@ -365,6 +367,8 @@ export function lintasan({ T, kamera, J, info, tajuk = () => [] }) {
         if (A && mundur && separuh < 0.16) mau = arah;
         else if (Math.hypot(dx, dz) < 0.3 * P[b].distanceTo(P[a])) mau = separuh > 0.5 && B ? arahAwal(B) : arah;
         tunduk = -jepit(y / 75, 0, 0.42) + (tegak < 0 ? Math.max(-0.42, tegak * 0.35) : 0);
+        // pembuka dari jalan: maju agak serong, tapi tetap memandang pintu yang dituju
+        if (rendah && B?.[1]) mau = Math.atan2(B[1].z - X[2][f], B[1].x - X[0][f]);
         if (dari) tunduk = Math.max(-0.36, Math.asin(jepit(tegak, -1, 1)) * 0.7); // masjidnya tetap di layar
       }
       if (luar && separuh > 0.5 && turun === lama && tegak < -0.15) turun = t;

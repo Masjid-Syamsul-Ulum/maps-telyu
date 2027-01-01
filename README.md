@@ -317,7 +317,7 @@ Cara semuanya digambar.
 | `tampilan/lereng-gambar.js` | Menaikkan semua bentuk mengikuti tanjakan sesudah map tersusun di tanah datar, dan gambar tinggi tanah untuk shader |
 | `tampilan/daun-foto.js`, `data/daun/` | Foto daun, ranting, dan kulit pohon |
 | `tampilan/impostor.js`, `data/pohon/` | Pohon asli untuk Tinggi dan Ultra di laptop: dari jauh satu lembar per pohon yang dipotret dari 81 arah, di dekat kamera daunnya satu per satu. Ketapang, perdu plaza, tanaman selokan, belukar, dan rumput tinggi ikut di sini (`kecil*`, `lain.*`). Diunduh belakangan (17 MB); pohon lama tampil dulu. Ringan dan HP tidak mengunduhnya |
-| `tampilan/pembuka/`, `data/pembuka/garis.bin` | Adegan pembuka selama memuat: kampus digambar garis demi garis, lalu warnanya menyebar dari Masjid Syamsul Ulum dan kamera turun ke plaza, lewat pintu, sampai shaf paling depan (gerak kameranya dari `lintasan.js`). `index.js` urutannya, `garis.js` penggambarnya, `pekerja.js` jalur terpisahnya supaya tidak tersendat, `sudut.js` letak kameranya |
+| `tampilan/pembuka/`, `data/pembuka/garis.bin` | Adegan pembuka selama memuat: kampus digambar garis demi garis, lalu warnanya menyebar dari Masjid Syamsul Ulum dan kamera maju dari jalan, lewat plaza dan pintu, sampai shaf paling depan (gerak kameranya dari `lintasan.js`). `index.js` urutannya, `garis.js` penggambarnya, `pekerja.js` jalur terpisahnya supaya tidak tersendat, `sudut.js` letak kameranya |
 | `tampilan/grafis/` | Cara menggambar: `mutu.js` (tingkat kualitas), `panas.js` (menyiapkan bahan sebelum dipakai, supaya tidak tersendat waktu jalan), `inti.js` (udara dan nada warna), `bayang.js` (bayangan matahari yang ikut kamera), `pasca.js` (teduh, pendar, sinar, ketajaman), `lensa.js` (kabur gerak dan latar lembut, hanya kalau diminta), `gerak.js` (bayangan benda yang berjalan), `rumput.js` (rumput 3D di sekitar kamera), `air.js` (riak dan pantulan), `kaca.js` (ruangan di balik kaca), `dalam.js` (cahaya rapat dan lantai mengilap di dalam masjid), `lancar.js` (menurunkan gambar sampai dapat 60 bingkai per detik), `periksa.js` (menebak mutu yang cocok; batasnya masih perkiraan), `layar.js` dan `pilihan.js` (layar pilihan gambar dan ingatannya) |
 | `tampilan/nyata/index.js` | Debu, noda, lumut, daun kering: menyusun bagian di `tampilan/nyata/` secara berurutan |
 | `tampilan/nyata/topeng.js` | Topeng ubin: derau, butiran, garis air, daun gugur |
@@ -415,7 +415,7 @@ Cahaya di `data/panggang/` dihitung oleh `alat/cahaya.mjs`: cahaya langit yang s
 
 ## Mengubah kode
 
-Panduan singkatnya di `CLAUDE.md` (untuk orang maupun AI), dan ujinya di `uji/README.md`. Halamannya sendiri: `index.html`, `gaya.css`, `aplikasi.js`, `jelajah.js`, `pindah.js` (tawaran "Mau ke mana?" dan perpindahannya), dan `lintasan.js` (rute kameranya: keluar lewat pintu, melintas, lalu masuk). Di perangkat yang berat, pindahnya langsung sampai. `?sinema=1` atau `?sinema=0` di alamat memaksa caranya.
+Panduan singkatnya di `CLAUDE.md` (untuk orang maupun AI), yang belum beres di `SERAH-TERIMA.md`, dan ujinya di `uji/README.md`. Halamannya sendiri: `index.html`, `gaya.css`, `aplikasi.js`, `jelajah.js`, `pindah.js` (tawaran "Mau ke mana?" dan perpindahannya), dan `lintasan.js` (rute kameranya: keluar lewat pintu, melintas, lalu masuk). Di perangkat yang berat, pindahnya langsung sampai. `?sinema=1` atau `?sinema=0` di alamat memaksa caranya.
 
 ```bash
 npm install && npx playwright install chromium   # sekali saja, hanya untuk pengembangan

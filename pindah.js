@@ -1,6 +1,6 @@
-// Pindah tempat: tawaran "Mau ke mana?" di bawah layar, lalu kameranya dibawa ke sana.
+// Pindah tempat: tombol Pindah membuka tawaran "Mau ke mana?", lalu kameranya dibawa ke sana.
 //   const K = buatPindah({ T, kamera, J, map, info, kabar, paksa });
-//   K.tawarkan();                 tawarannya muncul; hilang sendiri begitu orangnya mulai jalan
+//   K.tawarkan();                 tawarannya dibuka; hilang sendiri begitu orangnya mulai jalan
 //   await K.kunjungi(tempat);     perangkat yang lancar: seperti film (lintasan.js). Yang berat: layar meredup lalu sampai
 //   K.catat(detik);               tiap bingkai: lamanya bingkai terakhir, untuk menilai kelancaran
 //   if (K.langkah(dt)) …          true selama kameranya dibawa; J.langkah jangan dipanggil
@@ -67,6 +67,7 @@ export function buatPindah({ T, kamera, J, map, info, kabar, paksa = null }) {
   el('pilihan').append(...(utama.length ? utama : info.tempat.slice(0, 4)).map(tombol), semua);
   el('bukaPindah').onclick = () => {
     el('bukaPindah').blur();
+    el('bukaPindah').classList.remove('sorot');
     el('tawaran').hidden ? tawarkan() : tutup();
   };
 

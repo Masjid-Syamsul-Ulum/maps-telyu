@@ -150,7 +150,7 @@ export async function buatGaris(kanvas, { hp = false, tenang = false } = {}) {
     const { width: w, height: t } = kanvas,
       aspek = w / t;
     // mendekat pelan selama memuat. Tepat di letak kamera map sebelum latarnya terbuka
-    M = matriks(aspek, tenang ? 0 : 26 * (1 - maju) ** 2);
+    M = matriks(aspek, tenang ? 0 : 7 * (1 - maju) ** 2);
     const [x, z] = POROS,
       q = M[3] * x + M[7] * 8 + M[11] * z + M[15],
       px = ((M[0] * x + M[4] * 8 + M[8] * z + M[12]) / q / 2 + 0.5) * w,

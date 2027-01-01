@@ -1,5 +1,6 @@
 // Adegan pembuka: kampus digambar dari garis selama map dimuat, lalu warnanya menyebar dari Masjid
-// Syamsul Ulum dan kamera turun ke plaza, lewat pintu, sampai shaf paling depan. Perangkat yang berat langsung sampai.
+// Syamsul Ulum dan kamera maju dari jalan, lewat plaza dan
+// pintu, sampai shaf paling depan. Perangkat yang berat langsung sampai.
 //   const P = pembuka({ hp, langsung });      sebelum three.js diunduh. langsung = habis memuat ulang, tidak usah upacara
 //   P.tahap('Menanam pohon…');                tiap tahap pemuatan
 //   P.siap(kamera, { K, tujuan });            map selesai, kamera sudah di tempat mulai. K dari pindah.js, tujuan = tempatnya
@@ -154,7 +155,7 @@ export function pembuka({ hp = false, langsung = false } = {}) {
     lapis.classList.add('pergi');
     try {
       const dari = { letak: kam.position.clone(), arah: kam.quaternion.clone() };
-      rute = K?.mampu() ? K.rute({ tujuan, dari, maks: pernah ? 5 : 9.5 }) : null;
+      rute = K?.mampu() ? K.rute({ tujuan, dari, maks: pernah ? 6 : 11 }) : null;
     } catch (e) {
       console.warn('rute pembuka:', e);
     }
@@ -250,7 +251,7 @@ export function pembuka({ hp = false, langsung = false } = {}) {
         pindah('diam');
       } else if (keadaan === 'diam') {
         // mengayun pelan ke samping, mulai dari diam
-        pasangAwal(tenang ? 0 : 7 * (1 - Math.cos(lama * 0.16)));
+        pasangAwal(tenang ? 0 : 0.5 * (1 - Math.cos(lama * 0.4)));
         if (ditekan && (terisi || menyerah)) tenang || !terisi ? tamat() : berangkat();
       } else if (keadaan === 'terbang' && rute) {
         const t = Math.min(rute.lama, lama),

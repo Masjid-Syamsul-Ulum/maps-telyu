@@ -379,8 +379,8 @@ try {
     ukur();
     J.segarkan();
     el('alat').hidden = false;
-    kabar(petunjuk(), 9);
-    if (!letakLama) K.tawarkan();
+    kabar(petunjuk() + ' Tombol Pindah membawamu ke tempat lain.', 9);
+    if (!letakLama) el('bukaPindah').classList.add('sorot');
   };
   if (P) {
     P.siap(kamera, { K, tujuan: M.jelajah.tempat[0], tunggu: siapMulai });
@@ -395,7 +395,8 @@ try {
   let n = 0,
     t = performance.now(),
     lalu = t,
-    tepi = 0;
+    tepi = 0,
+    udara = false;
   const satuGambar = kini => {
     if (diam) {
       n = 0;
@@ -416,6 +417,11 @@ try {
         rekam.R.gambar(kamera);
       }
     } else {
+      // dari udara jauh lebih banyak yang kelihatan: benda jauhnya disederhanakan lebih cepat (hanya berpengaruh di Ringan)
+      if (K.aktif !== udara) {
+        udara = K.aktif;
+        map.longgar?.((udara ? 0.5 : 1) * (jaga?.kini.rinci ?? 1));
+      }
       if (P?.aktif) P.langkah();
       else if (!K.langkah(dt)) {
         if (jaga?.bingkai(dt)) pasang(); // tepat sebelum menggambar, jadi kanvasnya tidak pernah tampil kosong

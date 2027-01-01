@@ -345,6 +345,10 @@ small {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #bukaPindah.sorot {
+    animation: none;
+    outline: 3px solid #fff;
+  }
   #kabar,
   #pembuka .bilah i {
     transition: none;
@@ -369,6 +373,22 @@ small {
 }
 #tawaran[hidden] {
   display: none;
+}
+#bukaPindah {
+  background: var(--kuning);
+  font-weight: 700;
+}
+#bukaPindah.sorot {
+  animation: sorot 1.8s ease-out 8;
+}
+@keyframes sorot {
+  from {
+    box-shadow: 0 0 0 0 #f5c518cc;
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 16px #f5c51800;
+  }
 }
 #pilihan {
   display: flex;

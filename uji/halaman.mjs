@@ -24,7 +24,10 @@ async function jelajahi(nama) {
     await h.goto(tayang || server.alamat);
     await h.getByRole('button', { name: 'Lanjut' }).click();
     // adegan pembuka: laptop menunggu tombolnya, HP memakai Lewati
-    await h.getByRole('button', { name: nama === 'hp' ? 'Lewati' : 'Mulai jelajah' }).click();
+    // ditekan lewat evaluate: click() menunggu beberapa bingkai, dan tanpa kartu grafis satu bingkai bisa beberapa detik
+    const tombol = h.getByRole('button', { name: nama === 'hp' ? 'Lewati' : 'Mulai jelajah' });
+    await tombol.waitFor();
+    await tombol.evaluate(b => b.click());
     await h.waitForFunction(() => !document.getElementById('alat').hidden);
     await klik('[data-mode=drone]');
     await h.waitForFunction(() => document.querySelector('[data-mode=drone]').getAttribute('aria-pressed') === 'true');
