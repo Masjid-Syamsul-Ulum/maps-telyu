@@ -20,7 +20,7 @@ const PUTAR = 0.3661,
   BATU = '#c9bfad',
   GADING = '#dcd6c8',
   BIRU = '#acb6b4',
-  LIS = '#8d99a1',
+  LIS = '#a3adb4',
   KAYU = '#8a563c',
   GELAP = '#1d2224';
 
@@ -177,6 +177,7 @@ export async function masjid(K, D, F, T, luaran = null) {
   // ---------- ruang utama: empat sudut batu krem, di antaranya dinding biru abu berjendela runcing dan serambi terbuka ----------
   const HS = 10.7,
     LT = 1; // tinggi menara sudut dan lantai (enam anak tangga dari serambi)
+  const PLAFON = luaran ? ['#ffffff', { b: 'plafonluar', turun: true }] : [KAYU, { b: 'tembok', turun: true }];
   const rinci = hp ? null : salat({ D, F, LT, msu, titik3, undi }),
     halamannya = rinci && teras({ D, F, msu, titik3, undi, S: rinci }),
     kiblat = rinci && vip({ D, F, S: rinci, C, titik3, undi });
@@ -248,7 +249,7 @@ export async function masjid(K, D, F, T, luaran = null) {
     [-16.6, -13.7, -11, 11],
     [-11, 11, 13.7, 16.6],
   ])
-    D.plat(petak(...q), 4.1, KAYU, { turun: true });
+    D.plat(petak(...q), 4.1, ...PLAFON);
   const badan = muka(-16.6, 16.6, -17, 16.6),
     dalam = muka(-13.6, 13.6, -17, 13.6),
     pinggir = muka(-16.8, 16.8, -17, 16.8);
@@ -357,7 +358,7 @@ export async function masjid(K, D, F, T, luaran = null) {
     const q = (s, d, y) => titik3(a * d + (b ? s : 0), b * d + (a ? s : 0), y),
       N = y => arah(a, y, b);
     for (const [d0, d1, y0, y1, w, bh, ny] of [
-      [16.6, 20.4, EV + 0.45, EV, KAYU, 'tembok', -9],
+      [16.6, 20.4, EV + 0.45, EV, PLAFON[0], PLAFON[1].b, -9],
       // atasnya dak beton datar, lalu bibir miring yang dicat
       [16.6, 19.2, DAK, DAK, BETON, 'tembok', 9],
       [19.2, 20.4, DAK, EV + TV, LIS, 'tembok', 2],
@@ -477,7 +478,7 @@ export async function masjid(K, D, F, T, luaran = null) {
   // ---------- serambi utara: dinding kisi bintang berlubang runcing di bawah atap datar berlangit-langit kayu ----------
   await K.jeda();
   kotak(17, 28, -11, 11, 0, 0.05, '#b9b4a8');
-  D.plat(petak(16.9, 29.8, -13, 13), 3.85, KAYU, { turun: true });
+  D.plat(petak(16.9, 29.8, -13, 13), 3.85, ...PLAFON);
   D.dinding(petak(16.9, 29.8, -13, 13), 3.85, 4.6, LIS);
   D.plat(petak(16.9, 29.8, -13, 13), 4.6, '#8f9290');
   halamannya?.serambi();
@@ -494,7 +495,7 @@ export async function masjid(K, D, F, T, luaran = null) {
       w = Math.min(1.15, (b - a) * 0.5),
       [v0, vb, vp, v1] = [0.55, 2.2, 2.8, 3.5],
       N = f.N,
-      c = C(hp ? '#d3d6d6' : '#c3ccd4'),
+      c = C(hp ? '#d3d6d6' : '#b3bbc7'),
       s = q =>
         D.bidang(
           'kisi',
@@ -623,13 +624,13 @@ export async function masjid(K, D, F, T, luaran = null) {
   {
     const [u0, u1, t0, t1] = [-29.6, -19.6, -22, -12],
       m = muka(u0, u1, t0, t1),
-      w = '#b9bdb8',
+      w = hp ? '#b9bdb8' : '#9ea4a3',
       H = 3.35;
     kotak(u0, u1, t0 - 0.2, t1, 0, 0.32, '#6e5447');
     kotak(u0, u0 + 0.2, t0, t1, 0, H, w, { atap: false });
     kotak(u1 - 0.2, u1, t0 + 3, t1, 0, H, w, { atap: false });
     kotak(u0, u1, t1 - 0.2, t1, 0, H, '#3b3f40', { atap: false });
-    kotak(u0, u1, t1, t1 + 0.05, 0, H, '#bfc4c1', { atap: false }); // sisi luarnya panel abu bersambungan
+    kotak(u0, u1, t1, t1 + 0.05, 0, H, hp ? '#bfc4c1' : '#9fa6a6', { atap: false }); // sisi luarnya panel abu bersambungan
     if (!hp) for (let u = 1.3; u < 9.5; u += 1.3) m.T(u - 0.012, u + 0.012, 0, H, '#7d8381', { maju: 0.06 });
     m.S(1, 4.2, 1.1, 2.4, GELAP, { maju: 0.04 });
     for (let i = 0; i < (hp ? 1 : 4); i++) m.S(1, 4.2, 2.45 + i * 0.2, 2.6 + i * 0.2, KAYU, { maju: 0.05 });
@@ -813,7 +814,7 @@ export function tanahMasjid({ datar, garis, kanstin }) {
     kanstin(
       S.map((_, i) => msu([20, 0, -20, -34, -50.4][i], -26 + s * 0.62)),
       false,
-      { sd: 41, h: 0.07, w: 0.13, bl: 0.45, jenis: 1, sisi: s },
+      { sd: 41, h: 0.07, w: 0.13, bl: 0.45, sisi: s },
     );
   // pelataran aspal di timur aula, berpembatas beton pendek (foto 822 sampai 834)
   datar(6, 3, [msu(20.5, 49.6), msu(16, 57.5), msu(-14, 59.5), msu(-14.5, 49.6)], 0.032, { sd: 3 });
@@ -879,7 +880,7 @@ export function kebunMasjid(terpakai, hp) {
     [25.5, 42.5],
   ]) {
     const [x, z] = msu(u, t),
-      k = 0.18 + 0.08 * undi(u, t);
+      k = 0.27 + 0.1 * undi(u, t);
     if (!terpakai(x, z))
       peneduh.push([x, z, 0.7 + 0.25 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.95, k, k * 0.84], 0]);
   }
@@ -887,7 +888,7 @@ export function kebunMasjid(terpakai, hp) {
   if (!hp)
     for (let i = 0; i < 20; i++) {
       const [x, z] = msu(33.2 + 4.6 * undi(i, 71) + (i % 2), -25 + i * 3.5 + 2 * undi(i, 72)),
-        k = 0.17 + 0.09 * undi(i, 73);
+        k = 0.25 + 0.12 * undi(i, 73);
       if (!terpakai(x, z) && peneduh.every(p => Math.hypot(p[0] - x, p[1] - z) > 2.2))
         peneduh.push([x, z, 0.5 + 0.3 * undi(i, 74), 6.28 * undi(i, 75), [k * 0.95, k, k * 0.84], 0]);
     }

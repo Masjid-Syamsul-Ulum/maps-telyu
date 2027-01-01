@@ -22,6 +22,7 @@ export function bahanTaman(T, K, foto) {
   ];
   K.BAHAN.rimbun = ['rimbun', std({ map: foto(T, 'rimbun.webp', [66, 104, 36]) }), 1.5];
   K.BAHAN.serasah = ['serasah', std({ map: foto(T, 'serasah.webp', [96, 74, 54]), color: 0xffffff }), 2.3];
+  K.BAHAN.tanahmerah = ['tanahmerah', std({ map: foto(T, 'tanahmerah.webp', [118, 88, 69]), color: 0xffffff }), 2.6];
   K.BAHAN.kerikil = ['kerikil', std({ map: foto(T, 'kerikil.webp', [112, 108, 100]), color: 0xffffff }), 1.5];
   K.BAHAN.rumpun = ['rumpun', std({ map: foto(T, 'rumpun.webp', [48, 76, 34]) }), 1.3];
 }
@@ -288,12 +289,65 @@ export function taman({ D, titik3, undi }) {
         );
       }
   };
+  // kebun barat (foto 665 sampai 701): tanah merah terbuka di bawah pohon, hijau tipis hanya di beberapa tempat.
+  // Batas baratnya sejajar jalan lingkar; jalur orang di tengahnya beton halus yang berlumut
+  const kebun = () => {
+    const tepi = u => (364.6 + 0.9 * gelombang(u * 0.9, 3) - 409.5 - 0.358 * u) / 0.935,
+      lantai = (b, P, y, m, w, g) =>
+        D.bidang(
+          b,
+          P.map(([u, t]) => titik3(u, t, y)),
+          [0, 1, 0],
+          w,
+          {
+            uv: P.map(([u, t]) => [(u + 0.5 * gelombang(t, u)) / m, (t + 0.5 * gelombang(u * 0.7, t * 0.6)) / m]),
+            gelap: P.map(g),
+          },
+        );
+    for (let u = -48; u < 20; u += 1)
+      for (const [atas, bawah] of [
+        [tepi, () => -26.68],
+        [() => -25.32, () => (u < -30.8 ? -12 : u >= 4 && u < 6 ? -18 : -24)],
+      ]) {
+        const n = Math.ceil((bawah(u) - atas(u)) / 1.2);
+        for (let j = 0; j < n; j++) {
+          const di = (a, f) => [a, atas(a) + ((bawah(a) - atas(a)) * f) / n];
+          lantai(
+            'tanahmerah',
+            [di(u, j), di(u + 1, j), di(u + 1, j + 1), di(u, j + 1)],
+            0.036,
+            2.6,
+            [1, 1, 1],
+            ([a, t]) => 0.74 + 0.36 * gelombang(a * 0.45, t * 0.4),
+          );
+        }
+      }
+    for (let u = -50; u < 20; u += 1)
+      for (const [a, b] of [
+        [-26.55, -26],
+        [-26, -25.45],
+      ])
+        lantai(
+          'kerikil',
+          [
+            [u, a],
+            [u + 1, a],
+            [u + 1, b],
+            [u, b],
+          ],
+          0.046,
+          0.7,
+          [1.05, 0.96, 0.74],
+          ([p, t]) => 0.72 + 0.3 * gelombang(p * 0.5, t * 2),
+        );
+  };
   // kiri jalur plaza sampai depan serambi, balik tembok rendah, dan bak segi enam di kaki menara
   function plaza(yBak) {
     alas(28, 39, -29.5, -13);
     alas(30.4, 39, -13, 24);
     alas(25.5, 38, 24, 46);
     alas(18.1, 20, -28.5, -18.2);
+    kebun();
     hamparan('rumpun', 28.1, 33.4, -26.4, -13.2, 0.03, 0.36, {
       penuh: 0.72,
       jenis: ['pita', 'pita', 'lonjong', 'belang', 'pita', 'gerigi'],
@@ -319,7 +373,7 @@ export function taman({ D, titik3, undi }) {
     sarang(19.2, -24.6, 0.1, 20, 0.85);
   }
   // batang bulat bengkok sepanjang jalur p(f), jari-jari r(f); tiap sisi beda terang seperti kulit kayu beralur
-  const bulat = (p, r, w, benih, seg = 9, sisi = 6) => {
+  const bulat = (p, r, w, benih, seg = 9, sisi = 7) => {
     const cincin = f => {
       const [u, t, y] = p(f),
         k = r(f);
@@ -335,7 +389,7 @@ export function taman({ D, titik3, undi }) {
       for (let i = 0; i < sisi; i++) {
         const n = (i + 1) % sisi,
           a = (TAU * (i + 0.5)) / sisi + benih,
-          v = 0.7 + 0.6 * undi(i, j >> 1, benih);
+          v = 0.88 + 0.24 * undi(i, j >> 1, benih);
         D.bidang('tembok', [A[i], A[n], B[n], B[i]].map(q => titik3(...q)), arah(Math.cos(a), 0, Math.sin(a)), w.map(x => x * v)); // prettier-ignore
       }
       A = B;
@@ -350,15 +404,15 @@ export function taman({ D, titik3, undi }) {
         gantung = i % 5 === 4,
         atas = 3.8 + 2.4 * undi(i, t, 252),
         kaki = gantung ? 0.9 + 2 * q : -0.08,
-        w = [0.1, 0.066, 0.046].map(v => v * (0.45 + 0.95 * undi(t, i, 253))),
-        L = gantung ? 0.009 : 0.016 + 0.085 * q ** 5,
+        w = [0.115, 0.094, 0.076].map(v => v * (0.45 + 0.95 * undi(t, i, 253))),
+        L = gantung ? 0.009 : 0.014 + 0.058 * q ** 5,
         [x, z, g] = [254, 255, 256].map(m => 6.28 * undi(i, m, u)),
         p = f => {
           const e = d * (0.5 + (gantung ? 0.3 : 0.55) * f ** 1.5),
             b = a + 0.45 * (1 - f) * Math.sin(g) + 0.1 * Math.sin(5 * f + x);
           return [
-            u + e * Math.cos(b) + 0.045 * Math.sin(7 * f + z),
-            t + e * Math.sin(b) + 0.045 * Math.sin(8 * f + g),
+            u + e * Math.cos(b) + 0.07 * Math.sin(7 * f + z),
+            t + e * Math.sin(b) + 0.07 * Math.sin(8 * f + g),
             atas + (kaki - atas) * f,
           ];
         };

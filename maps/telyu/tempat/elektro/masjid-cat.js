@@ -59,6 +59,36 @@ export function catMasjid(T, K, D) {
     ),
     3.6,
   ];
+  // langit-langit kanopi dan tritisan: papan kayu cokelat kemerahan selebar 15 cm yang dipernis
+  K.BAHAN.plafonluar ||= [
+    'plafonluar',
+    std(
+      gambar(T, 1024, (g, n) => {
+        const h = n / 16;
+        for (let j = 0; j < 16; j++) {
+          const geser = undi(j, 21);
+          for (let i = 0; i < 2; i++) {
+            const v = 0.86 + 0.26 * undi(i, j, 22);
+            g.fillStyle = `rgb(${(176 * v) | 0},${(101 * v) | 0},${(68 * v) | 0})`;
+            for (const o of [0, -n]) g.fillRect((i / 2 + geser) * n + o, j * h, n / 2, h);
+          }
+          for (let i = 0; i < 46; i++) {
+            g.fillStyle = `rgba(${undi(i, j, 23) < 0.6 ? '74,32,18' : '226,150,104'},${(0.16 * undi(i, j, 24)).toFixed(3)})`;
+            g.fillRect(
+              n * (undi(i, j, 25) - 0.2),
+              (j + undi(i, j, 26)) * h,
+              n * (0.1 + 0.4 * undi(i, j, 27)),
+              1 + 2 * undi(i, j, 28),
+            );
+          }
+          g.fillStyle = 'rgba(48,20,12,.7)';
+          g.fillRect(0, j * h, n, 3);
+        }
+      }),
+      0.5,
+    ),
+    2.4,
+  ];
   const pakai = m => D.sulih((D.sulihDasar = m));
   return {
     dinding: () => pakai({ tembok: 'catmasjid' }),

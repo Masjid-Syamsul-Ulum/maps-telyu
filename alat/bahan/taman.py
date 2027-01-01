@@ -7,9 +7,11 @@
 - rimbun.webp   hamparan daun lebar yang rapat, berulang mulus
 - rumpun.webp   hamparan daun pita yang rapat, berulang mulus
 - serasah.webp  tanah merah tertutup daun kering dan ranting, berulang mulus
+- tanahmerah.webp  tanah merah terbuka dengan sedikit hijau dan ranting, berulang mulus
 - kerikil.webp  kerikil abu yang rapat, berulang mulus; satu-satunya yang dari hitungan
 FOLDER_SUMBER berisi berkas 1k PNG dari polyhaven.com, dinamai <aset>__<peta>.png: fern_02, anthurium_botany_01, shrub_01, shrub_02,
-nettle_plant (Diffuse dan Alpha), periwinkle_plant (Diffuse dan opacity), dan tex_forest_leaves_04.jpg, tex_dry_decay_leaves.jpg.
+nettle_plant (Diffuse dan Alpha), periwinkle_plant (Diffuse dan opacity), dan tex_forest_leaves_04.jpg, tex_dry_decay_leaves.jpg,
+tex_brown_mud_leaves_01.jpg.
 Tidak memakai foto kampus. Perlu pillow, numpy, dan scipy.
 """
 import math
@@ -53,6 +55,22 @@ def potong(aset, x, y, balik=False, alfa='Alpha', buka=3, warna=(1, 1, 1), tepi=
     o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     o.paste(i, (3, 3))
     return o
+
+
+def tanahmerah():
+    """Sebagian besar daun hijaunya dijadikan tanah, dan terang yang lebar diratakan supaya ulangannya tidak terbaca."""
+    a = np.asarray(Image.open(SUMBER / 'tex_brown_mud_leaves_01.jpg').convert('RGB').resize((1024, 1024)), 'float32')
+    lum = a @ np.array([0.3, 0.59, 0.11], 'float32')
+    hijau = np.clip((a[..., 1] - a[..., 0] + 6) / 14, 0, 1)
+    hijau = nd.gaussian_filter(hijau, 1.2, mode='wrap')[..., None]
+    rata = nd.gaussian_filter(lum, 70, mode='wrap')
+    nada = (lum / rata)[..., None]
+    tanah = np.array([126, 92, 73], 'float32') * (1 + (nada - 1) * 0.8)
+    sela = nd.gaussian_filter(np.random.default_rng(7).standard_normal((1024, 1024)), 60, mode='wrap')
+    sela = np.clip((sela / sela.std() - 0.9) * 1.6, 0, 1)[..., None]
+    daun = a * np.array([0.95, 0.9, 0.8], 'float32')
+    b = (a / rata[..., None] * 98 * np.array([1, 1, 1.12], 'float32')) * (1 - hijau) * 0.5 + tanah * (1 - hijau) * 0.5 + hijau * (tanah * 0.9 * (1 - sela) + daun * sela)
+    Image.fromarray(b.clip(0, 255).astype('uint8')).save(DATA / 'tanahmerah.webp', quality=80, method=6)
 
 
 def helaian():
@@ -138,6 +156,7 @@ def serasah():
 def utama():
     kerikil()
     serasah()
+    tanahmerah()
     d = helaian()
     lonjong = [d[4].resize((230, 512), 1), d[5].resize((330, 512), 1), d[6].resize((380, 512), 1), d[4].resize((230, 512), 1)]
     tikar('rimbun.webp', lonjong, 3000, 74, 3, (16, 18, 10))

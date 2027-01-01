@@ -24,12 +24,12 @@ sx = (X * 5 / N + geser) % 5; k = sx.astype(int)
 nada = R.normal(size=(18, 5)); hangat = R.normal(size=(18, 5)); miring = R.normal(size=(18, 5))
 fy, fx = sy - b, sx - k
 tepi = np.minimum(np.minimum(fy, 1 - fy) * .2, np.minimum(fx, 1 - fx) * .72) + .0011 * der(3)
-g = .59 * (1 + .035 * nada[b, k] + .02 * der(40) + .012 * der(5, 1.4) + .03 * der(.8) + .03 * miring[b, k] * (fx - .5))
+g = .59 * (1 + .065 * nada[b, k] + .02 * der(40) + .012 * der(5, 1.4) + .03 * der(.8) + .03 * miring[b, k] * (fx - .5))
 g *= np.where(der(1.3) > 2.6, .88, 1)
 celah = np.clip((tepi - .0022) / .0035, 0, 1); pinggir = np.clip((tepi - .004) / .02, 0, 1)
 g *= .96 + .04 * pinggir
 lumut = np.clip(der(38) * .5 + .1, 0, 1) * (1 - np.clip(tepi / .03, 0, 1)) * .1
-c = warna(g, [1, .952, .875]) * (1 + .005 * hangat[b, k][..., None] * np.array([1, .1, -1]))
+c = warna(g, [1, .935, .86]) * (1 + .007 * hangat[b, k][..., None] * np.array([1, .1, -1]))
 c = c * celah[..., None] + warna(.36 + .03 * der(1.5), [1, .95, .86]) * (1 - celah[..., None])
 simpan('andesit', c * (1 - lumut[..., None]) + np.array([.29, .31, .2]) * lumut[..., None])
 
@@ -44,9 +44,9 @@ s = s.reshape(N, N) * 3 + .0018 * der(2.5); k = (i[:, 0] % len(p)).reshape(N, N)
 g = (.6 + .035 * R.normal(size=len(p)))[k] * (1 + .03 * der(18) + .025 * der(3) + .035 * der(.8))
 celah = np.clip((s - .011) / .007, 0, 1); g *= .82 + .18 * np.clip(s / .05, 0, 1)
 h = R.normal(size=len(p))[k]
-c = warna(g, [1, .97, .9]) * (1 + .014 * h[..., None] * np.array([1, 0, -1]))
+c = warna(g, [1, .945, .85]) * (1 + .006 * h[..., None] * np.array([1, 0, -1]))
 l = np.clip(.45 + .35 * der(30), 0, 1)[..., None]
-c = c * celah[..., None] + (np.array([.27, .245, .2]) * (1 - l) + np.array([.27, .265, .18]) * l) * (1 + .12 * der(1))[..., None] * (1 - celah[..., None])
+c = c * celah[..., None] + (np.array([.4, .365, .29]) * (1 - l) + np.array([.37, .365, .25]) * l) * (1 + .12 * der(1))[..., None] * (1 - celah[..., None])
 simpan('pecah', c)
 
 # ---------- ubin krem 60 cm mengilap bergaris batu hitam, satu gambar 3,9 x 3,9 m: garisnya mendatar, dua per gambar ----------

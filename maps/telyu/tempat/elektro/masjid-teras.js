@@ -50,7 +50,7 @@ function kisiBintang(T) {
   k.height = H;
   const g = k.getContext('2d');
   g.strokeStyle = '#fff';
-  g.lineWidth = L * 0.041;
+  g.lineWidth = L * 0.06; // bilahnya selebar di foto 774: yang padat lebih luas daripada lubangnya
   g.lineJoin = 'round';
   const bintang = (x, y, n, a0, sudut) => {
     const r = s / 2 / Math.tan(Math.PI / n), // jarak tengah sisi
