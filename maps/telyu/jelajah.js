@@ -121,7 +121,7 @@ export const jelajah = {
   // jalan = berdiri di sini (tinggi = ambil lantai atas kalau ada dua lantai); drone = posisi terbang; arah = derajat
   // kompas (0 utara, 90 timur, 180 selatan, 270 barat)
   tempat: [
-    { nama: 'Masjid Syamsul Ulum', jalan: DI(0, -5.6), arah: 291, drone: DARI_ATAS, arahDrone: 291, tunduk: -18 },
+    { nama: 'Masjid Syamsul Ulum', jalan: DI(0, -3.8), arah: 291, drone: DARI_ATAS, arahDrone: 291, tunduk: -18 },
     { nama: 'Parkiran', jalan: [0, 0], arah: 285, drone: [30, 26, 20], arahDrone: 223, tunduk: -26 },
     { nama: 'Plaza TULT', jalan: [-17, -62], arah: 5, drone: [-40, 16, -20], arahDrone: 325, tunduk: 6 },
     { nama: 'Tangga TULT', jalan: [9.4, -67.4], tinggi: 7, arah: 200, drone: [-26, 9, -50], arahDrone: 38, tunduk: 4 },
