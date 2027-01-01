@@ -2,6 +2,7 @@
 //   bahanTaman(T, K, foto)   bahan daunnya; dipanggil bahanTeras di masjid-teras.js
 //   const E = taman({ D, msu, titik3, undi });  E.barat();  E.plaza();  E.hamparan(b, u0, u1, t0, t1, y, tinggi)
 // Jenis dan letaknya dari foto halaman. Daunnya foto CC0, lihat alat/bahan/taman.py. HP dan Ringan tidak memuatnya.
+import { kebunBarat } from './masjid-kebun.js';
 // daun di foto hijau segar, lebih terang daripada foto sumbernya
 const SEGAR = [1.3, 1.36, 1.2];
 export function bahanTaman(T, K, foto) {
@@ -246,8 +247,9 @@ export function taman({ D, titik3, undi }) {
 
   // bedeng di kaki dinding kiblat: penutup tanah lebat, pakis di tepi jalan, puring di kaki menara barat daya
   function barat() {
-    hamparan('rimbun', 5.9, 17.5, -23.8, -18, 0.05, 0.3, { penuh: 0.9 });
-    hamparan('rimbun', -18.2, -5.1, -25.3, -18, 0.04, 0.42, { penuh: 0.95 });
+    const TEDUH = [0.82, 0.82, 1.15]; // hijau tua kebiruan: bedeng ini selalu di bawah pohon
+    hamparan('rimbun', 5.9, 17.5, -23.8, -18, 0.05, 0.3, { penuh: 0.9, w: TEDUH });
+    hamparan('rimbun', -18.2, -5.1, -25.3, -18, 0.04, 0.42, { penuh: 0.95, w: TEDUH });
     sebar(-17.6, -5.6, -24.9, -20.4, 34, (u, t) => pakis(u, t, 0.4, 24, 0.7 + 0.22 * undi(u, t, 242)));
     sebar(6.6, 16.8, -22.9, -19.2, 16, (u, t) => pakis(u, t, 0.32, 22, 0.6 + 0.2 * undi(u, t, 242)));
     // lili paris bertepi pucat di dekat undakan
@@ -289,65 +291,13 @@ export function taman({ D, titik3, undi }) {
         );
       }
   };
-  // kebun barat (foto 665 sampai 701): tanah merah terbuka di bawah pohon, hijau tipis hanya di beberapa tempat.
-  // Batas baratnya sejajar jalan lingkar; jalur orang di tengahnya beton halus yang berlumut
-  const kebun = () => {
-    const tepi = u => (364.6 + 0.9 * gelombang(u * 0.9, 3) - 409.5 - 0.358 * u) / 0.935,
-      lantai = (b, P, y, m, w, g) =>
-        D.bidang(
-          b,
-          P.map(([u, t]) => titik3(u, t, y)),
-          [0, 1, 0],
-          w,
-          {
-            uv: P.map(([u, t]) => [(u + 0.5 * gelombang(t, u)) / m, (t + 0.5 * gelombang(u * 0.7, t * 0.6)) / m]),
-            gelap: P.map(g),
-          },
-        );
-    for (let u = -48; u < 20; u += 1)
-      for (const [atas, bawah] of [
-        [tepi, () => -26.68],
-        [() => -25.32, () => (u < -30.8 ? -12 : u >= 4 && u < 6 ? -18 : -24)],
-      ]) {
-        const n = Math.ceil((bawah(u) - atas(u)) / 1.2);
-        for (let j = 0; j < n; j++) {
-          const di = (a, f) => [a, atas(a) + ((bawah(a) - atas(a)) * f) / n];
-          lantai(
-            'tanahmerah',
-            [di(u, j), di(u + 1, j), di(u + 1, j + 1), di(u, j + 1)],
-            0.036,
-            2.6,
-            [1, 1, 1],
-            ([a, t]) => 0.74 + 0.36 * gelombang(a * 0.45, t * 0.4),
-          );
-        }
-      }
-    for (let u = -50; u < 20; u += 1)
-      for (const [a, b] of [
-        [-26.55, -26],
-        [-26, -25.45],
-      ])
-        lantai(
-          'kerikil',
-          [
-            [u, a],
-            [u + 1, a],
-            [u + 1, b],
-            [u, b],
-          ],
-          0.046,
-          0.7,
-          [1.05, 0.96, 0.74],
-          ([p, t]) => 0.72 + 0.3 * gelombang(p * 0.5, t * 2),
-        );
-  };
   // kiri jalur plaza sampai depan serambi, balik tembok rendah, dan bak segi enam di kaki menara
   function plaza(yBak) {
     alas(28, 39, -29.5, -13);
     alas(30.4, 39, -13, 24);
     alas(25.5, 38, 24, 46);
     alas(18.1, 20, -28.5, -18.2);
-    kebun();
+    kebunBarat({ D, titik3, bulat, gelombang });
     hamparan('rumpun', 28.1, 33.4, -26.4, -13.2, 0.03, 0.36, {
       penuh: 0.72,
       jenis: ['pita', 'pita', 'lonjong', 'belang', 'pita', 'gerigi'],

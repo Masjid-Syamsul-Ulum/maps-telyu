@@ -58,19 +58,24 @@ def potong(aset, x, y, balik=False, alfa='Alpha', buka=3, warna=(1, 1, 1), tepi=
 
 
 def tanahmerah():
-    """Sebagian besar daun hijaunya dijadikan tanah, dan terang yang lebar diratakan supaya ulangannya tidak terbaca."""
-    a = np.asarray(Image.open(SUMBER / 'tex_brown_mud_leaves_01.jpg').convert('RGB').resize((1024, 1024)), 'float32')
+    """Tanah merah padat seluas 5,2 m. Daun hijau sumbernya dijadikan tanah, lalu lumut tipis ditumbuhkan di beberapa petak."""
+    k = np.asarray(Image.open(SUMBER / 'tex_brown_mud_leaves_01.jpg').convert('RGB').resize((512, 512), 1), 'float32')
+    a = np.tile(k, (2, 2, 1))
     lum = a @ np.array([0.3, 0.59, 0.11], 'float32')
-    hijau = np.clip((a[..., 1] - a[..., 0] + 6) / 14, 0, 1)
-    hijau = nd.gaussian_filter(hijau, 1.2, mode='wrap')[..., None]
-    rata = nd.gaussian_filter(lum, 70, mode='wrap')
-    nada = (lum / rata)[..., None]
-    tanah = np.array([126, 92, 73], 'float32') * (1 + (nada - 1) * 0.8)
-    sela = nd.gaussian_filter(np.random.default_rng(7).standard_normal((1024, 1024)), 60, mode='wrap')
-    sela = np.clip((sela / sela.std() - 0.9) * 1.6, 0, 1)[..., None]
-    daun = a * np.array([0.95, 0.9, 0.8], 'float32')
-    b = (a / rata[..., None] * 98 * np.array([1, 1, 1.12], 'float32')) * (1 - hijau) * 0.5 + tanah * (1 - hijau) * 0.5 + hijau * (tanah * 0.9 * (1 - sela) + daun * sela)
-    Image.fromarray(b.clip(0, 255).astype('uint8')).save(DATA / 'tanahmerah.webp', quality=80, method=6)
+    nada = (lum / nd.gaussian_filter(lum, 30, mode='wrap'))[..., None]
+    daun = nd.gaussian_filter(np.clip((a[..., 1] - a[..., 0] + 6) / 14, 0, 1), 1, mode='wrap')[..., None]
+    acak = np.random.default_rng(7)
+
+    def bercak(lebar):
+        r = nd.gaussian_filter(acak.standard_normal((1024, 1024)), lebar, mode='wrap')
+        return (r / r.std())[..., None]
+
+    tanah = np.array([124, 92, 75], 'float32') * (1 + (nada - 1) * (0.5 - 0.3 * daun))
+    tanah *= 1 + 0.06 * bercak(50) + 0.05 * bercak(9) + 0.03 * bercak(1.2)
+    lumut = np.clip((bercak(60) + 0.35 * bercak(7) + 0.5 * (daun - 0.4) - 1.0) * 1.5, 0, 0.8)
+    hijau = np.array([98, 104, 58], 'float32') * (1 + 0.1 * bercak(1.5)) * (0.6 + 0.4 * nada)
+    b = tanah * (1 - lumut) + hijau * lumut
+    Image.fromarray(b.clip(0, 255).astype('uint8')).save(DATA / 'tanahmerah.webp', quality=76, method=6)
 
 
 def helaian():

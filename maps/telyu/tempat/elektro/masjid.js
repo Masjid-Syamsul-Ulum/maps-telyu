@@ -16,6 +16,7 @@ import { jalanMasuk, tanahMasuk } from './masjid-jalan.js';
 import { atap, DAK } from './masjid-atap.js';
 import { msu, petakMsu as petak, SETAPAK_MSU } from './denah.js';
 import { undi } from '../../perkakas/fasad.js';
+import { pohonBarat } from './masjid-kebun.js';
 const PUTAR = 0.3661,
   BATU = '#c9bfad',
   GADING = '#dcd6c8',
@@ -714,7 +715,7 @@ export async function masjid(K, D, F, T, luaran = null) {
   for (let i = 0; i < 9; i++) {
     const [u, t] = [14 - i * 6.6, -27.1];
     kotak(u - 0.27, u + 0.27, t - 0.27, t + 0.27, 0, 0.85, '#bdb7a3');
-    kotak(u - 0.33, u + 0.33, t - 0.33, t + 0.33, 0.85, 0.94, '#7f8d9a');
+    kotak(u - 0.33, u + 0.33, t - 0.33, t + 0.33, 0.85, 0.94, hp ? '#7f8d9a' : '#6d756f');
     if (!hp)
       for (const f of Object.values(muka(u - 0.27, u + 0.27, t - 0.27, t + 0.27))) f(0.09, 0.45, 0.12, 0.7, '#4b4a45');
     for (const [r, a, b, r1] of hp
@@ -814,7 +815,7 @@ export function tanahMasjid({ datar, garis, kanstin }) {
     kanstin(
       S.map((_, i) => msu([20, 0, -20, -34, -50.4][i], -26 + s * 0.62)),
       false,
-      { sd: 41, h: 0.07, w: 0.13, bl: 0.45, sisi: s },
+      { sd: 41, h: 0.07, w: 0.13, bl: 0.45, jenis: 1, sisi: s },
     );
   // pelataran aspal di timur aula, berpembatas beton pendek (foto 822 sampai 834)
   datar(6, 3, [msu(20.5, 49.6), msu(16, 57.5), msu(-14, 59.5), msu(-14.5, 49.6)], 0.032, { sd: 3 });
@@ -856,16 +857,23 @@ export function kebunMasjid(terpakai, hp) {
     },
     peneduh = [],
     semak = [];
-  for (let i = 0; i < 12; i++)
-    for (let j = 0; j < 4; j++) {
-      const [x, z] = msu(
-        16 - i * 4.7 + 2.6 * (undi(i, j, 3) - 0.5),
-        -30.4 - j * 4.2 + 2.4 * (undi(i, j, 5) - 0.5) - (j % 2),
-      );
-      // di atas z 364 sudah jalur jalan lingkar dan pohon tepinya
-      if (z < 366 || terpakai(x, z)) continue;
-      const k = 0.17 + 0.09 * undi(i, j, 9);
-      peneduh.push([x, z, 0.62 + 0.3 * undi(i, j, 7), 6.28 * undi(i, j, 8), [k * 0.96, k, k * 0.84], 0]);
+  for (const { x, z, i, j, besar } of pohonBarat()) {
+    if (terpakai(x, z)) continue;
+    const k = 0.17 + 0.09 * undi(i, j, 9);
+    peneduh.push([x, z, besar, 6.28 * undi(i, j, 8), [k * 0.96, k, k * 0.84], 0]);
+  }
+  // pohon ramping di dalam bedeng dan di muka dinding kiblat (foto 665 sampai 677)
+  if (!hp)
+    for (const [u, t] of [
+      [14.2, -23.2],
+      [8.3, -22.6],
+      [-7, -22.4],
+      [-10.6, -23.3],
+      [-14.8, -23.8],
+    ]) {
+      const [x, z] = msu(u, t),
+        k = 0.24 + 0.08 * undi(u, t);
+      peneduh.push([x, z, 0.56 + 0.16 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.96, k, k * 0.84], 0]);
     }
   // sisi utara: beringin dan peneduh di sekitar plaza sampai depan serambi
   for (const [u, t] of [
