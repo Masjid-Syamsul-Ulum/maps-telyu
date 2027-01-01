@@ -157,7 +157,7 @@ function bawahAtap(T) {
     map: t,
     vertexColors: true,
     roughness: 0.6,
-    color: new T.Color(0.32, 0.32, 0.335),
+    color: new T.Color(0.27, 0.27, 0.285),
   });
 }
 
@@ -628,14 +628,20 @@ export function teras({ D, F, msu, titik3, undi, S }) {
     // sisi bawah lembar atap yang tidak tembus cahaya, dan kedua tritisannya
     const n = 12,
       lembar = (a, b, ya, yb, l) => {
-        const P = [[a, 18.6, ya], [b, 18.6, yb], [b, 42.5, yb], [a, 42.5, ya]]; // prettier-ignore
-        S.bidang(
-          P.map(([u, t, h]) => [u, t, h - 0.03]),
-          [(yb - ya) / (b - a), -1, 0],
-          [1, 1, 1],
-          'bawahatap',
-          [[9.3, l], [9.3, l + Math.hypot(b - a, yb - ya) / 4], [21.25, l + Math.hypot(b - a, yb - ya) / 4], [21.25, l]], // prettier-ignore
-        );
+        // tiap lembar selebar empat rusuk kusamnya sendiri, sebagian lebih cokelat (foto 895 dan 910)
+        for (let j = 0; j < 24; j++) {
+          const [c, d] = [18.6 + j, Math.min(42.5, 19.6 + j)],
+            P = [[a, c, ya], [b, c, yb], [b, d, yb], [a, d, ya]], // prettier-ignore
+            k = 0.74 + 0.42 * undi(j, a > 0 ? 1 : 2, 341) + 0.1 * undi(j, a, 342),
+            m = 0.14 * undi(j, a > 0 ? 3 : 4, 343) ** 2;
+          S.bidang(
+            P.map(([u, t, h]) => [u, t, h - 0.03]),
+            [(yb - ya) / (b - a), -1, 0],
+            [k, k * (1 - m * 0.6), k * (1 - m)],
+            'bawahatap',
+            [[c / 2, l], [c / 2, l + Math.hypot(b - a, yb - ya) / 4], [d / 2, l + Math.hypot(b - a, yb - ya) / 4], [d / 2, l]], // prettier-ignore
+          );
+        }
       };
     for (let i = 0; i < n; i++)
       if (Math.abs(i + 0.5 - n / 2) >= n / 6)
@@ -666,7 +672,7 @@ export function teras({ D, F, msu, titik3, undi, S }) {
             [a + 0.03, d - 0.012, y(i) - 0.012],
           ],
           [0, -1, 0],
-          [1.7 * k, 1.5 * k, 1.38 * k],
+          [0.72 * k, 0.66 * k, 0.62 * k],
           'nyala',
         );
       }

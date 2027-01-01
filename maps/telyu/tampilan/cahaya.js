@@ -286,7 +286,7 @@ export async function cahaya(
       lgt = halus(-0.62, -0.05, vd.y);
     const setinggi = cam.position.y - tanah;
     const didalam = Dl?.terang(cam) || 0;
-    if (P) P.atur.y = 0.07 + 0.09 * Math.sqrt(didalam); // jendela yang menyilaukan memendar di lensa
+    if (P) P.atur.y = 0.07 + 0.09 * didalam + 0.3 * (Dl?.aula(cam) || 0); // jendela yang menyilaukan memendar di lensa
     const tuju =
       (1 + BUKA * didalam) *
       (P

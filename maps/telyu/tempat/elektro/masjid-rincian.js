@@ -335,10 +335,22 @@ export function rincian({ hp, T, K, D, F, LT, C, muka, petak, kotak, titik3, und
         ]) {
           const [p, q] = [t + k * 0.25, t + k * 1.42].sort((x, y) => x - y),
             e = !hp && i === 2 && k < 0 ? 0.17 : 0.05; // yang dekat wudu berupa kotak tebal
-          kotak(u - e, u + e, p, q, 0.17, 1.42, c, hp ? {} : { b: 'catmasjid' });
-          if (hp || e > 0.1) continue; // kotak tebalnya terakota polos sampai ke ujung
-          for (const x of [p, q - 0.03]) kotak(u - e - 0.006, u + e + 0.006, x, x + 0.03, 0.17, 1.42, '#a08a7d');
-          for (const y of [0.17, 1.39]) kotak(u - e - 0.006, u + e + 0.006, p, q, y, y + 0.03, '#a08a7d');
+          if (hp) {
+            kotak(u - e, u + e, p, q, 0.17, 1.42, c);
+            continue;
+          }
+          // papannya dipindah-pindah orang, jadi berdirinya tidak sejajar; lisnya tepi tripleks yang terkelupas
+          const [x, , z] = titik3(u + 0.1 * (undi(t, k, 351) - 0.5), (p + q) / 2, 0),
+            r = 0.3661 + 0.11 * (undi(k, t, 352) - 0.5) * (i === 1 ? 1.6 : 1),
+            [l, m] = [2 * e, q - p];
+          D.kotak(x, z, l, m, 0.17, 1.42, r, c, { b: 'catmasjid' });
+          if (e > 0.1) continue; // kotak tebalnya terakota polos sampai ke ujung
+          D.kotak(x, z, l + 0.006, m + 0.012, 0.155, 0.19, r, '#7d675c');
+          D.kotak(x, z, l + 0.006, m + 0.012, 1.405, 1.43, r, '#a08a7d');
+          for (const o of [-1, 1]) {
+            const w = (o * (m - 0.014)) / 2;
+            D.kotak(x - 0.355 * w, z + 0.935 * w, l + 0.01, 0.022, 0.17, 1.42, r, '#957f72');
+          }
         }
       }
     }

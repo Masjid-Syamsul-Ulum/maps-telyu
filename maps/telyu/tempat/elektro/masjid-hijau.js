@@ -93,7 +93,7 @@ export function bahanHijau(T, K, foto) {
       ...o,
     });
   K.BAHAN.lantaihijau = ['lantaihijau', baru(), 7];
-  const m = baru({ roughness: 0.9, envMapIntensity: 0, color: new T.Color(0.52, 0.52, 0.52) });
+  const m = baru({ roughness: 0.9, envMapIntensity: 0, color: new T.Color(0.43, 0.43, 0.43) });
   m.defines = { ...m.defines, GF_MULUS: '' };
   m.onBeforeCompile = s => {
     s.uniforms.aulaPusat = bersama.gfDalamL;
@@ -135,7 +135,7 @@ export function bahanHijau(T, K, foto) {
     vertexColors: true,
     map: debu(T),
     roughness: 0.8,
-    color: new T.Color(0.52, 0.52, 0.52),
+    color: new T.Color(0.43, 0.43, 0.43),
   });
   t.defines = { ...t.defines, GF_MULUS: '' };
   K.BAHAN.tembokteduh = ['tembokteduh', t, 1.6];

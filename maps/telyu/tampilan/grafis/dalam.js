@@ -378,6 +378,12 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       if (rendah) cermin(k, tanah() + SERAMBI, J, bentuk.serambi);
       else cermin(k, y, J, bentuk.ruang);
     },
+    // 0..1: kamera di bawah atap lengkung aula
+    aula(k) {
+      const [u, v] = setempat(k),
+        a = Math.min(1, Math.max(0, Math.min(14.5 - Math.abs(u), v - 16.5, 43 - v) / 2.5));
+      return k.position.y - tanah() < 4.5 ? a * a * (3 - 2 * a) : 0;
+    },
     terang(k) {
       const [u, v] = setempat(k),
         y = k.position.y - tanah();
@@ -389,8 +395,8 @@ export function dalam(T, { renderer: r, scene, akar, besar = 0, sembunyi = () =>
       // serambi beratap rendah: terbuka penuh sesudah 2,5 m masuk dari kisinya
       const e = Math.min(1, Math.max(0, Math.min(28 - u, u - 14, 11 - Math.abs(v)) / 2.5)) * (y < 3.8 ? 0.85 : 0);
       // di bawah atap aula yang teduh bukaannya separuh jalan: halaman di luarnya menyilaukan (foto 895 dan 910)
-      const a = Math.min(1, Math.max(0, Math.min(14.5 - Math.abs(u), v - 16.5, 43 - v) / 2.5)) * (y < 4.5 ? 1 : 0);
-      return Math.max(q * q * (3 - 2 * q), e * e * (3 - 2 * e), imam, 0.3 * a * a * (3 - 2 * a)) * (1 + 0.45 * imam);
+      const a = this.aula(k);
+      return Math.max(q * q * (3 - 2 * q), e * e * (3 - 2 * e), imam, 0.42 * a) * (1 + 0.45 * imam);
     },
     get siap() {
       return muat;
