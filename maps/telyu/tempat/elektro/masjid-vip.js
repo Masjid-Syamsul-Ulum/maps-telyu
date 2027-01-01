@@ -1,7 +1,7 @@
 // Gerbang VIP dan dinding kiblat Masjid Syamsul Ulum dari luar, untuk Tinggi dan Ultra: sayap melengkung, tiang bermarmer jingga,
 // ubin teras, bibir kanopi bertulisan mengikuti lengkungnya, pipa kabel, dan cat yang mengelupas tidak beraturan.
 //   bahanVip(T, K)   dipanggil bahanTeras di masjid-teras.js
-//   const V = vip({ D, F, S, C, titik3, undi });  V.gerbang(depan);  V.dinding(f, a, b, maju);  V.kaki(f, a, b, h0, h1, warna, maju)
+//   const V = vip({ D, F, S, C, titik3, undi });  V.gerbang(depan);  V.dinding(f, a, b, maju);  V.kaki(f, a, b, h1, warna, maju)
 // Bentuknya dari foto 669, 673, dan 677.
 import { bahanDalam } from '../../tampilan/grafis/dalam.js';
 import { undi as acak } from '../../perkakas/fasad.js';
@@ -136,8 +136,53 @@ function kertas(T) {
   return new T.MeshStandardMaterial({ vertexColors: true, map: t, roughness: 0.6 });
 }
 
+// noda lembap kaki dinding: bagian tembus pandangnya saja yang digambar, warnanya dari warna titik. Mendatar berulang tiap 3 m
+function gambarLembap(T) {
+  const [W, H] = [1024, 256],
+    k = document.createElement('canvas');
+  k.width = W;
+  k.height = H;
+  const g = k.getContext('2d'),
+    o = g.createImageData(W, H),
+    // derau halus yang bersambung di tepi kiri dan kanan: nx petak per gambar
+    derau = (x, y, nx, ny, z) => {
+      const [a, b] = [(x / W) * nx, (y / H) * ny],
+        [i, j] = [Math.floor(a), Math.floor(b)],
+        [e, f] = [a - i, b - j].map(v => v * v * (3 - 2 * v)),
+        n = (p, q) => acak(p % nx, q, z);
+      return (n(i, j) * (1 - e) + n(i + 1, j) * e) * (1 - f) + (n(i, j + 1) * (1 - e) + n(i + 1, j + 1) * e) * f;
+    };
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const h = 1 - y / H, // 0 di tanah
+        t = 0.3 + 0.7 * (0.6 * derau(x, 0, 7, 1, 321) + 0.4 * derau(x, 0, 23, 1, 322)),
+        p = Math.max(0, 1 - h / t) ** 1.5,
+        d = 0.45 * derau(x, y, 40, 11, 323) + 0.35 * derau(x, y, 110, 30, 324) + 0.2 * derau(x, y, 330, 90, 325),
+        i = 4 * (y * W + x);
+      o.data.fill(255, i, i + 3);
+      o.data[i + 3] = 255 * Math.min(0.8, p * (0.25 + 1.25 * d));
+    }
+  g.putImageData(o, 0, 0);
+  const t = new T.CanvasTexture(k);
+  t.wrapS = T.RepeatWrapping;
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 export function bahanVip(T, K) {
   bahanLobi(T, K);
+  {
+    const m = new T.MeshStandardMaterial({
+      vertexColors: true,
+      map: gambarLembap(T),
+      roughness: 0.95,
+      transparent: true,
+    });
+    m.depthWrite = false;
+    m.defines = { ...m.defines, GF_MULUS: '' };
+    K.BAHAN.lembap = ['lembap', m, 1];
+  }
   K.BAHAN.undakan = ['undakan', titikan(T, 512, semen, 0.5), 2.4];
   K.BAHAN.bibirkanopi = ['bibirkanopi', titikan(T, 512, luntur, 0.85), 2.4];
   K.BAHAN.kertaspintu = ['kertaspintu', kertas(T), 1];
@@ -175,38 +220,15 @@ export function vip({ D, F, S, C, titik3, undi }) {
     }
     for (let i = 0; i < n; i++) D.bidang('tembok', [F.L3(f, u, maju, v), q[i], q[(i + 1) % n]], f.N, C(warna));
   };
-  // kaki dinding yang lembap: tepi atasnya naik turun, tidak bertangga
-  const kaki = (f, a, b, h0, h1, warna, maju) => {
-    const n = Math.max(2, Math.round((b - a) / 0.12)),
-      // naik turun yang halus: titik acak tiap 0,9 m dan tiap 0,3 m, disambung tanpa sudut
-      halus = (x, l, z) => {
-        const q = Math.floor(x / l),
-          e = x / l - q,
-          [p, r] = [undi(q, a, z), undi(q + 1, a, z)];
-        return p + (r - p) * e * e * (3 - 2 * e);
-      },
-      tinggi = i => {
-        const x = (i * (b - a)) / n;
-        return h0 + (h1 - h0) * halus(x, 0.9, f.N[0]) ** 2 * (0.65 + 0.35 * halus(x, 0.3, f.N[2]));
-      };
-    for (let i = 0; i < n; i++) {
-      const [x, y] = [a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n];
-      D.bidang(
-        'tembok',
-        [
-          [x, 0],
-          [y, 0],
-          [y, tinggi(i + 1)],
-          [x, tinggi(i)],
-        ].map(([u, v]) => F.L3(f, u, maju, v)),
-        f.N,
-        C(warna),
-      );
-    }
+  // kaki dinding yang lembap: lembar tembus pandang setinggi h1, paling pekat di tanah dan memudar ke atas (foto 661 dan 665)
+  const kaki = (f, a, b, h1, warna, maju) => {
+    const u = undi(a, b, 316),
+      uv = [[u, 0], [u + (b - a) / 3, 0], [u + (b - a) / 3, 1], [u, 1]]; // prettier-ignore
+    D.bidang('lembap', [[a, 0], [b, 0], [b, h1], [a, h1]].map(([x, v]) => F.L3(f, x, maju, v)), f.N, C(warna), { uv }); // prettier-ignore
   };
   // cat biru abu di dinding kiblat: beberapa kelompok kecil yang mengelupas, dan kaki yang kotor
   const dinding = (f, a, b, maju) => {
-    kaki(f, a, b, 0.12, 0.62, '#a1937a', maju + 0.004);
+    kaki(f, a, b, 1, '#857c66', maju + 0.004);
     for (let q = 0; q < 3; q++) {
       const u = a + 0.7 + (b - a - 1.4) * undi(q, a, 311),
         v = 0.9 + 3.6 * undi(q, b, 312) ** 1.6;

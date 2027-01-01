@@ -169,8 +169,12 @@ export async function masjid(K, D, F, T, luaran = null) {
   };
   const jendelakecil = (f, u, V) => {
     for (const v of V) {
-      if (!hp) f(u - 0.48, u + 0.48, v - 0.48, v + 0.48, '#c2b18f', { maju: 0.03 });
-      f.kotak(u - 0.3, u + 0.3, v - 0.3, v + 0.3, 0.07, '#dcd6c6');
+      if (!hp) {
+        // batu di sekeliling jendela dipotong persegi, tepinya garis gelap tipis (foto 665 dan 804)
+        f(u - 0.5, u + 0.5, v - 0.5, v + 0.5, '#7d725c', { maju: 0.026 });
+        f(u - 0.485, u + 0.485, v - 0.485, v + 0.485, BATU, { maju: 0.032 });
+      }
+      f.kotak(u - 0.3, u + 0.3, v - 0.3, v + 0.3, 0.07, hp ? '#dcd6c6' : '#c3bba8');
       f(u - 0.23, u + 0.23, v - 0.23, v + 0.23, GELAP, { maju: 0.085 });
     }
   };
@@ -219,7 +223,7 @@ export async function masjid(K, D, F, T, luaran = null) {
       }
       if (!hp) {
         // kaki dinding lembap dan berlumut
-        kiblat.kaki(f, 0, f.L, 0.15, 0.95, '#a08d69', 0.02);
+        kiblat.kaki(f, 0, f.L, 1.5, '#6f674c', 0.02);
       }
       // kaki dinding batu dengan jendela kecil berderet, di bawah lantai ruang
       if (t0 > 0) {
@@ -683,8 +687,10 @@ export async function masjid(K, D, F, T, luaran = null) {
     isi.tangga(lembar);
     const p = petak(-32.5, -28.4, 5.5, 15),
       m = muka(-32.5, -28.4, 5.5, 15);
-    D.dinding(p, 0, 2.7, '#d8c69c');
-    D.limas(p, 2.7, 1.15, '#a07f6b', { b: hp ? 'tembok' : 'seng', lebih: 0.8 });
+    luaran?.dinding();
+    D.dinding(p, 0, 2.7, hp ? '#d8c69c' : '#c2b89e');
+    if (!hp) for (const f of Object.values(m)) kiblat.kaki(f, 0, f.L, 0.8, '#7d7358', 0.012);
+    D.limas(p, 2.7, 1.15, hp ? '#a07f6b' : '#dcd6cc', { b: hp ? 'tembok' : 'sengkarat', lebih: 0.8 });
     for (const [f, a] of [
       [m.B, 1],
       [m.S, 2],
@@ -867,6 +873,8 @@ export function tanahMasjid({ datar, garis, kanstin }) {
 
 // pohon halaman, dengan undian dari letaknya: di barat jalan setapak rapat dan ramping seperti di foto, di sisi lain jarang
 export function kebunMasjid(terpakai, hp) {
+  // foto 661 dan 677: daunnya hijau tembus cahaya, bukan gelap. HP dan Ringan tetap
+  const terang = hp ? 1 : 1.7;
   const barat = (x, z) => {
       const u = (x + 675.8) * 0.934 + (z - 409.5) * 0.358,
         t = (x + 675.8) * -0.355 + (z - 409.5) * 0.935;
@@ -882,7 +890,7 @@ export function kebunMasjid(terpakai, hp) {
     semak = [];
   for (const { x, z, i, j, besar } of pohonBarat()) {
     if (terpakai(x, z)) continue;
-    const k = 0.17 + 0.09 * undi(i, j, 9);
+    const k = (0.17 + 0.09 * undi(i, j, 9)) * terang;
     peneduh.push([x, z, besar, 6.28 * undi(i, j, 8), [k * 0.96, k, k * 0.84], 0]);
   }
   // pohon ramping di dalam bedeng dan di muka dinding kiblat (foto 665 sampai 677)
@@ -895,7 +903,7 @@ export function kebunMasjid(terpakai, hp) {
       [-14.8, -23.8],
     ]) {
       const [x, z] = msu(u, t),
-        k = 0.24 + 0.08 * undi(u, t);
+        k = (0.24 + 0.08 * undi(u, t)) * terang;
       peneduh.push([x, z, 0.56 + 0.16 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.96, k, k * 0.84], 0]);
     }
   // sisi utara: beringin dan peneduh di sekitar plaza sampai depan serambi
@@ -911,7 +919,7 @@ export function kebunMasjid(terpakai, hp) {
     [25.5, 42.5],
   ]) {
     const [x, z] = msu(u, t),
-      k = 0.27 + 0.1 * undi(u, t);
+      k = (0.27 + 0.1 * undi(u, t)) * terang;
     if (!terpakai(x, z))
       peneduh.push([x, z, 0.7 + 0.25 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.95, k, k * 0.84], 0]);
   }
@@ -919,7 +927,7 @@ export function kebunMasjid(terpakai, hp) {
   if (!hp)
     for (let i = 0; i < 20; i++) {
       const [x, z] = msu(33.2 + 4.6 * undi(i, 71) + (i % 2), -25 + i * 3.5 + 2 * undi(i, 72)),
-        k = 0.25 + 0.12 * undi(i, 73);
+        k = (0.25 + 0.12 * undi(i, 73)) * terang;
       if (!terpakai(x, z) && peneduh.every(p => Math.hypot(p[0] - x, p[1] - z) > 2.2))
         peneduh.push([x, z, 0.5 + 0.3 * undi(i, 74), 6.28 * undi(i, 75), [k * 0.95, k, k * 0.84], 0]);
     }
@@ -946,7 +954,7 @@ export function kebunMasjid(terpakai, hp) {
     [-20, 71.5],
   ].map(([u, t]) => {
     const [x, z] = msu(u, t),
-      k = 0.23 + 0.1 * undi(u, t);
+      k = (0.23 + 0.1 * undi(u, t)) * terang;
     return [x, z, 0.72 + 0.26 * undi(t, u), 6.28 * undi(u, t, 1), [k * 0.95, k, k * 0.84], 0];
   });
   for (let i = 0; i < (hp ? 8 : 34); i++) {

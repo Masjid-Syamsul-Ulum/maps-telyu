@@ -42,28 +42,79 @@ export function catMasjid(T, K, D) {
     ),
     3,
   ];
-  // ubin 30 x 60 cm, satu gambar 3,6 m: nada tiap ubin beda tipis, natnya halus
+  // ubin batu 20 x 40 cm, satu gambar 2,4 m (foto 661, 665, dan 804): nada tiap ubin beda tipis, permukaannya berpori kecil,
+  // natnya rapat. Sebagian nat lebih gelap karena celahnya terbuka
   K.BAHAN.batumenara ||= [
     'batumenara',
-    std(
+    halus(
       gambar(T, 1024, (g, n) => {
         const [w, h] = [n / 6, n / 12];
         for (let j = 0; j < 12; j++)
           for (let i = 0; i < 6; i++) {
-            const v = 226 + 15 * (undi(i, j, 11) - 0.5) + 7 * (undi(i, j, 12) - 0.5),
-              a = 5 * (undi(i, j, 13) - 0.5);
+            const v = 224 + 13 * (undi(i, j, 11) - 0.5) + 6 * (undi(i, j, 12) - 0.5),
+              a = 6 * (undi(i, j, 13) - 0.5);
             g.fillStyle = `rgb(${(v + a) | 0},${v | 0},${(v - 3 - a) | 0})`;
             g.fillRect(i * w, j * h, w, h);
           }
-        butir(g, n, 26000, 0.12, 2);
-        g.fillStyle = 'rgba(96,86,68,.3)';
-        for (let j = 0; j < 12; j++) g.fillRect(0, j * h, n, 1.6);
-        g.fillStyle = 'rgba(96,86,68,.22)';
-        for (let i = 0; i < 6; i++) g.fillRect(i * w, 0, 1.6, n);
+        butir(g, n, 26000, 0.1, 2);
+        for (let i = 0; i < 620; i++) {
+          // pori batu kapur
+          g.fillStyle = `rgba(84,74,58,${(0.16 + 0.3 * undi(i, 41)).toFixed(2)})`;
+          const r = 0.7 + 1.9 * undi(i, 42) ** 3;
+          g.beginPath();
+          g.ellipse(n * undi(i, 43), n * undi(i, 44), r * (1 + undi(i, 45)), r, 0, 0, 7);
+          g.fill();
+        }
+        for (let j = 0; j < 12; j++)
+          for (let i = 0; i < 6; i++) {
+            g.fillStyle = `rgba(92,82,64,${(0.2 + 0.4 * undi(i, j, 46) ** 2).toFixed(2)})`;
+            g.fillRect(i * w, j * h, w, 2);
+            g.fillStyle = `rgba(92,82,64,${(0.16 + 0.34 * undi(i, j, 47) ** 2).toFixed(2)})`;
+            g.fillRect(i * w, j * h, 2, h);
+          }
       }),
       0.85,
     ),
-    3.6,
+    2.4,
+  ];
+  // atap kamar kecil di selatan: seng gelombang putih kusam, karatnya turun memanjang di alurnya (foto 842 dan 850)
+  K.BAHAN.sengkarat ||= [
+    'sengkarat',
+    std(
+      gambar(T, 1024, (g, n) => {
+        const m = n / 24;
+        for (let i = 0; i < 24; i++) {
+          const w = g.createLinearGradient(i * m, 0, (i + 1) * m, 0),
+            v = 0.94 + 0.1 * undi(i, 51);
+          for (const [a, c] of [
+            [0, 150],
+            [0.45, 226],
+            [0.6, 214],
+            [1, 150],
+          ])
+            w.addColorStop(a, `rgb(${(c * v) | 0},${(c * v * 0.98) | 0},${(c * v * 0.95) | 0})`);
+          g.fillStyle = w;
+          g.fillRect(i * m, 0, m + 1, n);
+        }
+        for (let i = 0; i < 150; i++) {
+          const [x, l] = [
+              ((undi(i, 52) * 24) | 0) * m + m * (0.5 * undi(i, 53) - 0.25),
+              m * (0.25 + 0.6 * undi(i, 54)),
+            ],
+            [y, t, a] = [n * undi(i, 55), n * (0.08 + 0.4 * undi(i, 56) ** 2), 0.12 + 0.4 * undi(i, 57) ** 2];
+          for (const o of [0, -n]) {
+            const w = g.createLinearGradient(0, y + o, 0, y + t + o);
+            w.addColorStop(0, 'rgba(140,80,44,0)');
+            w.addColorStop(0.3, `rgba(140,80,44,${a.toFixed(2)})`);
+            w.addColorStop(1, 'rgba(150,96,60,0)');
+            g.fillStyle = w;
+            g.fillRect(x, y + o, l, t);
+          }
+        }
+      }),
+      0.7,
+    ),
+    1.8,
   ];
   // langit-langit kanopi dan tritisan: papan kayu cokelat kemerahan selebar 15 cm yang dipernis
   K.BAHAN.plafonluar ||= [
